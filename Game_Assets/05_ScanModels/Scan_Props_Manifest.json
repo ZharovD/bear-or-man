@@ -1,0 +1,112 @@
+[
+  {
+    "asset": "dead_tree_trunk_02",
+    "name": "SM_Scan_Fallen_01",
+    "dims_m": [
+      4.75,
+      1.204,
+      1.239
+    ],
+    "tris": 15999
+  },
+  {
+    "asset": "fern_02",
+    "name": "SM_Scan_Fern_01",
+    "dims_m": [
+      1.193,
+      1.326,
+      0.62
+    ],
+    "tris": 784
+  },
+  {
+    "asset": "fern_02",
+    "name": "SM_Scan_Fern_02",
+    "dims_m": [
+      1.759,
+      1.588,
+      0.76
+    ],
+    "tris": 2384
+  },
+  {
+    "asset": "fern_02",
+    "name": "SM_Scan_Fern_03",
+    "dims_m": [
+      2.179,
+      1.907,
+      0.87
+    ],
+    "tris": 2248
+  },
+  {
+    "asset": "fern_02",
+    "name": "SM_Scan_Fern_04",
+    "dims_m": [
+      1.855,
+      1.921,
+      0.69
+    ],
+    "tris": 816
+  },
+  {
+    "asset": "rock_moss_set_01",
+    "name": "SM_Scan_MossRock_01",
+    "dims_m": [
+      0.538,
+      0.81,
+      0.354
+    ],
+    "tris": 5399
+  },
+  {
+    "asset": "rock_moss_set_01",
+    "name": "SM_Scan_MossRock_02",
+    "dims_m": [
+      0.773,
+      0.95,
+      0.369
+    ],
+    "tris": 5399
+  },
+  {
+    "asset": "rock_moss_set_01",
+    "name": "SM_Scan_MossRock_03",
+    "dims_m": [
+      1.11,
+      1.095,
+      0.579
+    ],
+    "tris": 5000
+  },
+  {
+    "asset": "rock_moss_set_01",
+    "name": "SM_Scan_MossRock_04",
+    "dims_m": [
+      0.999,
+      0.923,
+      0.831
+    ],
+    "tris": 5399
+  },
+  {
+    "asset": "rock_moss_set_01",
+    "name": "SM_Scan_MossRock_05",
+    "dims_m": [
+      0.667,
+      1.1,
+      0.443
+    ],
+    "tris": 5399
+  },
+  {
+    "asset": "rock_moss_set_01",
+    "name": "SM_Scan_MossRock_06",
+    "dims_m": [
+      0.586,
+      0.76,
+      0.347
+    ],
+    "tris": 5400
+  }
+]

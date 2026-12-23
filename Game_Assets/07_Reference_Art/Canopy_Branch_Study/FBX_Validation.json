@@ -1,0 +1,62 @@
+[
+  {
+    "path": "SM_Raven_Pine_01_Canopy.fbx",
+    "triangles": 19464,
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "height": 32.654,
+    "width": 12.113,
+    "slots": [
+      "M_Bark_Pine",
+      "M_Needles_Pine"
+    ]
+  },
+  {
+    "path": "SM_Raven_Pine_01_Canopy_BranchStudy.fbx",
+    "triangles": 21188,
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "height": 33.116,
+    "width": 10.946,
+    "slots": [
+      "M_Bark_Pine",
+      "M_Needles_Pine"
+    ]
+  },
+  {
+    "path": "SM_Shade_Spruce_01_Canopy.fbx",
+    "triangles": 41562,
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "height": 31.393,
+    "width": 14.772,
+    "slots": [
+      "M_Bark_Spruce",
+      "M_Needles_Spruce"
+    ]
+  },
+  {
+    "path": "SM_Shade_Spruce_01_Canopy_BranchStudy.fbx",
+    "triangles": 39422,
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "height": 31.513,
+    "width": 13.768,
+    "slots": [
+      "M_Bark_Spruce",
+      "M_Needles_Spruce"
+    ]
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "original": "SM_Raven_Pine_01",
+    "variant": "SM_Raven_Pine_01_Canopy",
+    "triangles": 19464,
+    "height_m": 32.7
+  },
+  {
+    "original": "SM_Raven_Pine_02",
+    "variant": "SM_Raven_Pine_02_Canopy",
+    "triangles": 21068,
+    "height_m": 37.2
+  },
+  {
+    "original": "SM_Shade_Spruce_01",
+    "variant": "SM_Shade_Spruce_01_Canopy",
+    "triangles": 41562,
+    "height_m": 31.4
+  },
+  {
+    "original": "SM_Shade_Spruce_02",
+    "variant": "SM_Shade_Spruce_02_Canopy",
+    "triangles": 39828,
+    "height_m": 35.7
+  },
+  {
+    "original": "SM_Shade_Fir_01",
+    "variant": "SM_Shade_Fir_01_Canopy",
+    "triangles": 46346,
+    "height_m": 30.3
+  }
+]

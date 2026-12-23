@@ -1,0 +1,6 @@
+Poly Haven, CC0. Unmodified 2K diffuse, DirectX normal, and roughness JPG maps.
+https://polyhaven.com/a/pine_bark
+https://polyhaven.com/a/tree_bark_03
+https://polyhaven.com/a/forest_leaves_02
+https://polyhaven.com/a/forrest_ground_01
+Original file hashes checked against the Poly Haven API.

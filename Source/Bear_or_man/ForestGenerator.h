@@ -1,0 +1,176 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "TimerManager.h"
+#include "ForestGenerator.generated.h"
+
+class UInstancedStaticMeshComponent;
+class UStaticMesh;
+class UMaterialInterface;
+class UMaterialInstanceDynamic;
+
+/**
+ * Процедурная генерация леса вокруг точки старта игрока.
+ *
+ * Создаётся один раз при старте игры и строит:
+ *  - травяную землю (плиты),
+ *  - ели и лиственные деревья (ствол + ярусы кроны),
+ *  - кусты, камни и поваленные стволы.
+ *
+ * Всё рисуется через Instanced Static Mesh — сотни деревьев стоят один-два вызова отрисовки.
+ */
+UCLASS()
+class BEAR_OR_MAN_API AForestGenerator : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AForestGenerator();
+
+	/** Создаёт лес вокруг точки, если его ещё нет. Возвращает существующий или новый генератор. */
+	static AForestGenerator* SpawnIfNeeded(UWorld* World, const FVector& Center);
+
+	/** Лес в этом мире (может быть nullptr) */
+	static AForestGenerator* Get(const UObject* WorldContext);
+
+	/** Радиус, в котором растут деревья, см */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Forest")
+	float ForestRadius;
+
+	/** Радиус чистой поляны вокруг старта, см */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Forest")
+	float ClearingRadius;
+
+	/** До этого радиуса лес редкий, дальше — густой, см */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Forest")
+	float SparseOuterRadius;
+
+	/** 0 — случайный сид на каждый запуск, иначе фиксированный */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Forest")
+	int32 Seed;
+
+	/** Яркость «луны»: направленный свет карты приглушается до этого значения */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Forest|Night")
+	float MoonLightIntensity;
+
+	/** Плотность ночного тумана */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Forest|Night")
+	float NightFogDensity;
+
+protected:
+	/** Строит лес вокруг указанной точки */
+	void Generate(const FVector& Center);
+
+	void BuildGround();
+	bool IsReliefTile(const FVector2D& Position) const;
+	TMap<FIntPoint, float> ReliefTiles;
+    // Dry pits and ditches are heights in the terrain itself, not inserted meshes.
+    TMap<FIntPoint, FVector4> CarvedRelief;
+	float RawGroundHeight(const FVector2D& Position) const;
+	float GroundHeightAt(const FVector2D& Position) const;
+	void BuildContouredSurface();
+	void BuildForest();
+	void BuildDetails();
+
+    struct FStreamTile
+    {
+        TArray<TWeakObjectPtr<UActorComponent>> Parts;
+        int32 Trees = 0;
+    };
+    void StartForestStreaming();
+    void UpdateForestStreaming();
+    void PlanNearLandmarks();
+    bool TryLandmarkGround(const FVector2D& P, const FRotator& Rotation, const FVector2D& Footprint, float Grade, FTransform& Placement) const;
+    struct FNearLandmark
+    {
+        bool bFound = false, bGradeSeat = false;
+        FIntPoint Tile = FIntPoint::ZeroValue;
+        FTransform Placement = FTransform::Identity;
+    };
+    FNearLandmark NearLandmarks[2];
+    bool FindLandmark(FIntPoint Key, FTransform& Placement, FVector2D& Footprint, bool& bLookout) const;
+    void PrintLandmarkCheck() const;
+    void BuildStreamTile(FIntPoint Key);
+    void RemoveStreamTile(FIntPoint Key);
+
+    FTimerHandle StreamTimer;
+    TMap<FIntPoint, FStreamTile> StreamTiles;
+    FIntPoint LastStreamCenter = FIntPoint(MAX_int32, MAX_int32);
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UStaticMesh>> StreamTrees;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> StreamCollision;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> StreamFern;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> StreamRock;
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UStaticMesh>> StreamShrubs;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> StreamDeadfall;
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> StreamGround;
+
+	/** Ночная атмосфера для хоррор-леса: тусклая «луна», чёрное небо, туман */
+	void ApplyNightAtmosphere();
+
+	/** Создаёт батч инстансов с нужным мешем, материалом и коллизией */
+	UInstancedStaticMeshComponent* CreateBatch(const TCHAR* Name, UStaticMesh* Mesh,
+		UMaterialInterface* Material, bool bBlocksMovement, bool bBlocksShots);
+
+	/** Плоская цветная краска для кроны/камней */
+	UMaterialInterface* MakePlainMaterial(const FLinearColor& Color);
+
+	void AddTrunk(const FVector2D& Position, float Radius, float Height);
+	void AddFir(const FVector2D& Position, FRandomStream& Rng);
+	void AddBroadleaf(const FVector2D& Position, FRandomStream& Rng);
+
+	UPROPERTY(Transient)
+	TArray<UInstancedStaticMeshComponent*> Batches;
+
+	UPROPERTY(Transient)
+	TArray<UMaterialInstanceDynamic*> PlainMaterials;
+
+	// Батчи, к которым добавляются инстансы
+	UPROPERTY(Transient)
+	UInstancedStaticMeshComponent* GroundBatch;
+
+	UPROPERTY(Transient)
+	UInstancedStaticMeshComponent* TrunkBatch;
+
+	UPROPERTY(Transient)
+	UInstancedStaticMeshComponent* FirBatchA;
+
+	UPROPERTY(Transient)
+	UInstancedStaticMeshComponent* FirBatchB;
+
+	UPROPERTY(Transient)
+	UInstancedStaticMeshComponent* LeafBatchA;
+
+	UPROPERTY(Transient)
+	UInstancedStaticMeshComponent* LeafBatchB;
+
+	UPROPERTY(Transient)
+	UInstancedStaticMeshComponent* BushBatch;
+
+	UPROPERTY(Transient)
+	UInstancedStaticMeshComponent* RockBatch;
+
+	UPROPERTY(Transient)
+	UInstancedStaticMeshComponent* LogBatch;
+
+	/** Центр леса (мировая точка старта) */
+	FVector Center;
+
+	/** Верхняя плоскость земли, см */
+	float GroundZ;
+
+	FRandomStream Rng;
+
+	/** Уже занятые деревьями точки (для минимального расстояния) */
+	TArray<FVector2D> TreeSpots;
+	TArray<float> TreeRadii;
+};

@@ -1,0 +1,61 @@
+[
+  {
+    "original": "SM_Raven_Pine_01",
+    "variant": "SM_Raven_Pine_01_Canopy_BranchStudy",
+    "triangles": 14260,
+    "height_m": 33.1,
+    "bounds_m": [
+      12.715513229370117,
+      13.156749725341797,
+      33.20236587524414
+    ],
+    "slots": [
+      "M_Bark_Pine",
+      "M_Needles_Pine"
+    ],
+    "pivot": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "original": "SM_Shade_Spruce_01",
+    "variant": "SM_Shade_Spruce_01_Canopy_BranchStudy",
+    "triangles": 32824,
+    "height_m": 31.3,
+    "bounds_m": [
+      13.40877628326416,
+      15.746648788452148,
+      31.350814819335938
+    ],
+    "slots": [
+      "M_Bark_Spruce",
+      "M_Needles_Spruce"
+    ],
+    "pivot": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "original": "SM_Dead_Snag_01",
+    "variant": "SM_Dead_Snag_01_Canopy_BranchStudy",
+    "triangles": 4076,
+    "height_m": 26.8,
+    "bounds_m": [
+      4.974504470825195,
+      6.30327844619751,
+      26.90079116821289
+    ],
+    "slots": [
+      "M_Bark_Deadwood"
+    ],
+    "pivot": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+]

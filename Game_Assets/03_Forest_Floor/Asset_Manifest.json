@@ -1,0 +1,102 @@
+[
+  {
+    "name": "SM_Fallen_Spruce_Rootplate",
+    "dimensions_m": [
+      7.512,
+      2.796,
+      2.126
+    ],
+    "triangles": 5245,
+    "asset_role": "Burrow and deadfall"
+  },
+  {
+    "name": "SM_Fallen_Pine_Splintered",
+    "dimensions_m": [
+      6.166,
+      1.937,
+      1.265
+    ],
+    "triangles": 4047,
+    "asset_role": "Burrow and deadfall"
+  },
+  {
+    "name": "SM_Fallen_Deadwood_Forks",
+    "dimensions_m": [
+      5.386,
+      1.742,
+      0.888
+    ],
+    "triangles": 2756,
+    "asset_role": "Burrow and deadfall"
+  },
+  {
+    "name": "SM_Understory_Hazel",
+    "dimensions_m": [
+      1.286,
+      1.278,
+      1.325
+    ],
+    "triangles": 24555,
+    "asset_role": "Understory"
+  },
+  {
+    "name": "SM_Understory_Bramble",
+    "dimensions_m": [
+      1.597,
+      1.436,
+      1.161
+    ],
+    "triangles": 52157,
+    "asset_role": "Understory"
+  },
+  {
+    "name": "SM_Understory_Broadleaf",
+    "dimensions_m": [
+      1.724,
+      1.529,
+      1.403
+    ],
+    "triangles": 19642,
+    "asset_role": "Understory"
+  },
+  {
+    "name": "SM_Terrain_Pit_RootHollow",
+    "dimensions_m": [
+      6.6,
+      6.6,
+      1.516
+    ],
+    "triangles": 22492,
+    "asset_role": "Terrain sample"
+  },
+  {
+    "name": "SM_Terrain_Pit_SlumpedBank",
+    "dimensions_m": [
+      6.6,
+      6.6,
+      1.251
+    ],
+    "triangles": 22956,
+    "asset_role": "Terrain sample"
+  },
+  {
+    "name": "SM_Terrain_Ditch_Washout",
+    "dimensions_m": [
+      8.2,
+      8.2,
+      1.446
+    ],
+    "triangles": 22634,
+    "asset_role": "Terrain sample"
+  },
+  {
+    "name": "SM_Terrain_Ditch_ErodedCurve",
+    "dimensions_m": [
+      8.2,
+      8.2,
+      1.76
+    ],
+    "triangles": 22482,
+    "asset_role": "Terrain sample"
+  }
+]
