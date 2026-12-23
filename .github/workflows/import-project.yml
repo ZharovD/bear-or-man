@@ -1,0 +1,76 @@
+name: Import verified Unreal project
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-project.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'ZharovD/bear-or-man'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify the original README and import inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git diff --name-only 7257f22bb36731bbe0157e7ab7436ce71ade94ec HEAD | sort | paste -sd ',' -)" = '.github/workflows/import-project.yml,Latest_Source_Overlay.zip'
+          test "$(git ls-tree -r --name-only HEAD | sort | paste -sd ',' -)" = '.github/workflows/import-project.yml,Latest_Source_Overlay.zip,README.md'
+          echo 'b9451229e8f140e04d436006cbe2a4688312286e679000d35293c98ca7e8adce  Latest_Source_Overlay.zip' | sha256sum -c -
+          curl -fL --retry 3 'https://github.com/ZharovD/bear-or-man/releases/download/prototype-2026-12-23/Bear_or_man_UE59_20261223.zip' -o "$RUNNER_TEMP/base.zip"
+          echo "bf1ccb0c36fb7d1986106fbc6d766a143283ecc60ebaccbcd2c36e078277b8dd  $RUNNER_TEMP/base.zip" | sha256sum -c -
+      - name: Reconstruct and verify all 710 tracked files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, os, pathlib, shutil, zipfile
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'verified-project'
+          root.mkdir()
+          prefix = 'Bear_or_man_UE59/'
+          with zipfile.ZipFile(pathlib.Path(os.environ['RUNNER_TEMP'])/'base.zip') as base, zipfile.ZipFile('Latest_Source_Overlay.zip') as overlay:
+              expected = {}
+              for line in overlay.read('__expected_git_tree.txt').decode('utf-8').splitlines():
+                  info, name = line.split(chr(9), 1)
+                  mode, kind, oid = info.split()
+                  assert (mode, kind) == ('100644', 'blob')
+                  assert name not in expected
+                  expected[name] = oid
+              files = {}
+              for item in base.infolist():
+                  if not item.is_dir():
+                      assert item.filename.startswith(prefix)
+                      name = item.filename[len(prefix):]
+                      assert name not in files
+                      files[name] = (base, item)
+              for item in overlay.infolist():
+                  if not item.is_dir() and item.filename != '__expected_git_tree.txt':
+                      files[item.filename] = (overlay, item)
+              assert len(expected) == 710 and set(files) == set(expected)
+              for name, (archive, item) in files.items():
+                  p = pathlib.PurePosixPath(name)
+                  assert not p.is_absolute() and '..' not in p.parts and '.git' not in p.parts and chr(92) not in name
+                  data = archive.read(item)
+                  oid = hashlib.sha1(b'blob '+str(len(data)).encode()+bytes([0])+data).hexdigest()
+                  assert oid == expected[name], f'Blob mismatch: {name}'
+                  target = root.joinpath(*p.parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(data)
+          shutil.copytree(root, pathlib.Path.cwd(), dirs_exist_ok=True)
+          print('VERIFIED: all 710 files match the latest local commit')
+          PY
+      - name: Commit only the verified project
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rm -- Latest_Source_Overlay.zip .github/workflows/import-project.yml
+          git -c core.autocrlf=false add -f -- .
+          test "$(git write-tree)" = 'fb1f4a6e423d8f4a56fb6bcb1bdf7548b12657ec'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Import verified Unreal Engine 5.9 project tree"
+          git push origin HEAD:main
