@@ -115,6 +115,18 @@ namespace
         // Same three triangles per blade, no extra actors, collision or shadow passes.
         static const bool bWiderLeaves = !FParse::Param(FCommandLine::Get(), TEXT("RavenBaseline"));
         if (bWiderLeaves && !bSeedStem) { Width *= 1.40f; }
+        // Tall field blades are more upright, gently curved and closer together
+        // visually, instead of an overly diagonal tangle. Keep the same roots,
+        // random draws, UVs and three triangles, including rooted wind/contact.
+        static const bool bUprightTall = bWiderLeaves && !FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyTallBlades"));
+        if (bUprightTall && !bSeedStem)
+        {
+            const float Tall=FMath::SmoothStep(58.0f,92.0f,Height);
+            Height *= FMath::Lerp(1.0f,1.08f,Tall);
+            Width *= FMath::Lerp(1.0f,1.18f,Tall);
+            Bend *= FMath::Lerp(1.0f,0.64f,Tall);
+            Twist *= FMath::Lerp(1.0f,0.68f,Tall);
+        }
         const FVector Side(-Lean.Y, Lean.X, 0.0);
         const float Shade = FMath::Clamp(Tone, 0.61f, 0.97f);
         const FLinearColor Hue = FMath::Lerp(FLinearColor(0.75f, 0.89f, 0.71f),
