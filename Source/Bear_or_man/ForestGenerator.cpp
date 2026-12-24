@@ -698,18 +698,56 @@ void AForestGenerator::Generate(const FVector& InCenter)
         const TWeakObjectPtr<AForestGenerator> Weak(this);
         const bool bRoute = FParse::Param(FCommandLine::Get(), TEXT("RavenPerfRoute"));
         const bool bAutoQuit = FParse::Param(FCommandLine::Get(), TEXT("RavenPerfAutoQuit"));
+        const bool bTorch = FParse::Param(FCommandLine::Get(), TEXT("RavenPerfTorch"));
         const FVector2D TowardMeadow = NearMeadowCenter(Rng.GetInitialSeed(), 0).GetSafeNormal();
         const FVector Course(TowardMeadow.X, TowardMeadow.Y, 0.0);
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Weak, bRoute, bAutoQuit, Course, Start = 0.0, Last = 0.0, Samples = TArray<double>(),
+            [Weak, bRoute, bAutoQuit, bTorch, Course, Start = 0.0, Last = 0.0, Samples = TArray<double>(),
              PreviousPawn = TWeakObjectPtr<APawn>(), LastPosition = FVector::ZeroVector,
              Direction = FVector::ZeroVector, NextSteer = 0.0, TravelCm = 0.0, Resets = 0,
-             Visited = TSet<FIntPoint>()](float) mutable -> bool
+             Visited = TSet<FIntPoint>(), TorchPawn = TWeakObjectPtr<APawn>(),
+             Torch = TWeakObjectPtr<AFlashlight>(), NextTorchAttempt = 0.0,
+             TorchActivations = 0, TorchUnlitSamples = 0](float) mutable -> bool
             {
                 if (!Weak.IsValid()) { return false; }
                 const double Now = FPlatformTime::Seconds();
                 if (Start == 0.0) { Start = Now; }
                 const double Elapsed = Now - Start;
+                // QA-only: use the same held flashlight as normal play; no new light.
+                bool bTorchLit = false;
+                if (bTorch)
+                {
+                    APlayerController* PC = Weak->GetWorld()->GetFirstPlayerController();
+                    APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+                    if (TorchPawn.Get() != Pawn)
+                    {
+                        TorchPawn = Pawn;
+                        Torch.Reset();
+                        NextTorchAttempt = 0.0;
+                    }
+                    if (Pawn && (!Torch.IsValid() || !Torch->IsOn()) && Now >= NextTorchAttempt)
+                    {
+                        NextTorchAttempt = Now + 0.5;
+                        if (UInventoryComponent* Inv = Pawn->FindComponentByClass<UInventoryComponent>())
+                        {
+                            for (int32 I = 0; I < Inv->GetSlots().Num(); ++I)
+                            {
+                                if (AFlashlight* Item = Cast<AFlashlight>(Inv->GetSlots()[I].Item))
+                                {
+                                    if (Inv->GetCurrentItem() == Item || Inv->SelectSlot(I))
+                                    {
+                                        Item->SetOn(true);
+                                        Torch = Item;
+                                        ++TorchActivations;
+                                        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF_TORCH armed elapsed=%.3f pawn=%s"), Elapsed, *Pawn->GetName());
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    bTorchLit = Pawn && Torch.IsValid() && Torch->IsOn();
+                }
                 if (Elapsed < 12.0) { Last = 0.0; return true; }
                 if (bRoute)
                 {
@@ -751,6 +789,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 }
                 if (Last == 0.0) { Samples.Reserve(6000); Last = Now; return true; }
                 Samples.Add((Now - Last) * 1000.0);
+                if (bTorch && !bTorchLit) { ++TorchUnlitSamples; }
                 Last = Now;
                 if (Elapsed < 42.0) { return true; }
                 Samples.Sort();
@@ -768,6 +807,11 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 {
                     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_ROUTE_CAPTURE travelM=%.2f tiles=%d resets=%d"),
                         TravelCm / 100.0, Visited.Num(), Resets);
+                }
+                if (bTorch)
+                {
+                    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF_TORCH samples=%d unlit=%d activations=%d"),
+                        Count, TorchUnlitSamples, TorchActivations);
                 }
                 if (bAutoQuit)
                 {
