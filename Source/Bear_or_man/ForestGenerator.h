@@ -117,6 +117,8 @@ protected:
     TObjectPtr<UMaterialInterface> StreamGround;
     UPROPERTY(Transient)
     TObjectPtr<UMaterialInterface> StreamGrass;
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> StreamDampRoots;
 
 	/** Ночная атмосфера для хоррор-леса: тусклая «луна», чёрное небо, туман */
 	void ApplyNightAtmosphere();

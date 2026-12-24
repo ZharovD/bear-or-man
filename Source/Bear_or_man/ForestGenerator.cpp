@@ -2173,6 +2173,8 @@ void AForestGenerator::StartForestStreaming()
         TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Floor_Humus.M_Floor_Humus")); }
     if (!StreamGrass) { StreamGrass = LoadObject<UMaterialInterface>(nullptr,
         TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassFresh.M_Raven_GrassFresh")); }
+    StreamDampRoots = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots"));
     FTimerManagerTimerParameters StreamParameters;
     StreamParameters.bLoop = true;
     StreamParameters.bMaxOncePerFrame = true; // do not catch up several heavy tiles after a long frame
@@ -2284,7 +2286,8 @@ void AForestGenerator::StartForestStreaming()
                     if (UProceduralMeshComponent* Mesh = Cast<UProceduralMeshComponent>(Part.Get()))
                     {
                         const FProcMeshSection* Section = Mesh->GetProcMeshSection(0);
-                        if (Section && !Section->bEnableCollision) { GrassTriangles += Section->ProcIndexBuffer.Num() / 3; }
+                        if (Section && !Section->bEnableCollision && !Mesh->ComponentHasTag(FName(TEXT("RavenGroundDetail"))))
+                        { GrassTriangles += Section->ProcIndexBuffer.Num() / 3; }
                     }
                 }
                 const FVector At = GetActorLocation() + FVector(Sample.X, Sample.Y, GroundHeightAt(Sample));
@@ -3340,6 +3343,129 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         }, [this](const FVector2D& P) { return GroundHeightAt(P); }))
     {
         Tile.Parts.Add(CoverMesh);
+    }
+
+    // Extend exposed roots and broken wood beyond the starting forest. Generate
+    // them from an independent seed after landmark filtering so navigation,
+    // tree placement and existing grass stay identical.
+    if (StreamDampRoots && !UseReferenceBaseline() &&
+        !FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyGroundDetail")))
+    {
+        FRandomStream Detail(static_cast<int32>(Hash ^ 0x961da67bu));
+        const FStreamWetPocket DetailPocket = StreamWetPocket(MapSeed, Key, GroundZ,
+            [this](const FVector2D& P) { return RawGroundHeight(P); });
+        TArray<FVector> V, N;
+        TArray<FVector2D> UV;
+        TArray<FLinearColor> C;
+        TArray<FProcMeshTangent> T;
+        TArray<int32> I;
+        V.Reserve(1200); N.Reserve(1200); UV.Reserve(1200);
+        C.Reserve(1200); T.Reserve(1200); I.Reserve(3600);
+        int32 Roots = 0, Sticks = 0, RootedTrees = 0;
+        auto SafePoint = [&](const FVector2D& P)
+        {
+            return ForestTile(P) == Key && P.SizeSquared() >= FMath::Square(ForestRadius) &&
+                !IsReliefTile(P) && WetPocketRadius(DetailPocket, P) > 1.07f &&
+                !InLandmarkFootprint(FVector(P.X-Low.X,P.Y-Low.Y,0), 30.0);
+        };
+        auto AddWood = [&](const FVector2D& Origin, float Angle, float Length,
+            float Radius, float Bend, bool bRoot)
+        {
+            constexpr int32 Rings = 5, Sides = 5;
+            FVector2D Spine[Rings];
+            float Ground[Rings];
+            for (int32 K=0; K<Rings; ++K)
+            {
+                Spine[K] = ExposedRootSpine(Origin, Angle, Length, Bend, static_cast<float>(K)/(Rings-1));
+                if (!SafePoint(Spine[K])) { return false; }
+                Ground[K] = GroundHeightAt(Spine[K]);
+                if (K>0 && FMath::Abs(Ground[K]-Ground[K-1]) > Length/(Rings-1)*0.70f) { return false; }
+            }
+            const int32 First = V.Num();
+            const float Spin = Detail.FRandRange(0.0f,4.0f);
+            for (int32 K=0; K<Rings; ++K)
+            {
+                const float F = static_cast<float>(K)/(Rings-1);
+                const FVector2D Axis = (Spine[FMath::Min(K+1,Rings-1)]-Spine[FMath::Max(K-1,0)]).GetSafeNormal();
+                const FVector2D Side(-Axis.Y,Axis.X);
+                const float R = Radius * (bRoot ? FMath::Max(0.06f,FMath::Pow(1.0f-F,1.20f)) :
+                    (1.0f-0.80f*F)) * (0.94f + 0.13f*FMath::Sin(Spin+F*17.0f));
+                const float CenterZ = Ground[K] + (bRoot ? Radius * 0.78f * FMath::Square(1.0f-F) -
+                    3.2f*FMath::SmoothStep(0.58f,1.0f,F) : R*0.68f);
+                const float Flat = bRoot ? 0.72f : 0.93f;
+                for (int32 J=0; J<=Sides; ++J)
+                {
+                    const float A = J * (2.0f*PI/Sides)-0.5f*PI;
+                    const float X = FMath::Cos(A), Z = FMath::Sin(A);
+                    const FVector2D Edge = Spine[K]+Side*(R*X);
+                    V.Add(FVector(Edge.X-Low.X,Edge.Y-Low.Y,CenterZ+R*Z*Flat));
+                    N.Add(FVector(Side.X*X,Side.Y*X,Z/Flat).GetSafeNormal());
+                    UV.Add(FVector2D(Spin+F*Length/105.0f,static_cast<float>(J)/Sides));
+                    C.Add(FLinearColor::White);
+                    T.Add(FProcMeshTangent(FVector(Axis.X,Axis.Y,0),false));
+                    if (K>0 && J<Sides)
+                    {
+                        const int32 A0=First+(K-1)*(Sides+1)+J, B0=A0+Sides+1;
+                        I.Append({A0,B0,A0+1,A0+1,B0,B0+1});
+                    }
+                }
+            }
+            return true;
+        };
+        const bool bMoistWood = BrushZone == ERavenwoodHabitat::SpruceThicket || BrushZone == ERavenwoodHabitat::WetHollow;
+        for (const FTransform& Trunk : Trunks)
+        {
+            if (RootedTrees>=8) { break; }
+            const FVector P = Trunk.GetLocation();
+            const FVector2D Tree = Low + FVector2D(P.X,P.Y);
+            if (Detail.FRand()>(bMoistWood ? 0.56f : 0.36f) || MeadowOpenness(Tree,MapSeed)>0.26f) { continue; }
+            const float R = FMath::Clamp(static_cast<float>(Trunk.GetScale3D().X)*50.0f,16.0f,46.0f);
+            const float Yaw = Detail.FRandRange(0.0f,2.0f*PI);
+            const int32 Count = bMoistWood ? Detail.RandRange(2,3) : 2;
+            int32 Made=0;
+            for (int32 K=0;K<Count;++K)
+            {
+                const float Heading = Yaw + K*2.399f + Detail.FRandRange(-0.4f,0.4f);
+                const FVector2D Dir(FMath::Cos(Heading),FMath::Sin(Heading));
+                if (AddWood(Tree+Dir*(R*0.30f),Heading,R*Detail.FRandRange(2.4f,4.7f),
+                    R*Detail.FRandRange(0.24f,0.42f),Detail.FRandRange(-0.8f,0.8f),true)) { ++Roots; ++Made; }
+            }
+            if (Made>0) { ++RootedTrees; }
+        }
+        // Short tapered sticks collect in a few irregular patches, never a repeated grid.
+        const int32 Groups = bMoistWood ? 8 : 5;
+        for (int32 K=0;K<Groups;++K)
+        {
+            const FVector2D P = Low+FVector2D(Detail.FRandRange(180,StreamTileSize-180),Detail.FRandRange(180,StreamTileSize-180));
+            if (MeadowOpenness(P,MapSeed)>0.36f || !SafePoint(P)) { continue; }
+            const float Yaw = Detail.FRandRange(0.0f,2.0f*PI);
+            const float Len = Detail.FRandRange(35.0f,104.0f);
+            const float Radius = Detail.FRandRange(0.9f,2.9f);
+            const float Bend = Detail.FRandRange(-0.65f,0.65f);
+            if (AddWood(P,Yaw,Len,Radius,Bend,false))
+            {
+                ++Sticks;
+                if (Len>60.0f && Detail.FRand()<0.57f &&
+                    AddWood(ExposedRootSpine(P,Yaw,Len,Bend,0.48f),Yaw+Detail.FRandRange(0.45f,0.85f),
+                        Len*0.50f,Radius*0.64f,-Bend,false)) { ++Sticks; }
+            }
+        }
+        if (!I.IsEmpty())
+        {
+            UProceduralMeshComponent* Wood = NewObject<UProceduralMeshComponent>(this);
+            Wood->ComponentTags.Add(FName(TEXT("RavenGroundDetail")));
+            Wood->SetupAttachment(RootComponent); Wood->SetRelativeLocation(FVector(Low.X,Low.Y,0));
+            Wood->SetCollisionEnabled(ECollisionEnabled::NoCollision); Wood->SetCanEverAffectNavigation(false);
+            Wood->SetCastShadow(false); Wood->SetCullDistance(3000.0f);
+            Wood->SetMaterial(0,StreamDampRoots); Wood->RegisterComponent();
+            Wood->CreateMeshSection_LinearColor(0,V,I,N,UV,C,T,false);
+            Tile.Parts.Add(Wood);
+#if !UE_BUILD_SHIPPING
+            if (FParse::Param(FCommandLine::Get(),TEXT("RavenWetStreamCheck")) ||
+                FParse::Param(FCommandLine::Get(),TEXT("RavenStreamCheck")))
+            { UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_GROUND_DETAIL tile=%d,%d roots=%d trees=%d sticks=%d triangles=%d"),Key.X,Key.Y,Roots,RootedTrees,Sticks,I.Num()/3); }
+#endif
+        }
     }
 
     auto Install = [&](UStaticMesh* Mesh, const TArray<FTransform>& Instances, bool bProxy, bool bFern, bool bPhysical = false)
