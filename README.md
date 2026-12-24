@@ -25,6 +25,6 @@ Binaries, Intermediate, Saved, DerivedDataCache and local IDE files are excluded
 - `feature/gameplay`: characters, NPCs, mechanics, animation, and gameplay optimization (DeepSeek).
 - `main`: integration through reviewed pull requests. Fetch before starting; do not overwrite another branch or edit the same binary asset concurrently.
 
-The environment branch has passed UE5.9 Development Editor builds and real DeepForest playtests. See [ENVIRONMENT_QA.md](ENVIRONMENT_QA.md) for seed, resolution, frame times, collision checks and known limitations; the latest verified environment checkpoint is J (67.58 FPS stationary, 68.02 FPS moving on RTX 4060 at 1920x1080). RTX 3060 Ti and integration with the gameplay branch still need separate testing.
+The environment branch has passed UE5.9 Development Editor builds and real DeepForest playtests. See [ENVIRONMENT_QA.md](ENVIRONMENT_QA.md) for seed, resolution, frame times, collision checks and known limitations; the latest verified environment checkpoint is M (67.12 FPS stationary, 67.95 FPS moving on RTX 4060 at 1920x1080). RTX 3060 Ti and integration with the gameplay branch still need separate testing.
 
 For the other developer and DeepSeek, read [DEEPSEEK_START_HERE.md](DEEPSEEK_START_HERE.md), [AGENTS.md](AGENTS.md), and [TASKS.md](TASKS.md). If working on a different branch, use `git show origin/feature/forest:DEEPSEEK_START_HERE.md` and `git show origin/feature/forest:ENVIRONMENT_QA.md`.
