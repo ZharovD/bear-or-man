@@ -16,6 +16,7 @@
 #include "Engine/PostProcessVolume.h"
 #include "Engine/SkyLight.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/TextureCube.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
@@ -111,7 +112,7 @@ namespace
         // Broader tapered leaves make the grass read as blades rather than wires.
         // Same three triangles per blade, no extra actors, collision or shadow passes.
         static const bool bWiderLeaves = !FParse::Param(FCommandLine::Get(), TEXT("RavenBaseline"));
-        if (bWiderLeaves && !bSeedStem) { Width *= 1.28f; }
+        if (bWiderLeaves && !bSeedStem) { Width *= 1.40f; }
         const FVector Side(-Lean.Y, Lean.X, 0.0);
         const float Shade = FMath::Clamp(Tone, 0.61f, 0.97f);
         const FLinearColor Hue = FMath::Lerp(FLinearColor(0.75f, 0.89f, 0.71f),
@@ -149,7 +150,7 @@ namespace
         const FVector RolledSide = (Side + FVector::UpVector * (Twist * 0.82f) + Lean * (Twist * 0.26f)).GetSafeNormal();
         const FVector BaseNormal = FVector::UpVector * 0.70 + Lean * 0.66;
         const FVector BendNormal = FVector::UpVector * 0.55 + Lean * 0.78 + Side * (Twist * 0.33f);
-        const float MidWidth = Width * (0.62f - Bend * 0.22f);
+        const float MidWidth = Width * (bWiderLeaves ? (0.83f - Bend * 0.15f) : (0.62f - Bend * 0.22f));
         Vertex(Root + Side * (Width * 0.86f), BaseNormal, Side, 0.0f, 0.0f, 0.56f);
         Vertex(Root - Side * (Width * 0.86f), BaseNormal, Side, 1.0f, 0.0f, 0.60f);
         Vertex(Middle + RolledSide * MidWidth, BendNormal, RolledSide, 0.0f, Pivot, 0.78f);
@@ -436,10 +437,10 @@ namespace
                 const double Angle = Grass.FRandRange(0.0f, 2.0f * PI);
                 const FVector Direction(FMath::Cos(Angle), FMath::Sin(Angle), 0);
                 const FVector Side(-Direction.Y, Direction.X, 0);
-                const FVector Root = Origin + Direction * Grass.FRandRange(2.0f, 10.0f);
+                const FVector Root = Origin + Direction * Grass.FRandRange(2.0f, 16.0f);
                 const float H = Height * Grass.FRandRange(0.54f, 1.24f);
-                const float W = Grass.FRandRange(0.90f, 2.20f);
-                const FVector Normal = (FVector::UpVector * 0.68 + Direction * 0.72).GetSafeNormal();
+                const float W = Grass.FRandRange(1.05f, 2.45f);
+                const FVector Normal = (FVector::UpVector * 0.82 + Direction * 0.57).GetSafeNormal();
                 const float Tone = Grass.FRandRange(0.68f, 0.96f);
                 const FLinearColor Hue = FMath::Lerp(FLinearColor(0.79f, 0.94f, 0.70f), FLinearColor(0.99f, 0.72f, 0.49f), bRocky ? 0.52f : 0.12f);
                 const int32 Base = V.Num();
@@ -586,14 +587,59 @@ void AForestGenerator::Generate(const FVector& InCenter)
     if (FParse::Param(FCommandLine::Get(), TEXT("RavenPerfCapture")))
     {
         const TWeakObjectPtr<AForestGenerator> Weak(this);
+        const bool bRoute = FParse::Param(FCommandLine::Get(), TEXT("RavenPerfRoute"));
+        const bool bAutoQuit = FParse::Param(FCommandLine::Get(), TEXT("RavenPerfAutoQuit"));
+        const FVector2D TowardMeadow = NearMeadowCenter(Rng.GetInitialSeed(), 0).GetSafeNormal();
+        const FVector Course(TowardMeadow.X, TowardMeadow.Y, 0.0);
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Weak, Start = 0.0, Last = 0.0, Samples = TArray<double>()](float) mutable -> bool
+            [Weak, bRoute, bAutoQuit, Course, Start = 0.0, Last = 0.0, Samples = TArray<double>(),
+             PreviousPawn = TWeakObjectPtr<APawn>(), LastPosition = FVector::ZeroVector,
+             Direction = FVector::ZeroVector, NextSteer = 0.0, TravelCm = 0.0, Resets = 0,
+             Visited = TSet<FIntPoint>()](float) mutable -> bool
             {
                 if (!Weak.IsValid()) { return false; }
                 const double Now = FPlatformTime::Seconds();
                 if (Start == 0.0) { Start = Now; }
                 const double Elapsed = Now - Start;
                 if (Elapsed < 12.0) { Last = 0.0; return true; }
+                if (bRoute)
+                {
+                    APlayerController* PC = Weak->GetWorld()->GetFirstPlayerController();
+                    APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+                    if (Pawn)
+                    {
+                        const FVector Pos = Pawn->GetActorLocation();
+                        const FVector Local = Pos - Weak->GetActorLocation();
+                        Visited.Add(ForestTile(FVector2D(Local.X, Local.Y)));
+                        if (PreviousPawn.Get() == Pawn)
+                        {
+                            const double Step = FVector::Dist2D(Pos, LastPosition);
+                            if (Step < 200.0) { TravelCm += Step; }
+                            else { ++Resets; } // don't count a respawn/teleport as walking
+                        }
+                        else if (Last != 0.0) { ++Resets; }
+                        PreviousPawn = Pawn;
+                        LastPosition = Pos;
+                        // Drive ordinary capsule movement, not teleportation; a cheap
+                        // obstacle probe every 0.6 s avoids testing one stationary tree.
+                        if (Now >= NextSteer)
+                        {
+                            NextSteer = Now + 0.6;
+                            Direction = Course;
+                            FCollisionQueryParams Query;
+                            Query.AddIgnoredActor(Pawn);
+                            FHitResult Hit;
+                            for (const float Yaw : {0.0f, 35.0f, -35.0f, 70.0f, -70.0f})
+                            {
+                                const FVector Try = Course.RotateAngleAxis(Yaw, FVector::UpVector);
+                                if (!Weak->GetWorld()->LineTraceSingleByChannel(Hit, Pos, Pos + Try * 180.0f, ECC_Pawn, Query))
+                                { Direction = Try; break; }
+                            }
+                            PC->SetControlRotation(Direction.Rotation());
+                        }
+                        Pawn->AddMovementInput(Direction, 1.0f, true);
+                    }
+                }
                 if (Last == 0.0) { Samples.Reserve(6000); Last = Now; return true; }
                 Samples.Add((Now - Last) * 1000.0);
                 Last = Now;
@@ -608,6 +654,16 @@ void AForestGenerator::Generate(const FVector& InCenter)
                     for (double Ms : Samples) { Total += Ms; Slow33 += Ms > 33.333; Slow50 += Ms > 50.0; }
                     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_FRAME_CAPTURE n=%d avgFPS=%.2f p50ms=%.3f p95ms=%.3f p99ms=%.3f over33=%d over50=%d"),
                         Count, 1000.0 * Count / Total, Percentile(0.50), Percentile(0.95), Percentile(0.99), Slow33, Slow50);
+                }
+                if (bRoute)
+                {
+                    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_ROUTE_CAPTURE travelM=%.2f tiles=%d resets=%d"),
+                        TravelCm / 100.0, Visited.Num(), Resets);
+                }
+                if (bAutoQuit)
+                {
+                    if (APlayerController* PC = Weak->GetWorld()->GetFirstPlayerController())
+                    { PC->ConsoleCommand(TEXT("quit")); }
                 }
                 return false;
             }), 0.0f);
@@ -918,6 +974,37 @@ void AForestGenerator::ApplyNightAtmosphere()
         }
     }
 
+    // Very low diffuse sky irradiance lets unlit foliage and trunks retain a blue-grey
+    // silhouette. Only the single moon casts directional shadows; no local fill lamps
+    // or continuous reflection capture. The cubemap is the engine's own sky template.
+    if (!UseReferenceBaseline())
+    {
+        float Fill = 0.15f;
+        FParse::Value(FCommandLine::Get(), TEXT("RavenSkyFill="), Fill);
+        Fill = FMath::Clamp(Fill, 0.0f, 0.15f);
+        if (Fill > 0.0f)
+        {
+            UTextureCube* Cube = LoadObject<UTextureCube>(nullptr,
+                TEXT("/Engine/MapTemplates/Sky/DaylightAmbientCubemap.DaylightAmbientCubemap"));
+            if (Cube)
+            {
+                if (ASkyLight* Sky = World->SpawnActor<ASkyLight>(Center, FRotator::ZeroRotator))
+                {
+                    USkyLightComponent* SkyComp = Sky->GetLightComponent();
+                    SkyComp->SetMobility(EComponentMobility::Movable);
+                    SkyComp->SetRealTimeCapture(false);
+                    SkyComp->SourceType = SLS_SpecifiedCubemap;
+                    SkyComp->SetCubemap(Cube);
+                    SkyComp->SetLightColor(FLinearColor(0.42f, 0.61f, 1.0f));
+                    SkyComp->SetIntensity(Fill);
+                    SkyComp->SetCastShadows(false);
+                    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_SKY_FILL intensity=%.3f staticCubemap=1"), Fill);
+                }
+            }
+            else { UE_LOG(LogTemp, Warning, TEXT("RAVENWOOD_SKY_FILL engine cubemap unavailable")); }
+        }
+    }
+
     // Canopy shadows come from a single cold moon; no suspended spot cones.
 
     AExponentialHeightFog* Fog = nullptr;
@@ -934,7 +1021,11 @@ void AForestGenerator::ApplyNightAtmosphere()
     {
         UExponentialHeightFogComponent* Component = Fog->GetComponent();
         Component->SetFogDensity(NightFogDensity);
-        Component->SetFogInscatteringColor(FLinearColor(0.0009f, 0.00160f, 0.00385f));
+        // Lift the cold distant haze, not the nearby ground or flashlight intensity.
+        float Glow = UseReferenceBaseline() ? 1.0f : 2.8f;
+        FParse::Value(FCommandLine::Get(), TEXT("RavenFogGlow="), Glow);
+        Glow = FMath::Clamp(Glow, 0.7f, 5.0f);
+        Component->SetFogInscatteringColor(FLinearColor(0.0009f * Glow, 0.00160f * Glow, 0.00385f * Glow, 1.0f));
         Component->SetFogHeightFalloff(0.18f);
         Component->SetFogMaxOpacity(0.79f);
         Component->SetStartDistance(95.0f);
@@ -946,7 +1037,7 @@ void AForestGenerator::ApplyNightAtmosphere()
         Component->SetVolumetricFogScatteringDistribution(0.24f);
         Component->SetVolumetricFogAlbedo(FColor(148, 173, 192));
         Component->SetVolumetricFogEmissive(UseReferenceBaseline()
-            ? FLinearColor(0.00072f, 0.0015f, 0.0030f) : FLinearColor(0.00140f, 0.00310f, 0.00710f));
+            ? FLinearColor(0.00072f, 0.0015f, 0.0030f) : FLinearColor(0.00140f * Glow, 0.00310f * Glow, 0.00710f * Glow, 1.0f));
         if (IConsoleVariable* FogEnabled = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog")))
         {
             FogEnabled->Set(1, ECVF_SetByGameSetting);
@@ -962,6 +1053,7 @@ void AForestGenerator::ApplyNightAtmosphere()
                 UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF fogGridPixelSize=%d previous=%d"), FogGrid->GetInt(), Current);
             }
         }
+        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_FOG_GLOW multiplier=%.2f"), Glow);
         UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_VOLUME enabled=1 distanceCm=%.0f fogDensity=%.3f"),
             UseReferenceBaseline() ? 5100.0f : 6450.0f, NightFogDensity);
     }
@@ -2276,13 +2368,22 @@ void AForestGenerator::UpdateForestStreaming()
         UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_STREAM playerTile=%d,%d cached=%d queuedRemoval=%d"),
             CenterKey.X, CenterKey.Y, StreamTiles.Num(), PendingStreamRemoval.Num());
     }
-    // Spread component destruction out rather than releasing an entire strip in one frame.
-    if (!PendingStreamRemoval.IsEmpty())
+    // Never combine a far-tile unload and build on the same streaming tick.
+    // Keep collision directly around the player ahead of stale resource removal.
+    const auto RetireOne = [&]()
     {
+        if (PendingStreamRemoval.IsEmpty()) { return false; }
         const FIntPoint StaleKey = PendingStreamRemoval.Pop(EAllowShrinking::No);
+        const double Start = FPlatformTime::Seconds();
         RemoveStreamTile(StaleKey);
-    }
-    if (bStreamWindowFilled) { return; }
+        const double Ms = (FPlatformTime::Seconds() - Start) * 1000.0;
+        if (Ms >= 4.0)
+        {
+            UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF retireTile=%d,%d ms=%.2f"), StaleKey.X, StaleKey.Y, Ms);
+        }
+        return true;
+    };
+    if (bStreamWindowFilled) { RetireOne(); return; }
 
     // Prioritize collision directly under and ahead of the player. Keep only a local window
     // of live chunks, and spread uploads/collision cooking across timer ticks.
@@ -2299,7 +2400,8 @@ void AForestGenerator::UpdateForestStreaming()
                 if (Score < Distance && !StreamTiles.Contains(Key)) { Next=Key; Distance=Score; }
             }
         }
-        if (Distance == MAX_int32) { bStreamWindowFilled = true; return; }
+        if (Distance == MAX_int32) { bStreamWindowFilled = true; RetireOne(); return; }
+        if (Distance > 2 && RetireOne()) { return; }
         const double TileStart = FPlatformTime::Seconds();
         BuildStreamTile(Next);
         const double TileMs = (FPlatformTime::Seconds()-TileStart)*1000.0;
