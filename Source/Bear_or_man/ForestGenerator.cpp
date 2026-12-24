@@ -1389,6 +1389,10 @@ void AForestGenerator::BuildContouredSurface()
     constexpr float TileSize = 800.0f;
     constexpr float Step = TileSize / Subdivisions;
     constexpr float GradientDelta = 16.0f;
+    static const bool bSerialStart=FParse::Param(FCommandLine::Get(),TEXT("RavenSerialStartTerrain"));
+    static const bool bTiming=FParse::Param(FCommandLine::Get(),TEXT("RavenTerrainTiming"));
+    double TotalSampleMs=0.0, TotalMeshMs=0.0;
+    uint32 TerrainCRC=0;
     int32 ChunkCount = 0;
     float MinZ = GroundZ;
     float MaxZ = GroundZ;
@@ -1403,77 +1407,88 @@ void AForestGenerator::BuildContouredSurface()
             TArray<FVector2D> UVs;
             TArray<FLinearColor> Colors;
             TArray<FProcMeshTangent> Tangents;
-            const int32 TileCapacity = FMath::Min(BlockWidth, Half-BX) * FMath::Min(BlockWidth, Half-BY);
-            const int32 VertexCapacity = TileCapacity * (Subdivisions+1) * (Subdivisions+1);
-            Vertices.Reserve(VertexCapacity); Normals.Reserve(VertexCapacity);
-            UVs.Reserve(VertexCapacity); Colors.Reserve(VertexCapacity); Tangents.Reserve(VertexCapacity);
-            Indices.Reserve(TileCapacity * Subdivisions * Subdivisions * 6);
-            for (int32 TX = BX; TX < FMath::Min(BX + BlockWidth, Half); ++TX)
+            TArray<FIntPoint> Tiles;
+            Tiles.Reserve(BlockWidth*BlockWidth);
+            for (int32 TX=BX; TX<FMath::Min(BX+BlockWidth,Half); ++TX)
             {
-                for (int32 TY = BY; TY < FMath::Min(BY + BlockWidth, Half); ++TY)
+                for (int32 TY=BY; TY<FMath::Min(BY+BlockWidth,Half); ++TY)
                 {
-                    if (ReliefTiles.Contains(FIntPoint(TX, TY)))
+                    if (!ReliefTiles.Contains(FIntPoint(TX,TY))) { Tiles.Add(FIntPoint(TX,TY)); }
+                }
+            }
+            if (Tiles.IsEmpty()) { continue; }
+            constexpr int32 TileVertexCount=(Subdivisions+1)*(Subdivisions+1);
+            constexpr int32 TileIndexCount=Subdivisions*Subdivisions*6;
+            const int32 VertexCapacity=Tiles.Num()*TileVertexCount;
+            Vertices.SetNum(VertexCapacity); Normals.SetNum(VertexCapacity); UVs.SetNum(VertexCapacity);
+            Colors.SetNum(VertexCapacity); Tangents.SetNum(VertexCapacity);
+            Indices.SetNumUninitialized(Tiles.Num()*TileIndexCount);
+            const double SampleStart=bTiming ? FPlatformTime::Seconds() : 0.0;
+            const auto SampleTile = [&](int32 TI)
+            {
+                const int32 TX=Tiles[TI].X, TY=Tiles[TI].Y;
+                const int32 Start=TI*TileVertexCount;
+                const bool bCarved=CarvedRelief.Contains(Tiles[TI]);
+                for (int32 VY=0; VY<=Subdivisions; ++VY)
+                {
+                    for (int32 VX=0; VX<=Subdivisions; ++VX)
                     {
-                        continue; // Do not cover the modeled ravine or pit with a second surface.
-                    }
-                    const int32 Start = Vertices.Num();
-                    const bool bCarved = CarvedRelief.Contains(FIntPoint(TX, TY));
-                    for (int32 VY = 0; VY <= Subdivisions; ++VY)
-                    {
-                        for (int32 VX = 0; VX <= Subdivisions; ++VX)
+                        const FVector2D P(TX*TileSize+VX*Step,TY*TileSize+VY*Step);
+                        const float Z=GroundHeightAt(P);
+                        const float DX=(GroundHeightAt(P+FVector2D(GradientDelta,0))-
+                            GroundHeightAt(P-FVector2D(GradientDelta,0)))/(2*GradientDelta);
+                        const float DY=(GroundHeightAt(P+FVector2D(0,GradientDelta))-
+                            GroundHeightAt(P-FVector2D(0,GradientDelta)))/(2*GradientDelta);
+                        const float Patches=SampleWeatheredForestFloor(P,DX,DY);
+                        const ERavenwoodHabitat Skin=HabitatAt(P,Rng.GetInitialSeed());
+                        const float Tint=bPhotoSoil ?
+                            (Skin==ERavenwoodHabitat::WetHollow ? -0.17f :
+                             Skin==ERavenwoodHabitat::RockyBank ? 0.12f :
+                             Skin==ERavenwoodHabitat::PineRidge ? 0.10f : -0.12f) :
+                            (Skin==ERavenwoodHabitat::WetHollow ? 0.19f :
+                             Skin==ERavenwoodHabitat::RockyBank ? 0.095f :
+                             Skin==ERavenwoodHabitat::PineRidge ? -0.15f : -0.07f);
+                        const float Border=static_cast<float>(FMath::Max(FMath::Abs(P.X),FMath::Abs(P.Y)));
+                        const float HabitatFade=1.0f-FMath::SmoothStep(8500.0f,11950.0f,Border);
+                        const float Exposed=bCarved ? 0.32f*FMath::SmoothStep(2.0f,90.0f,RawGroundHeight(P)-Z) : 0.0f;
+                        const float Earth=FMath::SmoothStep(0.26f,0.78f,
+                            FMath::Clamp(Patches+HabitatFade*(bPhotoSoil ? Tint : -Tint)+Exposed,0.0f,1.0f));
+                        const int32 A=Start+VY*(Subdivisions+1)+VX;
+                        Vertices[A]=FVector(P.X,P.Y,Z);
+                        Normals[A]=FVector(-DX,-DY,1.0).GetSafeNormal();
+                        Tangents[A]=ForestSoilTangent(DX,DY);
+                        UVs[A]=ForestSoilUV(P,Z);
+                        Colors[A]=FLinearColor(Earth,Earth,Earth,1.0f);
+                        if (VX<Subdivisions && VY<Subdivisions)
                         {
-                            const FVector2D P(TX * TileSize + VX * Step, TY * TileSize + VY * Step);
-                            const float Z = GroundHeightAt(P);
-                            const float DX = (GroundHeightAt(P + FVector2D(GradientDelta, 0))
-                                - GroundHeightAt(P - FVector2D(GradientDelta, 0))) / (2 * GradientDelta);
-                            const float DY = (GroundHeightAt(P + FVector2D(0, GradientDelta))
-                                - GroundHeightAt(P - FVector2D(0, GradientDelta))) / (2 * GradientDelta);
-                            const float Patches = SampleWeatheredForestFloor(P, DX, DY);
-                            const ERavenwoodHabitat Skin = HabitatAt(P, Rng.GetInitialSeed());
-                            // The photoscan's A layer is moss/litter, B is exposed mud.
-                            // Wet and shaded spruce pockets retain more moss; rocky
-                            // and dry pine areas expose earth and needles naturally.
-                            const float Tint = bPhotoSoil ?
-                                (Skin == ERavenwoodHabitat::WetHollow ? -0.17f :
-                                 Skin == ERavenwoodHabitat::RockyBank ? 0.12f :
-                                 Skin == ERavenwoodHabitat::PineRidge ? 0.10f : -0.12f) :
-                                (Skin == ERavenwoodHabitat::WetHollow ? 0.19f :
-                                 Skin == ERavenwoodHabitat::RockyBank ? 0.095f :
-                                 Skin == ERavenwoodHabitat::PineRidge ? -0.15f : -0.07f);
-                            const float Border = static_cast<float>(FMath::Max(FMath::Abs(P.X), FMath::Abs(P.Y)));
-                            const float HabitatFade = 1.0f - FMath::SmoothStep(8500.0f, 11950.0f, Border);
-
-                            const float Exposed = bCarved ? 0.32f * FMath::SmoothStep(2.0f, 90.0f, RawGroundHeight(P) - Z) : 0.0f;
-                            const float Earth = FMath::SmoothStep(0.26f, 0.78f,
-                                FMath::Clamp(Patches + HabitatFade * (bPhotoSoil ? Tint : -Tint) + Exposed, 0.0f, 1.0f));
-                            Vertices.Add(FVector(P.X, P.Y, Z));
-                            Normals.Add(FVector(-DX, -DY, 1.0).GetSafeNormal());
-                            Tangents.Add(ForestSoilTangent(DX, DY));
-                            UVs.Add(ForestSoilUV(P, Z));
-                            Colors.Add(FLinearColor(Earth, Earth, Earth, 1.0f));
-                            MinZ = FMath::Min(MinZ, Z);
-                            if (Z > MaxZ) { MaxZ = Z; Highest = P; }
-                        }
-                    }
-                    for (int32 VY = 0; VY < Subdivisions; ++VY)
-                    {
-                        for (int32 VX = 0; VX < Subdivisions; ++VX)
-                        {
-                            const int32 A = Start + VY * (Subdivisions + 1) + VX;
-                            const int32 B = A + 1;
-                            const int32 C = A + Subdivisions + 1;
-                            const int32 D = C + 1;
-                            // Unreal front-face winding; both triangles point toward the sky.
-                            Indices.Append({A, C, B, B, C, D});
+                            const int32 B=A+1,C=A+Subdivisions+1,D=C+1;
+                            const int32 Dest=TI*TileIndexCount+(VY*Subdivisions+VX)*6;
+                            Indices[Dest]=A; Indices[Dest+1]=C; Indices[Dest+2]=B;
+                            Indices[Dest+3]=B; Indices[Dest+4]=C; Indices[Dest+5]=D;
                         }
                     }
                 }
-            }
-            if (Vertices.IsEmpty())
+            };
+            // No UObject creation or mutation on the worker threads. Tile order and
+            // min/max reduction retain the old ordering, including ties at the peak.
+            ParallelFor(TEXT("RavenwoodInitialTerrainTiles"),Tiles.Num(),2,SampleTile,
+                bSerialStart ? EParallelForFlags::ForceSingleThread : EParallelForFlags::None);
+            for (const FVector& V : Vertices)
             {
-                continue;
+                const float Z=static_cast<float>(V.Z);
+                MinZ=FMath::Min(MinZ,Z);
+                if (Z>MaxZ) { MaxZ=Z; Highest=FVector2D(V.X,V.Y); }
             }
-
+            if (bTiming)
+            {
+                TotalSampleMs+=(FPlatformTime::Seconds()-SampleStart)*1000.0;
+                TerrainCRC=FCrc::MemCrc32(Vertices.GetData(),Vertices.Num()*sizeof(FVector),TerrainCRC);
+                TerrainCRC=FCrc::MemCrc32(Normals.GetData(),Normals.Num()*sizeof(FVector),TerrainCRC);
+                TerrainCRC=FCrc::MemCrc32(UVs.GetData(),UVs.Num()*sizeof(FVector2D),TerrainCRC);
+                TerrainCRC=FCrc::MemCrc32(Colors.GetData(),Colors.Num()*sizeof(FLinearColor),TerrainCRC);
+                TerrainCRC=FCrc::MemCrc32(Indices.GetData(),Indices.Num()*sizeof(int32),TerrainCRC);
+            }
+            const double MeshStart=bTiming ? FPlatformTime::Seconds() : 0.0;
             UProceduralMeshComponent* Patch = NewObject<UProceduralMeshComponent>(this);
             Patch->SetupAttachment(RootComponent);
             Patch->SetMobility(EComponentMobility::Movable);
@@ -1487,8 +1502,14 @@ void AForestGenerator::BuildContouredSurface()
             Patch->SetMaterial(0, Material);
             Patch->RegisterComponent();
             Patch->CreateMeshSection_LinearColor(0, Vertices, Indices, Normals, UVs, Colors, Tangents, true);
+            if (bTiming) { TotalMeshMs+=(FPlatformTime::Seconds()-MeshStart)*1000.0; }
             ++ChunkCount;
         }
+    }
+    if (bTiming)
+    {
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_START_TERRAIN serial=%d chunks=%d samplesMs=%.3f meshMs=%.3f crc=%08x"),
+            bSerialStart ? 1 : 0,ChunkCount,TotalSampleMs,TotalMeshMs,TerrainCRC);
     }
     const FVector Peak = GetActorLocation() + FVector(Highest.X, Highest.Y, MaxZ);
     FHitResult Hit;
