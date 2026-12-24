@@ -1059,6 +1059,7 @@ void AForestGenerator::ApplyNightAtmosphere()
         }
     }
 
+    const bool bLegacyAtmosphere = UseReferenceBaseline() || FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyNightAtmosphere"));
     if (ADirectionalLight* Moon = World->SpawnActor<ADirectionalLight>(
         FVector::ZeroVector, FRotator(-52.0f, -23.0f, 0.0f)))
     {
@@ -1088,9 +1089,9 @@ void AForestGenerator::ApplyNightAtmosphere()
     // or continuous reflection capture. The cubemap is the engine's own sky template.
     if (!UseReferenceBaseline())
     {
-        float Fill = 0.15f;
+        float Fill = bLegacyAtmosphere ? 0.15f : 0.28f;
         FParse::Value(FCommandLine::Get(), TEXT("RavenSkyFill="), Fill);
-        Fill = FMath::Clamp(Fill, 0.0f, 0.15f);
+        Fill = FMath::Clamp(Fill, 0.0f, bLegacyAtmosphere ? 0.15f : 0.50f);
         if (Fill > 0.0f)
         {
             UTextureCube* Cube = LoadObject<UTextureCube>(nullptr,
@@ -1104,7 +1105,7 @@ void AForestGenerator::ApplyNightAtmosphere()
                     SkyComp->SetRealTimeCapture(false);
                     SkyComp->SourceType = SLS_SpecifiedCubemap;
                     SkyComp->SetCubemap(Cube);
-                    SkyComp->SetLightColor(FLinearColor(0.42f, 0.61f, 1.0f));
+                    SkyComp->SetLightColor(bLegacyAtmosphere ? FLinearColor(0.42f, 0.61f, 1.0f) : FLinearColor(0.58f, 0.74f, 0.94f));
                     SkyComp->SetIntensity(Fill);
                     SkyComp->SetCastShadows(false);
                     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_SKY_FILL intensity=%.3f staticCubemap=1"), Fill);
@@ -1131,10 +1132,10 @@ void AForestGenerator::ApplyNightAtmosphere()
         UExponentialHeightFogComponent* Component = Fog->GetComponent();
         Component->SetFogDensity(NightFogDensity);
         // Lift the cold distant haze, not the nearby ground or flashlight intensity.
-        float Glow = UseReferenceBaseline() ? 1.0f : 2.8f;
+        float Glow = UseReferenceBaseline() ? 1.0f : bLegacyAtmosphere ? 2.8f : 5.0f;
         FParse::Value(FCommandLine::Get(), TEXT("RavenFogGlow="), Glow);
-        Glow = FMath::Clamp(Glow, 0.7f, 5.0f);
-        Component->SetFogInscatteringColor(FLinearColor(0.0009f * Glow, 0.00160f * Glow, 0.00385f * Glow, 1.0f));
+        Glow = FMath::Clamp(Glow, 0.7f, bLegacyAtmosphere ? 5.0f : 8.0f);
+        Component->SetFogInscatteringColor(bLegacyAtmosphere ? FLinearColor(0.0009f * Glow, 0.00160f * Glow, 0.00385f * Glow, 1.0f) : FLinearColor(0.0021f * Glow, 0.0032f * Glow, 0.0040f * Glow, 1.0f));
         Component->SetFogHeightFalloff(0.18f);
         Component->SetFogMaxOpacity(0.79f);
         Component->SetStartDistance(95.0f);
@@ -1146,7 +1147,7 @@ void AForestGenerator::ApplyNightAtmosphere()
         Component->SetVolumetricFogScatteringDistribution(0.24f);
         Component->SetVolumetricFogAlbedo(FColor(148, 173, 192));
         Component->SetVolumetricFogEmissive(UseReferenceBaseline()
-            ? FLinearColor(0.00072f, 0.0015f, 0.0030f) : FLinearColor(0.00140f * Glow, 0.00310f * Glow, 0.00710f * Glow, 1.0f));
+            ? FLinearColor(0.00072f, 0.0015f, 0.0030f) : bLegacyAtmosphere ? FLinearColor(0.00140f * Glow, 0.00310f * Glow, 0.00710f * Glow, 1.0f) : FLinearColor(0.0042f * Glow, 0.0064f * Glow, 0.0080f * Glow, 1.0f));
         if (IConsoleVariable* FogEnabled = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog")))
         {
             FogEnabled->Set(1, ECVF_SetByGameSetting);
