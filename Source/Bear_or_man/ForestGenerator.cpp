@@ -1775,26 +1775,27 @@ void AForestGenerator::BuildGround()
             {
                 const FWaterSample P[] = {Samples[Y][X], Samples[Y + 1][X],
                     Samples[Y + 1][X + 1], Samples[Y][X + 1]};
-                TArray<FVector, TInlineAllocator<8>> Polygon;
+                TArray<FWaterSample, TInlineAllocator<8>> Polygon;
                 for (int32 J = 0; J < 4; ++J)
                 {
                     const FWaterSample A0 = P[J];
                     const FWaterSample A1 = P[(J + 1) % 4];
-                    if (A0.Depth > 0) { Polygon.Add(A0.Local); }
+                    if (A0.Depth > 0) { Polygon.Add(A0); }
                     if ((A0.Depth > 0) != (A1.Depth > 0))
                     {
                         const float Alpha = A0.Depth / (A0.Depth - A1.Depth);
-                        Polygon.Add(FMath::Lerp(A0.Local, A1.Local, Alpha));
+                        Polygon.Add({FMath::Lerp(A0.Local, A1.Local, Alpha), 0.0f});
                     }
                 }
                 if (Polygon.Num() < 3) { continue; }
                 const int32 Base = V.Num();
-                for (const FVector& P0 : Polygon)
+                for (const FWaterSample& P0 : Polygon)
                 {
-                    V.Add(P0);
-                    UV.Add(FVector2D(P0.X, P0.Y) / 440.0);
+                    V.Add(P0.Local);
+                    UV.Add(FVector2D(P0.Local.X, P0.Local.Y) / 440.0);
                     N.Add(FVector::UpVector);
-                    C.Add(FLinearColor::White);
+                    const float Depth = FMath::Clamp(P0.Depth / 50.0f, 0.0f, 1.0f);
+                    C.Add(FLinearColor(Depth, Depth, Depth, 1.0f));
                     T.Add(FProcMeshTangent(1,0,0));
                 }
                 for (int32 J = 1; J + 1 < Polygon.Num(); ++J)
@@ -2892,9 +2893,10 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
                     const int32 Base=W.Num();
                     for (FVector V : Poly)
                     {
+                        const float Depth=FMath::Clamp(static_cast<float>((Pocket.WaterZ-V.Z)/50.0),0.0f,1.0f);
                         V.Z=Pocket.WaterZ;
                         W.Add(V); WN.Add(FVector::UpVector); WUV.Add((Low + FVector2D(V.X,V.Y))/440.0);
-                        WC.Add(FLinearColor::White); WT.Add(FProcMeshTangent(1,0,0));
+                        WC.Add(FLinearColor(Depth,Depth,Depth,1.0f)); WT.Add(FProcMeshTangent(1,0,0));
                     }
                     for (int32 J=1; J+1<Poly.Num(); ++J) { WI.Append({Base,Base+J,Base+J+1}); }
                 }
@@ -3078,6 +3080,78 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
             {
                 Ferns.Add(FTransform(FRotator(0, Yaw, 0), Planted, FVector(Scale)));
             }
+        }
+    }
+
+    // Wet swales receive irregular reed, fern and stone shoulders rather than a
+    // ring of repeated props. Only present in rare wet tiles; no new collision.
+    const FStreamWetPocket Bank = StreamWetPocket(MapSeed, Key, GroundZ,
+        [this](const FVector2D& P) { return RawGroundHeight(P); });
+    if (Bank.bPresent && !UseReferenceBaseline() && StreamGrass)
+    {
+        FRandomStream Reeds(static_cast<int32>(Hash ^ 0x346ab7e1u));
+        const FVector2D Cross(-Bank.Axis.Y, Bank.Axis.X);
+        TArray<FVector> V, N;
+        TArray<FVector2D> UV;
+        TArray<FLinearColor> C;
+        TArray<FProcMeshTangent> T;
+        TArray<int32> I;
+        int32 Clumps = 0, BankFerns = 0, BankStones = 0;
+        for (int32 Group = 0; Group < 18; ++Group)
+        {
+            if (Reeds.FRand() < 0.28f) { continue; }
+            const double A = (Group + Reeds.FRandRange(-0.25f,0.25f)) * (2.0 * PI / 18.0);
+            const float Radius = Reeds.FRandRange(0.87f,1.12f);
+            const FVector2D P = Bank.Center + Bank.Axis * (FMath::Cos(A)*Bank.RadiusU*Radius) +
+                Cross * (FMath::Sin(A)*Bank.RadiusV*Radius);
+            const float H = GroundHeightAt(P);
+            const float R = WetPocketRadius(Bank,P);
+            // Avoid plants floating over the water or rooted on steep drops.
+            if (R < 0.77f || H < Bank.WaterZ - 7.0f || H > Bank.WaterZ + 58.0f) { continue; }
+            const int32 Count = Reeds.RandRange(10,18);
+            const float Height = Reeds.FRandRange(48.0f,96.0f);
+            ++Clumps;
+            for (int32 Blade = 0; Blade < Count; ++Blade)
+            {
+                const double Angle = Reeds.FRandRange(0.0f,2.0f*PI);
+                const FVector Direction(FMath::Cos(Angle),FMath::Sin(Angle),0);
+                const FVector2D Q = P + FVector2D(Direction.X,Direction.Y)*Reeds.FRandRange(2.0f,32.0f);
+                const float Z = GroundHeightAt(Q);
+                if (Z < Bank.WaterZ - 8.0f) { continue; }
+                AppendGrassBlade(V,N,UV,C,T,I,FVector(Q.X-Low.X,Q.Y-Low.Y,Z-2.0f),Direction,
+                    Height*Reeds.FRandRange(0.53f,1.18f),Reeds.FRandRange(0.52f,1.18f),
+                    Reeds.FRandRange(0.25f,0.65f),Reeds.FRandRange(-0.63f,0.63f),
+                    Reeds.FRandRange(0.69f,0.95f),Reeds.FRandRange(0.14f,0.40f),Blade==0);
+            }
+            if (StreamFern && R > 0.90f && Reeds.FRand() < 0.38f)
+            {
+                const FVector2D Q = P + (P-Bank.Center).GetSafeNormal()*Reeds.FRandRange(48.0f,95.0f);
+                const float Z = GroundHeightAt(Q);
+                if (Z > Bank.WaterZ + 4.0f)
+                {
+                    Ferns.Add(FTransform(FRotator(0,Reeds.FRandRange(0,360),0),FVector(Q.X-Low.X,Q.Y-Low.Y,Z-4.0f),
+                        FVector(Reeds.FRandRange(0.58f,1.02f))));
+                    ++BankFerns;
+                }
+            }
+            if (StreamRock && Reeds.FRand() < 0.40f)
+            {
+                const float Size=Reeds.FRandRange(0.16f,0.48f);
+                Rocks.Add(FTransform(FRotator(Reeds.FRandRange(-8,8),Reeds.FRandRange(0,360),Reeds.FRandRange(-8,8)),
+                    FVector(P.X-Low.X,P.Y-Low.Y,H-8.0f),FVector(Size,Size,Size*0.67f)));
+                ++BankStones;
+            }
+        }
+        if (!I.IsEmpty())
+        {
+            UProceduralMeshComponent* Rim=NewObject<UProceduralMeshComponent>(this);
+            Rim->SetupAttachment(RootComponent); Rim->SetRelativeLocation(FVector(Low.X,Low.Y,0));
+            Rim->SetCollisionEnabled(ECollisionEnabled::NoCollision); Rim->SetCanEverAffectNavigation(false);
+            Rim->SetCastShadow(false); Rim->SetCullDistance(3600.0f);
+            Rim->SetMaterial(0,StreamGrass); Rim->RegisterComponent();
+            Rim->CreateMeshSection_LinearColor(0,V,I,N,UV,C,T,false); Tile.Parts.Add(Rim);
+            UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_WET_BANK tile=%d,%d reedClumps=%d foliageTriangles=%d ferns=%d stones=%d"),
+                Key.X,Key.Y,Clumps,I.Num()/3,BankFerns,BankStones);
         }
     }
 
