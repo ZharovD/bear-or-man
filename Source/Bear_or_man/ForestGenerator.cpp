@@ -20,6 +20,7 @@
 #include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "Containers/Ticker.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "PhysicsEngine/BodySetup.h"
 #include "ProceduralMeshComponent.h"
@@ -107,6 +108,10 @@ namespace
         TArray<int32>& Indices, const FVector& Root, const FVector& Lean, float Height,
         float Width, float Bend, float Twist, float Tone, float Dryness, bool bSeedStem)
     {
+        // Broader tapered leaves make the grass read as blades rather than wires.
+        // Same three triangles per blade, no extra actors, collision or shadow passes.
+        static const bool bWiderLeaves = !FParse::Param(FCommandLine::Get(), TEXT("RavenBaseline"));
+        if (bWiderLeaves && !bSeedStem) { Width *= 1.28f; }
         const FVector Side(-Lean.Y, Lean.X, 0.0);
         const float Shade = FMath::Clamp(Tone, 0.61f, 0.97f);
         const FLinearColor Hue = FMath::Lerp(FLinearColor(0.75f, 0.89f, 0.71f),
@@ -172,10 +177,59 @@ namespace
 
     FVector2D NearMeadowCenter(int32 Seed, int32 Index)
     {
-        FRandomStream Shape(static_cast<int32>(static_cast<uint32>(Seed) ^ (Index == 0 ? 0x71fa427au : 0x952cb073u)));
-        const double Angle = (Index == 0 ? -0.15 : 2.03) + Shape.FRandRange(-0.15f, 0.15f);
-        const double Distance = Shape.FRandRange(3500.0f, 4150.0f);
-        return FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Distance;
+        // The two centres depend only on the map seed, not on the sampling point.
+        struct FNearCache { bool bReady = false; int32 Seed = 0; FVector2D Centers[2]; };
+        static thread_local FNearCache Cache;
+        if (!Cache.bReady || Cache.Seed != Seed)
+        {
+            for (int32 I = 0; I < 2; ++I)
+            {
+                FRandomStream Shape(static_cast<int32>(static_cast<uint32>(Seed) ^ (I == 0 ? 0x71fa427au : 0x952cb073u)));
+                const double Angle = (I == 0 ? -0.15 : 2.03) + Shape.FRandRange(-0.15f, 0.15f);
+                const double Distance = Shape.FRandRange(3500.0f, 4150.0f);
+                Cache.Centers[I] = FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Distance;
+            }
+            Cache.Seed = Seed;
+            Cache.bReady = true;
+        }
+        return Cache.Centers[Index];
+    }
+
+    struct FMeadowCellShape
+    {
+        int32 Seed = 0;
+        FIntPoint Cell = FIntPoint::ZeroValue;
+        bool bReady = false, bPresent = false;
+        FVector2D Center = FVector2D::ZeroVector, Axis = FVector2D::ZeroVector;
+        double RadiusU = 1.0, RadiusV = 1.0;
+    };
+
+    const FMeadowCellShape& MeadowCellShape(int32 Seed, FIntPoint Cell)
+    {
+        // Bounded direct-mapped cache; eviction changes no random values or world layout.
+        // Each thread has its own entries, so future background sampling remains safe.
+        static thread_local FMeadowCellShape Cache[64];
+        const uint32 Hash = HashCombineFast(static_cast<uint32>(Seed) ^ 0x7f04d3b1u, GetTypeHash(Cell));
+        FMeadowCellShape& Entry = Cache[Hash & 63u];
+        if (!Entry.bReady || Entry.Seed != Seed || Entry.Cell != Cell)
+        {
+            Entry.Seed = Seed;
+            Entry.Cell = Cell;
+            Entry.bReady = true;
+            FRandomStream Shape(static_cast<int32>(Hash));
+            Entry.bPresent = Shape.FRand() <= 0.68f;
+            if (Entry.bPresent)
+            {
+                constexpr double Spacing = 10000.0;
+                Entry.Center = FVector2D((Cell.X + Shape.FRandRange(0.16f, 0.84f)) * Spacing,
+                    (Cell.Y + Shape.FRandRange(0.16f, 0.84f)) * Spacing);
+                const double Angle = Shape.FRandRange(0.0f, 2.0f * PI);
+                Entry.Axis = FVector2D(FMath::Cos(Angle), FMath::Sin(Angle));
+                Entry.RadiusU = Shape.FRandRange(2450.0f, 3650.0f);
+                Entry.RadiusV = Shape.FRandRange(1650.0f, 2650.0f);
+            }
+        }
+        return Entry;
     }
 
     // Sample one world-space meadow shape per coarse cell, not one per stream tile.
@@ -184,8 +238,18 @@ namespace
         constexpr double Spacing = 10000.0;
         const int32 IX = FMath::FloorToInt(P.X / Spacing);
         const int32 IY = FMath::FloorToInt(P.Y / Spacing);
-        const double Rough = 0.21 * FMath::PerlinNoise2D(P / 930.0)
-            + 0.08 * FMath::PerlinNoise2D(P / 350.0 + FVector2D(72.0, -89.0));
+        double Rough = 0.0;
+        bool bRoughSampled = false;
+        const auto SampleRough = [&]()
+        {
+            if (!bRoughSampled)
+            {
+                Rough = 0.21 * FMath::PerlinNoise2D(P / 930.0)
+                    + 0.08 * FMath::PerlinNoise2D(P / 350.0 + FVector2D(72.0, -89.0));
+                bRoughSampled = true;
+            }
+            return Rough;
+        };
         float Near = 0.0f;
         for (int32 I = 0; I < 2; ++I)
         {
@@ -195,7 +259,7 @@ namespace
             const FVector2D Axis = Center.GetSafeNormal();
             const double U = FVector2D::DotProduct(Delta, Axis) / (I == 0 ? 1410.0 : 1320.0);
             const double V = FVector2D::DotProduct(Delta, FVector2D(-Axis.Y, Axis.X)) / (I == 0 ? 1770.0 : 1560.0);
-            const double R = FMath::Sqrt(U * U + V * V) + 0.79 * Rough;
+            const double R = FMath::Sqrt(U * U + V * V) + 0.79 * SampleRough();
             const float Edge = static_cast<float>(FMath::Clamp((1.12 - R) / 0.42, 0.0, 1.0));
             Near = FMath::Max(Near, Edge * Edge * (3.0f - 2.0f * Edge));
         }
@@ -206,17 +270,13 @@ namespace
             for (int32 DX = -1; DX <= 1; ++DX)
             {
                 const FIntPoint Cell(IX + DX, IY + DY);
-                FRandomStream Shape(static_cast<int32>(HashCombineFast(static_cast<uint32>(Seed) ^ 0x7f04d3b1u, GetTypeHash(Cell))));
-                if (Shape.FRand() > 0.68f) { continue; }
-                const FVector2D Center((Cell.X + Shape.FRandRange(0.16f, 0.84f)) * Spacing,
-                    (Cell.Y + Shape.FRandRange(0.16f, 0.84f)) * Spacing);
-                const FVector2D Delta = P - Center;
+                const FMeadowCellShape& Shape = MeadowCellShape(Seed, Cell);
+                if (!Shape.bPresent) { continue; }
+                const FVector2D Delta = P - Shape.Center;
                 if (Delta.SizeSquared() > FMath::Square(4400.0)) { continue; }
-                const double Angle = Shape.FRandRange(0.0f, 2.0f * PI);
-                const FVector2D Axis(FMath::Cos(Angle), FMath::Sin(Angle));
-                const double U = FVector2D::DotProduct(Delta, Axis) / Shape.FRandRange(2450.0f, 3650.0f);
-                const double V = FVector2D::DotProduct(Delta, FVector2D(-Axis.Y, Axis.X)) / Shape.FRandRange(1650.0f, 2650.0f);
-                const double R = FMath::Sqrt(U * U + V * V) + Rough;
+                const double U = FVector2D::DotProduct(Delta, Shape.Axis) / Shape.RadiusU;
+                const double V = FVector2D::DotProduct(Delta, FVector2D(-Shape.Axis.Y, Shape.Axis.X)) / Shape.RadiusV;
+                const double R = FMath::Sqrt(U * U + V * V) + SampleRough();
                 const float Apron = static_cast<float>(FMath::Clamp((1.10 - R) / 0.40, 0.0, 1.0));
                 Openness = FMath::Max(Openness, Apron * Apron * (3.0f - 2.0f * Apron));
             }
@@ -283,9 +343,20 @@ namespace
     FVector2D HabitatCenter(int32 Kind, int32 UsedSeed)
     {
         static constexpr double Distances[] = {3050.0, 3400.0, 3950.0, 3900.0};
-        const double Phase = (UsedSeed % 1021) * (2.0 * PI / 1021.0);
-        const double Angle = Phase + Kind * (PI * 0.5) + 0.19 * FMath::Sin(static_cast<double>(UsedSeed % 238 + Kind));
-        return FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Distances[Kind];
+        struct FHabitatCache { bool bReady = false; int32 Seed = 0; FVector2D Centers[HabitatCount]; };
+        static thread_local FHabitatCache Cache;
+        if (!Cache.bReady || Cache.Seed != UsedSeed)
+        {
+            const double Phase = (UsedSeed % 1021) * (2.0 * PI / 1021.0);
+            for (int32 I = 0; I < HabitatCount; ++I)
+            {
+                const double Angle = Phase + I * (PI * 0.5) + 0.19 * FMath::Sin(static_cast<double>(UsedSeed % 238 + I));
+                Cache.Centers[I] = FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Distances[I];
+            }
+            Cache.Seed = UsedSeed;
+            Cache.bReady = true;
+        }
+        return Cache.Centers[Kind];
     }
     ERavenwoodHabitat HabitatAt(const FVector2D& P, int32 UsedSeed)
     {
@@ -367,10 +438,10 @@ namespace
                 const FVector Side(-Direction.Y, Direction.X, 0);
                 const FVector Root = Origin + Direction * Grass.FRandRange(2.0f, 10.0f);
                 const float H = Height * Grass.FRandRange(0.54f, 1.24f);
-                const float W = Grass.FRandRange(0.65f, 1.75f);
+                const float W = Grass.FRandRange(0.90f, 2.20f);
                 const FVector Normal = (FVector::UpVector * 0.68 + Direction * 0.72).GetSafeNormal();
                 const float Tone = Grass.FRandRange(0.68f, 0.96f);
-                const FLinearColor Hue = FMath::Lerp(FLinearColor(0.75f, 0.89f, 0.71f), FLinearColor(0.99f, 0.68f, 0.45f), bRocky ? 0.52f : 0.18f);
+                const FLinearColor Hue = FMath::Lerp(FLinearColor(0.79f, 0.94f, 0.70f), FLinearColor(0.99f, 0.72f, 0.49f), bRocky ? 0.52f : 0.12f);
                 const int32 Base = V.Num();
                 V.Append({Root + Side * W, Root - Side * W,
                     Root + FVector::UpVector * H + Direction * (H * Grass.FRandRange(0.22f, 0.58f))});
@@ -509,6 +580,40 @@ void AForestGenerator::Generate(const FVector& InCenter)
     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF initialMs=%.1f groundMs=%.1f treesMs=%.1f detailsMs=%.1f atmosphereMs=%.1f"),
         (EndTime-StartTime)*1000.0, (GroundEnd-StartTime)*1000.0, (ForestEnd-GroundEnd)*1000.0,
         (DetailsEnd-ForestEnd)*1000.0, (EndTime-DetailsEnd)*1000.0);
+    // Opt-in pure frame-time capture: same seed/resolution/route across builds.
+    // Avoid profiling overhead during normal play, and release samples after one run.
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenPerfCapture")))
+    {
+        const TWeakObjectPtr<AForestGenerator> Weak(this);
+        FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
+            [Weak, Start = 0.0, Last = 0.0, Samples = TArray<double>()](float) mutable -> bool
+            {
+                if (!Weak.IsValid()) { return false; }
+                const double Now = FPlatformTime::Seconds();
+                if (Start == 0.0) { Start = Now; }
+                const double Elapsed = Now - Start;
+                if (Elapsed < 12.0) { Last = 0.0; return true; }
+                if (Last == 0.0) { Samples.Reserve(6000); Last = Now; return true; }
+                Samples.Add((Now - Last) * 1000.0);
+                Last = Now;
+                if (Elapsed < 42.0) { return true; }
+                Samples.Sort();
+                const int32 Count = Samples.Num();
+                if (Count > 0)
+                {
+                    const auto Percentile = [&](double P) { return Samples[FMath::Clamp(FMath::CeilToInt(P * Count) - 1, 0, Count - 1)]; };
+                    int32 Slow33 = 0, Slow50 = 0;
+                    double Total = 0.0;
+                    for (double Ms : Samples) { Total += Ms; Slow33 += Ms > 33.333; Slow50 += Ms > 50.0; }
+                    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_FRAME_CAPTURE n=%d avgFPS=%.2f p50ms=%.3f p95ms=%.3f p99ms=%.3f over33=%d over50=%d"),
+                        Count, 1000.0 * Count / Total, Percentile(0.50), Percentile(0.95), Percentile(0.99), Slow33, Slow50);
+                }
+                return false;
+            }), 0.0f);
+    }
+#endif
+
 
 #if !UE_BUILD_SHIPPING
     if (FParse::Param(FCommandLine::Get(), TEXT("RavenLandmarkCheck"))) { PrintLandmarkCheck(); }
@@ -794,9 +899,9 @@ void AForestGenerator::ApplyNightAtmosphere()
     {
         ULightComponent* Light = Moon->GetLightComponent();
         Light->SetMobility(EComponentMobility::Movable);
-        Light->SetIntensity(UseReferenceBaseline() ? MoonLightIntensity : 1.32f);
+        Light->SetIntensity(UseReferenceBaseline() ? MoonLightIntensity : 1.86f);
         Light->SetLightColor(FLinearColor(0.65f, 0.76f, 1.0f));
-        Light->SetVolumetricScatteringIntensity(UseReferenceBaseline() ? 0.62f : 0.46f);
+        Light->SetVolumetricScatteringIntensity(UseReferenceBaseline() ? 0.62f : 0.52f);
         Light->SetCastShadows(true);
         // Keep full nearby moon shadows; avoid spending cascades beyond visible forest.
         if (!UseReferenceBaseline() && !FParse::Param(FCommandLine::Get(), TEXT("RavenFullQuality")))
@@ -804,6 +909,11 @@ void AForestGenerator::ApplyNightAtmosphere()
             if (UDirectionalLightComponent* Directional = Cast<UDirectionalLightComponent>(Light))
             {
                 Directional->SetDynamicShadowDistanceMovableLight(10000.0f);
+                // Measured on RTX 4060: two CSM cascades instead of the default four
+                // reduced ShadowDepths substantially. Keep the same shadow distance;
+                // the flashlight and all nearby shadow casters remain enabled.
+                Directional->SetDynamicShadowCascades(2);
+                UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF moonShadowCascades=%d distanceCm=10000"), Directional->DynamicShadowCascades);
             }
         }
     }
@@ -836,7 +946,7 @@ void AForestGenerator::ApplyNightAtmosphere()
         Component->SetVolumetricFogScatteringDistribution(0.24f);
         Component->SetVolumetricFogAlbedo(FColor(148, 173, 192));
         Component->SetVolumetricFogEmissive(UseReferenceBaseline()
-            ? FLinearColor(0.00072f, 0.0015f, 0.0030f) : FLinearColor(0.00115f, 0.00272f, 0.00624f));
+            ? FLinearColor(0.00072f, 0.0015f, 0.0030f) : FLinearColor(0.00140f, 0.00310f, 0.00710f));
         if (IConsoleVariable* FogEnabled = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog")))
         {
             FogEnabled->Set(1, ECVF_SetByGameSetting);
@@ -878,7 +988,7 @@ void AForestGenerator::ApplyNightAtmosphere()
         }
     }
     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_LOW_FOG pockets=%d"), FogPockets);
-    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_NIGHT moon=%.4f fog=%.4f"), UseReferenceBaseline() ? MoonLightIntensity : 1.32f, NightFogDensity);
+    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_NIGHT moon=%.4f fog=%.4f"), UseReferenceBaseline() ? MoonLightIntensity : 1.86f, NightFogDensity);
 }
 
 UMaterialInterface* AForestGenerator::MakePlainMaterial(const FLinearColor& Color)
@@ -986,6 +1096,10 @@ float AForestGenerator::GroundHeightAt(const FVector2D& Position) const
     constexpr float TileSize = 800.0f;
     const FIntPoint Tile(FMath::FloorToInt(Position.X / TileSize), FMath::FloorToInt(Position.Y / TileSize));
     const float Raw = RawGroundHeight(Position);
+    // Relief keys are created only within the legacy terrain. Outside that area
+    // and its 345 cm influence margin, skip all empty hash map queries.
+    const bool bWithinReliefInfluence = FMath::Abs(Position.X) <= LegacyTerrainHalfWidth + 346.0 &&
+        FMath::Abs(Position.Y) <= LegacyTerrainHalfWidth + 346.0;
     float Weight = 0.0f;
     float Target = Raw;
     // Only the neighbouring tiles whose 345 cm influence reaches this point can contribute.
@@ -995,7 +1109,7 @@ float AForestGenerator::GroundHeightAt(const FVector2D& Position) const
     const int32 MaxX = Tile.X + (Within.X > 454.0 ? 1 : 0);
     const int32 MinY = Tile.Y - (Within.Y < 346.0 ? 1 : 0);
     const int32 MaxY = Tile.Y + (Within.Y > 454.0 ? 1 : 0);
-    for (int32 X = MinX; X <= MaxX; ++X)
+    for (int32 X = MinX; bWithinReliefInfluence && X <= MaxX; ++X)
     {
         for (int32 Y = MinY; Y <= MaxY; ++Y)
         {
@@ -1015,7 +1129,7 @@ float AForestGenerator::GroundHeightAt(const FVector2D& Position) const
         }
     }
     float H = FMath::Lerp(Raw, Target, Weight);
-    if (const FVector4* Shape = CarvedRelief.Find(Tile))
+    if (const FVector4* Shape = bWithinReliefInfluence ? CarvedRelief.Find(Tile) : nullptr)
     {
         const FVector2D Core((Tile.X+0.5)*TileSize, (Tile.Y+0.5)*TileSize);
         const FVector2D Delta = Position - Core;
@@ -1108,9 +1222,16 @@ void AForestGenerator::BuildContouredSurface()
                                 - GroundHeightAt(P - FVector2D(0, GradientDelta))) / (2 * GradientDelta);
                             const float Patches = SampleWeatheredForestFloor(P, DX, DY);
                             const ERavenwoodHabitat Skin = HabitatAt(P, Rng.GetInitialSeed());
-                            const float Tint = Skin == ERavenwoodHabitat::WetHollow ? 0.19f :
-                                Skin == ERavenwoodHabitat::RockyBank ? 0.095f :
-                                Skin == ERavenwoodHabitat::PineRidge ? -0.15f : -0.07f;
+                            // The photoscan's A layer is moss/litter, B is exposed mud.
+                            // Wet and shaded spruce pockets retain more moss; rocky
+                            // and dry pine areas expose earth and needles naturally.
+                            const float Tint = bPhotoSoil ?
+                                (Skin == ERavenwoodHabitat::WetHollow ? -0.17f :
+                                 Skin == ERavenwoodHabitat::RockyBank ? 0.12f :
+                                 Skin == ERavenwoodHabitat::PineRidge ? 0.10f : -0.12f) :
+                                (Skin == ERavenwoodHabitat::WetHollow ? 0.19f :
+                                 Skin == ERavenwoodHabitat::RockyBank ? 0.095f :
+                                 Skin == ERavenwoodHabitat::PineRidge ? -0.15f : -0.07f);
                             const float Border = static_cast<float>(FMath::Max(FMath::Abs(P.X), FMath::Abs(P.Y)));
                             const float HabitatFade = 1.0f - FMath::SmoothStep(8500.0f, 11950.0f, Border);
 
@@ -2167,7 +2288,7 @@ void AForestGenerator::UpdateForestStreaming()
     // of live chunks, and spread uploads/collision cooking across timer ticks.
     for (int32 Budget = 0; Budget < 1; ++Budget)
     {
-        FIntPoint Next;
+        FIntPoint Next = CenterKey;
         int32 Distance = MAX_int32;
         for (int32 X = -PreloadRadius; X <= PreloadRadius; ++X)
         {
@@ -2433,8 +2554,15 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
                 const float H = GroundHeightAt(P);
                 const float DX = (GroundHeightAt(P+FVector2D(16,0))-GroundHeightAt(P-FVector2D(16,0)))/32.0f;
                 const float DY = (GroundHeightAt(P+FVector2D(0,16))-GroundHeightAt(P-FVector2D(0,16)))/32.0f;
+                // Continuous low-frequency moss coverage on streamed terrain.
+                // Fade from zero at the legacy boundary to keep the seam unchanged.
+                const float Border = static_cast<float>(FMath::Max(FMath::Abs(P.X), FMath::Abs(P.Y)));
+                const float DistantFade = FMath::SmoothStep(12000.0f, 13750.0f, Border);
+                const FVector2D MoistureSeed(MapSeed % 997, (MapSeed / 83) % 823);
+                const float Wetness = FMath::PerlinNoise2D(P / 3450.0 + MoistureSeed);
+                const float MossBias = DistantFade * FMath::Lerp(0.10f, -0.18f, FMath::SmoothStep(-0.20f, 0.28f, Wetness));
                 const float Mix = FMath::SmoothStep(0.26f, 0.78f,
-                    FMath::Clamp(SampleWeatheredForestFloor(P, DX, DY), 0.0f, 1.0f));
+                    FMath::Clamp(SampleWeatheredForestFloor(P, DX, DY) + MossBias, 0.0f, 1.0f));
                 Vertices.Add(FVector(P.X-Low.X,P.Y-Low.Y,H));
                 Normals.Add(FVector(-DX,-DY,1).GetSafeNormal());
                 UVs.Add(ForestSoilUV(P, H));
