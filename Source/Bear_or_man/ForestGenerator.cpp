@@ -468,6 +468,8 @@ namespace
     {
         if (!Material) { return nullptr; }
         constexpr double Spacing = 43.0;
+        // A/B switch for the additional low, curved woodland sedges.
+        static const bool bLayeredUnderstory = !FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyGroundCover"));
         const int32 Grid = FMath::CeilToInt(Size / Spacing);
         const double Cell = Size / Grid;
         const FIntPoint Key(FMath::FloorToInt(Low.X / Size), FMath::FloorToInt(Low.Y / Size));
@@ -480,7 +482,7 @@ namespace
         TArray<FLinearColor> C;
         TArray<FProcMeshTangent> T;
         TArray<int32> I;
-        const int32 Estimate = Grid * Grid * 3 * 3;
+        const int32 Estimate = Grid * Grid * (bLayeredUnderstory && !bRocky ? 21 : 12);
         V.Reserve(Estimate); N.Reserve(Estimate); UV.Reserve(Estimate);
         C.Reserve(Estimate); T.Reserve(Estimate); I.Reserve(Estimate);
         for (int32 Y = 0; Y < Grid; ++Y) for (int32 X = 0; X < Grid; ++X)
@@ -519,6 +521,33 @@ namespace
                     FLinearColor(Hue.R * Tone * 0.92f, Hue.G * Tone * 0.92f, Hue.B * Tone * 0.92f, 1.0f)});
                 T.Append({FProcMeshTangent(Side, false), FProcMeshTangent(Side, false), FProcMeshTangent(Side, false)});
                 I.Append({Base, Base+2, Base+1});
+            }
+            // Existing straight blades preserve their placement. A distinct random
+            // stream adds low arching leaves in moist, non-rocky woodland only.
+            // These bridge tufts near the ground while tall meadows remain untouched.
+            if (bLayeredUnderstory && Open < 0.38f && !bRocky &&
+                Patch > (bWet || bSpruce ? -0.16f : 0.12f))
+            {
+                const uint32 LeafHash = HashCombineFast(HashCombineFast(static_cast<uint32>(Seed) ^ 0x4ab3d527u,
+                    GetTypeHash(Key)), GetTypeHash(FIntPoint(X, Y)));
+                FRandomStream Sedge(static_cast<int32>(LeafHash));
+                const double FanAngle = Sedge.FRandRange(0.0f, 2.0f * PI);
+                const FVector Fan(FMath::Cos(FanAngle), FMath::Sin(FanAngle), 0);
+                const FVector Cluster = Origin + Fan * Sedge.FRandRange(10.0f, 17.0f);
+                const float Moist = bWet ? 1.0f : bSpruce ? 0.78f : 0.40f;
+                const int32 LeafCount = Moist > 0.70f ? 2 : 1;
+                for (int32 Leaf = 0; Leaf < LeafCount; ++Leaf)
+                {
+                    const double A = FanAngle + (Leaf - (LeafCount - 1) * 0.5) * 1.28 +
+                        Sedge.FRandRange(-0.26f, 0.26f);
+                    const FVector Dir(FMath::Cos(A), FMath::Sin(A), 0);
+                    const FVector Root = Cluster + Dir * Sedge.FRandRange(1.0f, 5.0f);
+                    const float H = Sedge.FRandRange(17.0f, 34.0f) * (0.82f + 0.29f * Moist);
+                    const float W = Sedge.FRandRange(0.95f, 1.65f);
+                    AppendGrassBlade(V, N, UV, C, T, I, Root, Dir, H, W,
+                        Sedge.FRandRange(0.72f, 1.10f), Sedge.FRandRange(-0.42f, 0.42f),
+                        Sedge.FRandRange(0.65f, 0.89f), Sedge.FRandRange(0.08f, 0.43f), false);
+                }
             }
         }
         if (V.IsEmpty()) { return nullptr; }
