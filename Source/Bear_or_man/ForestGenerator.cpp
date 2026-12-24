@@ -339,7 +339,8 @@ namespace
     }
     bool UseReferenceBaseline()
     {
-        return FParse::Param(FCommandLine::Get(), TEXT("RavenBaseline"));
+        static const bool bBaseline = FParse::Param(FCommandLine::Get(), TEXT("RavenBaseline"));
+        return bBaseline;
     }
     FVector2D HabitatCenter(int32 Kind, int32 UsedSeed)
     {
@@ -392,6 +393,71 @@ namespace
     }
 
 
+
+    // Renewable, rare shallow wet swales in the streamed wet-hollow biome. Each
+    // basin fits inside a tile with a wide margin, so neighbouring terrain and
+    // the original 120 m border stay continuous. Cache only deterministic data.
+    struct FStreamWetPocket
+    {
+        bool bReady = false, bPresent = false;
+        int32 Seed = 0;
+        FIntPoint Tile = FIntPoint::ZeroValue;
+        float BaseZ = 0.0f, WaterZ = 0.0f, Depth = 0.0f, Phase = 0.0f;
+        FVector2D Center = FVector2D::ZeroVector, Axis = FVector2D::ZeroVector;
+        double RadiusU = 1.0, RadiusV = 1.0;
+    };
+
+    const FStreamWetPocket& StreamWetPocket(int32 Seed, FIntPoint Key, float GroundZ,
+        TFunctionRef<float(const FVector2D&)> RawHeight)
+    {
+        static thread_local FStreamWetPocket Cache[64];
+        const uint32 Hash = HashCombineFast(static_cast<uint32>(Seed) ^ 0x7f6c034du, GetTypeHash(Key));
+        FStreamWetPocket& Entry = Cache[Hash & 63u];
+        if (Entry.bReady && Entry.Seed == Seed && Entry.Tile == Key && Entry.BaseZ == GroundZ) { return Entry; }
+        Entry = FStreamWetPocket{};
+        Entry.bReady = true; Entry.Seed = Seed; Entry.Tile = Key; Entry.BaseZ = GroundZ;
+        const FVector2D Center((Key.X + 0.5) * StreamTileSize, (Key.Y + 0.5) * StreamTileSize);
+        // Never alter the original terrain or introductory landmark seats.
+        if (FMath::Max(FMath::Abs(Center.X), FMath::Abs(Center.Y)) < 15600.0) { return Entry; }
+        FRandomStream Random(static_cast<int32>(Hash));
+        if (Random.FRand() >= 0.24f || DistantHabitatAt(Center, Seed) != ERavenwoodHabitat::WetHollow ||
+            MeadowOpenness(Center, Seed) > 0.35f) { return Entry; }
+        FRandomStream SiteRandom; FIntPoint SiteTile;
+        if (LandmarkTileForCell(LandmarkCellForTile(Key), Seed, SiteRandom, SiteTile) && SiteTile == Key) { return Entry; }
+        Entry.Center = Center + FVector2D(Random.FRandRange(-260.0f, 260.0f), Random.FRandRange(-260.0f, 260.0f));
+        const double Angle = Random.FRandRange(0.0f, 2.0f * PI);
+        Entry.Axis = FVector2D(FMath::Cos(Angle), FMath::Sin(Angle));
+        const FVector2D Cross(-Entry.Axis.Y, Entry.Axis.X);
+        Entry.RadiusU = Random.FRandRange(420.0f, 650.0f);
+        Entry.RadiusV = Random.FRandRange(190.0f, 310.0f);
+        Entry.Phase = Random.FRandRange(0.0f, 2.0f * PI);
+        Entry.Depth = Random.FRandRange(32.0f, 58.0f);
+        const float Height = RawHeight(Entry.Center);
+        float Min = Height, Max = Height;
+        for (const FVector2D& Offset : {Entry.Axis * Entry.RadiusU, -Entry.Axis * Entry.RadiusU,
+            Cross * Entry.RadiusV, -Cross * Entry.RadiusV})
+        {
+            const float Z = RawHeight(Entry.Center + Offset);
+            Min = FMath::Min(Min, Z); Max = FMath::Max(Max, Z);
+        }
+        // Skip steep slopes and avoid creating artificial embankments there.
+        if (Max - Min > 115.0f) { return Entry; }
+        Entry.WaterZ = FMath::Min(Height - 9.0f, Min + 20.0f);
+        Entry.bPresent = true;
+        return Entry;
+    }
+
+    float WetPocketRadius(const FStreamWetPocket& Pocket, const FVector2D& P)
+    {
+        if (!Pocket.bPresent) { return 2.0f; }
+        const FVector2D D = P - Pocket.Center;
+        if (D.SizeSquared() > FMath::Square(Pocket.RadiusU * 1.35)) { return 2.0f; }
+        const FVector2D Cross(-Pocket.Axis.Y, Pocket.Axis.X);
+        const double Along = FVector2D::DotProduct(D, Pocket.Axis);
+        const double Across = FVector2D::DotProduct(D, Cross) - 46.0 * FMath::Sin(Along / 190.0 + Pocket.Phase);
+        return static_cast<float>(FMath::Sqrt(FMath::Square(Along / Pocket.RadiusU) +
+            FMath::Square(Across / Pocket.RadiusV)) + 0.10 * FMath::PerlinNoise2D(D / 105.0 + FVector2D(Pocket.Phase, 19.2)));
+    }
 
     // Cheap, dense forest-floor cover: one triangle per blade, independent seeded layout.
     // Existing detailed tall grass remains intact. No per-blade actor, collision or shadow.
@@ -1164,7 +1230,15 @@ bool AForestGenerator::IsReliefTile(const FVector2D& Position) const
 {
     constexpr float TileSize = 800.0f;
     const FIntPoint Key(FMath::FloorToInt(Position.X / TileSize), FMath::FloorToInt(Position.Y / TileSize));
-    return ReliefTiles.Contains(Key) || CarvedRelief.Contains(Key);
+    if (ReliefTiles.Contains(Key) || CarvedRelief.Contains(Key)) { return true; }
+    if (FMath::Max(FMath::Abs(Position.X), FMath::Abs(Position.Y)) > 14400.0 && !UseReferenceBaseline())
+    {
+        const FStreamWetPocket& Pocket = StreamWetPocket(Rng.GetInitialSeed(), ForestTile(Position), GroundZ,
+            [this](const FVector2D& P) { return RawGroundHeight(P); });
+        // Leave water free of tall plants, roots and trunks; reeds can grow at the rim.
+        return WetPocketRadius(Pocket, Position) < 0.78f;
+    }
+    return false;
 }
 
 float AForestGenerator::RawGroundHeight(const FVector2D& Position) const
@@ -1238,6 +1312,17 @@ float AForestGenerator::GroundHeightAt(const FVector2D& Position) const
         const float Profile = 1.0f - FMath::SmoothStep(0.13f, 1.04f, L);
         const float CoreNoise = 12.0f * FMath::PerlinNoise2D(Delta/72.0+FVector2D(12.1,Phase));
         H -= (static_cast<float>(Shape->Z)+CoreNoise)*Profile;
+    }
+    if (FMath::Max(FMath::Abs(Position.X), FMath::Abs(Position.Y)) > 14400.0 && !UseReferenceBaseline())
+    {
+        const FStreamWetPocket& Pocket = StreamWetPocket(Rng.GetInitialSeed(), ForestTile(Position), GroundZ,
+            [this](const FVector2D& P) { return RawGroundHeight(P); });
+        const float R = WetPocketRadius(Pocket, Position);
+        if (R < 1.16f)
+        {
+            const float Basin = Pocket.WaterZ + FMath::Lerp(-Pocket.Depth, 18.0f, FMath::SmoothStep(0.12f, 0.88f, R));
+            H = FMath::Lerp(H, Basin, 1.0f - FMath::SmoothStep(0.87f, 1.16f, R));
+        }
     }
     for (int32 Type = 0; Type < 2; ++Type)
     {
@@ -2065,6 +2150,76 @@ void AForestGenerator::StartForestStreaming()
     GetWorld()->GetTimerManager().SetTimer(StreamTimer, this, &AForestGenerator::UpdateForestStreaming, 0.12f, StreamParameters);
 
 #if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenWetStreamCheck")))
+    {
+        FTimerHandle WetCheck;
+        GetWorld()->GetTimerManager().SetTimer(WetCheck, FTimerDelegate::CreateWeakLambda(this, [this]()
+        {
+            APlayerController* PC = GetWorld()->GetFirstPlayerController();
+            APawn* Player = PC ? PC->GetPawn() : nullptr;
+            if (!Player) { return; }
+            const int32 Seed = Rng.GetInitialSeed();
+            FStreamWetPocket Best;
+            double Nearest = TNumericLimits<double>::Max();
+            for (int32 X=-18; X<=18; ++X) for (int32 Y=-18; Y<=18; ++Y)
+            {
+                const FStreamWetPocket Pocket = StreamWetPocket(Seed, FIntPoint(X,Y), GroundZ,
+                    [this](const FVector2D& P) { return RawGroundHeight(P); });
+                if (Pocket.bPresent && Pocket.Center.SizeSquared() < Nearest)
+                { Best=Pocket; Nearest=Pocket.Center.SizeSquared(); }
+            }
+            if (!Best.bPresent)
+            {
+                UE_LOG(LogTemp, Warning, TEXT("RAVENWOOD_WET_STREAM_QA no pocket in search radius"));
+                PC->ConsoleCommand(TEXT("quit")); return;
+            }
+            for (int32 X=-2; X<=2; ++X) for (int32 Y=-2; Y<=2; ++Y)
+            {
+                const FIntPoint K=Best.Tile+FIntPoint(X,Y);
+                if (!StreamTiles.Contains(K)) { BuildStreamTile(K); }
+            }
+            const FVector Local(Best.Center.X,Best.Center.Y,GroundHeightAt(Best.Center));
+            const FVector WorldAt=GetActorLocation()+Local;
+            FHitResult Hit; FCollisionQueryParams Query; Query.AddIgnoredActor(Player);
+            const bool bGround=GetWorld()->LineTraceSingleByChannel(Hit,WorldAt+FVector(0,0,320),
+                WorldAt-FVector(0,0,320),ECC_Pawn,Query);
+            int32 WaterTriangles=0;
+            if (const FStreamTile* T=StreamTiles.Find(Best.Tile))
+            {
+                for (const TWeakObjectPtr<UActorComponent>& Part : T->Parts)
+                {
+                    if (UProceduralMeshComponent* Pool=Cast<UProceduralMeshComponent>(Part.Get());
+                        Pool && Pool->ComponentHasTag(FName(TEXT("RavenStreamWater"))))
+                    {
+                        if (const FProcMeshSection* Section=Pool->GetProcMeshSection(0))
+                        { WaterTriangles+=Section->ProcIndexBuffer.Num()/3; }
+                    }
+                }
+            }
+            UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_WET_STREAM_QA seed=%d tile=%d,%d distanceM=%.1f waterTriangles=%d ground=%d depthCm=%.1f zError=%.1f"),
+                Seed,Best.Tile.X,Best.Tile.Y,FMath::Sqrt(Nearest)/100.0,WaterTriangles,bGround,
+                Best.WaterZ-Local.Z,bGround?FMath::Abs(Hit.ImpactPoint.Z-WorldAt.Z):-1.0);
+            const FVector2D Eye=Best.Center-Best.Axis*(Best.RadiusU*1.15+190.0);
+            Player->SetActorLocation(GetActorLocation()+FVector(Eye.X,Eye.Y,GroundHeightAt(Eye)+Player->GetSimpleCollisionHalfHeight()+8.0),
+                false,nullptr,ETeleportType::TeleportPhysics);
+            FRotator Facing=FVector(Best.Axis.X,Best.Axis.Y,0.0).Rotation(); Facing.Pitch=-10.0f;
+            PC->SetControlRotation(Facing); PC->SetIgnoreMoveInput(true); PC->SetIgnoreLookInput(true);
+            if (AHUD* HUD=PC->GetHUD()) { HUD->bShowHUD=false; }
+            if (UInventoryComponent* Inv=Player->FindComponentByClass<UInventoryComponent>())
+            {
+                for (int32 I=0; I<Inv->GetSlots().Num(); ++I)
+                {
+                    if (AFlashlight* Flashlight=Cast<AFlashlight>(Inv->GetSlots()[I].Item))
+                    { if (Inv->SelectSlot(I)) { Flashlight->SetOn(true); break; } }
+                }
+            }
+            FTimerHandle Snap, Stop;
+            GetWorld()->GetTimerManager().SetTimer(Snap,FTimerDelegate::CreateWeakLambda(this,[]()
+            { FScreenshotRequest::RequestScreenshot(TEXT("Ravenwood_Streamed_Wet_Pocket.png"),false,false); }),5.0f,false);
+            GetWorld()->GetTimerManager().SetTimer(Stop,FTimerDelegate::CreateWeakLambda(PC,[PC]()
+            { PC->ConsoleCommand(TEXT("quit")); }),10.0f,false);
+        }),2.5f,false);
+    }
     if (FParse::Param(FCommandLine::Get(), TEXT("RavenStreamCheck")))
     {
         FTimerHandle Check;
@@ -2691,6 +2846,74 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         Floor->RegisterComponent();
         Floor->CreateMeshSection_LinearColor(0,Vertices,Indices,Normals,UVs,Colors,Tangents,true);
         Tile.Parts.Add(Floor);
+
+        // The clipped water surface reuses the actual terrain triangles and is
+        // collision-free. No raycasts or synchronous shader compilation per tile.
+        const FStreamWetPocket Pocket = StreamWetPocket(MapSeed, Key, GroundZ,
+            [this](const FVector2D& P) { return RawGroundHeight(P); });
+        if (Pocket.bPresent)
+        {
+            UMaterialInterface* Water = LoadObject<UMaterialInterface>(nullptr,
+                TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_ShallowWater.M_Raven_ShallowWater"));
+            if (!Water || !Water->IsComplete())
+            {
+                Water = LoadObject<UMaterialInterface>(nullptr,
+                    TEXT("/Game/StarterContent/Materials/M_Water_Lake.M_Water_Lake"));
+            }
+            if (Water)
+            {
+                TArray<FVector> W, WN;
+                TArray<FVector2D> WUV;
+                TArray<FLinearColor> WC;
+                TArray<FProcMeshTangent> WT;
+                TArray<int32> WI;
+                const auto DepthAt = [&](const FVector& V)
+                {
+                    const float R = WetPocketRadius(Pocket, Low + FVector2D(V.X,V.Y));
+                    return FMath::Min(static_cast<double>(Pocket.WaterZ) - V.Z, (1.01 - R) * 100.0);
+                };
+                TArray<double> WaterDepth;
+                WaterDepth.Reserve(Vertices.Num());
+                for (const FVector& V : Vertices) { WaterDepth.Add(DepthAt(V)); }
+                for (int32 Tri = 0; Tri < Indices.Num(); Tri += 3)
+                {
+                    const FVector P[] = {Vertices[Indices[Tri]], Vertices[Indices[Tri+1]], Vertices[Indices[Tri+2]]};
+                    const double D[] = {WaterDepth[Indices[Tri]],WaterDepth[Indices[Tri+1]],WaterDepth[Indices[Tri+2]]};
+                    if (D[0] <= 0.0 && D[1] <= 0.0 && D[2] <= 0.0) { continue; }
+                    TArray<FVector, TInlineAllocator<4>> Poly;
+                    for (int32 J=0; J<3; ++J)
+                    {
+                        const int32 Next=(J+1)%3;
+                        if (D[J]>0.0) { Poly.Add(P[J]); }
+                        if ((D[J]>0.0)!=(D[Next]>0.0))
+                        { Poly.Add(FMath::Lerp(P[J],P[Next],D[J]/(D[J]-D[Next]))); }
+                    }
+                    if (Poly.Num()<3) { continue; }
+                    const int32 Base=W.Num();
+                    for (FVector V : Poly)
+                    {
+                        V.Z=Pocket.WaterZ;
+                        W.Add(V); WN.Add(FVector::UpVector); WUV.Add((Low + FVector2D(V.X,V.Y))/440.0);
+                        WC.Add(FLinearColor::White); WT.Add(FProcMeshTangent(1,0,0));
+                    }
+                    for (int32 J=1; J+1<Poly.Num(); ++J) { WI.Append({Base,Base+J,Base+J+1}); }
+                }
+                if (!WI.IsEmpty())
+                {
+                    UProceduralMeshComponent* Pool = NewObject<UProceduralMeshComponent>(this);
+                    Pool->ComponentTags.Add(FName(TEXT("RavenStreamWater")));
+                    Pool->SetupAttachment(RootComponent);
+                    Pool->SetRelativeLocation(FVector(Low.X,Low.Y,0));
+                    Pool->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                    Pool->SetCanEverAffectNavigation(false); Pool->SetCastShadow(false); Pool->SetCullDistance(5800.0f);
+                    Pool->SetMaterial(0,Water); Pool->RegisterComponent();
+                    Pool->CreateMeshSection_LinearColor(0,W,WI,WN,WUV,WC,WT,false);
+                    Tile.Parts.Add(Pool);
+                    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_STREAM_WATER tile=%d,%d triangles=%d depthCm=%.1f material=%s"),
+                        Key.X, Key.Y, WI.Num()/3, Pocket.Depth, *GetNameSafe(Water));
+                }
+            }
+        }
     }
 
     const FVector2D Far(FMath::Max(FMath::Abs(Low.X),FMath::Abs(High.X)),
