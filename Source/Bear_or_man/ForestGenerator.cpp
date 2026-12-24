@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "ForestGenerator.h"
+#include "Async/ParallelFor.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -36,6 +37,7 @@
 #include "InventoryComponent.h"
 #include "Flashlight.h"
 #include "Misc/CommandLine.h"
+#include "Misc/Crc.h"
 #include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "UnrealClient.h"
@@ -2833,10 +2835,17 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         TArray<FProcMeshTangent> Tangents;
         TArray<int32> Indices;
         const int32 VertexCapacity = (Grid+1)*(Grid+1);
-        Vertices.Reserve(VertexCapacity); Normals.Reserve(VertexCapacity);
-        UVs.Reserve(VertexCapacity); Colors.Reserve(VertexCapacity); Tangents.Reserve(VertexCapacity);
-        Indices.Reserve(Grid*Grid*6);
-        for (int32 Y=0; Y<=Grid; ++Y)
+        // Sample disjoint rows in parallel; the query functions only read frozen
+        // seed/relief/landmark data, and their deterministic caches are thread-local.
+        // All UObject creation, mesh upload and collision cooking stay on the game thread.
+        Vertices.SetNum(VertexCapacity); Normals.SetNum(VertexCapacity);
+        UVs.SetNum(VertexCapacity); Colors.SetNum(VertexCapacity); Tangents.SetNum(VertexCapacity);
+        Indices.SetNumUninitialized(Grid*Grid*6);
+        static const bool bSerialTerrain = FParse::Param(FCommandLine::Get(), TEXT("RavenSerialTerrain"));
+        static const bool bTiming = FParse::Param(FCommandLine::Get(), TEXT("RavenTerrainTiming"));
+        const double SampleStart = bTiming ? FPlatformTime::Seconds() : 0.0;
+        const FVector2D MoistureSeed(MapSeed % 997, (MapSeed / 83) % 823);
+        const auto SampleRow = [&](int32 Y)
         {
             for (int32 X=0; X<=Grid; ++X)
             {
@@ -2844,27 +2853,39 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
                 const float H = GroundHeightAt(P);
                 const float DX = (GroundHeightAt(P+FVector2D(16,0))-GroundHeightAt(P-FVector2D(16,0)))/32.0f;
                 const float DY = (GroundHeightAt(P+FVector2D(0,16))-GroundHeightAt(P-FVector2D(0,16)))/32.0f;
-                // Continuous low-frequency moss coverage on streamed terrain.
-                // Fade from zero at the legacy boundary to keep the seam unchanged.
                 const float Border = static_cast<float>(FMath::Max(FMath::Abs(P.X), FMath::Abs(P.Y)));
                 const float DistantFade = FMath::SmoothStep(12000.0f, 13750.0f, Border);
-                const FVector2D MoistureSeed(MapSeed % 997, (MapSeed / 83) % 823);
                 const float Wetness = FMath::PerlinNoise2D(P / 3450.0 + MoistureSeed);
                 const float MossBias = DistantFade * FMath::Lerp(0.10f, -0.18f, FMath::SmoothStep(-0.20f, 0.28f, Wetness));
                 const float Mix = FMath::SmoothStep(0.26f, 0.78f,
                     FMath::Clamp(SampleWeatheredForestFloor(P, DX, DY) + MossBias, 0.0f, 1.0f));
-                Vertices.Add(FVector(P.X-Low.X,P.Y-Low.Y,H));
-                Normals.Add(FVector(-DX,-DY,1).GetSafeNormal());
-                UVs.Add(ForestSoilUV(P, H));
-                Colors.Add(FLinearColor(Mix,Mix,Mix,1));
-                Tangents.Add(ForestSoilTangent(DX, DY));
+                const int32 A=Y*(Grid+1)+X;
+                Vertices[A]=FVector(P.X-Low.X,P.Y-Low.Y,H);
+                Normals[A]=FVector(-DX,-DY,1).GetSafeNormal();
+                UVs[A]=ForestSoilUV(P,H);
+                Colors[A]=FLinearColor(Mix,Mix,Mix,1);
+                Tangents[A]=ForestSoilTangent(DX,DY);
                 if (X<Grid && Y<Grid)
                 {
-                    const int32 A=Y*(Grid+1)+X, B=A+1, C=A+Grid+1;
-                    Indices.Append({A,C,B,B,C,C+1});
+                    const int32 B=A+1,C=A+Grid+1,Dest=(Y*Grid+X)*6;
+                    Indices[Dest]=A; Indices[Dest+1]=C; Indices[Dest+2]=B;
+                    Indices[Dest+3]=B; Indices[Dest+4]=C; Indices[Dest+5]=C+1;
                 }
             }
+        };
+        ParallelFor(TEXT("RavenwoodTerrainRows"),Grid+1,5,SampleRow,
+            bSerialTerrain ? EParallelForFlags::ForceSingleThread : EParallelForFlags::None);
+        const double SampleMs = bTiming ? (FPlatformTime::Seconds()-SampleStart)*1000.0 : 0.0;
+        uint32 TerrainCRC = 0;
+        if (bTiming)
+        {
+            TerrainCRC=FCrc::MemCrc32(Vertices.GetData(),Vertices.Num()*sizeof(FVector));
+            TerrainCRC=FCrc::MemCrc32(Normals.GetData(),Normals.Num()*sizeof(FVector),TerrainCRC);
+            TerrainCRC=FCrc::MemCrc32(UVs.GetData(),UVs.Num()*sizeof(FVector2D),TerrainCRC);
+            TerrainCRC=FCrc::MemCrc32(Colors.GetData(),Colors.Num()*sizeof(FLinearColor),TerrainCRC);
+            TerrainCRC=FCrc::MemCrc32(Indices.GetData(),Indices.Num()*sizeof(int32),TerrainCRC);
         }
+        const double MeshStart = bTiming ? FPlatformTime::Seconds() : 0.0;
         UProceduralMeshComponent* Floor = NewObject<UProceduralMeshComponent>(this);
         Floor->SetupAttachment(RootComponent);
         Floor->SetRelativeLocation(FVector(Low.X,Low.Y,0));
@@ -2879,6 +2900,11 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         Floor->RegisterComponent();
         Floor->CreateMeshSection_LinearColor(0,Vertices,Indices,Normals,UVs,Colors,Tangents,true);
         Tile.Parts.Add(Floor);
+        if (bTiming)
+        {
+            UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_TERRAIN_TIMING tile=%d,%d serial=%d samplesMs=%.3f meshMs=%.3f crc=%08x"),
+                Key.X,Key.Y,bSerialTerrain ? 1 : 0,SampleMs,(FPlatformTime::Seconds()-MeshStart)*1000.0,TerrainCRC);
+        }
 
         // The clipped water surface reuses the actual terrain triangles and is
         // collision-free. No raycasts or synchronous shader compilation per tile.
