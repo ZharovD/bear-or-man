@@ -19,6 +19,8 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformTime.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "PhysicsEngine/BodySetup.h"
 #include "ProceduralMeshComponent.h"
 #include "Engine/LocalFogVolume.h"
@@ -319,6 +321,82 @@ namespace
 
 
 
+    // Cheap, dense forest-floor cover: one triangle per blade, independent seeded layout.
+    // Existing detailed tall grass remains intact. No per-blade actor, collision or shadow.
+    template <typename AcceptFn, typename HeightFn>
+    UProceduralMeshComponent* BuildGroundCover(AActor* Owner, UMaterialInterface* Material,
+        const FVector2D& Low, double Size, int32 Seed, ERavenwoodHabitat Zone,
+        AcceptFn&& Accept, HeightFn&& SampleHeight)
+    {
+        if (!Material) { return nullptr; }
+        constexpr double Spacing = 43.0;
+        const int32 Grid = FMath::CeilToInt(Size / Spacing);
+        const double Cell = Size / Grid;
+        const FIntPoint Key(FMath::FloorToInt(Low.X / Size), FMath::FloorToInt(Low.Y / Size));
+        FRandomStream Grass(static_cast<int32>(HashCombineFast(static_cast<uint32>(Seed) ^ 0x7d27a4c9u, GetTypeHash(Key))));
+        const bool bWet = Zone == ERavenwoodHabitat::WetHollow;
+        const bool bRocky = Zone == ERavenwoodHabitat::RockyBank;
+        const bool bSpruce = Zone == ERavenwoodHabitat::SpruceThicket;
+        TArray<FVector> V, N;
+        TArray<FVector2D> UV;
+        TArray<FLinearColor> C;
+        TArray<FProcMeshTangent> T;
+        TArray<int32> I;
+        const int32 Estimate = Grid * Grid * 3 * 3;
+        V.Reserve(Estimate); N.Reserve(Estimate); UV.Reserve(Estimate);
+        C.Reserve(Estimate); T.Reserve(Estimate); I.Reserve(Estimate);
+        for (int32 Y = 0; Y < Grid; ++Y) for (int32 X = 0; X < Grid; ++X)
+        {
+            const FVector2D P = Low + FVector2D((X + Grass.FRandRange(0.13f, 0.87f)) * Cell,
+                (Y + Grass.FRandRange(0.13f, 0.87f)) * Cell);
+            if (!Accept(P)) { continue; }
+            const float Patch = FMath::PerlinNoise2D(P / 245.0 + FVector2D(19.2, Seed % 327));
+            const float Open = MeadowOpenness(P, Seed);
+            const bool bTallField = Open > 0.47f && IsHighField(P, Seed);
+            const float Coverage = FMath::Clamp((bWet ? 0.94f : bRocky ? 0.43f : bSpruce ? 0.84f : 0.75f) + 0.28f * Patch, 0.25f, 0.99f);
+            if (Grass.FRand() > Coverage) { continue; }
+            // Tall field blades already form a continuous canopy; fill lower gaps without doubling it.
+            if (bTallField && Grass.FRand() < 0.52f) { continue; }
+            const FVector Origin(P.X - Low.X, P.Y - Low.Y, SampleHeight(P) - 2.5f);
+            const float Height = FMath::Clamp((bWet ? 58.0f : bRocky ? 23.0f : bSpruce ? 44.0f : 38.0f) + 33.0f * Patch, 10.0f, 78.0f);
+            const int32 Count = Grass.RandRange(3, 5);
+            for (int32 Blade = 0; Blade < Count; ++Blade)
+            {
+                const double Angle = Grass.FRandRange(0.0f, 2.0f * PI);
+                const FVector Direction(FMath::Cos(Angle), FMath::Sin(Angle), 0);
+                const FVector Side(-Direction.Y, Direction.X, 0);
+                const FVector Root = Origin + Direction * Grass.FRandRange(2.0f, 10.0f);
+                const float H = Height * Grass.FRandRange(0.54f, 1.24f);
+                const float W = Grass.FRandRange(0.65f, 1.75f);
+                const FVector Normal = (FVector::UpVector * 0.68 + Direction * 0.72).GetSafeNormal();
+                const float Tone = Grass.FRandRange(0.68f, 0.96f);
+                const FLinearColor Hue = FMath::Lerp(FLinearColor(0.75f, 0.89f, 0.71f), FLinearColor(0.99f, 0.68f, 0.45f), bRocky ? 0.52f : 0.18f);
+                const int32 Base = V.Num();
+                V.Append({Root + Side * W, Root - Side * W,
+                    Root + FVector::UpVector * H + Direction * (H * Grass.FRandRange(0.22f, 0.58f))});
+                N.Append({Normal, Normal, Normal});
+                UV.Append({FVector2D(0,0), FVector2D(1,0), FVector2D(0.5,1)});
+                C.Append({FLinearColor(Hue.R * Tone * 0.62f, Hue.G * Tone * 0.62f, Hue.B * Tone * 0.62f, 1.0f),
+                    FLinearColor(Hue.R * Tone * 0.67f, Hue.G * Tone * 0.67f, Hue.B * Tone * 0.67f, 1.0f),
+                    FLinearColor(Hue.R * Tone * 0.92f, Hue.G * Tone * 0.92f, Hue.B * Tone * 0.92f, 1.0f)});
+                T.Append({FProcMeshTangent(Side, false), FProcMeshTangent(Side, false), FProcMeshTangent(Side, false)});
+                I.Append({Base, Base+2, Base+1});
+            }
+        }
+        if (V.IsEmpty()) { return nullptr; }
+        UProceduralMeshComponent* Cover = NewObject<UProceduralMeshComponent>(Owner);
+        Cover->SetupAttachment(Owner->GetRootComponent());
+        Cover->SetRelativeLocation(FVector(Low.X, Low.Y, 0));
+        Cover->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Cover->SetCanEverAffectNavigation(false);
+        Cover->SetCastShadow(false);
+        Cover->SetCullDistance(3600.0f);
+        Cover->SetMaterial(0, Material);
+        Cover->RegisterComponent();
+        Cover->CreateMeshSection_LinearColor(0, V, I, N, UV, C, T, false);
+        return Cover;
+    }
+
     float HabitatHeight(const FVector2D& P, int32 UsedSeed)
     {
         const double D = FVector2D::DistSquared(HabitatCenter(3, UsedSeed), P);
@@ -418,11 +496,19 @@ void AForestGenerator::Generate(const FVector& InCenter)
 
 	UE_LOG(LogTemp, Log, TEXT("Forest: генерация, сид %d, радиус %.0f см"), UsedSeed, ForestRadius);
 
+    const double StartTime = FPlatformTime::Seconds();
 	BuildGround();
+    const double GroundEnd = FPlatformTime::Seconds();
 	BuildForest();
+    const double ForestEnd = FPlatformTime::Seconds();
 	BuildDetails();
+    const double DetailsEnd = FPlatformTime::Seconds();
 	ApplyNightAtmosphere();
     if (!UseReferenceBaseline()) { StartForestStreaming(); }
+    const double EndTime = FPlatformTime::Seconds();
+    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF initialMs=%.1f groundMs=%.1f treesMs=%.1f detailsMs=%.1f atmosphereMs=%.1f"),
+        (EndTime-StartTime)*1000.0, (GroundEnd-StartTime)*1000.0, (ForestEnd-GroundEnd)*1000.0,
+        (DetailsEnd-ForestEnd)*1000.0, (EndTime-DetailsEnd)*1000.0);
 
 #if !UE_BUILD_SHIPPING
     if (FParse::Param(FCommandLine::Get(), TEXT("RavenLandmarkCheck"))) { PrintLandmarkCheck(); }
@@ -712,6 +798,14 @@ void AForestGenerator::ApplyNightAtmosphere()
         Light->SetLightColor(FLinearColor(0.65f, 0.76f, 1.0f));
         Light->SetVolumetricScatteringIntensity(UseReferenceBaseline() ? 0.62f : 0.46f);
         Light->SetCastShadows(true);
+        // Keep full nearby moon shadows; avoid spending cascades beyond visible forest.
+        if (!UseReferenceBaseline() && !FParse::Param(FCommandLine::Get(), TEXT("RavenFullQuality")))
+        {
+            if (UDirectionalLightComponent* Directional = Cast<UDirectionalLightComponent>(Light))
+            {
+                Directional->SetDynamicShadowDistanceMovableLight(10000.0f);
+            }
+        }
     }
 
     // Canopy shadows come from a single cold moon; no suspended spot cones.
@@ -747,7 +841,19 @@ void AForestGenerator::ApplyNightAtmosphere()
         {
             FogEnabled->Set(1, ECVF_SetByGameSetting);
         }
-        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_VOLUME enabled=1 distanceCm=5100 fogDensity=%.3f"), NightFogDensity);
+        if (!UseReferenceBaseline() && !FParse::Param(FCommandLine::Get(), TEXT("RavenFullQuality")))
+        {
+            // Keep the volumetric distance, extinction, colour and depth slices unchanged.
+            // Increase only an excessively fine XY froxel grid for smoother GPU frame times.
+            if (IConsoleVariable* FogGrid = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog.GridPixelSize")))
+            {
+                const int32 Current = FogGrid->GetInt();
+                if (Current > 0 && Current < 12) { FogGrid->Set(12, ECVF_SetByGameSetting); }
+                UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF fogGridPixelSize=%d previous=%d"), FogGrid->GetInt(), Current);
+            }
+        }
+        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_VOLUME enabled=1 distanceCm=%.0f fogDensity=%.3f"),
+            UseReferenceBaseline() ? 5100.0f : 6450.0f, NightFogDensity);
     }
 
     // Pools of cold mist stay in the low ground; they do not illuminate the whole forest.
@@ -796,14 +902,21 @@ UMaterialInterface* AForestGenerator::MakePlainMaterial(const FLinearColor& Colo
 }
 
 UInstancedStaticMeshComponent* AForestGenerator::CreateBatch(const TCHAR* Name, UStaticMesh* Mesh,
-	UMaterialInterface* Material, bool bBlocksMovement, bool bBlocksShots)
+	UMaterialInterface* Material, bool bBlocksMovement, bool bBlocksShots, bool bHierarchical)
 {
 	if (!Mesh)
 	{
 		return nullptr;
 	}
 
-	UInstancedStaticMeshComponent* Batch = NewObject<UInstancedStaticMeshComponent>(this, Name);
+	UInstancedStaticMeshComponent* Batch = bHierarchical
+        ? static_cast<UInstancedStaticMeshComponent*>(NewObject<UHierarchicalInstancedStaticMeshComponent>(this, Name))
+        : NewObject<UInstancedStaticMeshComponent>(this, Name);
+    if (UHierarchicalInstancedStaticMeshComponent* Hierarchy = Cast<UHierarchicalInstancedStaticMeshComponent>(Batch))
+    {
+        Hierarchy->bAutoRebuildTreeOnInstanceChanges = false;
+        Hierarchy->SetCanEverAffectNavigation(false);
+    }
 	if (!Batch)
 	{
 		return nullptr;
@@ -875,9 +988,16 @@ float AForestGenerator::GroundHeightAt(const FVector2D& Position) const
     const float Raw = RawGroundHeight(Position);
     float Weight = 0.0f;
     float Target = Raw;
-    for (int32 X = Tile.X - 1; X <= Tile.X + 1; ++X)
+    // Only the neighbouring tiles whose 345 cm influence reaches this point can contribute.
+    // Conservative 1 cm margin retains the original boundary/tie behaviour.
+    const FVector2D Within = Position - FVector2D(Tile.X * TileSize, Tile.Y * TileSize);
+    const int32 MinX = Tile.X - (Within.X < 346.0 ? 1 : 0);
+    const int32 MaxX = Tile.X + (Within.X > 454.0 ? 1 : 0);
+    const int32 MinY = Tile.Y - (Within.Y < 346.0 ? 1 : 0);
+    const int32 MaxY = Tile.Y + (Within.Y > 454.0 ? 1 : 0);
+    for (int32 X = MinX; X <= MaxX; ++X)
     {
-        for (int32 Y = Tile.Y - 1; Y <= Tile.Y + 1; ++Y)
+        for (int32 Y = MinY; Y <= MaxY; ++Y)
         {
             if (const float* Anchor = ReliefTiles.Find(FIntPoint(X, Y)))
             {
@@ -929,6 +1049,7 @@ float AForestGenerator::GroundHeightAt(const FVector2D& Position) const
 
 void AForestGenerator::BuildContouredSurface()
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(Ravenwood_BuildContouredSurface);
     UMaterialInterface* Material = UseReferenceBaseline() ? nullptr : LoadReferenceSoil();
     const bool bPhotoSoil = Material != nullptr;
     if (!Material) { Material = LoadObject<UMaterialInterface>(nullptr,
@@ -960,6 +1081,11 @@ void AForestGenerator::BuildContouredSurface()
             TArray<FVector2D> UVs;
             TArray<FLinearColor> Colors;
             TArray<FProcMeshTangent> Tangents;
+            const int32 TileCapacity = FMath::Min(BlockWidth, Half-BX) * FMath::Min(BlockWidth, Half-BY);
+            const int32 VertexCapacity = TileCapacity * (Subdivisions+1) * (Subdivisions+1);
+            Vertices.Reserve(VertexCapacity); Normals.Reserve(VertexCapacity);
+            UVs.Reserve(VertexCapacity); Colors.Reserve(VertexCapacity); Tangents.Reserve(VertexCapacity);
+            Indices.Reserve(TileCapacity * Subdivisions * Subdivisions * 6);
             for (int32 TX = BX; TX < FMath::Min(BX + BlockWidth, Half); ++TX)
             {
                 for (int32 TY = BY; TY < FMath::Min(BY + BlockWidth, Half); ++TY)
@@ -969,6 +1095,7 @@ void AForestGenerator::BuildContouredSurface()
                         continue; // Do not cover the modeled ravine or pit with a second surface.
                     }
                     const int32 Start = Vertices.Num();
+                    const bool bCarved = CarvedRelief.Contains(FIntPoint(TX, TY));
                     for (int32 VY = 0; VY <= Subdivisions; ++VY)
                     {
                         for (int32 VX = 0; VX <= Subdivisions; ++VX)
@@ -986,7 +1113,7 @@ void AForestGenerator::BuildContouredSurface()
                                 Skin == ERavenwoodHabitat::PineRidge ? -0.15f : -0.07f;
                             const float Border = static_cast<float>(FMath::Max(FMath::Abs(P.X), FMath::Abs(P.Y)));
                             const float HabitatFade = 1.0f - FMath::SmoothStep(8500.0f, 11950.0f, Border);
-                            const bool bCarved = CarvedRelief.Contains(FIntPoint(TX,TY));
+
                             const float Exposed = bCarved ? 0.32f * FMath::SmoothStep(2.0f, 90.0f, RawGroundHeight(P) - Z) : 0.0f;
                             const float Earth = FMath::SmoothStep(0.26f, 0.78f,
                                 FMath::Clamp(Patches + HabitatFade * (bPhotoSoil ? Tint : -Tint) + Exposed, 0.0f, 1.0f));
@@ -1467,6 +1594,8 @@ void AForestGenerator::BuildForest()
         { TEXT("SM_Dead_Snag_01"), 1.00f, 32.0f }
     };
     UInstancedStaticMeshComponent* Ravenwood[UE_ARRAY_COUNT(Specs)] = {};
+    TArray<FTransform> InitialSpecies[UE_ARRAY_COUNT(Specs)];
+    TArray<FTransform> InitialTrunks;
     int32 RavenwoodAssets = 0;
     int32 RavenwoodInstances = 0;
     int32 HabitatTrees[HabitatCount] = {};
@@ -1482,7 +1611,7 @@ void AForestGenerator::BuildForest()
             if (Mesh) { UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_CANOPY_VARIANT %s"), *Mesh->GetName()); }
         }
         if (!Mesh) { Mesh = LoadObject<UStaticMesh>(nullptr, *Asset); }
-        Ravenwood[Index] = CreateBatch(Spec.Name, Mesh, nullptr, false, false);
+        Ravenwood[Index] = CreateBatch(Spec.Name, Mesh, nullptr, false, false, !UseReferenceBaseline());
         StreamTrees.Add(Mesh);
         if (Ravenwood[Index] && !UseReferenceBaseline()) { Ravenwood[Index]->SetCullDistances(5500, 7700); }
         if (Ravenwood[Index])
@@ -1554,7 +1683,7 @@ void AForestGenerator::BuildForest()
         }
         if (RootVerts.Num() > First + Sides + 1) { ++RootCount; }
     };
-	auto PlantArea = [this, &Ravenwood, RavenwoodAssets, &RavenwoodInstances, &HabitatTrees, bReferenceLook, &RootRng, &AddRoot](float InnerRadius, float OuterRadius, float CellSize)
+	auto PlantArea = [this, RavenwoodAssets, &RavenwoodInstances, &HabitatTrees, bReferenceLook, &RootRng, &AddRoot, &InitialSpecies, &InitialTrunks](float InnerRadius, float OuterRadius, float CellSize)
 	{
 		const int32 Cells = FMath::CeilToInt(OuterRadius / CellSize);
 
@@ -1616,7 +1745,8 @@ void AForestGenerator::BuildForest()
                     const float Width = Rng.FRand() < 0.19f ? Rng.FRandRange(0.84f, 1.04f) : Rng.FRandRange(0.54f, 0.81f);
                     const FRotator Rotation(Rng.FRandRange(-1.0f, 1.0f), Rng.FRandRange(0.0f, 360.0f), Rng.FRandRange(-1.0f, 1.0f));
                     const float Burial = !bReferenceLook ? 5.0f : RootRng.FRandRange(27.0f, 52.0f);
-                    const FTransform Transform(Rotation, FVector(Position.X, Position.Y, GroundHeightAt(Position) - Burial), FVector(Scale * Width, Scale * Width, Scale));
+                    const float TreeGround = GroundHeightAt(Position);
+                    const FTransform Transform(Rotation, FVector(Position.X, Position.Y, TreeGround - Burial), FVector(Scale * Width, Scale * Width, Scale));
                     if (bReferenceLook && Position.SizeSquared() < FMath::Square(5750.0) &&
                         RootRng.FRand() < (Zone == ERavenwoodHabitat::WetHollow || Zone == ERavenwoodHabitat::RockyBank ? 0.35f : 0.19f))
                     {
@@ -1637,8 +1767,16 @@ void AForestGenerator::BuildForest()
                             }
                         }
                     }
-                    Ravenwood[Variant]->AddInstance(Transform);
-                    AddTrunk(Position, Specs[Variant].TrunkRadius * Scale * Width, 420.0f * Scale);
+                    InitialSpecies[Variant].Add(Transform);
+                    if (TrunkBatch)
+                    {
+                        const float Radius = Specs[Variant].TrunkRadius * Scale * Width;
+                        const float Height = 420.0f * Scale;
+                        // Consume exactly the same random yaw at the original call site.
+                        InitialTrunks.Emplace(FRotator(0.0f, Rng.FRandRange(0.0f, 360.0f), 0.0f),
+                            FVector(Position.X, Position.Y, TreeGround + Height * 0.5f),
+                            FVector(Radius / 50.0f, Radius / 50.0f, Height / 100.0f));
+                    }
                     ++RavenwoodInstances;
                     ++HabitatTrees[ZoneIndex];
                 }
@@ -1656,6 +1794,20 @@ void AForestGenerator::BuildForest()
 
 	// Редкая зона у поляны и густая стена тайги дальше
 	PlantArea(0.0f, ForestRadius, 345.0f);
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(Specs); ++Index)
+    {
+        if (!Ravenwood[Index] || InitialSpecies[Index].IsEmpty()) { continue; }
+        Ravenwood[Index]->AddInstances(InitialSpecies[Index], false, false, false);
+        if (UHierarchicalInstancedStaticMeshComponent* Hierarchy = Cast<UHierarchicalInstancedStaticMeshComponent>(Ravenwood[Index]))
+        {
+            Hierarchy->bAutoRebuildTreeOnInstanceChanges = true;
+            Hierarchy->BuildTreeIfOutdated(true, true);
+        }
+    }
+    if (TrunkBatch && !InitialTrunks.IsEmpty())
+    {
+        TrunkBatch->AddInstances(InitialTrunks, false, false, true);
+    }
     if (!RootFaces.IsEmpty())
     {
         UMaterialInterface* RootMaterial = LoadObject<UMaterialInterface>(nullptr,
@@ -1691,7 +1843,13 @@ void AForestGenerator::StartForestStreaming()
         TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Forest_Ground_Blend.M_Forest_Ground_Blend")); }
     if (!StreamGround) { StreamGround = LoadObject<UMaterialInterface>(nullptr,
         TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Floor_Humus.M_Floor_Humus")); }
-    GetWorld()->GetTimerManager().SetTimer(StreamTimer, this, &AForestGenerator::UpdateForestStreaming, 0.12f, true, 0.2f);
+    if (!StreamGrass) { StreamGrass = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassFresh.M_Raven_GrassFresh")); }
+    FTimerManagerTimerParameters StreamParameters;
+    StreamParameters.bLoop = true;
+    StreamParameters.bMaxOncePerFrame = true; // do not catch up several heavy tiles after a long frame
+    StreamParameters.FirstDelay = 0.2f;
+    GetWorld()->GetTimerManager().SetTimer(StreamTimer, this, &AForestGenerator::UpdateForestStreaming, 0.12f, StreamParameters);
 
 #if !UE_BUILD_SHIPPING
     if (FParse::Param(FCommandLine::Get(), TEXT("RavenStreamCheck")))
@@ -1987,16 +2145,23 @@ void AForestGenerator::UpdateForestStreaming()
     if (CenterKey != LastStreamCenter)
     {
         LastStreamCenter = CenterKey;
-        TArray<FIntPoint> Stale;
+        bStreamWindowFilled = false;
+        PendingStreamRemoval.Reset();
         for (const TPair<FIntPoint, FStreamTile>& Entry : StreamTiles)
         {
             const FIntPoint D = Entry.Key - CenterKey;
-            if (FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y)) > RetainRadius) { Stale.Add(Entry.Key); }
+            if (FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y)) > RetainRadius) { PendingStreamRemoval.Add(Entry.Key); }
         }
-        for (const FIntPoint& Key : Stale) { RemoveStreamTile(Key); }
-        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_STREAM playerTile=%d,%d cached=%d removed=%d"),
-            CenterKey.X, CenterKey.Y, StreamTiles.Num(), Stale.Num());
+        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_STREAM playerTile=%d,%d cached=%d queuedRemoval=%d"),
+            CenterKey.X, CenterKey.Y, StreamTiles.Num(), PendingStreamRemoval.Num());
     }
+    // Spread component destruction out rather than releasing an entire strip in one frame.
+    if (!PendingStreamRemoval.IsEmpty())
+    {
+        const FIntPoint StaleKey = PendingStreamRemoval.Pop(EAllowShrinking::No);
+        RemoveStreamTile(StaleKey);
+    }
+    if (bStreamWindowFilled) { return; }
 
     // Prioritize collision directly under and ahead of the player. Keep only a local window
     // of live chunks, and spread uploads/collision cooking across timer ticks.
@@ -2013,8 +2178,14 @@ void AForestGenerator::UpdateForestStreaming()
                 if (Score < Distance && !StreamTiles.Contains(Key)) { Next=Key; Distance=Score; }
             }
         }
-        if (Distance == MAX_int32) { return; }
+        if (Distance == MAX_int32) { bStreamWindowFilled = true; return; }
+        const double TileStart = FPlatformTime::Seconds();
         BuildStreamTile(Next);
+        const double TileMs = (FPlatformTime::Seconds()-TileStart)*1000.0;
+        if (TileMs >= 8.0)
+        {
+            UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF streamTile=%d,%d ms=%.2f"), Next.X, Next.Y, TileMs);
+        }
     }
 }
 
@@ -2233,6 +2404,7 @@ void AForestGenerator::PrintLandmarkCheck() const
 
 void AForestGenerator::BuildStreamTile(FIntPoint Key)
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(Ravenwood_BuildStreamTile);
     if (StreamTiles.Contains(Key)) { return; }
     FStreamTile& Tile = StreamTiles.Add(Key);
     const FVector2D Low(static_cast<double>(Key.X)*StreamTileSize, static_cast<double>(Key.Y)*StreamTileSize);
@@ -2249,7 +2421,9 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         TArray<FLinearColor> Colors;
         TArray<FProcMeshTangent> Tangents;
         TArray<int32> Indices;
-        Vertices.Reserve((Grid+1)*(Grid+1));
+        const int32 VertexCapacity = (Grid+1)*(Grid+1);
+        Vertices.Reserve(VertexCapacity); Normals.Reserve(VertexCapacity);
+        UVs.Reserve(VertexCapacity); Colors.Reserve(VertexCapacity); Tangents.Reserve(VertexCapacity);
         Indices.Reserve(Grid*Grid*6);
         for (int32 Y=0; Y<=Grid; ++Y)
         {
@@ -2547,6 +2721,9 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         TArray<FProcMeshTangent> T;
         TArray<int32> I;
         const int32 Samples = Cover > 0.42f && IsHighField(Midpoint, MapSeed) ? 1230 : 600;
+        const int32 ExpectedBlades = Samples * 5;
+        V.Reserve(ExpectedBlades*5); N.Reserve(ExpectedBlades*5); UV.Reserve(ExpectedBlades*5);
+        C.Reserve(ExpectedBlades*5); T.Reserve(ExpectedBlades*5); I.Reserve(ExpectedBlades*9);
         for (int32 Sample = 0; Sample < Samples; ++Sample)
         {
             const FVector2D P = Low + FVector2D(MeadowRandom.FRandRange(0, StreamTileSize), MeadowRandom.FRandRange(0, StreamTileSize));
@@ -2580,8 +2757,7 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         }
         if (!V.IsEmpty())
         {
-            UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr,
-                TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassFresh.M_Raven_GrassFresh"));
+            UMaterialInterface* Material = StreamGrass;
             if (Material)
             {
                 UProceduralMeshComponent* Meadow = NewObject<UProceduralMeshComponent>(this);
@@ -2600,10 +2776,22 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
     }
 
 
+    if (UProceduralMeshComponent* CoverMesh = BuildGroundCover(this, StreamGrass, Low, StreamTileSize, MapSeed, BrushZone,
+        [this, &InLandmarkFootprint, &Low](const FVector2D& P)
+        {
+            return P.SizeSquared() >= FMath::Square(ForestRadius) && !IsReliefTile(P) &&
+                !InLandmarkFootprint(FVector(P.X-Low.X, P.Y-Low.Y, 0), 25.0);
+        }, [this](const FVector2D& P) { return GroundHeightAt(P); }))
+    {
+        Tile.Parts.Add(CoverMesh);
+    }
+
     auto Install = [&](UStaticMesh* Mesh, const TArray<FTransform>& Instances, bool bProxy, bool bFern, bool bPhysical = false)
     {
         if (!Mesh || Instances.IsEmpty()) { return; }
-        UHierarchicalInstancedStaticMeshComponent* Part = NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
+        UInstancedStaticMeshComponent* Part = bProxy
+            ? NewObject<UInstancedStaticMeshComponent>(this)
+            : static_cast<UInstancedStaticMeshComponent*>(NewObject<UHierarchicalInstancedStaticMeshComponent>(this));
         Part->SetupAttachment(RootComponent);
         Part->SetRelativeLocation(FVector(Low.X,Low.Y,0));
         Part->SetStaticMesh(Mesh);
@@ -2769,7 +2957,7 @@ void AForestGenerator::BuildDetails()
     for (int32 I = 0; I < UE_ARRAY_COUNT(FernBatch); ++I)
     {
         const FString Name = FString::Printf(TEXT("SM_Scan_Fern_%02d"), I + 1);
-        FernBatch[I] = CreateBatch(*Name, LoadScan(*Name), nullptr, false, false);
+        FernBatch[I] = CreateBatch(*Name, LoadScan(*Name), nullptr, false, false, !UseReferenceBaseline());
         if (FernBatch[I]) { FernBatch[I]->SetCullDistances(2800, 4400); }
     }
     for (int32 I = 0; I < UE_ARRAY_COUNT(MossStone); ++I)
@@ -2790,7 +2978,7 @@ void AForestGenerator::BuildDetails()
     };
     for (int32 Index = 0; Index < 3; ++Index)
     {
-        Understory[Index] = CreateBatch(ShrubNames[Index], LoadDetail(ShrubNames[Index]), nullptr, false, false);
+        Understory[Index] = CreateBatch(ShrubNames[Index], LoadDetail(ShrubNames[Index]), nullptr, false, false, !UseReferenceBaseline());
         if (Understory[Index])
         {
             Understory[Index]->SetCullDistances(3200, 5000);
@@ -3053,6 +3241,39 @@ void AForestGenerator::BuildDetails()
     int32 NearTallTufts = 0, FieldTallTufts = 0, FieldShortTufts = 0;
     int32 GrassBatches = 0, FieldFillGroups = 0;
     const int32 SeedUsed = Rng.GetInitialSeed();
+    UMaterialInterface* GrassDry = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassDry.M_Raven_GrassDry"));
+    UMaterialInterface* GrassFresh = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassFresh.M_Raven_GrassFresh"));
+    UMaterialInterface* GrassFallback = (!GrassDry || !GrassFresh)
+        ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_forest.M_Floor_Leaf_forest")) : nullptr;
+    // One dynamic material per grass type, updated from the actual local pawn, not every blade.
+    UMaterialInstanceDynamic* DryContact = GrassDry ? UMaterialInstanceDynamic::Create(GrassDry, this) : nullptr;
+    UMaterialInstanceDynamic* FreshContact = GrassFresh ? UMaterialInstanceDynamic::Create(GrassFresh, this) : nullptr;
+    if (DryContact) { GrassDry = DryContact; PlainMaterials.Add(DryContact); }
+    if (FreshContact) { GrassFresh = FreshContact; PlainMaterials.Add(FreshContact); }
+    StreamGrass = GrassFresh ? GrassFresh : GrassFallback;
+    if (!UseReferenceBaseline() && (DryContact || FreshContact))
+    {
+        const TWeakObjectPtr<UMaterialInstanceDynamic> Dry(DryContact), Fresh(FreshContact);
+        FTimerHandle ContactTimer;
+        FTimerManagerTimerParameters ContactParameters;
+        ContactParameters.bLoop = true;
+        ContactParameters.bMaxOncePerFrame = true;
+        GetWorld()->GetTimerManager().SetTimer(ContactTimer, FTimerDelegate::CreateWeakLambda(this,
+            [this, Dry, Fresh, Last = FVector(10000000, 10000000, 0)]() mutable
+            {
+                const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+                const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+                const FVector P = Pawn ? Pawn->GetActorLocation() : FVector(10000000, 10000000, 0);
+                if (FVector::DistSquared(P, Last) < 2.25) { return; }
+                Last = P;
+                static const FName Param(TEXT("RavenPlayerPosition"));
+                const FLinearColor Value(static_cast<float>(P.X), static_cast<float>(P.Y), static_cast<float>(P.Z), 1.0f);
+                if (UMaterialInstanceDynamic* M = Dry.Get()) { M->SetVectorParameterValue(Param, Value); }
+                if (UMaterialInstanceDynamic* M = Fresh.Get()) { M->SetVectorParameterValue(Param, Value); }
+            }), 1.0f / 30.0f, ContactParameters);
+    }
     for (int32 CX = -4; CX <= 3; ++CX)
     {
         for (int32 CY = -4; CY <= 3; ++CY)
@@ -3069,11 +3290,9 @@ void AForestGenerator::BuildDetails()
                     MeadowOpenness(PatchCenter + FVector2D(Probe.X,-Probe.Y), SeedUsed) > 0.22f) ||
                 (IsHighField(PatchCenter + FVector2D(-Probe.X,Probe.Y), SeedUsed) &&
                     MeadowOpenness(PatchCenter + FVector2D(-Probe.X,Probe.Y), SeedUsed) > 0.22f);
-            const TCHAR* LeafPath = (!bLushPatch && (GrassZone == ERavenwoodHabitat::PineRidge || GrassZone == ERavenwoodHabitat::RockyBank))
-                ? TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassDry.M_Raven_GrassDry")
-                : TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassFresh.M_Raven_GrassFresh");
-            UMaterialInterface* BladeMaterial = LoadObject<UMaterialInterface>(nullptr, LeafPath);
-            if (!BladeMaterial) { BladeMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_forest.M_Floor_Leaf_forest")); }
+            UMaterialInterface* BladeMaterial = (!bLushPatch && (GrassZone == ERavenwoodHabitat::PineRidge || GrassZone == ERavenwoodHabitat::RockyBank))
+                ? GrassDry : GrassFresh;
+            if (!BladeMaterial) { BladeMaterial = GrassFallback; }
             TArray<FVector> V;
             TArray<FVector> N;
             TArray<FVector2D> UV;
@@ -3084,6 +3303,9 @@ void AForestGenerator::BuildDetails()
                 PatchCenter.SizeSquared() < FMath::Square(5250.0) ? 465 :
                 (GrassZone == ERavenwoodHabitat::WetHollow ? 310 :
                  (GrassZone == ERavenwoodHabitat::SpruceThicket ? 220 : (GrassZone == ERavenwoodHabitat::PineRidge ? 155 : 110)));
+            const int32 ExpectedBlades = Attempts*6 + (bLushPatch ? 48*48*2 : 0);
+            V.Reserve(ExpectedBlades*5); N.Reserve(ExpectedBlades*5); UV.Reserve(ExpectedBlades*5);
+            C.Reserve(ExpectedBlades*5); T.Reserve(ExpectedBlades*5); I.Reserve(ExpectedBlades*9);
             for (int32 Sample = 0; Sample < Attempts; ++Sample)
             {
                 const FVector2D Pos = PatchCenter + FVector2D(Rng.FRandRange(-875,875),Rng.FRandRange(-875,875));
@@ -3199,6 +3421,24 @@ void AForestGenerator::BuildDetails()
             ++GrassBatches;
         }
     }
+    int32 CoverPatches = 0;
+    if (!UseReferenceBaseline())
+    {
+        constexpr double CoverSize = 1750.0;
+        const int32 Half = FMath::CeilToInt(ForestRadius / CoverSize);
+        for (int32 X = -Half; X < Half; ++X) for (int32 Y = -Half; Y < Half; ++Y)
+        {
+            const FVector2D Low(X * CoverSize, Y * CoverSize);
+            const FVector2D Mid = Low + FVector2D(CoverSize*0.5, CoverSize*0.5);
+            const ERavenwoodHabitat Zone = HabitatAt(Mid, SeedUsed);
+            UMaterialInterface* Material = (Zone == ERavenwoodHabitat::RockyBank || Zone == ERavenwoodHabitat::PineRidge) ? GrassDry : GrassFresh;
+            if (!Material) { Material = GrassFallback; }
+            if (BuildGroundCover(this, Material, Low, CoverSize, SeedUsed, Zone,
+                [this](const FVector2D& P) { return P.SizeSquared() < FMath::Square(ForestRadius) && !IsReliefTile(P); },
+                [this](const FVector2D& P) { return GroundHeightAt(P); })) { ++CoverPatches; }
+        }
+    }
+    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_GRASS_COVER initialPatches=%d"), CoverPatches);
     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_GRASS tufts=%d tall=%d nearTall=%d fieldTall=%d fieldShort=%d denseFill=%d groups=%d"),
         TuftCount, TallTufts, NearTallTufts, FieldTallTufts, FieldShortTufts, FieldFillGroups, GrassBatches);
     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_FOREST_FLOOR shrubs=%d deadfall=%d"), ShrubCount, DeadfallCount);
@@ -3278,6 +3518,17 @@ void AForestGenerator::BuildDetails()
 	}
 
 	// Поваленные стволы
+    // Build spatial clusters once, after all understory instances have been added.
+    const auto FinalizeDetailHierarchy = [](UInstancedStaticMeshComponent* Batch)
+    {
+        if (UHierarchicalInstancedStaticMeshComponent* Hierarchy = Cast<UHierarchicalInstancedStaticMeshComponent>(Batch))
+        {
+            Hierarchy->bAutoRebuildTreeOnInstanceChanges = true;
+            if (Hierarchy->GetInstanceCount() > 0) { Hierarchy->BuildTreeIfOutdated(true, true); }
+        }
+    };
+    for (UInstancedStaticMeshComponent* Batch : FernBatch) { FinalizeDetailHierarchy(Batch); }
+    for (UInstancedStaticMeshComponent* Batch : Understory) { FinalizeDetailHierarchy(Batch); }
     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_SCAN_PROPS fern=%d rock=%d fallen=%d"), ScanFernCount, ScanRockCount, ScanLogCount);
 
 	if (LogBatch && DeadfallCount == 0)
