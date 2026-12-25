@@ -32,6 +32,8 @@
 #include "GameFramework/PlayerController.h"
 #include "TimerManager.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
 #include "Materials/MaterialInterface.h"
 #include "GameFramework/HUD.h"
 #include "InventoryComponent.h"
@@ -501,6 +503,144 @@ namespace
         static const bool bBaseline = FParse::Param(FCommandLine::Get(), TEXT("RavenBaseline"));
         return bBaseline;
     }
+    // Shared wind for all live foliage, including newly streamed mesh components.
+    // Keep this weather stream separate from layout/placement RNG. GPU phase is
+    // continuous material Time/world position; CPU changes only the slow envelope.
+    struct FRavenWindSample
+    {
+        float Strength = 0.06f;
+        const TCHAR* Phase = TEXT("calm");
+    };
+
+    FRavenWindSample SampleRavenWind(int32 MapSeed, double Elapsed, bool bCheck)
+    {
+        // QA exposes an entire deterministic calm/rise/peak/release/calm cycle
+        // in 36 seconds. Normal play uses different gust intervals each cycle.
+        const double Period = bCheck ? 36.0 : 30.0;
+        const int64 Cycle = FMath::FloorToInt64(Elapsed / Period);
+        const double Local = Elapsed - static_cast<double>(Cycle) * Period;
+        FRandomStream Weather(static_cast<int32>(HashCombineFast(
+            static_cast<uint32>(MapSeed) ^ 0x9ea19739u, static_cast<uint32>(Cycle))));
+        const double Start = bCheck ? 7.0 : Weather.FRandRange(8.0f, 14.0f);
+        const double Rise = bCheck ? 4.0 : Weather.FRandRange(2.0f, 3.0f);
+        const double Hold = bCheck ? 8.0 : Weather.FRandRange(4.0f, 7.0f);
+        const double Fade = bCheck ? 5.0 : Weather.FRandRange(2.0f, 4.0f);
+        const float Peak = bCheck ? 1.0f : Weather.FRandRange(0.72f, 1.0f);
+        const double SinceStart = Local - Start;
+        const double End = Rise + Hold + Fade;
+
+        FRavenWindSample Sample;
+        if (SinceStart <= 0.0 || SinceStart >= End) { return Sample; }
+        double Envelope = 1.0;
+        if (SinceStart < Rise)
+        {
+            Sample.Phase = TEXT("rise");
+            Envelope = FMath::SmoothStep(0.0, Rise, SinceStart);
+        }
+        else if (SinceStart < Rise + Hold)
+        {
+            Sample.Phase = TEXT("peak");
+        }
+        else
+        {
+            Sample.Phase = TEXT("release");
+            Envelope = 1.0 - FMath::SmoothStep(Rise + Hold, End, SinceStart);
+        }
+        Sample.Strength = FMath::Lerp(0.06f, Peak, static_cast<float>(Envelope));
+        return Sample;
+    }
+
+    void StartRavenWeatherWind(AForestGenerator* Forest, int32 MapSeed)
+    {
+        UWorld* World = Forest ? Forest->GetWorld() : nullptr;
+        if (!World) { return; }
+        UMaterialParameterCollection* Collection = LoadObject<UMaterialParameterCollection>(nullptr,
+            TEXT("/Game/Ravenwood/Materials/MPC_RavenWind.MPC_RavenWind"));
+        UMaterialParameterCollectionInstance* Instance = Collection
+            ? World->GetParameterCollectionInstance(Collection) : nullptr;
+        if (!Instance)
+        {
+            UE_LOG(LogTemp, Warning, TEXT("RAVENWOOD_WIND missing MPC_RavenWind; leaving material defaults"));
+            return;
+        }
+
+        static const FName Param(TEXT("RavenWind"));
+        const bool bLegacy = UseReferenceBaseline() ||
+            FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyWeatherWind"));
+        bool bCheck = false;
+        bool bForced = false;
+        float ForcedStrength = 0.06f;
+#if !UE_BUILD_SHIPPING
+        bCheck = FParse::Param(FCommandLine::Get(), TEXT("RavenWindCheck"));
+        if (FParse::Value(FCommandLine::Get(), TEXT("RavenWindForce="), ForcedStrength))
+        {
+            bForced = FMath::IsFinite(ForcedStrength);
+            ForcedStrength = bForced ? FMath::Clamp(ForcedStrength, 0.0f, 1.0f) : 0.06f;
+        }
+#endif
+        FRandomStream DirectionRandom(static_cast<int32>(
+            static_cast<uint32>(MapSeed) ^ 0x32728ae1u));
+        const double Heading = static_cast<double>(DirectionRandom.FRand()) * 2.0 * PI;
+        const FLinearColor Initial(static_cast<float>(FMath::Cos(Heading)),
+            static_cast<float>(FMath::Sin(Heading)), bForced ? ForcedStrength : 0.06f, bLegacy ? 0.0f : 1.0f);
+        if (!Instance->SetVectorParameterValue(Param, Initial))
+        {
+            UE_LOG(LogTemp, Warning, TEXT("RAVENWOOD_WIND MPC_RavenWind missing RavenWind vector"));
+            return;
+        }
+        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_WIND ready seed=%d enabled=%d forced=%d strength=%.3f check=%d"),
+            MapSeed, !bLegacy, bForced, Initial.B, bCheck);
+        if (bLegacy) { return; }
+
+        const TWeakObjectPtr<UMaterialParameterCollectionInstance> WeakInstance(Instance);
+        const TWeakObjectPtr<AForestGenerator> WeakForest(Forest);
+        const double WindStart = World->GetTimeSeconds();
+        auto Update = [WeakInstance, WeakForest, MapSeed, WindStart, Heading, bCheck, bForced, ForcedStrength,
+            LastLoggedSecond = -1, LastLoggedPhase = FString()]() mutable
+        {
+            UMaterialParameterCollectionInstance* Wind = WeakInstance.Get();
+            AForestGenerator* Owner = WeakForest.Get();
+            UWorld* WindWorld = Owner ? Owner->GetWorld() : nullptr;
+            if (!Wind || !WindWorld) { return; }
+            const double Elapsed = FMath::Max(0.0, WindWorld->GetTimeSeconds() - WindStart);
+            const FRavenWindSample Sample = bForced
+                ? FRavenWindSample{ForcedStrength, TEXT("forced")} : SampleRavenWind(MapSeed, Elapsed, bCheck);
+            // Slow drift only; QA/forced comparisons keep direction fixed.
+            const double Angle = Heading + ((bCheck || bForced) ? 0.0 :
+                0.18 * FMath::Sin(Elapsed / 18.0) + 0.08 * FMath::Sin(Elapsed / 39.0));
+            const FLinearColor Value(static_cast<float>(FMath::Cos(Angle)),
+                static_cast<float>(FMath::Sin(Angle)), Sample.Strength, 1.0f);
+            Wind->SetVectorParameterValue(Param, Value);
+#if !UE_BUILD_SHIPPING
+            if (bCheck && Elapsed < 36.1)
+            {
+                const int32 Second = FMath::FloorToInt(Elapsed);
+                if (Second != LastLoggedSecond || LastLoggedPhase != Sample.Phase)
+                {
+                    LastLoggedSecond = Second;
+                    LastLoggedPhase = Sample.Phase;
+                    FLinearColor Readback = FLinearColor::Transparent;
+                    const bool bRead = Wind->GetVectorParameterValue(Param, Readback);
+                    UE_LOG(LogTemp, Display,
+                        TEXT("RAVENWOOD_WIND_QA t=%.2f phase=%s strength=%.4f dir=(%.4f,%.4f) enabled=%.0f read=%d error=%.6f"),
+                        Elapsed, Sample.Phase, Readback.B, Readback.R, Readback.G, Readback.A, bRead,
+                        FMath::Max(FMath::Abs(Readback.B - Value.B), FMath::Max(
+                            FMath::Abs(Readback.R - Value.R), FMath::Abs(Readback.G - Value.G))));
+                }
+            }
+#endif
+        };
+        Update();
+        // One uniform update, never one update per tile/plant. No timer catch-up
+        // burst after long frames; elapsed world time keeps the weather continuous.
+        FTimerHandle WindTimer;
+        FTimerManagerTimerParameters Parameters;
+        Parameters.bLoop = true;
+        Parameters.bMaxOncePerFrame = true;
+        World->GetTimerManager().SetTimer(WindTimer,
+            FTimerDelegate::CreateWeakLambda(Forest, MoveTemp(Update)), 0.1f, Parameters);
+    }
+
     FVector2D HabitatCenter(int32 Kind, int32 UsedSeed)
     {
         static constexpr double Distances[] = {3050.0, 3400.0, 3950.0, 3900.0};
@@ -866,6 +1006,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
 	BuildDetails();
     const double DetailsEnd = FPlatformTime::Seconds();
 	ApplyNightAtmosphere();
+    StartRavenWeatherWind(this, UsedSeed);
     if (!UseReferenceBaseline()) { StartForestStreaming(); }
     const double EndTime = FPlatformTime::Seconds();
     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF initialMs=%.1f groundMs=%.1f treesMs=%.1f detailsMs=%.1f atmosphereMs=%.1f"),
