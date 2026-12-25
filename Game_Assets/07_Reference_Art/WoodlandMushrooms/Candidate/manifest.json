@@ -1,0 +1,333 @@
+{
+  "version": "RAVENWOOD_WOODLAND_FUNGI_V1",
+  "geometry_units": "meters (FBX units converted by UE importer)",
+  "asset_types": "Original hand-authored procedural shapes; generic in-game props, not mushroom identification",
+  "material_palette": {
+    "M_Mushroom_BoleteCap": {
+      "sRGB": [
+        128,
+        88,
+        52
+      ],
+      "linear_rgba": [
+        0.21586050011389926,
+        0.09758734714186246,
+        0.03433980680868217,
+        1
+      ],
+      "roughness": 0.85,
+      "UE_recommendation": "Multiply constant linear palette by VertexColor.RGB, roughness scalar; preserve imported vertex colors, no collision"
+    },
+    "M_Mushroom_BoletePore": {
+      "sRGB": [
+        169,
+        151,
+        108
+      ],
+      "linear_rgba": [
+        0.39675523072562685,
+        0.30946892281750854,
+        0.14995978981060856,
+        1
+      ],
+      "roughness": 0.91,
+      "UE_recommendation": "Multiply constant linear palette by VertexColor.RGB, roughness scalar; preserve imported vertex colors, no collision"
+    },
+    "M_Mushroom_BoleteStem": {
+      "sRGB": [
+        171,
+        153,
+        119
+      ],
+      "linear_rgba": [
+        0.4072402119017367,
+        0.31854677812509186,
+        0.184474994500441,
+        1
+      ],
+      "roughness": 0.91,
+      "UE_recommendation": "Multiply constant linear palette by VertexColor.RGB, roughness scalar; preserve imported vertex colors, no collision"
+    },
+    "M_Mushroom_HoneyCap": {
+      "sRGB": [
+        151,
+        112,
+        64
+      ],
+      "linear_rgba": [
+        0.30946892281750854,
+        0.162029375639111,
+        0.05126945837404324,
+        1
+      ],
+      "roughness": 0.85,
+      "UE_recommendation": "Multiply constant linear palette by VertexColor.RGB, roughness scalar; preserve imported vertex colors, no collision"
+    },
+    "M_Mushroom_HoneyGills": {
+      "sRGB": [
+        180,
+        158,
+        121
+      ],
+      "linear_rgba": [
+        0.45641102318040466,
+        0.3419144249086609,
+        0.19120168274079138,
+        1
+      ],
+      "roughness": 0.91,
+      "UE_recommendation": "Multiply constant linear palette by VertexColor.RGB, roughness scalar; preserve imported vertex colors, no collision"
+    },
+    "M_Mushroom_HoneyStem": {
+      "sRGB": [
+        167,
+        144,
+        104
+      ],
+      "linear_rgba": [
+        0.386429433787049,
+        0.2788942634768104,
+        0.13843161503245183,
+        1
+      ],
+      "roughness": 0.91,
+      "UE_recommendation": "Multiply constant linear palette by VertexColor.RGB, roughness scalar; preserve imported vertex colors, no collision"
+    },
+    "M_Mushroom_FunnelCap": {
+      "sRGB": [
+        161,
+        115,
+        56
+      ],
+      "linear_rgba": [
+        0.3564001441459435,
+        0.1714411007328226,
+        0.03954623527673284,
+        1
+      ],
+      "roughness": 0.88,
+      "UE_recommendation": "Multiply constant linear palette by VertexColor.RGB, roughness scalar; preserve imported vertex colors, no collision"
+    },
+    "M_Mushroom_FunnelGills": {
+      "sRGB": [
+        180,
+        141,
+        82
+      ],
+      "linear_rgba": [
+        0.45641102318040466,
+        0.26635560480286247,
+        0.08437621154414882,
+        1
+      ],
+      "roughness": 0.92,
+      "UE_recommendation": "Multiply constant linear palette by VertexColor.RGB, roughness scalar; preserve imported vertex colors, no collision"
+    },
+    "M_Mushroom_FunnelStem": {
+      "sRGB": [
+        173,
+        139,
+        84
+      ],
+      "linear_rgba": [
+        0.4178850708481375,
+        0.2581828529215958,
+        0.08865558628577294,
+        1
+      ],
+      "roughness": 0.92,
+      "UE_recommendation": "Multiply constant linear palette by VertexColor.RGB, roughness scalar; preserve imported vertex colors, no collision"
+    },
+    "M_Mushroom_BracketCap": {
+      "sRGB": [
+        133,
+        113,
+        88
+      ],
+      "linear_rgba": [
+        0.23455058216100522,
+        0.1651321945016676,
+        0.09758734714186246,
+        1
+      ],
+      "roughness": 0.88,
+      "UE_recommendation": "Multiply constant linear palette by VertexColor.RGB, roughness scalar; preserve imported vertex colors, no collision"
+    },
+    "M_Mushroom_BracketRim": {
+      "sRGB": [
+        188,
+        169,
+        137
+      ],
+      "linear_rgba": [
+        0.5028864580325687,
+        0.39675523072562685,
+        0.25015828472995344,
+        1
+      ],
+      "roughness": 0.91,
+      "UE_recommendation": "Multiply constant linear palette by VertexColor.RGB, roughness scalar; preserve imported vertex colors, no collision"
+    },
+    "M_Mushroom_BracketPore": {
+      "sRGB": [
+        181,
+        170,
+        145
+      ],
+      "linear_rgba": [
+        0.4620769996544071,
+        0.4019777798321958,
+        0.2831487404299921,
+        1
+      ],
+      "roughness": 0.92,
+      "UE_recommendation": "Multiply constant linear palette by VertexColor.RGB, roughness scalar; preserve imported vertex colors, no collision"
+    }
+  },
+  "variants": [
+    {
+      "name": "SM_Mushroom_BoleteCluster",
+      "vertices": 852,
+      "triangles": 1680,
+      "bounds_m": [
+        [
+          -0.11217084112643345,
+          -0.07405889547635511,
+          -0.003
+        ],
+        [
+          0.08166573962392684,
+          0.10273681923146938,
+          0.14581
+        ]
+      ],
+      "materials": [
+        "M_Mushroom_BoleteStem",
+        "M_Mushroom_BoleteCap",
+        "M_Mushroom_BoletePore"
+      ],
+      "vertex_color": "RavenwoodTint / monochrome modulation + warm grain",
+      "uv": "UVMap; cap radial, stem longitudinal",
+      "collision": false,
+      "placement_mode": "Ground",
+      "cluster_count": 3,
+      "seed": 81116,
+      "local_origin": "Soil Z=0; base locally -0.003 m",
+      "fbx": "SM_Mushroom_BoleteCluster.fbx",
+      "sha256": "caa54693a86d84126d941657e21aab65c4c71780334734a19a54a14200bf3d0c",
+      "bytes": 76892,
+      "recommended_habitats": [
+        "PineRidge",
+        "SpruceThicket"
+      ]
+    },
+    {
+      "name": "SM_Mushroom_HoneyCluster",
+      "vertices": 2580,
+      "triangles": 4680,
+      "bounds_m": [
+        [
+          -0.0918437904308455,
+          -0.07808578578016126,
+          -0.003
+        ],
+        [
+          0.08118981023367676,
+          0.09522475861136209,
+          0.15362
+        ]
+      ],
+      "materials": [
+        "M_Mushroom_HoneyStem",
+        "M_Mushroom_HoneyCap",
+        "M_Mushroom_HoneyGills"
+      ],
+      "vertex_color": "RavenwoodTint / monochrome modulation + warm grain",
+      "uv": "UVMap; cap radial, stem longitudinal",
+      "collision": false,
+      "placement_mode": "Ground",
+      "cluster_count": 6,
+      "seed": 91875,
+      "local_origin": "Soil Z=0; base locally -0.003 m",
+      "fbx": "SM_Mushroom_HoneyCluster.fbx",
+      "sha256": "2643e684bf0e669765af4947f70dd4f3a283217fa132f8c6cb9ad7c89fc45ad6",
+      "bytes": 177868,
+      "recommended_habitats": [
+        "WetHollow",
+        "SpruceThicket",
+        "Deadfall vicinity"
+      ]
+    },
+    {
+      "name": "SM_Mushroom_FunnelCluster",
+      "vertices": 1720,
+      "triangles": 3088,
+      "bounds_m": [
+        [
+          -0.10348406864577525,
+          -0.08107895464869713,
+          -0.003
+        ],
+        [
+          0.10876730556616662,
+          0.11107028185587188,
+          0.08086085237431076
+        ]
+      ],
+      "materials": [
+        "M_Mushroom_FunnelStem",
+        "M_Mushroom_FunnelCap",
+        "M_Mushroom_FunnelGills"
+      ],
+      "vertex_color": "RavenwoodTint / monochrome modulation + warm grain",
+      "uv": "UVMap; cap radial, stem longitudinal",
+      "collision": false,
+      "placement_mode": "Ground",
+      "cluster_count": 4,
+      "seed": 10881,
+      "local_origin": "Soil Z=0; base locally -0.003 m",
+      "fbx": "SM_Mushroom_FunnelCluster.fbx",
+      "sha256": "c88142c4708ae6c449a762343834724b22fcc76856c960dc950bfd426b002519",
+      "bytes": 127324,
+      "recommended_habitats": [
+        "SpruceThicket",
+        "WetHollow edge"
+      ]
+    },
+    {
+      "name": "SM_Mushroom_BracketShelf",
+      "vertices": 618,
+      "triangles": 1224,
+      "bounds_m": [
+        [
+          -0.006,
+          -0.1523639037678502,
+          -0.03
+        ],
+        [
+          0.10106166904004366,
+          0.11911137139807412,
+          0.08
+        ]
+      ],
+      "materials": [
+        "M_Mushroom_BracketCap",
+        "M_Mushroom_BracketPore",
+        "M_Mushroom_BracketRim"
+      ],
+      "vertex_color": "RavenwoodTint / monochrome modulation + warm grain",
+      "uv": "UVMap; cap radial, stem longitudinal",
+      "collision": false,
+      "placement_mode": "WoodShelf",
+      "cluster_count": 3,
+      "seed": 27128,
+      "local_origin": "mounting plane X=0; projects +X, no automatic ground placement",
+      "fbx": "SM_Mushroom_BracketShelf.fbx",
+      "sha256": "e0220fe5be5b689ef02a9179b987b536ceac5d758ea92354aaf39676aa2e8b88",
+      "bytes": 56956,
+      "recommended_habitats": [
+        "Existing deadwood surface only"
+      ]
+    }
+  ]
+}
