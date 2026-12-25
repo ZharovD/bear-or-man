@@ -562,7 +562,7 @@ namespace
     UProceduralMeshComponent* BuildGroundCover(AActor* Owner, UMaterialInterface* Material,
         const FVector2D& Low, double Size, int32 Seed, ERavenwoodHabitat Zone,
         AcceptFn&& Accept, HeightFn&& SampleHeight,
-        double* DataMs = nullptr, double* UploadMs = nullptr)
+        double* DataMs = nullptr, double* UploadMs = nullptr, bool bFastCoverQuery = false)
     {
         if (!Material) { return nullptr; }
         const double DataStart = DataMs ? FPlatformTime::Seconds() : 0.0;
@@ -663,6 +663,34 @@ namespace
         Cover->RegisterComponent();
         Cover->CreateMeshSection_LinearColor(0, V, I, N, UV, C, T, false);
         if (UploadMs) { *UploadMs = (FPlatformTime::Seconds()-UploadStart)*1000.0; }
+#if !UE_BUILD_SHIPPING
+        static const bool bCoverCRC=FParse::Param(FCommandLine::Get(),TEXT("RavenCoverCRC"));
+        if (bCoverCRC)
+        {
+            if (const FProcMeshSection* S=Cover->GetProcMeshSection(0))
+            {
+                uint32 CRC=FCrc::MemCrc32(S->ProcIndexBuffer.GetData(),S->ProcIndexBuffer.Num()*sizeof(uint32));
+                const auto AddCRC=[&](const void* P,int32 N){CRC=FCrc::MemCrc32(P,N,CRC);};
+                for (const FProcMeshVertex& P : S->ProcVertexBuffer)
+                {
+                    const double Values[]={P.Position.X,P.Position.Y,P.Position.Z,P.Normal.X,P.Normal.Y,P.Normal.Z,
+                        P.Tangent.TangentX.X,P.Tangent.TangentX.Y,P.Tangent.TangentX.Z,
+                        P.UV0.X,P.UV0.Y,P.UV1.X,P.UV1.Y,P.UV2.X,P.UV2.Y,P.UV3.X,P.UV3.Y};
+                    AddCRC(Values,sizeof(Values));
+                    AddCRC(&P.Color,sizeof(FColor));
+                    const uint8 Flip=P.Tangent.bFlipTangentY?1:0; AddCRC(&Flip,sizeof(Flip));
+                }
+                const FBox& B=S->SectionLocalBox;
+                const double Box[]={B.Min.X,B.Min.Y,B.Min.Z,B.Max.X,B.Max.Y,B.Max.Z};
+                AddCRC(Box,sizeof(Box));
+                const uint8 Flags=(S->bEnableCollision?1:0)|(S->bSectionVisible?2:0)|(B.IsValid?4:0);
+                AddCRC(&Flags,sizeof(Flags));
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_COVER_CRC low=%.0f,%.0f size=%.0f fast=%d vertices=%d triangles=%d crc=%08x registered=%d collision=%d"),
+                    Low.X,Low.Y,Size,bFastCoverQuery?1:0,S->ProcVertexBuffer.Num(),S->ProcIndexBuffer.Num()/3,CRC,
+                    Cover->IsRegistered(),static_cast<int32>(Cover->GetCollisionEnabled()));
+            }
+        }
+#endif
         return Cover;
     }
 
@@ -3624,13 +3652,56 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
 
 
     const double MeadowMs=MarkStage();
-    if (UProceduralMeshComponent* CoverMesh = BuildGroundCover(this, StreamGrass, Low, StreamTileSize, MapSeed, BrushZone,
-        [this, &InLandmarkFootprint, &Low](const FVector2D& P)
+    // Cover samples stay strictly inside their tile. On a tile wholly beyond
+    // the legacy relief and introductory seats we can reuse its deterministic
+    // wet pocket and avoid duplicate map/pocket queries, including its radius.
+    // The full height function remains authoritative everywhere else.
+    static const bool bLegacyCoverQuery=FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyCoverQuery"));
+    bool bFastCoverQuery=!bLegacyCoverQuery && !UseReferenceBaseline() &&
+        (Low.X>=14400.0 || High.X<=-14400.0 || Low.Y>=14400.0 || High.Y<=-14400.0);
+    if (bFastCoverQuery)
+    {
+        for (const FNearLandmark& Site : NearLandmarks)
         {
-            return P.SizeSquared() >= FMath::Square(ForestRadius) && !IsReliefTile(P) &&
-                !InLandmarkFootprint(FVector(P.X-Low.X, P.Y-Low.Y, 0), 25.0);
-        }, [this](const FVector2D& P) { return GroundHeightAt(P); },
-        bStageTiming ? &CoverDataMs : nullptr, bStageTiming ? &CoverUploadMs : nullptr))
+            if (!Site.bFound || !Site.bGradeSeat) { continue; }
+            const FVector L=Site.Placement.GetLocation();
+            const double DX=L.X-FMath::Clamp(L.X,Low.X,High.X);
+            const double DY=L.Y-FMath::Clamp(L.Y,Low.Y,High.Y);
+            if (DX*DX+DY*DY<=FMath::Square(1120.0)) { bFastCoverQuery=false; break; }
+        }
+    }
+    FVector2D LastCoverPoint=FVector2D::ZeroVector;
+    float LastCoverRadius=2.0f;
+    bool bHaveCoverPoint=false;
+    const auto AcceptCover=[&](const FVector2D& P)
+    {
+        if (P.SizeSquared()<FMath::Square(ForestRadius)) { return false; }
+        if (bFastCoverQuery)
+        {
+            LastCoverPoint=P;
+            LastCoverRadius=WetPocketRadius(Bank,P);
+            bHaveCoverPoint=true;
+            if (LastCoverRadius<0.78f) { return false; }
+        }
+        else if (IsReliefTile(P)) { return false; }
+        return !InLandmarkFootprint(FVector(P.X-Low.X,P.Y-Low.Y,0),25.0);
+    };
+    const auto HeightCover=[&](const FVector2D& P)
+    {
+        if (!bFastCoverQuery) { return GroundHeightAt(P); }
+        const float Raw=RawGroundHeight(P);
+        float H=FMath::Lerp(Raw,Raw,0.0f);
+        const float R=bHaveCoverPoint && LastCoverPoint==P ? LastCoverRadius : WetPocketRadius(Bank,P);
+        if (R<1.16f)
+        {
+            const float Basin=Bank.WaterZ+FMath::Lerp(-Bank.Depth,18.0f,FMath::SmoothStep(0.12f,0.88f,R));
+            H=FMath::Lerp(H,Basin,1.0f-FMath::SmoothStep(0.87f,1.16f,R));
+        }
+        return H;
+    };
+    if (UProceduralMeshComponent* CoverMesh = BuildGroundCover(this, StreamGrass, Low, StreamTileSize, MapSeed, BrushZone,
+        AcceptCover, HeightCover, bStageTiming ? &CoverDataMs : nullptr,
+        bStageTiming ? &CoverUploadMs : nullptr,bFastCoverQuery))
     {
         Tile.Parts.Add(CoverMesh);
     }
