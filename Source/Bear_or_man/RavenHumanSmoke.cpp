@@ -18,6 +18,25 @@
 #include "Misc/Parse.h"
 #include "TimerManager.h"
 #include "Templates/SharedPointer.h"
+#include "Animation/AnimSequence.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Engine/Scene.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "GameFramework/HUD.h"
+#include "HAL/FileManager.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "Misc/DateTime.h"
+#include "Misc/Paths.h"
+#include "UnrealClient.h"
 
 namespace
 {
@@ -32,6 +51,264 @@ void Place(ACharacter* A,const FVector& Floor)
     A->GetCharacterMovement()->StopMovementImmediately();
     A->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 }
+
+// Dedicated developer-only screenshot mode; not part of game AI and not
+// active in any normal play session. This uses the real runtime Human assets.
+struct FHumanShowcase
+{
+    TWeakObjectPtr<ABearOrManCharacter> Player;
+    TWeakObjectPtr<ACameraActor> Camera;
+    TArray<TWeakObjectPtr<AHostileMan>> Models;
+    TArray<float> ExpectedPositions;
+    FTimerHandle Timer;
+    FVector Origin;
+    FString Tag, PendingFile;
+    int32 ShotIndex=0;
+    double Deadline=0.0, CaptureTimeout=0.0;
+    bool bPending=false, bMotionPlaying=false;
+
+    static const TCHAR* VariantName(int32 I)
+    {
+        static const TCHAR* Names[]={TEXT("CH_Tall_Ranger"),TEXT("CH_Broad_Craftsman"),TEXT("CH_Average_Traveler")};
+        return Names[I];
+    }
+    static const TCHAR* ShotName(int32 I)
+    {
+        static const TCHAR* Names[]={TEXT("FrontThreeQuarter"),TEXT("WalkProfile"),TEXT("RunProfile")};
+        return Names[I];
+    }
+    static float ShotPhase(int32 I)
+    {
+        static const float Phases[]={.14f,.79f,.55f};
+        return Phases[I];
+    }
+    static float ShotYaw(int32 I) { return I==0 ? -28.f : 90.f; }
+    static const TCHAR* ShotClip(int32 I) { return I==2?TEXT("Run"):TEXT("Walk"); }
+
+    bool StageMesh(UWorld* W,UStaticMesh* Cube,UMaterialInterface* Material,
+        const FVector& Center,const FVector& Scale,const FLinearColor& Color)
+    {
+        AStaticMeshActor* A=W->SpawnActor<AStaticMeshActor>(Center,FRotator::ZeroRotator);
+        if(!A||!A->GetStaticMeshComponent())return false;
+        UStaticMeshComponent* C=A->GetStaticMeshComponent();
+        C->SetMobility(EComponentMobility::Movable);
+        C->SetStaticMesh(Cube);A->SetActorScale3D(Scale);
+        C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        C->SetCanEverAffectNavigation(false);
+        UMaterialInstanceDynamic* M=UMaterialInstanceDynamic::Create(Material,A);
+        if(!M)return false;
+        M->SetVectorParameterValue(TEXT("Color"),Color);C->SetMaterial(0,M);
+        return true;
+    }
+    bool StageLight(UWorld* W,const FRotator& Rotation,float Intensity,
+        const FLinearColor& Color,bool bShadow)
+    {
+        ADirectionalLight* A=W->SpawnActor<ADirectionalLight>(Origin,Rotation);
+        auto* C=A?Cast<UDirectionalLightComponent>(A->GetLightComponent()):nullptr;
+        if(!C)return false;
+        C->SetMobility(EComponentMobility::Movable);
+        C->SetIntensity(Intensity);C->SetLightColor(Color);C->SetCastShadows(bShadow);
+        C->SetVolumetricScatteringIntensity(0.f);
+        C->SetLightSourceAngle(7.f);
+        return true;
+    }
+    bool SetPose(int32 Index)
+    {
+        if(Models.Num()!=3||!Camera.IsValid())return false;
+        ExpectedPositions.Reset();
+        for(int32 I=0;I<Models.Num();++I)
+        {
+            AHostileMan* H=Models[I].Get();
+            if(!H||H->IsActorBeingDestroyed())return false;
+            USkeletalMeshComponent* M=H->GetMesh();
+            if(!M||!M->GetSkeletalMeshAsset()||M->GetNumBones()<16)return false;
+            H->SetActorRotation(FRotator(0,ShotYaw(Index),0));
+            const FString ID=VariantName(I);
+            const FString Name=ID+TEXT("_")+ShotClip(Index);
+            const FString Path=FString::Printf(TEXT("/Game/Ravenwood/Enemies/%s/%s.%s"),*ID,*Name,*Name);
+            UAnimSequence* Anim=LoadObject<UAnimSequence>(nullptr,*Path);
+            if(!Anim||Anim->GetPlayLength()<.4f)return false;
+            const float Pos=ShotPhase(Index)*Anim->GetPlayLength();
+            M->bPauseAnims=false;
+            M->PlayAnimation(Anim,true);M->SetPlayRate(0.f);
+            M->SetPosition(Pos,false);M->TickAnimation(0.f,false);M->RefreshBoneTransforms();
+            M->bPauseAnims=true;
+            ExpectedPositions.Add(Pos);
+            UE_LOG(LogTemp,Display,TEXT("RAVEN_MALE_SHOWCASE_POSE shot=%s variant=%d clip=%s seconds=%.4f length=%.4f bones=%d mesh=%s"),
+                ShotName(Index),I,*Name,Pos,Anim->GetPlayLength(),M->GetNumBones(),*M->GetSkeletalMeshAsset()->GetPathName());
+        }
+        return true;
+    }
+    bool ValidatePose()
+    {
+        const bool bRequireForward=FParse::Param(FCommandLine::Get(),TEXT("RavenMaleShowcaseRequireKnee"));
+        for(int32 I=0;I<Models.Num();++I)
+        {
+            AHostileMan* H=Models[I].Get();
+            if(!H)return false;
+            USkeletalMeshComponent* M=H->GetMesh();
+            if(!M||!ExpectedPositions.IsValidIndex(I))return false;
+            UAnimSingleNodeInstance* Node=M->GetSingleNodeInstance();
+            const FString Expected=FString(VariantName(I))+TEXT("_")+ShotClip(ShotIndex);
+            if(!Node||!Node->GetCurrentAsset()||Node->GetCurrentAsset()->GetName()!=Expected||
+                FMath::Abs(M->GetPosition()-ExpectedPositions[I])>.035f)return false;
+            for(const TCHAR* Side:{TEXT("L"),TEXT("R")})
+            {
+                const FName Thigh(*FString::Printf(TEXT("Thigh_%s"),Side));
+                const FName Shin(*FString::Printf(TEXT("Shin_%s"),Side));
+                const FName Foot(*FString::Printf(TEXT("Foot_%s"),Side));
+                if(M->GetBoneIndex(Thigh)==INDEX_NONE||M->GetBoneIndex(Shin)==INDEX_NONE||
+                    M->GetBoneIndex(Foot)==INDEX_NONE)return false;
+                const FVector Hip=M->GetBoneLocation(Thigh),Knee=M->GetBoneLocation(Shin),Ankle=M->GetBoneLocation(Foot);
+                const FVector Line=(Ankle-Hip).GetSafeNormal();
+                const FVector Pole=FVector::VectorPlaneProject(H->GetActorForwardVector(),Line).GetSafeNormal();
+                const double Forward=FVector::DotProduct(FVector::VectorPlaneProject(Knee-Hip,Line),Pole);
+                UE_LOG(LogTemp,Display,TEXT("RAVEN_MALE_SHOWCASE_KNEE shot=%s variant=%d side=%s forwardCm=%.3f ankleZ=%.3f"),
+                    ShotName(ShotIndex),I,Side,Forward,Ankle.Z-Origin.Z);
+                if(bRequireForward&&Forward<.15)return false;
+            }
+        }
+        return true;
+    }
+    bool Begin(ABearOrManCharacter* P)
+    {
+        Player=P;UWorld* W=P?P->GetWorld():nullptr;
+        APlayerController* PC=P?Cast<APlayerController>(P->GetController()):nullptr;
+        if(!W||!PC)return false;
+        Origin=FVector(P->GetActorLocation().X,P->GetActorLocation().Y,22000.f);
+        FString UserTag;
+        FParse::Value(FCommandLine::Get(),TEXT("RavenMaleShowcaseTag="),UserTag);
+        for(TCHAR Ch:UserTag.Left(24))
+            if(FChar::IsAlnum(Ch)||Ch==TEXT('_')||Ch==TEXT('-'))Tag.AppendChar(Ch);
+        if(Tag.IsEmpty())Tag=TEXT("QA");
+        Tag+=FString::Printf(TEXT("_%lld"),FDateTime::Now().GetTicks());
+
+        // Entirely contained within this explicitly requested diagnostic.
+        // Leave the normal forest generation, assets and reusable settings intact.
+        for(TActorIterator<AEnemyCharacter> It(W);It;++It)
+        {
+            It->SetActorTickEnabled(false);
+            It->SetActorHiddenInGame(true);It->SetActorEnableCollision(false);
+            It->GetCharacterMovement()->StopMovementImmediately();
+            It->GetCharacterMovement()->DisableMovement();
+        }
+        P->SetActorHiddenInGame(true);P->SetActorTickEnabled(false);
+        P->GetCharacterMovement()->StopMovementImmediately();
+        P->GetCharacterMovement()->DisableMovement();
+        PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);
+        if(AHUD* HUD=PC->GetHUD())HUD->bShowHUD=false;
+        for(TActorIterator<ADirectionalLight> It(W);It;++It)
+            It->GetLightComponent()->SetVisibility(false);
+        for(TActorIterator<AExponentialHeightFog> It(W);It;++It)
+            if(It->GetComponent())It->GetComponent()->SetVisibility(false);
+
+        UStaticMesh* Cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
+        UMaterialInterface* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+        if(!Cube||!Base)return false;
+        if(!StageMesh(W,Cube,Base,Origin+FVector(0,0,-12),FVector(18,18,.24),FLinearColor(.085f,.093f,.105f))||
+           !StageMesh(W,Cube,Base,Origin+FVector(-350,0,270),FVector(.25,18,5.4),FLinearColor(.055f,.064f,.078f)))return false;
+        if(!StageLight(W,FRotator(-35,155,0),3.7f,FLinearColor(1.f,.96f,.9f),true)||
+           !StageLight(W,FRotator(-22,-145,0),1.6f,FLinearColor(.83f,.91f,1.f),false)||
+           !StageLight(W,FRotator(-40,10,0),2.1f,FLinearColor(.95f,.97f,1.f),false))return false;
+
+        Models.Reserve(3);
+        for(int32 I=0;I<3;++I)
+        {
+            const FVector Slot=Origin+FVector(0,(I-1)*205.f,AHostileMan::VariantHalfHeight(I)+1.f);
+            const FTransform T(FRotator::ZeroRotator,Slot);
+            AHostileMan* H=W->SpawnActorDeferred<AHostileMan>(AHostileMan::StaticClass(),T,nullptr,nullptr,
+                ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+            if(!H)return false;
+            H->ConfigureVariant(I);
+            UGameplayStatics::FinishSpawningActor(H,T);
+            if(!IsValid(H)||H->IsActorBeingDestroyed()||H->GetVariant()!=I||!H->GetMesh()->GetSkeletalMeshAsset())return false;
+            H->SetActorTickEnabled(false);H->SetActorEnableCollision(false);
+            H->GetCharacterMovement()->StopMovementImmediately();
+            H->GetCharacterMovement()->DisableMovement();
+            H->GetCharacterMovement()->SetComponentTickEnabled(false);
+            auto* M=H->GetMesh();
+            M->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+            M->bEnableUpdateRateOptimizations=false;
+            M->SetComponentTickEnabled(true);
+            Models.Add(H);
+        }
+        const FVector Eye=Origin+FVector(700,0,139),Focus=Origin+FVector(0,0,102);
+        ACameraActor* C=W->SpawnActor<ACameraActor>(Eye,(Focus-Eye).Rotation());
+        if(!C||!C->GetCameraComponent())return false;
+        Camera=C;
+        UCameraComponent* Cam=C->GetCameraComponent();
+        Cam->SetFieldOfView(51.f);Cam->SetConstraintAspectRatio(false);
+        Cam->SetPostProcessBlendWeight(1.f);
+        auto& PP=Cam->PostProcessSettings;
+        PP.bOverride_AutoExposureMethod=true;PP.AutoExposureMethod=AEM_Manual;
+        PP.bOverride_AutoExposureApplyPhysicalCameraExposure=true;PP.AutoExposureApplyPhysicalCameraExposure=false;
+        PP.bOverride_AutoExposureBias=true;PP.AutoExposureBias=.45f;
+        PP.bOverride_MotionBlurAmount=true;PP.MotionBlurAmount=0.f;
+        PP.bOverride_VignetteIntensity=true;PP.VignetteIntensity=0.f;
+        PP.bOverride_BloomIntensity=true;PP.BloomIntensity=0.f;
+        PC->SetViewTarget(C);
+        if(!SetPose(0))return false;
+        Deadline=W->GetTimeSeconds()+1.6;
+        return true;
+    }
+    bool Poll()
+    {
+        auto* P=Player.Get();UWorld* W=P?P->GetWorld():nullptr;
+        if(!W||!Camera.IsValid()){Done(false);return false;}
+        const double Now=W->GetTimeSeconds();
+        if(Now<Deadline)return true;
+        if(FParse::Param(FCommandLine::Get(),TEXT("RavenMaleMotionShowcase")))
+        {
+            if(!bMotionPlaying)
+            {
+                if(!ValidatePose()){Done(false);return false;}
+                for(const auto& Model:Models)
+                {
+                    auto* M=Model.IsValid()?Model->GetMesh():nullptr;
+                    if(!M){Done(false);return false;}
+                    M->bPauseAnims=false;M->SetPlayRate(1.f);
+                }
+                bMotionPlaying=true;Deadline=Now+6.0;
+                UE_LOG(LogTemp,Display,TEXT("RAVEN_MALE_MOTION phase=%s time=%.3f"),ShotName(ShotIndex),Now);
+                return true;
+            }
+            ++ShotIndex;bMotionPlaying=false;
+            if(ShotIndex==3){UE_LOG(LogTemp,Display,TEXT("RAVEN_MALE_MOTION_COMPLETE"));Done(true);return false;}
+            if(!SetPose(ShotIndex)){Done(false);return false;}
+            Deadline=Now+.3;return true;
+        }
+        if(!bPending)
+        {
+            if(!ValidatePose()){Done(false);return false;}
+            const FString Dir=FPaths::ConvertRelativePathToFull(FPaths::ScreenShotDir());
+            IFileManager::Get().MakeDirectory(*Dir,true);
+            PendingFile=FPaths::Combine(Dir,FString::Printf(TEXT("Raven_Male_Showcase_%s_%s.png"),*Tag,ShotName(ShotIndex)));
+            FScreenshotRequest::RequestScreenshot(PendingFile,false,false);
+            bPending=true;CaptureTimeout=Now+8.0;Deadline=Now+.20;
+            return true;
+        }
+        if(IFileManager::Get().FileSize(*PendingFile)>10000&&!FScreenshotRequest::IsScreenshotRequested())
+        {
+            UE_LOG(LogTemp,Display,TEXT("RAVEN_MALE_SHOWCASE_CAPTURE shot=%s file=%s bytes=%lld"),
+                ShotName(ShotIndex),*PendingFile,IFileManager::Get().FileSize(*PendingFile));
+            bPending=false;++ShotIndex;
+            if(ShotIndex==3)
+            {
+                UE_LOG(LogTemp,Display,TEXT("RAVEN_MALE_SHOWCASE_PASS models=3 captures=3"));
+                Done(true);return false;
+            }
+            if(!SetPose(ShotIndex)){Done(false);return false;}
+            Deadline=Now+1.5;return true;
+        }
+        if(Now>CaptureTimeout)
+        {
+            UE_LOG(LogTemp,Error,TEXT("RAVEN_MALE_SHOWCASE screenshot timeout file=%s"),*PendingFile);
+            Done(false);return false;
+        }
+        return true;
+    }
+};
+
 struct FHumanSmoke
 {
     TWeakObjectPtr<ABearOrManCharacter> Player;
@@ -89,6 +366,22 @@ struct FHumanSmoke
 }
 void ScheduleRavenHumanSmoke(ABearOrManCharacter* Player)
 {
+
+
+    if(FParse::Param(FCommandLine::Get(),TEXT("RavenMaleShowcase")))
+    {
+        FTimerHandle Startup;
+        Player->GetWorldTimerManager().SetTimer(Startup,FTimerDelegate::CreateWeakLambda(Player,[Player]()
+        {
+            const TSharedRef<FHumanShowcase> State=MakeShared<FHumanShowcase>();
+            if(!State->Begin(Player)){Done(false);return;}
+            Player->GetWorldTimerManager().SetTimer(State->Timer,FTimerDelegate::CreateWeakLambda(Player,[State]()
+            {
+                if(!State->Poll())if(auto* P=State->Player.Get())P->GetWorldTimerManager().ClearTimer(State->Timer);
+            }),.10f,true);
+        }),2.f,false);
+        return;
+    }
 
     if(FParse::Param(FCommandLine::Get(),TEXT("RavenHumanLifecycleSmoke")))
     {

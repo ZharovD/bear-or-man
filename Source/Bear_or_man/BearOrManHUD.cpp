@@ -5,6 +5,7 @@
 #include "BearOrManCharacter.h"
 #include "EnemyCharacter.h"
 #include "HostileMan.h"
+#include "Cigarette.h"
 #include "Flashlight.h"
 #include "InventoryComponent.h"
 #include "Engine/Canvas.h"
@@ -332,6 +333,7 @@ void ABearOrManHUD::DrawHUD()
 	const bool bItemInReach = Character->FindHoldableInReach() != nullptr;
 
 	const AFlashlight* HeldFlashlight = Inventory ? Cast<AFlashlight>(Inventory->GetCurrentItem()) : nullptr;
+	const ACigarette* HeldCigarette = Inventory ? Cast<ACigarette>(Inventory->GetCurrentItem()) : nullptr;
 
 	if (Character->IsHoldingObject())
 	{
@@ -340,6 +342,12 @@ void ABearOrManHUD::DrawHUD()
 			Hint = bItemInReach
 				? TEXT("F — вкл/выкл    E — подобрать    Q — выбросить")
 				: TEXT("F — вкл/выкл    Q — выбросить");
+		}
+		else if (HeldCigarette)
+		{
+			Hint = bItemInReach
+				? TEXT("ЛКМ — затянуться    E — подобрать    Q — выбросить")
+				: TEXT("ЛКМ — затянуться    Q — выбросить");
 		}
 		else
 		{
