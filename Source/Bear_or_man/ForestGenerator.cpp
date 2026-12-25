@@ -248,7 +248,37 @@ namespace
     }
 
     // Sample one world-space meadow shape per coarse cell, not one per stream tile.
-    float MeadowOpenness(const FVector2D& P, int32 Seed)
+    // Reuse the present meadow shapes for all samples in the same coarse cell.
+    // Direct-mapped, thread-local and keyed by seed/cell, so rebuilding on collision
+    // is deterministic and no locks are introduced into terrain worker threads.
+    struct FMeadowNeighborhood
+    {
+        bool bReady = false;
+        int32 Seed = 0, Count = 0;
+        FIntPoint Cell = FIntPoint::ZeroValue;
+        FMeadowCellShape Present[9];
+    };
+    const FMeadowNeighborhood& MeadowNeighborhood(int32 Seed, FIntPoint Cell)
+    {
+        static thread_local FMeadowNeighborhood Cache[16];
+        const uint32 Hash = HashCombineFast(static_cast<uint32>(Seed) ^ 0x167b5acdu, GetTypeHash(Cell));
+        FMeadowNeighborhood& Entry = Cache[Hash & 15u];
+        if (!Entry.bReady || Entry.Seed != Seed || Entry.Cell != Cell)
+        {
+            Entry.bReady = true; Entry.Seed = Seed; Entry.Cell = Cell; Entry.Count = 0;
+            for (int32 DY=-1; DY<=1; ++DY)
+            {
+                for (int32 DX=-1; DX<=1; ++DX)
+                {
+                    const FMeadowCellShape& Shape = MeadowCellShape(Seed, Cell + FIntPoint(DX,DY));
+                    if (Shape.bPresent) { Entry.Present[Entry.Count++] = Shape; }
+                }
+            }
+        }
+        return Entry;
+    }
+
+    float MeadowOpennessQuery(const FVector2D& P, int32 Seed, bool bLegacy)
     {
         constexpr double Spacing = 10000.0;
         const int32 IX = FMath::FloorToInt(P.X / Spacing);
@@ -280,21 +310,28 @@ namespace
         }
         if (P.SizeSquared() < FMath::Square(7400.0)) { return Near; }
         float Openness = 0.0f;
-        for (int32 DY = -1; DY <= 1; ++DY)
+        const auto Accumulate = [&](const FMeadowCellShape& Shape)
         {
-            for (int32 DX = -1; DX <= 1; ++DX)
+            const FVector2D Delta = P - Shape.Center;
+            if (Delta.SizeSquared() > FMath::Square(4400.0)) { return; }
+            const double U = FVector2D::DotProduct(Delta, Shape.Axis) / Shape.RadiusU;
+            const double V = FVector2D::DotProduct(Delta, FVector2D(-Shape.Axis.Y, Shape.Axis.X)) / Shape.RadiusV;
+            const double R = FMath::Sqrt(U * U + V * V) + SampleRough();
+            const float Apron = static_cast<float>(FMath::Clamp((1.10 - R) / 0.40, 0.0, 1.0));
+            Openness = FMath::Max(Openness, Apron * Apron * (3.0f - 2.0f * Apron));
+        };
+        if (bLegacy)
+        {
+            for (int32 DY=-1; DY<=1; ++DY) for (int32 DX=-1; DX<=1; ++DX)
             {
-                const FIntPoint Cell(IX + DX, IY + DY);
-                const FMeadowCellShape& Shape = MeadowCellShape(Seed, Cell);
-                if (!Shape.bPresent) { continue; }
-                const FVector2D Delta = P - Shape.Center;
-                if (Delta.SizeSquared() > FMath::Square(4400.0)) { continue; }
-                const double U = FVector2D::DotProduct(Delta, Shape.Axis) / Shape.RadiusU;
-                const double V = FVector2D::DotProduct(Delta, FVector2D(-Shape.Axis.Y, Shape.Axis.X)) / Shape.RadiusV;
-                const double R = FMath::Sqrt(U * U + V * V) + SampleRough();
-                const float Apron = static_cast<float>(FMath::Clamp((1.10 - R) / 0.40, 0.0, 1.0));
-                Openness = FMath::Max(Openness, Apron * Apron * (3.0f - 2.0f * Apron));
+                const FMeadowCellShape& Shape = MeadowCellShape(Seed, FIntPoint(IX+DX,IY+DY));
+                if (Shape.bPresent) { Accumulate(Shape); }
             }
+        }
+        else
+        {
+            const FMeadowNeighborhood& Neighborhood = MeadowNeighborhood(Seed,FIntPoint(IX,IY));
+            for (int32 I=0; I<Neighborhood.Count; ++I) { Accumulate(Neighborhood.Present[I]); }
         }
         // Keep the high-detail start and avoid a sharp circular transition.
         const float Fade = static_cast<float>(FMath::Clamp((P.Size() - 7600.0) / 2600.0, 0.0, 1.0));
@@ -302,6 +339,52 @@ namespace
     }
 
 
+
+    float MeadowOpenness(const FVector2D& P, int32 Seed)
+    {
+        static const bool bLegacy = FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyMeadowQuery"));
+        return MeadowOpennessQuery(P,Seed,bLegacy);
+    }
+
+#if !UE_BUILD_SHIPPING
+    void RunMeadowQueryCheck(int32 Seed)
+    {
+        // Sample ordered local grids across coarse-cell boundaries, plus the near forest.
+        // This resembles the locality of ground-cover generation rather than random far jumps.
+        TArray<FVector2D> Points;
+        Points.Reserve(100000);
+        for (int32 TY=-4; TY<=3; ++TY) for (int32 TX=-4; TX<=3; ++TX)
+        {
+            const FVector2D Low(TX*10000.0-1200.0,TY*10000.0-1200.0);
+            for (int32 Y=0; Y<40; ++Y) for (int32 X=0; X<40; ++X)
+            { Points.Add(Low+FVector2D(X*61.0,Y*61.0)); }
+        }
+        for (int32 Y=-15; Y<=15; ++Y) for (int32 X=-15; X<=15; ++X)
+        { Points.Add(FVector2D(X*420.0,Y*420.0)); }
+        TArray<float> Old, New; Old.SetNumUninitialized(Points.Num()); New.SetNumUninitialized(Points.Num());
+        for (int32 TestSeed : {Seed, Seed ^ 0x19a27, Seed ^ 0x746e1})
+        {
+            double OldMs=0.0, NewMs=0.0;
+            const auto Trial = [&](bool bOld, TArray<float>& Values)
+            {
+                const double Start=FPlatformTime::Seconds();
+                for (int32 I=0; I<Points.Num(); ++I) { Values[I]=MeadowOpennessQuery(Points[I],TestSeed,bOld); }
+                return (FPlatformTime::Seconds()-Start)*1000.0;
+            };
+            Trial(true,Old); Trial(false,New); // warm both caches before timing
+            for (int32 Pass=0; Pass<3; ++Pass)
+            {
+                if ((Pass&1)==0) { OldMs+=Trial(true,Old); NewMs+=Trial(false,New); }
+                else { NewMs+=Trial(false,New); OldMs+=Trial(true,Old); }
+            }
+            int32 Mismatch=0;
+            for (int32 I=0; I<Points.Num(); ++I) { Mismatch += FMemory::Memcmp(&Old[I],&New[I],sizeof(float))!=0; }
+            UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_MEADOW_QUERY_QA seed=%d n=%d mismatch=%d oldCRC=%08x newCRC=%08x oldMs=%.3f cacheMs=%.3f"),
+                TestSeed,Points.Num(),Mismatch,FCrc::MemCrc32(Old.GetData(),Old.Num()*sizeof(float)),
+                FCrc::MemCrc32(New.GetData(),New.Num()*sizeof(float)),OldMs/3.0,NewMs/3.0);
+        }
+    }
+#endif
 
     // Same world-space material weights on both sides of the original terrain edge.
     float SampleWeatheredForestFloor(const FVector2D& P, float DX, float DY)
@@ -674,6 +757,9 @@ void AForestGenerator::Generate(const FVector& InCenter)
         ((Seed != 0) ? Seed : FMath::RandRange(1, MAX_int32));
     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_LAYOUT seed=%d explicit=%d"), UsedSeed, OverrideSeed > 0);
 	Rng.Initialize(UsedSeed);
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(),TEXT("RavenMeadowQueryCheck"))) { RunMeadowQueryCheck(UsedSeed); }
+#endif
 
 	UE_LOG(LogTemp, Log, TEXT("Forest: генерация, сид %d, радиус %.0f см"), UsedSeed, ForestRadius);
 
