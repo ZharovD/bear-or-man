@@ -1117,7 +1117,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
         }), 18.0f, false);
     }
     int32 CaptureKind = INDEX_NONE;
-    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 5)
+    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 6)
     {
         FTimerHandle Setup;
         GetWorld()->GetTimerManager().SetTimer(Setup, FTimerDelegate::CreateWeakLambda(this, [this, UsedSeed, CaptureKind]()
@@ -1138,6 +1138,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
             if (!Flashlight) { return; }
             FVector2D Goal;
             FVector2D Best;
+            double CrownAimLocalZ = 0.0;
             if (CaptureKind == 4)
             {
                 // Capture an actually generated hazel, not a separately staged asset.
@@ -1207,6 +1208,59 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 }
                 UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HAZEL_CAPTURE candidates=%d target=%s eye=%s score=%.2f"),Hazels.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest);
             }
+            else if (CaptureKind == 5)
+            {
+                // Diagnostic only: a real spruce-02 instance, seen upwards from
+                // a repeatable, unobstructed ground position. The chosen pose
+                // depends on instance transforms and terrain, not crown geometry.
+                TInlineComponentArray<UInstancedStaticMeshComponent*> Batches(this);
+                TArray<FTransform> Spruces;
+                for (UInstancedStaticMeshComponent* Batch : Batches)
+                {
+                    if (!Batch || !Batch->GetStaticMesh() || Batch->GetStaticMesh()->GetName()!=TEXT("SM_Shade_Spruce_02_Canopy")) { continue; }
+                    for (int32 I=0; I<Batch->GetInstanceCount(); ++I)
+                    {
+                        FTransform T;
+                        if (Batch->GetInstanceTransform(I,T,true)) { Spruces.Add(T); }
+                    }
+                }
+                double ScoreBest=-1.e20;
+                constexpr double EyeDistance=970.0;
+                for (const FTransform& T : Spruces)
+                {
+                    const FVector P=T.GetLocation()-GetActorLocation();
+                    const FVector2D Center(P.X,P.Y);
+                    if (Center.SizeSquared()<FMath::Square(700.0) || Center.SizeSquared()>FMath::Square(3500.0)) { continue; }
+                    for (int32 I=0; I<24; ++I)
+                    {
+                        const double Angle=I*2.0*PI/24.0;
+                        const FVector2D Dir(FMath::Cos(Angle),FMath::Sin(Angle));
+                        const FVector2D Eye=Center+Dir*EyeDistance;
+                        if (IsReliefTile(Eye)) { continue; }
+                        double Clearance=500.0;
+                        for (const FVector2D& Tree : TreeSpots)
+                        {
+                            if ((Tree-Center).SizeSquared()<FMath::Square(120.0)) { continue; }
+                            const FVector2D D=Tree-Eye;
+                            const double Along=FMath::Clamp(FVector2D::DotProduct(D,-Dir),0.0,EyeDistance);
+                            if (D.SizeSquared()<FMath::Square(EyeDistance+600.0))
+                            { Clearance=FMath::Min(Clearance,(D+Dir*Along).Size()); }
+                        }
+                        const double Score=Clearance-0.045*Center.Size()-0.15*FMath::Abs(GroundHeightAt(Eye)-GroundHeightAt(Center));
+                        if (Score>ScoreBest)
+                        {
+                            ScoreBest=Score; Goal=Center; Best=Eye;
+                            CrownAimLocalZ=P.Z+1200.0*T.GetScale3D().Z;
+                        }
+                    }
+                }
+                if (ScoreBest<=-1.e19)
+                {
+                    UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_SPRUCE02_CAPTURE no suitable instance candidates=%d"),Spruces.Num());
+                    PC->ConsoleCommand(TEXT("quit")); return;
+                }
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPRUCE02_CAPTURE candidates=%d target=%s eye=%s aimZ=%.3f score=%.2f"),Spruces.Num(),*Goal.ToString(),*Best.ToString(),CrownAimLocalZ,ScoreBest);
+            }
             else
             {
                 const FVector2D Region = HabitatCenter(CaptureKind, UsedSeed);
@@ -1248,6 +1302,11 @@ void AForestGenerator::Generate(const FVector& InCenter)
             const FVector2D Facing = Goal - Best;
             FRotator Rotation = FVector(Facing.X, Facing.Y, 0).Rotation();
             Rotation.Pitch = CaptureKind == 4 ? -20.0f : (CaptureKind == 3 ? -9.0f : -5.0f);
+            if (CaptureKind==5)
+            {
+                const double DeltaZ=GetActorLocation().Z+CrownAimLocalZ-(Place.Z+60.0);
+                Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),25.0,60.0);
+            }
             Player->SetActorLocation(Place, false, nullptr, ETeleportType::TeleportPhysics);
             PC->SetControlRotation(Rotation);
             if (AHUD* HUD = PC->GetHUD()) { HUD->bShowHUD = false; }
