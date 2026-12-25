@@ -561,9 +561,11 @@ namespace
     template <typename AcceptFn, typename HeightFn>
     UProceduralMeshComponent* BuildGroundCover(AActor* Owner, UMaterialInterface* Material,
         const FVector2D& Low, double Size, int32 Seed, ERavenwoodHabitat Zone,
-        AcceptFn&& Accept, HeightFn&& SampleHeight)
+        AcceptFn&& Accept, HeightFn&& SampleHeight,
+        double* DataMs = nullptr, double* UploadMs = nullptr)
     {
         if (!Material) { return nullptr; }
+        const double DataStart = DataMs ? FPlatformTime::Seconds() : 0.0;
         constexpr double Spacing = 43.0;
         // A/B switch for the additional low, curved woodland sedges.
         static const bool bLayeredUnderstory = !FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyGroundCover"));
@@ -647,7 +649,9 @@ namespace
                 }
             }
         }
+        if (DataMs) { *DataMs = (FPlatformTime::Seconds()-DataStart)*1000.0; }
         if (V.IsEmpty()) { return nullptr; }
+        const double UploadStart = UploadMs ? FPlatformTime::Seconds() : 0.0;
         UProceduralMeshComponent* Cover = NewObject<UProceduralMeshComponent>(Owner);
         Cover->SetupAttachment(Owner->GetRootComponent());
         Cover->SetRelativeLocation(FVector(Low.X, Low.Y, 0));
@@ -658,6 +662,7 @@ namespace
         Cover->SetMaterial(0, Material);
         Cover->RegisterComponent();
         Cover->CreateMeshSection_LinearColor(0, V, I, N, UV, C, T, false);
+        if (UploadMs) { *UploadMs = (FPlatformTime::Seconds()-UploadStart)*1000.0; }
         return Cover;
     }
 
@@ -3058,6 +3063,22 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(Ravenwood_BuildStreamTile);
     if (StreamTiles.Contains(Key)) { return; }
+#if !UE_BUILD_SHIPPING
+    static const bool bStageTiming = FParse::Param(FCommandLine::Get(),TEXT("RavenStreamStageTiming"));
+#else
+    constexpr bool bStageTiming = false;
+#endif
+    // Opt-in timings for the game thread only; no extra clocks or logging when disabled.
+    const double StageStart = bStageTiming ? FPlatformTime::Seconds() : 0.0;
+    double StageLast=StageStart;
+    const auto MarkStage = [&]()
+    {
+        if (!bStageTiming) { return 0.0; }
+        const double Now=FPlatformTime::Seconds();
+        const double Ms=(Now-StageLast)*1000.0;
+        StageLast=Now; return Ms;
+    };
+    double CoverDataMs=0.0, CoverUploadMs=0.0;
     FStreamTile& Tile = StreamTiles.Add(Key);
     const FVector2D Low(static_cast<double>(Key.X)*StreamTileSize, static_cast<double>(Key.Y)*StreamTileSize);
     const FVector2D High = Low + FVector2D(StreamTileSize, StreamTileSize);
@@ -3215,6 +3236,7 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         }
     }
 
+    const double TerrainMs=MarkStage();
     const FVector2D Far(FMath::Max(FMath::Abs(Low.X),FMath::Abs(High.X)),
         FMath::Max(FMath::Abs(Low.Y),FMath::Abs(High.Y)));
     if (Far.SizeSquared() < FMath::Square(ForestRadius) || StreamTrees.Num() < 5) { return; }
@@ -3530,6 +3552,7 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         Filter(Deadfall, 325);
     }
 
+    const double PlacementMs=MarkStage();
     FRandomStream MeadowRandom(static_cast<int32>(Hash ^ 0x6ab33d19u));
     const FVector2D Midpoint = (Low + High) * 0.5;
     const FVector2D Probe(1000, 1000);
@@ -3600,16 +3623,19 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
     }
 
 
+    const double MeadowMs=MarkStage();
     if (UProceduralMeshComponent* CoverMesh = BuildGroundCover(this, StreamGrass, Low, StreamTileSize, MapSeed, BrushZone,
         [this, &InLandmarkFootprint, &Low](const FVector2D& P)
         {
             return P.SizeSquared() >= FMath::Square(ForestRadius) && !IsReliefTile(P) &&
                 !InLandmarkFootprint(FVector(P.X-Low.X, P.Y-Low.Y, 0), 25.0);
-        }, [this](const FVector2D& P) { return GroundHeightAt(P); }))
+        }, [this](const FVector2D& P) { return GroundHeightAt(P); },
+        bStageTiming ? &CoverDataMs : nullptr, bStageTiming ? &CoverUploadMs : nullptr))
     {
         Tile.Parts.Add(CoverMesh);
     }
 
+    const double CoverMs=MarkStage();
     // Extend exposed roots and broken wood beyond the starting forest. Generate
     // them from an independent seed after landmark filtering so navigation,
     // tree placement and existing grass stay identical.
@@ -3733,6 +3759,7 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         }
     }
 
+    const double RootsMs=MarkStage();
     auto Install = [&](UStaticMesh* Mesh, const TArray<FTransform>& Instances, bool bProxy, bool bFern, bool bPhysical = false)
     {
         if (!Mesh || Instances.IsEmpty()) { return; }
@@ -3767,6 +3794,15 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
     const UBodySetup* Body = StreamDeadfall ? StreamDeadfall->GetBodySetup() : nullptr;
     Install(StreamDeadfall, Deadfall, false, false, Body &&
         (Body->CollisionTraceFlag == CTF_UseComplexAsSimple || Body->AggGeom.GetElementCount() > 0));
+    const double InstanceMs=MarkStage();
+#if !UE_BUILD_SHIPPING
+    if (bStageTiming)
+    {
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_STREAM_STAGE tile=%d,%d terrain=%d total=%.3f floor=%.3f placement=%.3f meadow=%.3f cover=%.3f coverData=%.3f coverUpload=%.3f roots=%.3f instances=%.3f trees=%d parts=%d"),
+            Key.X,Key.Y,bOutsideTerrain?1:0,(StageLast-StageStart)*1000.0,
+            TerrainMs,PlacementMs,MeadowMs,CoverMs,CoverDataMs,CoverUploadMs,RootsMs,InstanceMs,Tile.Trees,Tile.Parts.Num());
+    }
+#endif
 }
 
 void AForestGenerator::AddTrunk(const FVector2D& Position, float Radius, float Height)
