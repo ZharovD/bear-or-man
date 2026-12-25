@@ -1,6 +1,6 @@
 # bear-or-man
 
-> **РАЗРАБОТЧИКИ / DEEPSEEK — НАЧНИТЕ ЗДЕСЬ:** [AGENTS.md](AGENTS.md), [DEEPSEEK_START_HERE.md](DEEPSEEK_START_HERE.md), [NPC_QA.md](NPC_QA.md). Оба участника могут развивать всю игру; сохраняйте проверенные системы и дорабатывайте их с тестами. Последний этап AR: исправлены колени, масштаб и материалы всех трёх NPC, добавлены новые детали моделей.
+> **РАЗРАБОТЧИКИ / DEEPSEEK — НАЧНИТЕ ЗДЕСЬ:** [AGENTS.md](AGENTS.md), [DEEPSEEK_START_HERE.md](DEEPSEEK_START_HERE.md), [NPC_QA.md](NPC_QA.md). Оба участника могут развивать всю игру; сохраняйте проверенные системы и дорабатывайте их с тестами. Этап AR: исправлены колени, масштаб и материалы трёх NPC. AR-I: проверка объединения с B-03/B-04; Lumen сохранён, VSM заменены каскадными тенями, маршрут 25.5 → 61.0 FPS. Подробнее [ENVIRONMENT_QA.md](ENVIRONMENT_QA.md).
 
 
 Unreal Engine 5.9 C++ forest horror prototype.
