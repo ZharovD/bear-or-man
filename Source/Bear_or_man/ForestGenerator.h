@@ -114,6 +114,10 @@ protected:
     UPROPERTY(Transient)
     TObjectPtr<UStaticMesh> StreamDeadfall;
     UPROPERTY(Transient)
+    TArray<TObjectPtr<UStaticMesh>> MushroomMeshes;
+    void BuildMushroomDetails();
+    bool MushroomFloorSafe(const FVector2D& P, float& Height) const;
+    UPROPERTY(Transient)
     TObjectPtr<UMaterialInterface> StreamGround;
     UPROPERTY(Transient)
     TObjectPtr<UMaterialInterface> StreamGrass;

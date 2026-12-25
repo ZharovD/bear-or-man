@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "ForestGenerator.h"
+#include "Camera/CameraComponent.h"
 #include "Async/ParallelFor.h"
 
 #include "Components/BoxComponent.h"
@@ -1004,6 +1005,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
 	BuildForest();
     const double ForestEnd = FPlatformTime::Seconds();
 	BuildDetails();
+    BuildMushroomDetails();
     const double DetailsEnd = FPlatformTime::Seconds();
 	ApplyNightAtmosphere();
     StartRavenWeatherWind(this, UsedSeed);
@@ -1290,7 +1292,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
         }), 18.0f, false);
     }
     int32 CaptureKind = INDEX_NONE;
-    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 7)
+    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 8)
     {
         FTimerHandle Setup;
         GetWorld()->GetTimerManager().SetTimer(Setup, FTimerDelegate::CreateWeakLambda(this, [this, UsedSeed, CaptureKind]()
@@ -1312,6 +1314,9 @@ void AForestGenerator::Generate(const FVector& InCenter)
             FVector2D Goal;
             FVector2D Best;
             double CrownAimLocalZ = 0.0;
+            double MushroomAimLocalZ = 0.0;
+            double MushroomFloorWorldZ = 0.0;
+            double MushroomEyeOffset = 64.0;
             if (CaptureKind == 4)
             {
                 // Capture an actually generated hazel, not a separately staged asset.
@@ -1380,6 +1385,63 @@ void AForestGenerator::Generate(const FVector& InCenter)
                     PC->ConsoleCommand(TEXT("quit")); return;
                 }
                 UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HAZEL_CAPTURE candidates=%d target=%s eye=%s score=%.2f"),Hazels.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest);
+            }
+            else if (CaptureKind == 7)
+            {
+                // Capture an actually generated ground cluster, not a shelf on wood.
+                TInlineComponentArray<UInstancedStaticMeshComponent*> Parts(this);
+                if (const UCameraComponent* Camera = Player->FindComponentByClass<UCameraComponent>())
+                {
+                    MushroomEyeOffset = Camera->GetComponentLocation().Z - Player->GetActorLocation().Z;
+                }
+                const FCollisionObjectQueryParams GroundObjects(ECC_WorldStatic);
+                FCollisionQueryParams Q;
+                Q.AddIgnoredActor(Player);
+                double BestScore=-1.e20;
+                FString BestAsset;
+                int32 BestInstance=INDEX_NONE;
+                for(UInstancedStaticMeshComponent* Part:Parts)
+                {
+                    if(!Part||!Part->GetStaticMesh()){continue;}
+                    const FString Asset=Part->GetStaticMesh()->GetName();
+                    if(!Asset.StartsWith(TEXT("SM_Mushroom_"))||Asset==TEXT("SM_Mushroom_BracketShelf")){continue;}
+                    const FVector MeshCenter=Part->GetStaticMesh()->GetBounds().Origin;
+                    for(int32 I=0;I<Part->GetInstanceCount();++I)
+                    {
+                        FTransform T;if(!Part->GetInstanceTransform(I,T,true)){continue;}
+                        const FVector L=T.TransformPosition(MeshCenter)-GetActorLocation();
+                        const FVector2D Target(L.X,L.Y);
+                        if(Target.SizeSquared()>FMath::Square(3300.0)){continue;}
+                        const FVector To=GetActorLocation()+L;
+                        for(int32 K=0;K<12;++K)
+                        {
+                            const double A=K*2.0*PI/12.0;
+                            const FVector2D Dir(FMath::Cos(A),FMath::Sin(A));
+                            const FVector2D Eye=Target+Dir*125.0;
+                            if(IsReliefTile(Eye)||TreeSpots.ContainsByPredicate([&](const FVector2D& P){return (P-Eye).SizeSquared()<FMath::Square(90.0);})){continue;}
+                            const float Z=GroundHeightAt(Eye);
+                            const FVector Ground=GetActorLocation()+FVector(Eye.X,Eye.Y,Z);
+                            FHitResult Floor;
+                            if(!GetWorld()->LineTraceSingleByObjectType(Floor,Ground+FVector(0,0,45),Ground-FVector(0,0,35),GroundObjects,Q)||
+                                FMath::Abs(Floor.ImpactPoint.Z-Ground.Z)>4.0||Floor.ImpactNormal.Z<.87){continue;}
+                            const FVector From=FVector(Ground.X,Ground.Y,Floor.ImpactPoint.Z+
+                                Player->GetSimpleCollisionHalfHeight()+3.0+MushroomEyeOffset);
+                            FHitResult Block;
+                            if(GetWorld()->LineTraceSingleByObjectType(Block,From,To,GroundObjects,Q)){continue;}
+                            const double Score=-.025*Target.Size()-2.0*FMath::Abs(Floor.ImpactPoint.Z-To.Z)-70.0*FMath::PerlinNoise2D(Target/230.0+FVector2D(32.7,18.3));
+                            if(Score>BestScore)
+                            {
+                                BestScore=Score;Goal=Target;Best=Eye;
+                                MushroomAimLocalZ=L.Z;
+                                MushroomFloorWorldZ=Floor.ImpactPoint.Z;
+                                BestAsset=Asset; BestInstance=I;
+                            }
+                        }
+                    }
+                }
+                if(BestScore<-1.e19){UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_MUSHROOM_CAPTURE missing visible generated ground cluster"));PC->ConsoleCommand(TEXT("quit"));return;}
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_MUSHROOM_CAPTURE asset=%s instance=%d target=%s targetZ=%.2f eye=%s floorZ=%.2f cameraOffsetZ=%.2f"),
+                    *BestAsset,BestInstance,*Goal.ToString(),MushroomAimLocalZ,*Best.ToString(),MushroomFloorWorldZ,MushroomEyeOffset);
             }
             else if (CaptureKind == 6)
             {
@@ -1518,7 +1580,12 @@ void AForestGenerator::Generate(const FVector& InCenter)
             FCollisionQueryParams Query;
             Query.AddIgnoredActor(Player);
             FHitResult Hit;
-            if (GetWorld()->LineTraceSingleByChannel(Hit, Place + FVector(0,0,290), Place - FVector(0,0,300), ECC_Pawn, Query))
+            if (CaptureKind==7)
+            {
+                // Reuse the same physical floor that passed the visibility test.
+                Place.Z = MushroomFloorWorldZ + Player->GetSimpleCollisionHalfHeight() + 3.0;
+            }
+            else if (GetWorld()->LineTraceSingleByChannel(Hit, Place + FVector(0,0,290), Place - FVector(0,0,300), ECC_Pawn, Query))
             {
                 Place.Z = Hit.ImpactPoint.Z + Player->GetSimpleCollisionHalfHeight() + 3.0;
             }
@@ -1529,6 +1596,11 @@ void AForestGenerator::Generate(const FVector& InCenter)
             {
                 const double DeltaZ=GetActorLocation().Z+CrownAimLocalZ-(Place.Z+60.0);
                 Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),25.0,60.0);
+            }
+            if (CaptureKind==7)
+            {
+                const double DeltaZ=GetActorLocation().Z+MushroomAimLocalZ-(Place.Z+MushroomEyeOffset);
+                Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),-72.0,-25.0);
             }
             if (CaptureKind==6)
             {
@@ -4321,6 +4393,57 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
     const UBodySetup* Body = StreamDeadfall ? StreamDeadfall->GetBodySetup() : nullptr;
     Install(StreamDeadfall, Deadfall, false, false, Body &&
         (Body->CollisionTraceFlag == CTF_UseComplexAsSimple || Body->AggGeom.GetElementCount() > 0));
+
+    // Sparse independent fungi after all terrain/vegetation placement; no legacy RNG mutation.
+    if(MushroomMeshes.Num()==4)
+    {
+        FRandomStream Fungi(static_cast<int32>(Hash ^ 0xa2edc514u));
+        TArray<FTransform> FungiInstances[3];
+        const FVector2D Mid=(Low+High)*.5;
+        const ERavenwoodHabitat Zone=DistantHabitatAt(Mid,MapSeed);
+        const int32 Wanted=Zone==ERavenwoodHabitat::RockyBank?0:Zone==ERavenwoodHabitat::PineRidge?(Fungi.FRand()<.24f?1:0):Fungi.RandRange(0,2);
+        int32 Added=0;
+        for(int32 Trial=0;Trial<12 && Added<Wanted && !Trunks.IsEmpty();++Trial)
+        {
+            const FVector TrunkLocal=Trunks[Fungi.RandRange(0,Trunks.Num()-1)].GetLocation();
+            const double A=Fungi.FRandRange(0,2.f*PI);const float Rad=Fungi.FRandRange(125,250);
+            const FVector2D P=Low+FVector2D(TrunkLocal.X+FMath::Cos(A)*Rad,TrunkLocal.Y+FMath::Sin(A)*Rad);
+            const FVector2D Loc=P-Low;
+            if(ForestTile(P)!=Key||P.SizeSquared()<FMath::Square(ForestRadius+25.0f)||MeadowOpenness(P,MapSeed)>.27f||
+                IsReliefTile(P)||WetPocketRadius(Bank,P)<1.07f||InLandmarkFootprint(FVector(Loc.X,Loc.Y,0),120.0)){continue;}
+            if(Trunks.ContainsByPredicate([&](const FTransform& T){const FVector V=T.GetLocation();return FVector2D(V.X-Loc.X,V.Y-Loc.Y).SizeSquared()<FMath::Square(85.0);})||
+               Rocks.ContainsByPredicate([&](const FTransform& T){const FVector V=T.GetLocation();return FVector2D(V.X-Loc.X,V.Y-Loc.Y).SizeSquared()<FMath::Square(75.0);})) {continue;}
+            bool bTooClose=false;for(const auto& Group:FungiInstances)for(const auto& T:Group)if(FVector2D(T.GetLocation().X-Loc.X,T.GetLocation().Y-Loc.Y).SizeSquared()<FMath::Square(135.0)){bTooClose=true;}
+            if(bTooClose){continue;}
+            float H=0;if(!MushroomFloorSafe(P,H)){continue;}
+            // Match the actual triangulated, registered terrain, not just its height function.
+            const FVector W=GetActorLocation()+FVector(P.X,P.Y,H);
+            FCollisionQueryParams Query;FHitResult Hit;
+            if(!GetWorld()->LineTraceSingleByObjectType(Hit,W+FVector(0,0,45),W-FVector(0,0,35),
+                FCollisionObjectQueryParams(ECC_WorldStatic),Query)||
+                FMath::Abs(Hit.ImpactPoint.Z-W.Z)>4.0||Hit.ImpactNormal.Z<.87){continue;}
+            const int32 Kind=Zone==ERavenwoodHabitat::PineRidge?0:(Zone==ERavenwoodHabitat::WetHollow?(Fungi.FRand()<.68f?1:2):Fungi.RandRange(0,2));
+            FungiInstances[Kind].Add(FTransform(FRotator(0,Fungi.FRandRange(0,360),0),
+                FVector(Loc.X,Loc.Y,Hit.ImpactPoint.Z-GetActorLocation().Z-.4),FVector(Fungi.FRandRange(.82f,1.20f))));++Added;
+#if !UE_BUILD_SHIPPING
+            if(FParse::Param(FCommandLine::Get(),TEXT("RavenMushroomCheck")))
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_MUSHROOM_STREAM_POINT tile=%d,%d kind=%d position=%s groundError=%.3f"),Key.X,Key.Y,Kind,*P.ToString(),FMath::Abs(Hit.ImpactPoint.Z-W.Z));
+#endif
+        }
+        for(int32 I=0;I<3;++I)
+        {
+            if(FungiInstances[I].IsEmpty()){continue;}
+            auto* Part=NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
+            Part->SetupAttachment(RootComponent);Part->SetRelativeLocation(FVector(Low.X,Low.Y,0));Part->SetStaticMesh(MushroomMeshes[I]);
+            Part->SetCanEverAffectNavigation(false);Part->SetGenerateOverlapEvents(false);Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Part->SetCollisionResponseToAllChannels(ECR_Ignore);Part->SetCullDistances(1000,1800);Part->RegisterComponent();
+            Part->AddInstances(FungiInstances[I],false,false,false);Tile.Parts.Add(Part);
+        }
+#if !UE_BUILD_SHIPPING
+        if(FParse::Param(FCommandLine::Get(),TEXT("RavenMushroomCheck"))&&Added>0)
+            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_MUSHROOM_TILE tile=%d,%d count=%d"),Key.X,Key.Y,Added);
+#endif
+    }
     const double InstanceMs=MarkStage();
 #if !UE_BUILD_SHIPPING
     if (bStageTiming)
@@ -4423,6 +4546,140 @@ void AForestGenerator::AddBroadleaf(const FVector2D& Position, FRandomStream& In
 
 		Canopy->AddInstance(Transform);
 	}
+}
+
+
+// A separate deterministic, sparse ground detail layer. The same seed always puts
+// fungi at the same positions, without changing any tree, grass or encounter RNG.
+bool AForestGenerator::MushroomFloorSafe(const FVector2D& P, float& Height) const
+{
+    if (IsReliefTile(P)) { return false; }
+    Height=GroundHeightAt(P);
+    for (const FVector2D& D : {FVector2D(18,0),FVector2D(-18,0),FVector2D(0,18),FVector2D(0,-18)})
+    {
+        if (IsReliefTile(P+D) || FMath::Abs(GroundHeightAt(P+D)-Height)>6.0f) { return false; }
+    }
+    return true;
+}
+void AForestGenerator::BuildMushroomDetails()
+{
+    if (UseReferenceBaseline() || FParse::Param(FCommandLine::Get(),TEXT("RavenNoMushrooms"))) { return; }
+    const TCHAR* Assets[]={TEXT("SM_Mushroom_BoleteCluster"),TEXT("SM_Mushroom_HoneyCluster"),TEXT("SM_Mushroom_FunnelCluster"),TEXT("SM_Mushroom_BracketShelf")};
+    MushroomMeshes.Reset();
+    for (const TCHAR* Name:Assets)
+    {
+        const FString Path=FString::Printf(TEXT("/Game/Ravenwood/Mushrooms/Meshes/%s.%s"),Name,Name);
+        MushroomMeshes.Add(LoadObject<UStaticMesh>(nullptr,*Path));
+    }
+    if (MushroomMeshes.ContainsByPredicate([](const TObjectPtr<UStaticMesh>& M){return !M;}))
+    {
+        UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_MUSHROOMS missing mesh; skip initial and streamed layer"));MushroomMeshes.Reset();return;
+    }
+    constexpr int32 GroundKinds=3;
+    UInstancedStaticMeshComponent* BatchesLocal[GroundKinds]={};
+    for(int32 I=0;I<GroundKinds;++I)
+    {
+        BatchesLocal[I]=CreateBatch(Assets[I],MushroomMeshes[I],nullptr,false,false,true);
+        if(BatchesLocal[I]){BatchesLocal[I]->SetCullDistances(1000,1800);BatchesLocal[I]->SetCanEverAffectNavigation(false);}
+    }
+    const int32 SeedUsed=Rng.GetInitialSeed();
+    FRandomStream Fungi(static_cast<int32>(static_cast<uint32>(SeedUsed)^0x4baf2c17u));
+    TArray<FVector2D> Accepted;int32 Count[GroundKinds]={};int32 NearCount=0;
+    constexpr int32 NearCap=20;
+    constexpr double NearRadius=3300.0;
+    TArray<int32> NearTrees;
+    for (int32 I=0;I<TreeSpots.Num();++I)
+    {
+        // Even the largest 260 cm offset fits the actual near region.
+        if(TreeSpots[I].SizeSquared()<=FMath::Square(NearRadius-260.0)){NearTrees.Add(I);}
+    }
+    const FCollisionObjectQueryParams GroundObjects(ECC_WorldStatic);
+    for(int32 Trial=0;Trial<520 && Accepted.Num()<65;++Trial)
+    {
+        if(TreeSpots.IsEmpty()){break;}
+        const bool bPreferNear=Trial<180&&NearCount<NearCap&&!NearTrees.IsEmpty();
+        const int32 Tree=bPreferNear?NearTrees[Fungi.RandRange(0,NearTrees.Num()-1)]:Fungi.RandRange(0,TreeSpots.Num()-1);
+        const FVector2D TreeCenter=TreeSpots[Tree];
+        const double A=Fungi.FRandRange(0.f,2.f*PI);
+        const float R=Fungi.FRandRange(110.f,260.f);
+        const FVector2D P=TreeCenter+FVector2D(FMath::Cos(A),FMath::Sin(A))*R;
+        const bool bNear=P.SizeSquared()<=FMath::Square(NearRadius);
+        if(bNear&&NearCount>=NearCap){continue;}
+        if(P.SizeSquared()<FMath::Square(350.0)||P.SizeSquared()>FMath::Square(ForestRadius-55.0f)||MeadowOpenness(P,SeedUsed)>.26f){continue;}
+        const ERavenwoodHabitat Zone=HabitatAt(P,SeedUsed);
+        if(Zone==ERavenwoodHabitat::RockyBank){continue;}
+        if(Zone==ERavenwoodHabitat::PineRidge && Fungi.FRand()>.35f){continue;}
+        // Favor little natural gaps in existing grass rather than burying caps in tall tufts.
+        if(FMath::PerlinNoise2D(P/230.0+FVector2D(32.7,18.3))>.01f){continue;}
+        if(TreeSpots.ContainsByPredicate([&](const FVector2D& Q){return (P-Q).SizeSquared()<FMath::Square(90.0);}) ||
+            Accepted.ContainsByPredicate([&](const FVector2D& Q){return (P-Q).SizeSquared()<FMath::Square(140.0);})) {continue;}
+        bool bPOI=false;
+        for(const FNearLandmark& Landmark:NearLandmarks)
+        {
+            if(Landmark.bFound && FVector2D(Landmark.Placement.GetLocation().X,Landmark.Placement.GetLocation().Y).Equals(P,650.0)){bPOI=true;break;}
+        }
+        if(bPOI){continue;}
+        float Z=0;if(!MushroomFloorSafe(P,Z)){continue;}
+        const FVector W=GetActorLocation()+FVector(P.X,P.Y,Z);
+        FCollisionQueryParams Query;FHitResult Hit;
+        if(!GetWorld()->LineTraceSingleByObjectType(Hit,W+FVector(0,0,45),W-FVector(0,0,35),GroundObjects,Query)||
+            FMath::Abs(Hit.ImpactPoint.Z-W.Z)>4.0||Hit.ImpactNormal.Z<.87){continue;}
+        int32 Kind=Zone==ERavenwoodHabitat::PineRidge?0:Zone==ERavenwoodHabitat::WetHollow? (Fungi.FRand()<.68f?1:2):Fungi.RandRange(0,2);
+        if(!BatchesLocal[Kind]){continue;}
+        const float Scale=Fungi.FRandRange(.82f,1.20f);
+        BatchesLocal[Kind]->AddInstance(FTransform(FRotator(0,Fungi.FRandRange(0,360),0),FVector(P.X,P.Y,Hit.ImpactPoint.Z-GetActorLocation().Z-.4),FVector(Scale)));
+        Accepted.Add(P);++Count[Kind];if(bNear){++NearCount;}
+#if !UE_BUILD_SHIPPING
+        if(FParse::Param(FCommandLine::Get(),TEXT("RavenMushroomCheck")))
+            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_MUSHROOM_POINT kind=%d position=%s groundError=%.3f"),Kind,*P.ToString(),FMath::Abs(Hit.ImpactPoint.Z-W.Z));
+#endif
+    }
+    for(UInstancedStaticMeshComponent* Batch:BatchesLocal)
+    {
+        if(UHierarchicalInstancedStaticMeshComponent* H=Cast<UHierarchicalInstancedStaticMeshComponent>(Batch))
+        {H->bAutoRebuildTreeOnInstanceChanges=true;if(H->GetInstanceCount()>0){H->BuildTreeIfOutdated(true,true);}}
+    }
+    // Bracket fungi only on an actual, traced side of an existing deadfall mesh.
+    // No ground fallback and no vegetation collision is introduced.
+    int32 Brackets=0;
+    FRandomStream ShelfRandom(static_cast<int32>(static_cast<uint32>(SeedUsed)^0x7d862a51u));
+    TInlineComponentArray<UInstancedStaticMeshComponent*> Existing(this);
+    UInstancedStaticMeshComponent* Shelf=CreateBatch(Assets[3],MushroomMeshes[3],nullptr,false,false,true);
+    if(Shelf)
+    {
+        Shelf->SetCullDistances(1000,1800);Shelf->SetCanEverAffectNavigation(false);
+        for(UInstancedStaticMeshComponent* Log:Existing)
+        {
+            if(!Log||Log==Shelf||!Log->GetStaticMesh()||Log->GetCollisionEnabled()==ECollisionEnabled::NoCollision){continue;}
+            const FString MeshName=Log->GetStaticMesh()->GetName();
+            if(!MeshName.StartsWith(TEXT("SM_Fallen_"))&&!MeshName.StartsWith(TEXT("SM_Scan_Fallen_"))){continue;}
+            const FBoxSphereBounds Bounds=Log->GetStaticMesh()->GetBounds();
+            const bool bLongX=Bounds.BoxExtent.X>=Bounds.BoxExtent.Y;
+            for(int32 I=0;I<Log->GetInstanceCount()&&Brackets<8;++I)
+            {
+                FTransform T;if(!Log->GetInstanceTransform(I,T,true)||ShelfRandom.FRand()>.48f){continue;}
+                if((T.GetLocation()-GetActorLocation()).SizeSquared2D()>FMath::Square(4500.0)){continue;}
+                const FVector LocalAlong=bLongX?FVector(1,0,0):FVector(0,1,0),LocalSide=bLongX?FVector(0,1,0):FVector(1,0,0);
+                const double LongExtent=bLongX?Bounds.BoxExtent.X:Bounds.BoxExtent.Y;
+                const double SideExtent=bLongX?Bounds.BoxExtent.Y:Bounds.BoxExtent.X;
+                for(int32 Try=0;Try<3;++Try)
+                {
+                    const double Sign=ShelfRandom.FRand()<.5f?-1.0:1.0;
+                    const FVector Q=Bounds.Origin+LocalAlong*LongExtent*ShelfRandom.FRandRange(-.55f,.55f)+FVector(0,0,Bounds.BoxExtent.Z*ShelfRandom.FRandRange(-.18f,.18f));
+                    const FVector From=T.TransformPosition(Q+LocalSide*Sign*(SideExtent+20.0)),To=T.TransformPosition(Q);
+                    FHitResult Hit;FCollisionQueryParams Query;Query.bTraceComplex=true;
+                    if(!GetWorld()->LineTraceSingleByObjectType(Hit,From,To,GroundObjects,Query)||Hit.GetComponent()!=Log||Hit.Item!=I||FMath::Abs(Hit.ImpactNormal.Z)>.7){continue;}
+                    FVector Normal(Hit.ImpactNormal.X,Hit.ImpactNormal.Y,0);Normal.Normalize();if(Normal.IsNearlyZero()){continue;}
+                    const FVector At=Hit.ImpactPoint-Normal*.5-GetActorLocation();
+                    if(At.Z-GroundHeightAt(FVector2D(At.X,At.Y))<12.0){continue;}
+                    Shelf->AddInstance(FTransform(FRotationMatrix::MakeFromXZ(Normal,FVector::UpVector).Rotator(),At,FVector(ShelfRandom.FRandRange(.76f,1.10f))));
+                    ++Brackets;break;
+                }
+            }
+        }
+        if(auto* H=Cast<UHierarchicalInstancedStaticMeshComponent>(Shelf)){H->bAutoRebuildTreeOnInstanceChanges=true;if(H->GetInstanceCount()>0){H->BuildTreeIfOutdated(true,true);}}
+    }
+    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_MUSHROOM_INITIAL seed=%d total=%d near=%d bolete=%d honey=%d funnel=%d verifiedBracket=%d"),SeedUsed,Accepted.Num(),NearCount,Count[0],Count[1],Count[2],Brackets);
 }
 
 void AForestGenerator::BuildDetails()
