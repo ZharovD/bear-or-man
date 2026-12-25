@@ -33,6 +33,7 @@ private:
     float SwingHitTime = 0.0f;
     float AttackVisualEnd = 0.0f;
     float WanderStuck = 0.0f;
+    float NextGaitLogTime = 0.f;
     bool bSwingPending = false;
     bool bDead = false;
     float DeathEndsAt = 0.f;

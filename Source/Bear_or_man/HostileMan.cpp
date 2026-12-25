@@ -10,6 +10,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/DamageType.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 namespace
 {
@@ -116,8 +118,14 @@ bool AHostileMan::CanDetectPlayer(const ABearOrManCharacter* Player) const
 void AHostileMan::SetClip(UAnimSequence* Animation,bool bLoop)
 {
     if(!Animation||ActiveAnimation==Animation) return;
+    // Preserve the planted foot phase when accelerating between gait clips.
+    const bool bOldGait=ActiveAnimation&&(ActiveAnimation==WalkAnimation||ActiveAnimation==RunAnimation);
+    const bool bNewGait=Animation==WalkAnimation||Animation==RunAnimation;
+    const float Phase=bOldGait&&bNewGait&&ActiveAnimation->GetPlayLength()>0.f
+        ? FMath::Clamp(GetMesh()->GetPosition()/ActiveAnimation->GetPlayLength(),0.f,1.f) : 0.f;
     ActiveAnimation=Animation;
     GetMesh()->PlayAnimation(Animation,bLoop);
+    if(bOldGait&&bNewGait) GetMesh()->SetPosition(Phase*Animation->GetPlayLength(),false);
 }
 
 void AHostileMan::TryAttack(ABearOrManCharacter* Player)
@@ -182,18 +190,41 @@ void AHostileMan::Tick(float DeltaSeconds)
     }
     else WanderStuck=0;
     if(Now<AttackVisualEnd) return;
-    if(Speed<20.0f)
+    // Use real motion, not AI state. Blocked NPCs idle and slow steps
+    // are not forced to play at 65% speed. Hysteresis preserves gait phase.
+    const bool bWasMoving=ActiveAnimation==WalkAnimation||ActiveAnimation==RunAnimation;
+    const bool bWasRunning=ActiveAnimation==RunAnimation;
+    const bool bMoving=Speed>(bWasMoving?12.f:18.f);
+    const float RunThreshold=bWasRunning?FMath::Max(1.25f*WanderSpeed,.39f*ChaseSpeed)
+        :FMath::Max(1.45f*WanderSpeed,.48f*ChaseSpeed);
+    const bool bRunning=bMoving&&Speed>RunThreshold;
+    UAnimSequence* Desired=!bMoving?IdleAnimation.Get():(bRunning?RunAnimation.Get():WalkAnimation.Get());
+    const bool bClipChanged=ActiveAnimation!=Desired;
+    SetClip(Desired,true);
+    const float Nominal=bRunning?ChaseSpeed:WanderSpeed;
+    const float TargetRate=bMoving?FMath::Clamp(Speed/FMath::Max(Nominal,1.f),.05f,1.75f):1.f;
+    const float Rate=bClipChanged?TargetRate:FMath::FInterpTo(GetMesh()->GetPlayRate(),TargetRate,DeltaSeconds,16.f);
+    GetMesh()->SetPlayRate(Rate);
+#if !UE_BUILD_SHIPPING
+    static const bool bGaitCheck=FParse::Param(FCommandLine::Get(),TEXT("RavenHumanGaitCheck"));
+    if(bGaitCheck&&bMoving&&Now>=NextGaitLogTime)
     {
-        SetClip(IdleAnimation,true);GetMesh()->SetPlayRate(1.0f);
+        NextGaitLogTime=Now+.25f;
+        const auto KneeForward=[this](const TCHAR* Thigh,const TCHAR* Shin,const TCHAR* Foot)
+        {
+            const FVector Hip=GetMesh()->GetBoneLocation(Thigh);
+            const FVector Knee=GetMesh()->GetBoneLocation(Shin);
+            const FVector Ankle=GetMesh()->GetBoneLocation(Foot);
+            const FVector Axis=(Ankle-Hip).GetSafeNormal();
+            const FVector Pole=FVector::VectorPlaneProject(GetActorForwardVector(),Axis).GetSafeNormal();
+            return FVector::DotProduct(FVector::VectorPlaneProject(Knee-Hip,Axis),Pole);
+        };
+        UE_LOG(LogTemp,Display,TEXT("RAVEN_HUMAN_GAIT variant=%d clip=%s speed=%.1f rate=%.3f target=%.3f kneeL=%.2f kneeR=%.2f"),
+            Variant,bRunning?TEXT("Run"):TEXT("Walk"),Speed,Rate,TargetRate,
+            KneeForward(TEXT("Thigh_L"),TEXT("Shin_L"),TEXT("Foot_L")),
+            KneeForward(TEXT("Thigh_R"),TEXT("Shin_R"),TEXT("Foot_R")));
     }
-    else if(State==EEnemyState::Chase)
-    {
-        SetClip(RunAnimation,true);GetMesh()->SetPlayRate(FMath::Clamp(Speed/ChaseSpeed,.65f,1.3f));
-    }
-    else
-    {
-        SetClip(WalkAnimation,true);GetMesh()->SetPlayRate(FMath::Clamp(Speed/WanderSpeed,.65f,1.3f));
-    }
+#endif
 }
 
 
