@@ -65,7 +65,7 @@ struct FHumanShowcase
     FString Tag, PendingFile;
     int32 ShotIndex=0;
     double Deadline=0.0, CaptureTimeout=0.0;
-    bool bPending=false;
+    bool bPending=false, bMotionPlaying=false;
 
     static const TCHAR* VariantName(int32 I)
     {
@@ -257,6 +257,26 @@ struct FHumanShowcase
         if(!W||!Camera.IsValid()){Done(false);return false;}
         const double Now=W->GetTimeSeconds();
         if(Now<Deadline)return true;
+        if(FParse::Param(FCommandLine::Get(),TEXT("RavenMaleMotionShowcase")))
+        {
+            if(!bMotionPlaying)
+            {
+                if(!ValidatePose()){Done(false);return false;}
+                for(const auto& Model:Models)
+                {
+                    auto* M=Model.IsValid()?Model->GetMesh():nullptr;
+                    if(!M){Done(false);return false;}
+                    M->bPauseAnims=false;M->SetPlayRate(1.f);
+                }
+                bMotionPlaying=true;Deadline=Now+6.0;
+                UE_LOG(LogTemp,Display,TEXT("RAVEN_MALE_MOTION phase=%s time=%.3f"),ShotName(ShotIndex),Now);
+                return true;
+            }
+            ++ShotIndex;bMotionPlaying=false;
+            if(ShotIndex==3){UE_LOG(LogTemp,Display,TEXT("RAVEN_MALE_MOTION_COMPLETE"));Done(true);return false;}
+            if(!SetPose(ShotIndex)){Done(false);return false;}
+            Deadline=Now+.3;return true;
+        }
         if(!bPending)
         {
             if(!ValidatePose()){Done(false);return false;}

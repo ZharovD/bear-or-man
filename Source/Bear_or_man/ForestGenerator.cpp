@@ -1544,6 +1544,18 @@ void AForestGenerator::Generate(const FVector& InCenter)
             const bool Baseline = UseReferenceBaseline();
             const FString BaseName = FString::Printf(TEXT("Raven_Ref_%s_%d"), Baseline ? TEXT("Before") : TEXT("After"), CaptureKind);
             UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_CAPTURE kind=%d pose=%s rotation=%s"), CaptureKind, *Place.ToString(), *Rotation.ToString());
+            // Debug-only movie mode: keep exactly the normal generated camera and light on for a whole gust.
+            if (FParse::Param(FCommandLine::Get(), TEXT("RavenMotionCapture")))
+            {
+                UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_MOTION_CAPTURE kind=%d begin=%.3f hold=26"), CaptureKind, GetWorld()->GetTimeSeconds());
+                FTimerHandle MovieExit;
+                GetWorld()->GetTimerManager().SetTimer(MovieExit, FTimerDelegate::CreateWeakLambda(PC, [PC]()
+                {
+                    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_MOTION_CAPTURE_COMPLETE"));
+                    PC->ConsoleCommand(TEXT("quit"));
+                }), 26.0f, false);
+                return;
+            }
             FTimerHandle On, Dark, Off, Exit;
             GetWorld()->GetTimerManager().SetTimer(On, FTimerDelegate::CreateWeakLambda(this, [BaseName]()
             {
