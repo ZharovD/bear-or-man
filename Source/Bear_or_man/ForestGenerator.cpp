@@ -1054,7 +1054,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
         }), 18.0f, false);
     }
     int32 CaptureKind = INDEX_NONE;
-    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 4)
+    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 5)
     {
         FTimerHandle Setup;
         GetWorld()->GetTimerManager().SetTimer(Setup, FTimerDelegate::CreateWeakLambda(this, [this, UsedSeed, CaptureKind]()
@@ -1073,31 +1073,106 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 }
             }
             if (!Flashlight) { return; }
-            const FVector2D Region = HabitatCenter(CaptureKind, UsedSeed);
-            const FVector2D Goal((FMath::FloorToInt(Region.X / 800.0) + 0.5) * 800.0,
-                (FMath::FloorToInt(Region.Y / 800.0) + 0.5) * 800.0);
-            FVector2D Best = Goal;
-            double BestScore = -1.e20;
-            for (int32 I = 0; I < 32; ++I)
+            FVector2D Goal;
+            FVector2D Best;
+            if (CaptureKind == 4)
             {
-                const double Angle = I * 2.0 * PI / 32.0;
-                const FVector2D Dir(FMath::Cos(Angle), FMath::Sin(Angle));
-                const FVector2D Pos = Goal + Dir * (CaptureKind == 3 ? 485.0 : 405.0);
-                if (IsReliefTile(Pos)) { continue; }
-                double Clearance = 420.0;
-                for (const FVector2D& Tree : TreeSpots)
+                // Capture an actually generated hazel, not a separately staged asset.
+                // Choose a clear, repeatable close view based only on instance transforms,
+                // terrain and tree positions (independent of the shrub mesh geometry).
+                TInlineComponentArray<UInstancedStaticMeshComponent*> Batches(this);
+                TArray<FTransform> Hazels;
+                TArray<FVector2D> OtherShrubs;
+                for (UInstancedStaticMeshComponent* Batch : Batches)
                 {
-                    const FVector2D Space = Tree - Pos;
-                    const double Ahead = FVector2D::DotProduct(Space, -Dir);
-                    const double Lateral = (Space + Dir * Ahead).Size();
-                    if (Ahead > -65.0 && Ahead < 420.0)
+                    if (!Batch || !Batch->GetStaticMesh()) { continue; }
+                    const FString Name = Batch->GetStaticMesh()->GetName();
+                    if (!Name.StartsWith(TEXT("SM_Understory_"))) { continue; }
+                    for (int32 I=0; I<Batch->GetInstanceCount(); ++I)
                     {
-                        Clearance = FMath::Min(Clearance, Lateral + FMath::Max(0.0, Ahead) * 0.22);
+                        FTransform T;
+                        if (!Batch->GetInstanceTransform(I,T,false)) { continue; }
+                        const FVector P = T.GetLocation();
+                        if (Name == TEXT("SM_Understory_Hazel")) { Hazels.Add(T); }
+                        OtherShrubs.Add(FVector2D(P.X,P.Y));
                     }
                 }
-                const double Score = Clearance + 0.12 * (GroundHeightAt(Pos) - GroundHeightAt(Goal));
-                if (Score > BestScore) { BestScore = Score; Best = Pos; }
+                double ScoreBest = -1.e20;
+                for (const FTransform& T : Hazels)
+                {
+                    const FVector P = T.GetLocation();
+                    const FVector2D Center(P.X,P.Y);
+                    if (Center.SizeSquared() < FMath::Square(400.0) ||
+                        Center.SizeSquared() > FMath::Square(2400.0)) { continue; }
+                    for (int32 I=0; I<24; ++I)
+                    {
+                        const double Angle = I*2.0*PI/24.0;
+                        const FVector2D Dir(FMath::Cos(Angle),FMath::Sin(Angle));
+                        const FVector2D Eye = Center + Dir * 230.0;
+                        if (IsReliefTile(Eye)) { continue; }
+                        double Clearance = 280.0;
+                        for (const FVector2D& Tree : TreeSpots)
+                        {
+                            const FVector2D D = Tree-Eye;
+                            const double Along = FMath::Clamp(FVector2D::DotProduct(D,-Dir),0.0,230.0);
+                            if (D.SizeSquared()<FMath::Square(520.0))
+                            { Clearance=FMath::Min(Clearance,(D+Dir*Along).Size()); }
+                        }
+                        double ShrubClear = 170.0;
+                        for (const FVector2D& Shrub : OtherShrubs)
+                        {
+                            if ((Shrub-Center).SizeSquared()<FMath::Square(25.0)) { continue; }
+                            const FVector2D D=Shrub-Eye;
+                            const double Along=FMath::Clamp(FVector2D::DotProduct(D,-Dir),0.0,200.0);
+                            if (D.SizeSquared()<FMath::Square(450.0))
+                            { ShrubClear=FMath::Min(ShrubClear,(D+Dir*Along).Size()); }
+                        }
+                        FCollisionQueryParams Sight; Sight.AddIgnoredActor(Player);
+                        FHitResult Obstacle;
+                        const FVector From=GetActorLocation()+FVector(Eye.X,Eye.Y,GroundHeightAt(Eye)+155.0);
+                        const FVector To=GetActorLocation()+FVector(Center.X,Center.Y,P.Z+65.0*T.GetScale3D().Z);
+                        if (GetWorld()->LineTraceSingleByChannel(Obstacle,From,To,ECC_Pawn,Sight)) { continue; }
+                        const double Score=Clearance+1.6*ShrubClear+50.0*T.GetScale3D().Z
+                            -0.07*Center.Size()-0.20*FMath::Abs(GroundHeightAt(Eye)-GroundHeightAt(Center));
+                        if (Score>ScoreBest) { ScoreBest=Score; Goal=Center; Best=Eye; }
+                    }
+                }
+                if (ScoreBest <= -1.e19)
+                {
+                    UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_HAZEL_CAPTURE no suitable instance candidates=%d"),Hazels.Num());
+                    PC->ConsoleCommand(TEXT("quit")); return;
+                }
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HAZEL_CAPTURE candidates=%d target=%s eye=%s score=%.2f"),Hazels.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest);
             }
+            else
+            {
+                const FVector2D Region = HabitatCenter(CaptureKind, UsedSeed);
+                Goal = FVector2D((FMath::FloorToInt(Region.X / 800.0) + 0.5) * 800.0,
+                    (FMath::FloorToInt(Region.Y / 800.0) + 0.5) * 800.0);
+                Best = Goal;
+                double BestScore = -1.e20;
+                for (int32 I = 0; I < 32; ++I)
+                {
+                    const double Angle = I * 2.0 * PI / 32.0;
+                    const FVector2D Dir(FMath::Cos(Angle), FMath::Sin(Angle));
+                    const FVector2D Pos = Goal + Dir * (CaptureKind == 3 ? 485.0 : 405.0);
+                    if (IsReliefTile(Pos)) { continue; }
+                    double Clearance = 420.0;
+                    for (const FVector2D& Tree : TreeSpots)
+                    {
+                        const FVector2D Space = Tree - Pos;
+                        const double Ahead = FVector2D::DotProduct(Space, -Dir);
+                        const double Lateral = (Space + Dir * Ahead).Size();
+                        if (Ahead > -65.0 && Ahead < 420.0)
+                        {
+                            Clearance = FMath::Min(Clearance, Lateral + FMath::Max(0.0, Ahead) * 0.22);
+                        }
+                    }
+                    const double Score = Clearance + 0.12 * (GroundHeightAt(Pos) - GroundHeightAt(Goal));
+                    if (Score > BestScore) { BestScore = Score; Best = Pos; }
+                }
+            }
+
             FVector Place = GetActorLocation() + FVector(Best.X, Best.Y,
                 GroundHeightAt(Best) + Player->GetSimpleCollisionHalfHeight() + 8.0);
             FCollisionQueryParams Query;
@@ -1109,7 +1184,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
             }
             const FVector2D Facing = Goal - Best;
             FRotator Rotation = FVector(Facing.X, Facing.Y, 0).Rotation();
-            Rotation.Pitch = CaptureKind == 3 ? -9.0f : -5.0f;
+            Rotation.Pitch = CaptureKind == 4 ? -20.0f : (CaptureKind == 3 ? -9.0f : -5.0f);
             Player->SetActorLocation(Place, false, nullptr, ETeleportType::TeleportPhysics);
             PC->SetControlRotation(Rotation);
             if (AHUD* HUD = PC->GetHUD()) { HUD->bShowHUD = false; }
