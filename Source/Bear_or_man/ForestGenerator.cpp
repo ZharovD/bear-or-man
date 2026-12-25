@@ -2659,11 +2659,12 @@ void AForestGenerator::StartForestStreaming()
         }), 2.0f, false);
     }
 
+    const bool bGrassContactCheck = FParse::Param(FCommandLine::Get(), TEXT("RavenGrassContactCheck"));
     const bool bDuskCheck = FParse::Param(FCommandLine::Get(), TEXT("RavenDuskCheck"));
-    if (bDuskCheck || FParse::Param(FCommandLine::Get(), TEXT("RavenNearFieldCheck")))
+    if (bGrassContactCheck || bDuskCheck || FParse::Param(FCommandLine::Get(), TEXT("RavenNearFieldCheck")))
     {
         FTimerHandle FieldCheck;
-        GetWorld()->GetTimerManager().SetTimer(FieldCheck, FTimerDelegate::CreateWeakLambda(this, [this, bDuskCheck]()
+        GetWorld()->GetTimerManager().SetTimer(FieldCheck, FTimerDelegate::CreateWeakLambda(this, [this, bDuskCheck, bGrassContactCheck]()
         {
             APlayerController* PC = GetWorld()->GetFirstPlayerController();
             APawn* Player = PC ? PC->GetPawn() : nullptr;
@@ -2724,6 +2725,89 @@ void AForestGenerator::StartForestStreaming()
                         if (Inv->SelectSlot(I)) { Flashlight->SetOn(!bDuskCheck); break; }
                     }
                 }
+            }
+            if (bGrassContactCheck)
+            {
+                // A fixed actual first-person view on the lush meadow, with the
+                // player's normal contact update observed first. Only the diagnostic
+                // subsequently overrides the material parameter for a no-contact A/B.
+                Facing.Pitch = -40.0f;
+                PC->SetControlRotation(Facing);
+                TArray<TWeakObjectPtr<UMaterialInstanceDynamic>> GrassMIDs;
+                for (UMaterialInstanceDynamic* M : PlainMaterials)
+                {
+                    if (!IsValid(M) || !M->Parent) { continue; }
+                    const FString Name = M->Parent->GetName();
+                    if (Name == TEXT("M_Raven_GrassFresh") || Name == TEXT("M_Raven_GrassDry"))
+                    { GrassMIDs.Add(M); }
+                }
+                if (GrassMIDs.Num() != 2)
+                {
+                    UE_LOG(LogTemp, Warning,TEXT("RAVENWOOD_CONTACT_QA missing mats=%d"),GrassMIDs.Num());
+                    PC->ConsoleCommand(TEXT("quit")); return;
+                }
+                const FVector Start = Player->GetActorLocation();
+                const FName Param(TEXT("RavenPlayerPosition"));
+                FTimerHandle Natural;
+                GetWorld()->GetTimerManager().SetTimer(Natural, FTimerDelegate::CreateWeakLambda(this,
+                    [PC, Player, Start, Param, GrassMIDs]()
+                    {
+                        if (!IsValid(PC) || !IsValid(Player) || PC->GetPawn()!=Player) { return; }
+                        const FVector PawnAt=Player->GetActorLocation();
+                        for (const TWeakObjectPtr<UMaterialInstanceDynamic>& Weak : GrassMIDs)
+                        {
+                            if (UMaterialInstanceDynamic* M=Weak.Get())
+                            {
+                                const FLinearColor C=M->K2_GetVectorParameterValue(Param);
+                                const double Error=FVector::Distance(PawnAt,FVector(C.R,C.G,C.B));
+                                UE_LOG(LogTemp, Display,TEXT("RAVENWOOD_CONTACT_QA natural mat=%s errorCm=%.4f pawn=%s deltaCm=%.4f"),
+                                    *M->Parent->GetName(),Error,*PawnAt.ToString(),FVector::Distance(PawnAt,Start));
+                            }
+                        }
+                    }),1.4f,false);
+                for (int32 Phase=0; Phase<4; ++Phase)
+                {
+                    // ON1 is the natural, unmodified update. OFF1/ON2/OFF2
+                    // use the two existing MIDs only, with the same view/light.
+                    if (Phase>0)
+                    {
+                        FTimerHandle SetPhase;
+                        GetWorld()->GetTimerManager().SetTimer(SetPhase, FTimerDelegate::CreateWeakLambda(this,
+                            [PC, Player, GrassMIDs, Param, Phase]()
+                            {
+                                if (!IsValid(PC) || !IsValid(Player) || PC->GetPawn()!=Player) { return; }
+                                const bool bOn=(Phase%2)==0;
+                                const FVector P=bOn ? Player->GetActorLocation() : FVector(10000000,10000000,0);
+                                const FLinearColor V(P.X,P.Y,P.Z,1.0f);
+                                for (const TWeakObjectPtr<UMaterialInstanceDynamic>& Weak : GrassMIDs)
+                                { if (UMaterialInstanceDynamic* M=Weak.Get()) { M->SetVectorParameterValue(Param,V); } }
+                            }),2.5f+1.3f*Phase,false);
+                    }
+                    FTimerHandle Capture;
+                    GetWorld()->GetTimerManager().SetTimer(Capture, FTimerDelegate::CreateWeakLambda(this,
+                        [PC, Player, GrassMIDs, Param, Phase, Start]()
+                        {
+                            if (!IsValid(PC) || !IsValid(Player) || PC->GetPawn()!=Player) { return; }
+                            const bool bOn=(Phase%2)==0;
+                            const FVector P=bOn ? Player->GetActorLocation():FVector(10000000,10000000,0);
+                            double MaxError=0.0;
+                            for (const TWeakObjectPtr<UMaterialInstanceDynamic>& Weak : GrassMIDs)
+                            {
+                                if (UMaterialInstanceDynamic* M=Weak.Get())
+                                {
+                                    const FLinearColor C=M->K2_GetVectorParameterValue(Param);
+                                    MaxError=FMath::Max(MaxError,FVector::Distance(P,FVector(C.R,C.G,C.B)));
+                                }
+                            }
+                            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CONTACT_QA phase=%d on=%d paramErrorCm=%.4f pawn=%s deltaCm=%.4f rotation=%s"),
+                                Phase,bOn,MaxError,*Player->GetActorLocation().ToString(),FVector::Distance(Player->GetActorLocation(),Start),*PC->GetControlRotation().ToString());
+                            FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Ravenwood_GrassContact_%d_%s.png"),Phase,bOn?TEXT("On"):TEXT("Off")),false,false);
+                        }),3.0f+1.3f*Phase,false);
+                }
+                FTimerHandle StopContact;
+                GetWorld()->GetTimerManager().SetTimer(StopContact,FTimerDelegate::CreateWeakLambda(PC,[PC]()
+                { PC->ConsoleCommand(TEXT("quit")); }),8.2f,false);
+                return;
             }
             FTimerHandle FieldSnap;
             GetWorld()->GetTimerManager().SetTimer(FieldSnap, FTimerDelegate::CreateWeakLambda(this, [bDuskCheck]()
