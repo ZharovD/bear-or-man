@@ -443,6 +443,22 @@ namespace
         return 0.48f + Broad * 0.62f + Broken * 0.24f + Runnels * 0.18f + Slope;
     }
 
+    // Irregular buttress section: broad shoulders where the root meets the trunk,
+    // a slightly offset raised crest, smooth taper to the original buried tip.
+    // The existing number of rings/sides, spine, UVs and RNG draws are unchanged.
+    FVector4 RootButtressProfile(float Across, float Up, float Along, float Shape, float Flat)
+    {
+        // Retain a substantial shoulder into the exposed middle of the root;
+        // the final third still tapers smoothly under litter, not a raised log.
+        const float Collar = 1.0f-FMath::SmoothStep(0.0f,0.86f,Along);
+        const float Top = FMath::Max(0.0f,Up);
+        const float WidthScale = 1.0f + Collar*(0.56f*(1.0f-0.65f*Top) + 0.13f*Shape*Across);
+        const float HeightScale = 1.0f + 0.73f*Collar*Top;
+        const float Shift = 0.22f*Shape*Collar*Top*Top;
+        return FVector4(Across*WidthScale+Shift,Up*Flat*HeightScale,
+            Across/WidthScale,Up/(Flat*HeightScale));
+    }
+
     FVector2D ExposedRootSpine(const FVector2D& Origin, float Angle, float Length, float Shape, float T)
     {
         const FVector2D Facing(FMath::Cos(Angle), FMath::Sin(Angle));
@@ -1133,7 +1149,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
         }), 18.0f, false);
     }
     int32 CaptureKind = INDEX_NONE;
-    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 6)
+    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 7)
     {
         FTimerHandle Setup;
         GetWorld()->GetTimerManager().SetTimer(Setup, FTimerDelegate::CreateWeakLambda(this, [this, UsedSeed, CaptureKind]()
@@ -1223,6 +1239,56 @@ void AForestGenerator::Generate(const FVector& InCenter)
                     PC->ConsoleCommand(TEXT("quit")); return;
                 }
                 UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HAZEL_CAPTURE candidates=%d target=%s eye=%s score=%.2f"),Hazels.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest);
+            }
+            else if (CaptureKind == 6)
+            {
+                // Pick an exposed, generated root (not a staged mesh) independently of
+                // the profile: the legacy toggle and default use identical poses.
+                double ScoreBest = -1.e20;
+                for (const FVector4& Candidate : RootCaptureTargets)
+                {
+                    const FVector2D Center(Candidate.X,Candidate.Y);
+                    const FVector2D Trunk(Candidate.Z,Candidate.W);
+                    const FVector2D Radial=(Center-Trunk).GetSafeNormal();
+                    if (Center.SizeSquared()<FMath::Square(700.0) ||
+                        Center.SizeSquared()>FMath::Square(4800.0)) { continue; }
+                    for (int32 I=0; I<24; ++I)
+                    {
+                        const double Angle=I*2.0*PI/24.0;
+                        const FVector2D Dir(FMath::Cos(Angle),FMath::Sin(Angle));
+                        const double Outward=FVector2D::DotProduct(Radial,Dir);
+                        if (Outward<0.20) { continue; }
+                        const FVector2D Eye=Center+Dir*255.0;
+                        if (IsReliefTile(Eye)) { continue; }
+                        const float EyeGround=GroundHeightAt(Eye);
+                        const float RootGround=GroundHeightAt(Center);
+                        if (FMath::Abs(EyeGround-RootGround)>100.0f) { continue; }
+                        FCollisionQueryParams Sight; Sight.AddIgnoredActor(Player);
+                        FHitResult Obstacle;
+                        const FVector From=GetActorLocation()+FVector(Eye.X,Eye.Y,EyeGround+155.0);
+                        const FVector To=GetActorLocation()+FVector(Center.X,Center.Y,RootGround+20.0);
+                        if (GetWorld()->LineTraceSingleByChannel(Obstacle,From,To,ECC_Pawn,Sight)) { continue; }
+                        double Clearance=300.0;
+                        for (const FVector2D& Tree : TreeSpots)
+                        {
+                            if ((Tree-Trunk).SizeSquared()<FMath::Square(30.0)) { continue; }
+                            const FVector2D D=Tree-Eye;
+                            const double Along=FMath::Clamp(FVector2D::DotProduct(D,-Dir),0.0,255.0);
+                            if (D.SizeSquared()<FMath::Square(550.0))
+                            { Clearance=FMath::Min(Clearance,(D+Dir*Along).Size()); }
+                        }
+                        const double Score=Clearance + 45.0*Outward + 0.30*(Center-Trunk).Size()
+                            -0.035*Center.Size()-0.15*FMath::Abs(EyeGround-RootGround);
+                        if (Score>ScoreBest) { ScoreBest=Score; Goal=Center; Best=Eye; }
+                    }
+                }
+                if (ScoreBest<=-1.e19)
+                {
+                    UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_ROOT_CAPTURE no suitable target candidates=%d"),RootCaptureTargets.Num());
+                    PC->ConsoleCommand(TEXT("quit")); return;
+                }
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_ROOT_CAPTURE candidates=%d target=%s eye=%s score=%.2f"),
+                    RootCaptureTargets.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest);
             }
             else if (CaptureKind == 5)
             {
@@ -1322,6 +1388,11 @@ void AForestGenerator::Generate(const FVector& InCenter)
             {
                 const double DeltaZ=GetActorLocation().Z+CrownAimLocalZ-(Place.Z+60.0);
                 Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),25.0,60.0);
+            }
+            if (CaptureKind==6)
+            {
+                const double DeltaZ=GetActorLocation().Z+GroundHeightAt(Goal)+20.0-(Place.Z+60.0);
+                Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),-55.0,-15.0);
             }
             Player->SetActorLocation(Place, false, nullptr, ETeleportType::TeleportPhysics);
             PC->SetControlRotation(Rotation);
@@ -2284,6 +2355,10 @@ void AForestGenerator::BuildGround()
 
 void AForestGenerator::BuildForest()
 {
+    RootCaptureTargets.Reset();
+    int32 RootCaptureKind=INDEX_NONE;
+    const bool bCaptureRoots=FParse::Value(FCommandLine::Get(),TEXT("RavenCapture="),RootCaptureKind) && RootCaptureKind==6;
+    static const bool bLegacyRootFlare=FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyRootFlare"));
 	UStaticMesh* CylinderMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	UStaticMesh* ConeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cone.Cone"));
 	UStaticMesh* SphereMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
@@ -2387,9 +2462,19 @@ void AForestGenerator::BuildForest()
             {
                 const float A = (2 * PI * J) / Sides - 0.5f * PI;
                 const float W = FMath::Cos(A), H = FMath::Sin(A);
-                const FVector2D Edge = Here + Side * (Width * W);
-                RootVerts.Add(FVector(Edge.X, Edge.Y, Z + H * Width * Flattening));
-                RootNormals.Add(FVector(Side.X * W, Side.Y * W, H / Flattening).GetSafeNormal());
+                if (bLegacyRootFlare)
+                {
+                    const FVector2D Edge = Here + Side * (Width * W);
+                    RootVerts.Add(FVector(Edge.X, Edge.Y, Z + H * Width * Flattening));
+                    RootNormals.Add(FVector(Side.X * W, Side.Y * W, H / Flattening).GetSafeNormal());
+                }
+                else
+                {
+                    const FVector4 Profile=RootButtressProfile(W,H,T,Shape,Flattening);
+                    const FVector2D Edge=Here+Side*(Width*Profile.X);
+                    RootVerts.Add(FVector(Edge.X,Edge.Y,Z+Width*Profile.Y));
+                    RootNormals.Add(FVector(Side.X*Profile.Z,Side.Y*Profile.Z,Profile.W).GetSafeNormal());
+                }
                 RootTangents.Add(FProcMeshTangent(FVector(Axis.X, Axis.Y, 0), false));
                 RootUV.Add(FVector2D(T * Length / 105.0f + Yaw * 0.11f, J / static_cast<float>(Sides)));
                 RootColors.Add(FLinearColor::White);
@@ -2402,6 +2487,11 @@ void AForestGenerator::BuildForest()
             }
         }
         if (RootVerts.Num() > First + Sides + 1) { ++RootCount; }
+        if (bCaptureRoots && !bFork && RootVerts.Num()-First >= 5*(Sides+1))
+        {
+            const FVector2D Center=ExposedRootSpine(P,Yaw,Length,Shape,0.375f);
+            RootCaptureTargets.Add(FVector4(Center.X,Center.Y,P.X,P.Y));
+        }
     };
 	auto PlantArea = [this, RavenwoodAssets, &RavenwoodInstances, &HabitatTrees, bReferenceLook, &RootRng, &AddRoot, &InitialSpecies, &InitialTrunks](float InnerRadius, float OuterRadius, float CellSize)
 	{
@@ -3936,6 +4026,7 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
             float Radius, float Bend, bool bRoot)
         {
             constexpr int32 Rings = 5, Sides = 5;
+            static const bool bLegacyRootFlare=FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyRootFlare"));
             FVector2D Spine[Rings];
             float Ground[Rings];
             for (int32 K=0; K<Rings; ++K)
@@ -3961,9 +4052,19 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
                 {
                     const float A = J * (2.0f*PI/Sides)-0.5f*PI;
                     const float X = FMath::Cos(A), Z = FMath::Sin(A);
-                    const FVector2D Edge = Spine[K]+Side*(R*X);
-                    V.Add(FVector(Edge.X-Low.X,Edge.Y-Low.Y,CenterZ+R*Z*Flat));
-                    N.Add(FVector(Side.X*X,Side.Y*X,Z/Flat).GetSafeNormal());
+                    if (!bRoot || bLegacyRootFlare)
+                    {
+                        const FVector2D Edge = Spine[K]+Side*(R*X);
+                        V.Add(FVector(Edge.X-Low.X,Edge.Y-Low.Y,CenterZ+R*Z*Flat));
+                        N.Add(FVector(Side.X*X,Side.Y*X,Z/Flat).GetSafeNormal());
+                    }
+                    else
+                    {
+                        const FVector4 Profile=RootButtressProfile(X,Z,F,Bend,Flat);
+                        const FVector2D Edge=Spine[K]+Side*(R*Profile.X);
+                        V.Add(FVector(Edge.X-Low.X,Edge.Y-Low.Y,CenterZ+R*Profile.Y));
+                        N.Add(FVector(Side.X*Profile.Z,Side.Y*Profile.Z,Profile.W).GetSafeNormal());
+                    }
                     UV.Add(FVector2D(Spin+F*Length/105.0f,static_cast<float>(J)/Sides));
                     C.Add(FLinearColor::White);
                     T.Add(FProcMeshTangent(FVector(Axis.X,Axis.Y,0),false));

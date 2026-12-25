@@ -178,5 +178,7 @@ protected:
 
 	/** Уже занятые деревьями точки (для минимального расстояния) */
 	TArray<FVector2D> TreeSpots;
+    // Diagnostic roots only populated for -RavenCapture=6.
+    TArray<FVector4> RootCaptureTargets;
 	TArray<float> TreeRadii;
 };
