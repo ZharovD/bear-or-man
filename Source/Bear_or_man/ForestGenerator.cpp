@@ -165,6 +165,36 @@ namespace
         const FVector BaseNormal = FVector::UpVector * 0.70 + Lean * 0.66;
         const FVector BendNormal = FVector::UpVector * 0.55 + Lean * 0.78 + Side * (Twist * 0.33f);
         const float MidWidth = Width * (bWiderLeaves ? (0.83f - Bend * 0.15f) : (0.62f - Bend * 0.22f));
+        // Only wider, tall leaves get a second bend
+        // segment. Thin leaves, seed stems, roots, tips, random draws and every
+        // short blade are identical. U/V remain across/along the blade for WPO.
+        static const bool bCurvedTall = bWiderLeaves && !FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyCurvedTallBlades"));
+        if (bCurvedTall && Height >= 72.0f && Width >= 1.30f)
+        {
+            // Approximate a bending leaf with a three-span Bezier centreline.
+            const FVector ControlA = Root + FVector::UpVector*(Height*0.43f) + Lean*(Height*Bend*0.08f);
+            const FVector ControlB = Tip - Lean*(Height*Bend*0.38f) + FVector::UpVector*(Height*0.12f);
+            auto Center = [&](float U)
+            {
+                const float V=1.0f-U;
+                return Root*(V*V*V)+ControlA*(3.0f*V*V*U)+ControlB*(3.0f*V*U*U)+Tip*(U*U*U);
+            };
+            Vertex(Root+Side*(Width*0.86f),BaseNormal,Side,0.0f,0.0f,0.56f);
+            Vertex(Root-Side*(Width*0.86f),BaseNormal,Side,1.0f,0.0f,0.60f);
+            for (const float U : {0.34f,0.70f})
+            {
+                const FVector C=Center(U);
+                const FVector S=FMath::Lerp(Side,RolledSide,U).GetSafeNormal();
+                const FVector N=FMath::Lerp(BaseNormal,BendNormal,U);
+                const float W=Width*(U<0.5f ? 0.83f : 0.51f);
+                Vertex(C+S*W,N,S,0.0f,U,FMath::Lerp(0.56f,0.84f,U));
+                Vertex(C-S*W,N+Side*(0.18f*U),S,1.0f,U,FMath::Lerp(0.60f,0.86f,U));
+            }
+            Vertex(Tip,BendNormal+FVector::UpVector*0.32f,RolledSide,0.5f,1.0f,0.84f);
+            Indices.Append({Base,Base+2,Base+1,Base+2,Base+3,Base+1,
+                Base+2,Base+4,Base+3,Base+4,Base+5,Base+3,Base+4,Base+6,Base+5});
+            return;
+        }
         Vertex(Root + Side * (Width * 0.86f), BaseNormal, Side, 0.0f, 0.0f, 0.56f);
         Vertex(Root - Side * (Width * 0.86f), BaseNormal, Side, 1.0f, 0.0f, 0.60f);
         Vertex(Middle + RolledSide * MidWidth, BendNormal, RolledSide, 0.0f, Pivot, 0.78f);
@@ -1317,6 +1347,19 @@ void AForestGenerator::ApplyNightAtmosphere()
                 // reduced ShadowDepths substantially. Keep the same shadow distance;
                 // the flashlight and all nearby shadow casters remain enabled.
                 Directional->SetDynamicShadowCascades(2);
+                // Same 100 m / two-cascade coverage, slightly smaller CSM atlas.
+                // The 1536 setting saved GPU shadow cost on SM5 while preserving
+                // the observed night scene. Do not raise a lower player setting;
+                // this does not change local flashlight shadow maps or VSM.
+                if (!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyCSMResolution")))
+                {
+                    if (IConsoleVariable* CSMResolution=IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.MaxCSMResolution")))
+                    {
+                        const int32 Previous=CSMResolution->GetInt();
+                        if (Previous>1536) { CSMResolution->Set(1536,ECVF_SetByGameSetting); }
+                        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_PERF moonCSMResolution=%d previous=%d"),CSMResolution->GetInt(),Previous);
+                    }
+                }
                 UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF moonShadowCascades=%d distanceCm=10000"), Directional->DynamicShadowCascades);
             }
         }
