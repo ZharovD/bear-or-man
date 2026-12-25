@@ -1,9 +1,18 @@
-import unreal as u,json,re,math
+import unreal as u,json,re,math,os
 from pathlib import Path
 src=Path(r'G:\Bear_or_man_UE59\Game_Assets\09_Male_Enemies')
 lib=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
 matlib=u.MaterialEditingLibrary
+# Legacy full NPC rebuild. Existing meshes/clips/materials are a working
+# integrated project now; this importer deletes and replaces material graphs.
+# Use targeted animation, geometry, material and root repair scripts instead.
+# Full replacement is intentionally allowed after making a verified backup and
+# consciously opting in; it is NOT a normal update workflow.
+NPC_IDS=('CH_Tall_Ranger','CH_Broad_Craftsman','CH_Average_Traveler')
+existing=[ident for ident in NPC_IDS if lib.does_asset_exist('/Game/Ravenwood/Enemies/'+ident+'/'+ident)]
+if existing and os.environ.get('RAVENWOOD_ALLOW_FULL_NPC_REIMPORT')!='1':
+    raise RuntimeError('Existing NPC assets detected; full reimport would reset verified materials and clips. Read AGENTS.md and DEEPSEEK_START_HERE.md, use the targeted import scripts, or intentionally set RAVENWOOD_ALLOW_FULL_NPC_REIMPORT=1 after backup.')
 def props(obj,kw):
     for k,v in kw.items(): obj.set_editor_property(k,v)
 def task(file,dest,name,opts):

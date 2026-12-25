@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "ForestGenerator.h"
+#include "Async/ParallelFor.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -16,9 +17,13 @@
 #include "Engine/PostProcessVolume.h"
 #include "Engine/SkyLight.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/TextureCube.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformTime.h"
+#include "Containers/Ticker.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "PhysicsEngine/BodySetup.h"
 #include "ProceduralMeshComponent.h"
 #include "Engine/LocalFogVolume.h"
@@ -27,11 +32,14 @@
 #include "GameFramework/PlayerController.h"
 #include "TimerManager.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
 #include "Materials/MaterialInterface.h"
 #include "GameFramework/HUD.h"
 #include "InventoryComponent.h"
 #include "Flashlight.h"
 #include "Misc/CommandLine.h"
+#include "Misc/Crc.h"
 #include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "UnrealClient.h"
@@ -105,6 +113,22 @@ namespace
         TArray<int32>& Indices, const FVector& Root, const FVector& Lean, float Height,
         float Width, float Bend, float Twist, float Tone, float Dryness, bool bSeedStem)
     {
+        // Broader tapered leaves make the grass read as blades rather than wires.
+        // Same three triangles per blade, no extra actors, collision or shadow passes.
+        static const bool bWiderLeaves = !FParse::Param(FCommandLine::Get(), TEXT("RavenBaseline"));
+        if (bWiderLeaves && !bSeedStem) { Width *= 1.40f; }
+        // Tall field blades are more upright, gently curved and closer together
+        // visually, instead of an overly diagonal tangle. Keep the same roots,
+        // random draws, UVs and three triangles, including rooted wind/contact.
+        static const bool bUprightTall = bWiderLeaves && !FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyTallBlades"));
+        if (bUprightTall && !bSeedStem)
+        {
+            const float Tall=FMath::SmoothStep(58.0f,92.0f,Height);
+            Height *= FMath::Lerp(1.0f,1.08f,Tall);
+            Width *= FMath::Lerp(1.0f,1.18f,Tall);
+            Bend *= FMath::Lerp(1.0f,0.64f,Tall);
+            Twist *= FMath::Lerp(1.0f,0.68f,Tall);
+        }
         const FVector Side(-Lean.Y, Lean.X, 0.0);
         const float Shade = FMath::Clamp(Tone, 0.61f, 0.97f);
         const FLinearColor Hue = FMath::Lerp(FLinearColor(0.75f, 0.89f, 0.71f),
@@ -142,12 +166,58 @@ namespace
         const FVector RolledSide = (Side + FVector::UpVector * (Twist * 0.82f) + Lean * (Twist * 0.26f)).GetSafeNormal();
         const FVector BaseNormal = FVector::UpVector * 0.70 + Lean * 0.66;
         const FVector BendNormal = FVector::UpVector * 0.55 + Lean * 0.78 + Side * (Twist * 0.33f);
-        const float MidWidth = Width * (0.62f - Bend * 0.22f);
-        Vertex(Root + Side * (Width * 0.86f), BaseNormal, Side, 0.0f, 0.0f, 0.56f);
-        Vertex(Root - Side * (Width * 0.86f), BaseNormal, Side, 1.0f, 0.0f, 0.60f);
-        Vertex(Middle + RolledSide * MidWidth, BendNormal, RolledSide, 0.0f, Pivot, 0.78f);
-        Vertex(Middle - RolledSide * MidWidth, BendNormal + Side * 0.18f, RolledSide, 1.0f, Pivot, 0.86f);
-        Vertex(Tip, BendNormal + FVector::UpVector * 0.32f, RolledSide, 0.5f, 1.0f, 0.84f);
+        const float MidWidth = Width * (bWiderLeaves ? (0.83f - Bend * 0.15f) : (0.62f - Bend * 0.22f));
+        // Botanical silhouettes: a narrower leaf sheath, fuller midsection and
+        // varying droop in the taller foliage. Reuse existing per-blade inputs,
+        // keep the same roots, UVs, seed draws, triangle counts and contact WPO.
+        // Leave the short understory and seed stalks unchanged.
+        static const bool bBotanical = bWiderLeaves &&
+            !FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyBotanicalBlades"));
+        const bool bShape = bBotanical && Height >= 45.0f;
+        const float Form = bShape ? FMath::Clamp((Tone-0.70f)/0.32f,0.0f,1.0f) : 0.0f;
+        const float Arch = bShape ? FMath::SmoothStep(0.20f,0.72f,FMath::Abs(Twist)) *
+            FMath::SmoothStep(45.0f,88.0f,Height) * (1.0f-0.32f*Dryness) : 0.0f;
+        const float SheathWidth = Width * (bShape ? FMath::Lerp(0.55f,0.75f,Form) : 0.86f);
+        const float ShapedMidWidth = MidWidth * (bShape ? FMath::Lerp(1.02f,1.20f,Form) : 1.0f);
+        const FVector ShapedMiddle = bShape ? Middle + FVector::UpVector*(Height*0.045f*Arch)
+            + Lean*(Height*0.06f*Arch) : Middle;
+        const FVector ShapedTip = bShape ? Tip + Lean*(Height*0.18f*Arch)
+            - FVector::UpVector*(Height*0.16f*Arch) + Side*(Height*Twist*0.075f*Arch) : Tip;
+        // Only wider, tall leaves get a second bend
+        // segment. Other leaves retain three triangles, and seed stems and short
+        // leaves stay unchanged. U/V remain across/along the blade for WPO.
+        static const bool bCurvedTall = bWiderLeaves && !FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyCurvedTallBlades"));
+        if (bCurvedTall && Height >= 72.0f && Width >= 1.30f)
+        {
+            // Approximate a bending leaf with a three-span Bezier centreline.
+            const FVector ControlA = Root + FVector::UpVector*(Height*0.43f) + Lean*(Height*Bend*0.08f);
+            const FVector ControlB = ShapedTip - Lean*(Height*Bend*0.38f) + FVector::UpVector*(Height*(0.12f + 0.10f*Arch));
+            auto Center = [&](float U)
+            {
+                const float V=1.0f-U;
+                return Root*(V*V*V)+ControlA*(3.0f*V*V*U)+ControlB*(3.0f*V*U*U)+ShapedTip*(U*U*U);
+            };
+            Vertex(Root+Side*SheathWidth,BaseNormal,Side,0.0f,0.0f,0.56f);
+            Vertex(Root-Side*SheathWidth,BaseNormal,Side,1.0f,0.0f,0.60f);
+            for (const float U : {0.34f,0.70f})
+            {
+                const FVector C=Center(U);
+                const FVector S=FMath::Lerp(Side,RolledSide,U).GetSafeNormal();
+                const FVector N=FMath::Lerp(BaseNormal,BendNormal,U);
+                const float W=Width*(bShape ? (U<0.5f ? FMath::Lerp(0.91f,1.07f,Form) : FMath::Lerp(0.51f,0.65f,Form)) : (U<0.5f ? 0.83f : 0.51f));
+                Vertex(C+S*W,N,S,0.0f,U,FMath::Lerp(0.56f,0.84f,U));
+                Vertex(C-S*W,N+Side*(0.18f*U),S,1.0f,U,FMath::Lerp(0.60f,0.86f,U));
+            }
+            Vertex(ShapedTip,BendNormal+FVector::UpVector*0.32f,RolledSide,0.5f,1.0f,0.84f);
+            Indices.Append({Base,Base+2,Base+1,Base+2,Base+3,Base+1,
+                Base+2,Base+4,Base+3,Base+4,Base+5,Base+3,Base+4,Base+6,Base+5});
+            return;
+        }
+        Vertex(Root + Side * SheathWidth, BaseNormal, Side, 0.0f, 0.0f, 0.56f);
+        Vertex(Root - Side * SheathWidth, BaseNormal, Side, 1.0f, 0.0f, 0.60f);
+        Vertex(ShapedMiddle + RolledSide * ShapedMidWidth, BendNormal, RolledSide, 0.0f, Pivot, 0.78f);
+        Vertex(ShapedMiddle - RolledSide * ShapedMidWidth, BendNormal + Side * 0.18f, RolledSide, 1.0f, Pivot, 0.86f);
+        Vertex(ShapedTip, BendNormal + FVector::UpVector * 0.32f, RolledSide, 0.5f, 1.0f, 0.84f);
         Indices.Append({Base, Base+2, Base+1, Base+2, Base+3, Base+1, Base+2, Base+4, Base+3});
     }
 
@@ -170,20 +240,109 @@ namespace
 
     FVector2D NearMeadowCenter(int32 Seed, int32 Index)
     {
-        FRandomStream Shape(static_cast<int32>(static_cast<uint32>(Seed) ^ (Index == 0 ? 0x71fa427au : 0x952cb073u)));
-        const double Angle = (Index == 0 ? -0.15 : 2.03) + Shape.FRandRange(-0.15f, 0.15f);
-        const double Distance = Shape.FRandRange(3500.0f, 4150.0f);
-        return FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Distance;
+        // The two centres depend only on the map seed, not on the sampling point.
+        struct FNearCache { bool bReady = false; int32 Seed = 0; FVector2D Centers[2]; };
+        static thread_local FNearCache Cache;
+        if (!Cache.bReady || Cache.Seed != Seed)
+        {
+            for (int32 I = 0; I < 2; ++I)
+            {
+                FRandomStream Shape(static_cast<int32>(static_cast<uint32>(Seed) ^ (I == 0 ? 0x71fa427au : 0x952cb073u)));
+                const double Angle = (I == 0 ? -0.15 : 2.03) + Shape.FRandRange(-0.15f, 0.15f);
+                const double Distance = Shape.FRandRange(3500.0f, 4150.0f);
+                Cache.Centers[I] = FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Distance;
+            }
+            Cache.Seed = Seed;
+            Cache.bReady = true;
+        }
+        return Cache.Centers[Index];
+    }
+
+    struct FMeadowCellShape
+    {
+        int32 Seed = 0;
+        FIntPoint Cell = FIntPoint::ZeroValue;
+        bool bReady = false, bPresent = false;
+        FVector2D Center = FVector2D::ZeroVector, Axis = FVector2D::ZeroVector;
+        double RadiusU = 1.0, RadiusV = 1.0;
+    };
+
+    const FMeadowCellShape& MeadowCellShape(int32 Seed, FIntPoint Cell)
+    {
+        // Bounded direct-mapped cache; eviction changes no random values or world layout.
+        // Each thread has its own entries, so future background sampling remains safe.
+        static thread_local FMeadowCellShape Cache[64];
+        const uint32 Hash = HashCombineFast(static_cast<uint32>(Seed) ^ 0x7f04d3b1u, GetTypeHash(Cell));
+        FMeadowCellShape& Entry = Cache[Hash & 63u];
+        if (!Entry.bReady || Entry.Seed != Seed || Entry.Cell != Cell)
+        {
+            Entry.Seed = Seed;
+            Entry.Cell = Cell;
+            Entry.bReady = true;
+            FRandomStream Shape(static_cast<int32>(Hash));
+            Entry.bPresent = Shape.FRand() <= 0.68f;
+            if (Entry.bPresent)
+            {
+                constexpr double Spacing = 10000.0;
+                Entry.Center = FVector2D((Cell.X + Shape.FRandRange(0.16f, 0.84f)) * Spacing,
+                    (Cell.Y + Shape.FRandRange(0.16f, 0.84f)) * Spacing);
+                const double Angle = Shape.FRandRange(0.0f, 2.0f * PI);
+                Entry.Axis = FVector2D(FMath::Cos(Angle), FMath::Sin(Angle));
+                Entry.RadiusU = Shape.FRandRange(2450.0f, 3650.0f);
+                Entry.RadiusV = Shape.FRandRange(1650.0f, 2650.0f);
+            }
+        }
+        return Entry;
     }
 
     // Sample one world-space meadow shape per coarse cell, not one per stream tile.
-    float MeadowOpenness(const FVector2D& P, int32 Seed)
+    // Reuse the present meadow shapes for all samples in the same coarse cell.
+    // Direct-mapped, thread-local and keyed by seed/cell, so rebuilding on collision
+    // is deterministic and no locks are introduced into terrain worker threads.
+    struct FMeadowNeighborhood
+    {
+        bool bReady = false;
+        int32 Seed = 0, Count = 0;
+        FIntPoint Cell = FIntPoint::ZeroValue;
+        FMeadowCellShape Present[9];
+    };
+    const FMeadowNeighborhood& MeadowNeighborhood(int32 Seed, FIntPoint Cell)
+    {
+        static thread_local FMeadowNeighborhood Cache[16];
+        const uint32 Hash = HashCombineFast(static_cast<uint32>(Seed) ^ 0x167b5acdu, GetTypeHash(Cell));
+        FMeadowNeighborhood& Entry = Cache[Hash & 15u];
+        if (!Entry.bReady || Entry.Seed != Seed || Entry.Cell != Cell)
+        {
+            Entry.bReady = true; Entry.Seed = Seed; Entry.Cell = Cell; Entry.Count = 0;
+            for (int32 DY=-1; DY<=1; ++DY)
+            {
+                for (int32 DX=-1; DX<=1; ++DX)
+                {
+                    const FMeadowCellShape& Shape = MeadowCellShape(Seed, Cell + FIntPoint(DX,DY));
+                    if (Shape.bPresent) { Entry.Present[Entry.Count++] = Shape; }
+                }
+            }
+        }
+        return Entry;
+    }
+
+    float MeadowOpennessQuery(const FVector2D& P, int32 Seed, bool bLegacy)
     {
         constexpr double Spacing = 10000.0;
         const int32 IX = FMath::FloorToInt(P.X / Spacing);
         const int32 IY = FMath::FloorToInt(P.Y / Spacing);
-        const double Rough = 0.21 * FMath::PerlinNoise2D(P / 930.0)
-            + 0.08 * FMath::PerlinNoise2D(P / 350.0 + FVector2D(72.0, -89.0));
+        double Rough = 0.0;
+        bool bRoughSampled = false;
+        const auto SampleRough = [&]()
+        {
+            if (!bRoughSampled)
+            {
+                Rough = 0.21 * FMath::PerlinNoise2D(P / 930.0)
+                    + 0.08 * FMath::PerlinNoise2D(P / 350.0 + FVector2D(72.0, -89.0));
+                bRoughSampled = true;
+            }
+            return Rough;
+        };
         float Near = 0.0f;
         for (int32 I = 0; I < 2; ++I)
         {
@@ -193,31 +352,34 @@ namespace
             const FVector2D Axis = Center.GetSafeNormal();
             const double U = FVector2D::DotProduct(Delta, Axis) / (I == 0 ? 1410.0 : 1320.0);
             const double V = FVector2D::DotProduct(Delta, FVector2D(-Axis.Y, Axis.X)) / (I == 0 ? 1770.0 : 1560.0);
-            const double R = FMath::Sqrt(U * U + V * V) + 0.79 * Rough;
+            const double R = FMath::Sqrt(U * U + V * V) + 0.79 * SampleRough();
             const float Edge = static_cast<float>(FMath::Clamp((1.12 - R) / 0.42, 0.0, 1.0));
             Near = FMath::Max(Near, Edge * Edge * (3.0f - 2.0f * Edge));
         }
         if (P.SizeSquared() < FMath::Square(7400.0)) { return Near; }
         float Openness = 0.0f;
-        for (int32 DY = -1; DY <= 1; ++DY)
+        const auto Accumulate = [&](const FMeadowCellShape& Shape)
         {
-            for (int32 DX = -1; DX <= 1; ++DX)
+            const FVector2D Delta = P - Shape.Center;
+            if (Delta.SizeSquared() > FMath::Square(4400.0)) { return; }
+            const double U = FVector2D::DotProduct(Delta, Shape.Axis) / Shape.RadiusU;
+            const double V = FVector2D::DotProduct(Delta, FVector2D(-Shape.Axis.Y, Shape.Axis.X)) / Shape.RadiusV;
+            const double R = FMath::Sqrt(U * U + V * V) + SampleRough();
+            const float Apron = static_cast<float>(FMath::Clamp((1.10 - R) / 0.40, 0.0, 1.0));
+            Openness = FMath::Max(Openness, Apron * Apron * (3.0f - 2.0f * Apron));
+        };
+        if (bLegacy)
+        {
+            for (int32 DY=-1; DY<=1; ++DY) for (int32 DX=-1; DX<=1; ++DX)
             {
-                const FIntPoint Cell(IX + DX, IY + DY);
-                FRandomStream Shape(static_cast<int32>(HashCombineFast(static_cast<uint32>(Seed) ^ 0x7f04d3b1u, GetTypeHash(Cell))));
-                if (Shape.FRand() > 0.68f) { continue; }
-                const FVector2D Center((Cell.X + Shape.FRandRange(0.16f, 0.84f)) * Spacing,
-                    (Cell.Y + Shape.FRandRange(0.16f, 0.84f)) * Spacing);
-                const FVector2D Delta = P - Center;
-                if (Delta.SizeSquared() > FMath::Square(4400.0)) { continue; }
-                const double Angle = Shape.FRandRange(0.0f, 2.0f * PI);
-                const FVector2D Axis(FMath::Cos(Angle), FMath::Sin(Angle));
-                const double U = FVector2D::DotProduct(Delta, Axis) / Shape.FRandRange(2450.0f, 3650.0f);
-                const double V = FVector2D::DotProduct(Delta, FVector2D(-Axis.Y, Axis.X)) / Shape.FRandRange(1650.0f, 2650.0f);
-                const double R = FMath::Sqrt(U * U + V * V) + Rough;
-                const float Apron = static_cast<float>(FMath::Clamp((1.10 - R) / 0.40, 0.0, 1.0));
-                Openness = FMath::Max(Openness, Apron * Apron * (3.0f - 2.0f * Apron));
+                const FMeadowCellShape& Shape = MeadowCellShape(Seed, FIntPoint(IX+DX,IY+DY));
+                if (Shape.bPresent) { Accumulate(Shape); }
             }
+        }
+        else
+        {
+            const FMeadowNeighborhood& Neighborhood = MeadowNeighborhood(Seed,FIntPoint(IX,IY));
+            for (int32 I=0; I<Neighborhood.Count; ++I) { Accumulate(Neighborhood.Present[I]); }
         }
         // Keep the high-detail start and avoid a sharp circular transition.
         const float Fade = static_cast<float>(FMath::Clamp((P.Size() - 7600.0) / 2600.0, 0.0, 1.0));
@@ -225,6 +387,52 @@ namespace
     }
 
 
+
+    float MeadowOpenness(const FVector2D& P, int32 Seed)
+    {
+        static const bool bLegacy = FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyMeadowQuery"));
+        return MeadowOpennessQuery(P,Seed,bLegacy);
+    }
+
+#if !UE_BUILD_SHIPPING
+    void RunMeadowQueryCheck(int32 Seed)
+    {
+        // Sample ordered local grids across coarse-cell boundaries, plus the near forest.
+        // This resembles the locality of ground-cover generation rather than random far jumps.
+        TArray<FVector2D> Points;
+        Points.Reserve(100000);
+        for (int32 TY=-4; TY<=3; ++TY) for (int32 TX=-4; TX<=3; ++TX)
+        {
+            const FVector2D Low(TX*10000.0-1200.0,TY*10000.0-1200.0);
+            for (int32 Y=0; Y<40; ++Y) for (int32 X=0; X<40; ++X)
+            { Points.Add(Low+FVector2D(X*61.0,Y*61.0)); }
+        }
+        for (int32 Y=-15; Y<=15; ++Y) for (int32 X=-15; X<=15; ++X)
+        { Points.Add(FVector2D(X*420.0,Y*420.0)); }
+        TArray<float> Old, New; Old.SetNumUninitialized(Points.Num()); New.SetNumUninitialized(Points.Num());
+        for (int32 TestSeed : {Seed, Seed ^ 0x19a27, Seed ^ 0x746e1})
+        {
+            double OldMs=0.0, NewMs=0.0;
+            const auto Trial = [&](bool bOld, TArray<float>& Values)
+            {
+                const double Start=FPlatformTime::Seconds();
+                for (int32 I=0; I<Points.Num(); ++I) { Values[I]=MeadowOpennessQuery(Points[I],TestSeed,bOld); }
+                return (FPlatformTime::Seconds()-Start)*1000.0;
+            };
+            Trial(true,Old); Trial(false,New); // warm both caches before timing
+            for (int32 Pass=0; Pass<3; ++Pass)
+            {
+                if ((Pass&1)==0) { OldMs+=Trial(true,Old); NewMs+=Trial(false,New); }
+                else { NewMs+=Trial(false,New); OldMs+=Trial(true,Old); }
+            }
+            int32 Mismatch=0;
+            for (int32 I=0; I<Points.Num(); ++I) { Mismatch += FMemory::Memcmp(&Old[I],&New[I],sizeof(float))!=0; }
+            UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_MEADOW_QUERY_QA seed=%d n=%d mismatch=%d oldCRC=%08x newCRC=%08x oldMs=%.3f cacheMs=%.3f"),
+                TestSeed,Points.Num(),Mismatch,FCrc::MemCrc32(Old.GetData(),Old.Num()*sizeof(float)),
+                FCrc::MemCrc32(New.GetData(),New.Num()*sizeof(float)),OldMs/3.0,NewMs/3.0);
+        }
+    }
+#endif
 
     // Same world-space material weights on both sides of the original terrain edge.
     float SampleWeatheredForestFloor(const FVector2D& P, float DX, float DY)
@@ -235,6 +443,22 @@ namespace
             + FVector2D(31.3, 19.8));
         const float Slope = FMath::Min(0.28f, 0.17f * FMath::Sqrt(DX * DX + DY * DY));
         return 0.48f + Broad * 0.62f + Broken * 0.24f + Runnels * 0.18f + Slope;
+    }
+
+    // Irregular buttress section: broad shoulders where the root meets the trunk,
+    // a slightly offset raised crest, smooth taper to the original buried tip.
+    // The existing number of rings/sides, spine, UVs and RNG draws are unchanged.
+    FVector4 RootButtressProfile(float Across, float Up, float Along, float Shape, float Flat)
+    {
+        // Retain a substantial shoulder into the exposed middle of the root;
+        // the final third still tapers smoothly under litter, not a raised log.
+        const float Collar = 1.0f-FMath::SmoothStep(0.0f,0.86f,Along);
+        const float Top = FMath::Max(0.0f,Up);
+        const float WidthScale = 1.0f + Collar*(0.56f*(1.0f-0.65f*Top) + 0.13f*Shape*Across);
+        const float HeightScale = 1.0f + 0.73f*Collar*Top;
+        const float Shift = 0.22f*Shape*Collar*Top*Top;
+        return FVector4(Across*WidthScale+Shift,Up*Flat*HeightScale,
+            Across/WidthScale,Up/(Flat*HeightScale));
     }
 
     FVector2D ExposedRootSpine(const FVector2D& Origin, float Angle, float Length, float Shape, float T)
@@ -276,14 +500,164 @@ namespace
     }
     bool UseReferenceBaseline()
     {
-        return FParse::Param(FCommandLine::Get(), TEXT("RavenBaseline"));
+        static const bool bBaseline = FParse::Param(FCommandLine::Get(), TEXT("RavenBaseline"));
+        return bBaseline;
     }
+    // Shared wind for all live foliage, including newly streamed mesh components.
+    // Keep this weather stream separate from layout/placement RNG. GPU phase is
+    // continuous material Time/world position; CPU changes only the slow envelope.
+    struct FRavenWindSample
+    {
+        float Strength = 0.06f;
+        const TCHAR* Phase = TEXT("calm");
+    };
+
+    FRavenWindSample SampleRavenWind(int32 MapSeed, double Elapsed, bool bCheck)
+    {
+        // QA exposes an entire deterministic calm/rise/peak/release/calm cycle
+        // in 36 seconds. Normal play uses different gust intervals each cycle.
+        const double Period = bCheck ? 36.0 : 30.0;
+        const int64 Cycle = FMath::FloorToInt64(Elapsed / Period);
+        const double Local = Elapsed - static_cast<double>(Cycle) * Period;
+        FRandomStream Weather(static_cast<int32>(HashCombineFast(
+            static_cast<uint32>(MapSeed) ^ 0x9ea19739u, static_cast<uint32>(Cycle))));
+        const double Start = bCheck ? 7.0 : Weather.FRandRange(8.0f, 14.0f);
+        const double Rise = bCheck ? 4.0 : Weather.FRandRange(2.0f, 3.0f);
+        const double Hold = bCheck ? 8.0 : Weather.FRandRange(4.0f, 7.0f);
+        const double Fade = bCheck ? 5.0 : Weather.FRandRange(2.0f, 4.0f);
+        const float Peak = bCheck ? 1.0f : Weather.FRandRange(0.72f, 1.0f);
+        const double SinceStart = Local - Start;
+        const double End = Rise + Hold + Fade;
+
+        FRavenWindSample Sample;
+        if (SinceStart <= 0.0 || SinceStart >= End) { return Sample; }
+        double Envelope = 1.0;
+        if (SinceStart < Rise)
+        {
+            Sample.Phase = TEXT("rise");
+            Envelope = FMath::SmoothStep(0.0, Rise, SinceStart);
+        }
+        else if (SinceStart < Rise + Hold)
+        {
+            Sample.Phase = TEXT("peak");
+        }
+        else
+        {
+            Sample.Phase = TEXT("release");
+            Envelope = 1.0 - FMath::SmoothStep(Rise + Hold, End, SinceStart);
+        }
+        Sample.Strength = FMath::Lerp(0.06f, Peak, static_cast<float>(Envelope));
+        return Sample;
+    }
+
+    void StartRavenWeatherWind(AForestGenerator* Forest, int32 MapSeed)
+    {
+        UWorld* World = Forest ? Forest->GetWorld() : nullptr;
+        if (!World) { return; }
+        UMaterialParameterCollection* Collection = LoadObject<UMaterialParameterCollection>(nullptr,
+            TEXT("/Game/Ravenwood/Materials/MPC_RavenWind.MPC_RavenWind"));
+        UMaterialParameterCollectionInstance* Instance = Collection
+            ? World->GetParameterCollectionInstance(Collection) : nullptr;
+        if (!Instance)
+        {
+            UE_LOG(LogTemp, Warning, TEXT("RAVENWOOD_WIND missing MPC_RavenWind; leaving material defaults"));
+            return;
+        }
+
+        static const FName Param(TEXT("RavenWind"));
+        const bool bLegacy = UseReferenceBaseline() ||
+            FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyWeatherWind"));
+        bool bCheck = false;
+        bool bForced = false;
+        float ForcedStrength = 0.06f;
+#if !UE_BUILD_SHIPPING
+        bCheck = FParse::Param(FCommandLine::Get(), TEXT("RavenWindCheck"));
+        if (FParse::Value(FCommandLine::Get(), TEXT("RavenWindForce="), ForcedStrength))
+        {
+            bForced = FMath::IsFinite(ForcedStrength);
+            ForcedStrength = bForced ? FMath::Clamp(ForcedStrength, 0.0f, 1.0f) : 0.06f;
+        }
+#endif
+        FRandomStream DirectionRandom(static_cast<int32>(
+            static_cast<uint32>(MapSeed) ^ 0x32728ae1u));
+        const double Heading = static_cast<double>(DirectionRandom.FRand()) * 2.0 * PI;
+        const FLinearColor Initial(static_cast<float>(FMath::Cos(Heading)),
+            static_cast<float>(FMath::Sin(Heading)), bForced ? ForcedStrength : 0.06f, bLegacy ? 0.0f : 1.0f);
+        if (!Instance->SetVectorParameterValue(Param, Initial))
+        {
+            UE_LOG(LogTemp, Warning, TEXT("RAVENWOOD_WIND MPC_RavenWind missing RavenWind vector"));
+            return;
+        }
+        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_WIND ready seed=%d enabled=%d forced=%d strength=%.3f check=%d"),
+            MapSeed, !bLegacy, bForced, Initial.B, bCheck);
+        if (bLegacy) { return; }
+
+        const TWeakObjectPtr<UMaterialParameterCollectionInstance> WeakInstance(Instance);
+        const TWeakObjectPtr<AForestGenerator> WeakForest(Forest);
+        const double WindStart = World->GetTimeSeconds();
+        auto Update = [WeakInstance, WeakForest, MapSeed, WindStart, Heading, bCheck, bForced, ForcedStrength,
+            LastLoggedSecond = -1, LastLoggedPhase = FString()]() mutable
+        {
+            UMaterialParameterCollectionInstance* Wind = WeakInstance.Get();
+            AForestGenerator* Owner = WeakForest.Get();
+            UWorld* WindWorld = Owner ? Owner->GetWorld() : nullptr;
+            if (!Wind || !WindWorld) { return; }
+            const double Elapsed = FMath::Max(0.0, WindWorld->GetTimeSeconds() - WindStart);
+            const FRavenWindSample Sample = bForced
+                ? FRavenWindSample{ForcedStrength, TEXT("forced")} : SampleRavenWind(MapSeed, Elapsed, bCheck);
+            // Slow drift only; QA/forced comparisons keep direction fixed.
+            const double Angle = Heading + ((bCheck || bForced) ? 0.0 :
+                0.18 * FMath::Sin(Elapsed / 18.0) + 0.08 * FMath::Sin(Elapsed / 39.0));
+            const FLinearColor Value(static_cast<float>(FMath::Cos(Angle)),
+                static_cast<float>(FMath::Sin(Angle)), Sample.Strength, 1.0f);
+            Wind->SetVectorParameterValue(Param, Value);
+#if !UE_BUILD_SHIPPING
+            if (bCheck && Elapsed < 36.1)
+            {
+                const int32 Second = FMath::FloorToInt(Elapsed);
+                if (Second != LastLoggedSecond || LastLoggedPhase != Sample.Phase)
+                {
+                    LastLoggedSecond = Second;
+                    LastLoggedPhase = Sample.Phase;
+                    FLinearColor Readback = FLinearColor::Transparent;
+                    const bool bRead = Wind->GetVectorParameterValue(Param, Readback);
+                    UE_LOG(LogTemp, Display,
+                        TEXT("RAVENWOOD_WIND_QA t=%.2f phase=%s strength=%.4f dir=(%.4f,%.4f) enabled=%.0f read=%d error=%.6f"),
+                        Elapsed, Sample.Phase, Readback.B, Readback.R, Readback.G, Readback.A, bRead,
+                        FMath::Max(FMath::Abs(Readback.B - Value.B), FMath::Max(
+                            FMath::Abs(Readback.R - Value.R), FMath::Abs(Readback.G - Value.G))));
+                }
+            }
+#endif
+        };
+        Update();
+        // One uniform update, never one update per tile/plant. No timer catch-up
+        // burst after long frames; elapsed world time keeps the weather continuous.
+        FTimerHandle WindTimer;
+        FTimerManagerTimerParameters Parameters;
+        Parameters.bLoop = true;
+        Parameters.bMaxOncePerFrame = true;
+        World->GetTimerManager().SetTimer(WindTimer,
+            FTimerDelegate::CreateWeakLambda(Forest, MoveTemp(Update)), 0.1f, Parameters);
+    }
+
     FVector2D HabitatCenter(int32 Kind, int32 UsedSeed)
     {
         static constexpr double Distances[] = {3050.0, 3400.0, 3950.0, 3900.0};
-        const double Phase = (UsedSeed % 1021) * (2.0 * PI / 1021.0);
-        const double Angle = Phase + Kind * (PI * 0.5) + 0.19 * FMath::Sin(static_cast<double>(UsedSeed % 238 + Kind));
-        return FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Distances[Kind];
+        struct FHabitatCache { bool bReady = false; int32 Seed = 0; FVector2D Centers[HabitatCount]; };
+        static thread_local FHabitatCache Cache;
+        if (!Cache.bReady || Cache.Seed != UsedSeed)
+        {
+            const double Phase = (UsedSeed % 1021) * (2.0 * PI / 1021.0);
+            for (int32 I = 0; I < HabitatCount; ++I)
+            {
+                const double Angle = Phase + I * (PI * 0.5) + 0.19 * FMath::Sin(static_cast<double>(UsedSeed % 238 + I));
+                Cache.Centers[I] = FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Distances[I];
+            }
+            Cache.Seed = UsedSeed;
+            Cache.bReady = true;
+        }
+        return Cache.Centers[Kind];
     }
     ERavenwoodHabitat HabitatAt(const FVector2D& P, int32 UsedSeed)
     {
@@ -318,6 +692,209 @@ namespace
     }
 
 
+
+    // Renewable, rare shallow wet swales in the streamed wet-hollow biome. Each
+    // basin fits inside a tile with a wide margin, so neighbouring terrain and
+    // the original 120 m border stay continuous. Cache only deterministic data.
+    struct FStreamWetPocket
+    {
+        bool bReady = false, bPresent = false;
+        int32 Seed = 0;
+        FIntPoint Tile = FIntPoint::ZeroValue;
+        float BaseZ = 0.0f, WaterZ = 0.0f, Depth = 0.0f, Phase = 0.0f;
+        FVector2D Center = FVector2D::ZeroVector, Axis = FVector2D::ZeroVector;
+        double RadiusU = 1.0, RadiusV = 1.0;
+    };
+
+    const FStreamWetPocket& StreamWetPocket(int32 Seed, FIntPoint Key, float GroundZ,
+        TFunctionRef<float(const FVector2D&)> RawHeight)
+    {
+        static thread_local FStreamWetPocket Cache[64];
+        const uint32 Hash = HashCombineFast(static_cast<uint32>(Seed) ^ 0x7f6c034du, GetTypeHash(Key));
+        FStreamWetPocket& Entry = Cache[Hash & 63u];
+        if (Entry.bReady && Entry.Seed == Seed && Entry.Tile == Key && Entry.BaseZ == GroundZ) { return Entry; }
+        Entry = FStreamWetPocket{};
+        Entry.bReady = true; Entry.Seed = Seed; Entry.Tile = Key; Entry.BaseZ = GroundZ;
+        const FVector2D Center((Key.X + 0.5) * StreamTileSize, (Key.Y + 0.5) * StreamTileSize);
+        // Never alter the original terrain or introductory landmark seats.
+        if (FMath::Max(FMath::Abs(Center.X), FMath::Abs(Center.Y)) < 15600.0) { return Entry; }
+        FRandomStream Random(static_cast<int32>(Hash));
+        if (Random.FRand() >= 0.24f || DistantHabitatAt(Center, Seed) != ERavenwoodHabitat::WetHollow ||
+            MeadowOpenness(Center, Seed) > 0.35f) { return Entry; }
+        FRandomStream SiteRandom; FIntPoint SiteTile;
+        if (LandmarkTileForCell(LandmarkCellForTile(Key), Seed, SiteRandom, SiteTile) && SiteTile == Key) { return Entry; }
+        Entry.Center = Center + FVector2D(Random.FRandRange(-260.0f, 260.0f), Random.FRandRange(-260.0f, 260.0f));
+        const double Angle = Random.FRandRange(0.0f, 2.0f * PI);
+        Entry.Axis = FVector2D(FMath::Cos(Angle), FMath::Sin(Angle));
+        const FVector2D Cross(-Entry.Axis.Y, Entry.Axis.X);
+        Entry.RadiusU = Random.FRandRange(420.0f, 650.0f);
+        Entry.RadiusV = Random.FRandRange(190.0f, 310.0f);
+        Entry.Phase = Random.FRandRange(0.0f, 2.0f * PI);
+        Entry.Depth = Random.FRandRange(32.0f, 58.0f);
+        const float Height = RawHeight(Entry.Center);
+        float Min = Height, Max = Height;
+        for (const FVector2D& Offset : {Entry.Axis * Entry.RadiusU, -Entry.Axis * Entry.RadiusU,
+            Cross * Entry.RadiusV, -Cross * Entry.RadiusV})
+        {
+            const float Z = RawHeight(Entry.Center + Offset);
+            Min = FMath::Min(Min, Z); Max = FMath::Max(Max, Z);
+        }
+        // Skip steep slopes and avoid creating artificial embankments there.
+        if (Max - Min > 115.0f) { return Entry; }
+        Entry.WaterZ = FMath::Min(Height - 9.0f, Min + 20.0f);
+        Entry.bPresent = true;
+        return Entry;
+    }
+
+    float WetPocketRadius(const FStreamWetPocket& Pocket, const FVector2D& P)
+    {
+        if (!Pocket.bPresent) { return 2.0f; }
+        const FVector2D D = P - Pocket.Center;
+        if (D.SizeSquared() > FMath::Square(Pocket.RadiusU * 1.35)) { return 2.0f; }
+        const FVector2D Cross(-Pocket.Axis.Y, Pocket.Axis.X);
+        const double Along = FVector2D::DotProduct(D, Pocket.Axis);
+        const double Across = FVector2D::DotProduct(D, Cross) - 46.0 * FMath::Sin(Along / 190.0 + Pocket.Phase);
+        return static_cast<float>(FMath::Sqrt(FMath::Square(Along / Pocket.RadiusU) +
+            FMath::Square(Across / Pocket.RadiusV)) + 0.10 * FMath::PerlinNoise2D(D / 105.0 + FVector2D(Pocket.Phase, 19.2)));
+    }
+
+    // Cheap, dense forest-floor cover: one triangle per blade, independent seeded layout.
+    // Existing detailed tall grass remains intact. No per-blade actor, collision or shadow.
+    template <typename AcceptFn, typename HeightFn>
+    UProceduralMeshComponent* BuildGroundCover(AActor* Owner, UMaterialInterface* Material,
+        const FVector2D& Low, double Size, int32 Seed, ERavenwoodHabitat Zone,
+        AcceptFn&& Accept, HeightFn&& SampleHeight,
+        double* DataMs = nullptr, double* UploadMs = nullptr, bool bFastCoverQuery = false)
+    {
+        if (!Material) { return nullptr; }
+        const double DataStart = DataMs ? FPlatformTime::Seconds() : 0.0;
+        constexpr double Spacing = 43.0;
+        // A/B switch for the additional low, curved woodland sedges.
+        static const bool bLayeredUnderstory = !FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyGroundCover"));
+        const int32 Grid = FMath::CeilToInt(Size / Spacing);
+        const double Cell = Size / Grid;
+        const FIntPoint Key(FMath::FloorToInt(Low.X / Size), FMath::FloorToInt(Low.Y / Size));
+        FRandomStream Grass(static_cast<int32>(HashCombineFast(static_cast<uint32>(Seed) ^ 0x7d27a4c9u, GetTypeHash(Key))));
+        const bool bWet = Zone == ERavenwoodHabitat::WetHollow;
+        const bool bRocky = Zone == ERavenwoodHabitat::RockyBank;
+        const bool bSpruce = Zone == ERavenwoodHabitat::SpruceThicket;
+        TArray<FVector> V, N;
+        TArray<FVector2D> UV;
+        TArray<FLinearColor> C;
+        TArray<FProcMeshTangent> T;
+        TArray<int32> I;
+        const int32 Estimate = Grid * Grid * (bLayeredUnderstory && !bRocky ? 21 : 12);
+        V.Reserve(Estimate); N.Reserve(Estimate); UV.Reserve(Estimate);
+        C.Reserve(Estimate); T.Reserve(Estimate); I.Reserve(Estimate);
+        for (int32 Y = 0; Y < Grid; ++Y) for (int32 X = 0; X < Grid; ++X)
+        {
+            const FVector2D P = Low + FVector2D((X + Grass.FRandRange(0.13f, 0.87f)) * Cell,
+                (Y + Grass.FRandRange(0.13f, 0.87f)) * Cell);
+            if (!Accept(P)) { continue; }
+            const float Patch = FMath::PerlinNoise2D(P / 245.0 + FVector2D(19.2, Seed % 327));
+            const float Open = MeadowOpenness(P, Seed);
+            const bool bTallField = Open > 0.47f && IsHighField(P, Seed);
+            const float Coverage = FMath::Clamp((bWet ? 0.94f : bRocky ? 0.43f : bSpruce ? 0.84f : 0.75f) + 0.28f * Patch, 0.25f, 0.99f);
+            if (Grass.FRand() > Coverage) { continue; }
+            // Tall field blades already form a continuous canopy; fill lower gaps without doubling it.
+            if (bTallField && Grass.FRand() < 0.52f) { continue; }
+            const FVector Origin(P.X - Low.X, P.Y - Low.Y, SampleHeight(P) - 2.5f);
+            const float Height = FMath::Clamp((bWet ? 58.0f : bRocky ? 23.0f : bSpruce ? 44.0f : 38.0f) + 33.0f * Patch, 10.0f, 78.0f);
+            const int32 Count = Grass.RandRange(3, 5);
+            for (int32 Blade = 0; Blade < Count; ++Blade)
+            {
+                const double Angle = Grass.FRandRange(0.0f, 2.0f * PI);
+                const FVector Direction(FMath::Cos(Angle), FMath::Sin(Angle), 0);
+                const FVector Side(-Direction.Y, Direction.X, 0);
+                const FVector Root = Origin + Direction * Grass.FRandRange(2.0f, 16.0f);
+                const float H = Height * Grass.FRandRange(0.54f, 1.24f);
+                const float W = Grass.FRandRange(1.05f, 2.45f);
+                const FVector Normal = (FVector::UpVector * 0.82 + Direction * 0.57).GetSafeNormal();
+                const float Tone = Grass.FRandRange(0.68f, 0.96f);
+                const FLinearColor Hue = FMath::Lerp(FLinearColor(0.79f, 0.94f, 0.70f), FLinearColor(0.99f, 0.72f, 0.49f), bRocky ? 0.52f : 0.12f);
+                const int32 Base = V.Num();
+                V.Append({Root + Side * W, Root - Side * W,
+                    Root + FVector::UpVector * H + Direction * (H * Grass.FRandRange(0.22f, 0.58f))});
+                N.Append({Normal, Normal, Normal});
+                UV.Append({FVector2D(0,0), FVector2D(1,0), FVector2D(0.5,1)});
+                C.Append({FLinearColor(Hue.R * Tone * 0.62f, Hue.G * Tone * 0.62f, Hue.B * Tone * 0.62f, 1.0f),
+                    FLinearColor(Hue.R * Tone * 0.67f, Hue.G * Tone * 0.67f, Hue.B * Tone * 0.67f, 1.0f),
+                    FLinearColor(Hue.R * Tone * 0.92f, Hue.G * Tone * 0.92f, Hue.B * Tone * 0.92f, 1.0f)});
+                T.Append({FProcMeshTangent(Side, false), FProcMeshTangent(Side, false), FProcMeshTangent(Side, false)});
+                I.Append({Base, Base+2, Base+1});
+            }
+            // Existing straight blades preserve their placement. A distinct random
+            // stream adds low arching leaves in moist, non-rocky woodland only.
+            // These bridge tufts near the ground while tall meadows remain untouched.
+            if (bLayeredUnderstory && Open < 0.38f && !bRocky &&
+                Patch > (bWet || bSpruce ? -0.16f : 0.12f))
+            {
+                const uint32 LeafHash = HashCombineFast(HashCombineFast(static_cast<uint32>(Seed) ^ 0x4ab3d527u,
+                    GetTypeHash(Key)), GetTypeHash(FIntPoint(X, Y)));
+                FRandomStream Sedge(static_cast<int32>(LeafHash));
+                const double FanAngle = Sedge.FRandRange(0.0f, 2.0f * PI);
+                const FVector Fan(FMath::Cos(FanAngle), FMath::Sin(FanAngle), 0);
+                const FVector Cluster = Origin + Fan * Sedge.FRandRange(10.0f, 17.0f);
+                const float Moist = bWet ? 1.0f : bSpruce ? 0.78f : 0.40f;
+                const int32 LeafCount = Moist > 0.70f ? 2 : 1;
+                for (int32 Leaf = 0; Leaf < LeafCount; ++Leaf)
+                {
+                    const double A = FanAngle + (Leaf - (LeafCount - 1) * 0.5) * 1.28 +
+                        Sedge.FRandRange(-0.26f, 0.26f);
+                    const FVector Dir(FMath::Cos(A), FMath::Sin(A), 0);
+                    const FVector Root = Cluster + Dir * Sedge.FRandRange(1.0f, 5.0f);
+                    const float H = Sedge.FRandRange(17.0f, 34.0f) * (0.82f + 0.29f * Moist);
+                    const float W = Sedge.FRandRange(0.95f, 1.65f);
+                    AppendGrassBlade(V, N, UV, C, T, I, Root, Dir, H, W,
+                        Sedge.FRandRange(0.72f, 1.10f), Sedge.FRandRange(-0.42f, 0.42f),
+                        Sedge.FRandRange(0.65f, 0.89f), Sedge.FRandRange(0.08f, 0.43f), false);
+                }
+            }
+        }
+        if (DataMs) { *DataMs = (FPlatformTime::Seconds()-DataStart)*1000.0; }
+        if (V.IsEmpty()) { return nullptr; }
+        const double UploadStart = UploadMs ? FPlatformTime::Seconds() : 0.0;
+        UProceduralMeshComponent* Cover = NewObject<UProceduralMeshComponent>(Owner);
+        Cover->SetupAttachment(Owner->GetRootComponent());
+        Cover->SetRelativeLocation(FVector(Low.X, Low.Y, 0));
+        Cover->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Cover->SetCanEverAffectNavigation(false);
+        Cover->SetCastShadow(false);
+        Cover->SetCullDistance(3600.0f);
+        Cover->SetMaterial(0, Material);
+        Cover->RegisterComponent();
+        Cover->CreateMeshSection_LinearColor(0, V, I, N, UV, C, T, false);
+        if (UploadMs) { *UploadMs = (FPlatformTime::Seconds()-UploadStart)*1000.0; }
+#if !UE_BUILD_SHIPPING
+        static const bool bCoverCRC=FParse::Param(FCommandLine::Get(),TEXT("RavenCoverCRC"));
+        if (bCoverCRC)
+        {
+            if (const FProcMeshSection* S=Cover->GetProcMeshSection(0))
+            {
+                uint32 CRC=FCrc::MemCrc32(S->ProcIndexBuffer.GetData(),S->ProcIndexBuffer.Num()*sizeof(uint32));
+                const auto AddCRC=[&](const void* P,int32 N){CRC=FCrc::MemCrc32(P,N,CRC);};
+                for (const FProcMeshVertex& P : S->ProcVertexBuffer)
+                {
+                    const double Values[]={P.Position.X,P.Position.Y,P.Position.Z,P.Normal.X,P.Normal.Y,P.Normal.Z,
+                        P.Tangent.TangentX.X,P.Tangent.TangentX.Y,P.Tangent.TangentX.Z,
+                        P.UV0.X,P.UV0.Y,P.UV1.X,P.UV1.Y,P.UV2.X,P.UV2.Y,P.UV3.X,P.UV3.Y};
+                    AddCRC(Values,sizeof(Values));
+                    AddCRC(&P.Color,sizeof(FColor));
+                    const uint8 Flip=P.Tangent.bFlipTangentY?1:0; AddCRC(&Flip,sizeof(Flip));
+                }
+                const FBox& B=S->SectionLocalBox;
+                const double Box[]={B.Min.X,B.Min.Y,B.Min.Z,B.Max.X,B.Max.Y,B.Max.Z};
+                AddCRC(Box,sizeof(Box));
+                const uint8 Flags=(S->bEnableCollision?1:0)|(S->bSectionVisible?2:0)|(B.IsValid?4:0);
+                AddCRC(&Flags,sizeof(Flags));
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_COVER_CRC low=%.0f,%.0f size=%.0f fast=%d vertices=%d triangles=%d crc=%08x registered=%d collision=%d"),
+                    Low.X,Low.Y,Size,bFastCoverQuery?1:0,S->ProcVertexBuffer.Num(),S->ProcIndexBuffer.Num()/3,CRC,
+                    Cover->IsRegistered(),static_cast<int32>(Cover->GetCollisionEnabled()));
+            }
+        }
+#endif
+        return Cover;
+    }
 
     float HabitatHeight(const FVector2D& P, int32 UsedSeed)
     {
@@ -415,14 +992,159 @@ void AForestGenerator::Generate(const FVector& InCenter)
         ((Seed != 0) ? Seed : FMath::RandRange(1, MAX_int32));
     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_LAYOUT seed=%d explicit=%d"), UsedSeed, OverrideSeed > 0);
 	Rng.Initialize(UsedSeed);
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(),TEXT("RavenMeadowQueryCheck"))) { RunMeadowQueryCheck(UsedSeed); }
+#endif
 
 	UE_LOG(LogTemp, Log, TEXT("Forest: генерация, сид %d, радиус %.0f см"), UsedSeed, ForestRadius);
 
+    const double StartTime = FPlatformTime::Seconds();
 	BuildGround();
+    const double GroundEnd = FPlatformTime::Seconds();
 	BuildForest();
+    const double ForestEnd = FPlatformTime::Seconds();
 	BuildDetails();
+    const double DetailsEnd = FPlatformTime::Seconds();
 	ApplyNightAtmosphere();
+    StartRavenWeatherWind(this, UsedSeed);
     if (!UseReferenceBaseline()) { StartForestStreaming(); }
+    const double EndTime = FPlatformTime::Seconds();
+    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF initialMs=%.1f groundMs=%.1f treesMs=%.1f detailsMs=%.1f atmosphereMs=%.1f"),
+        (EndTime-StartTime)*1000.0, (GroundEnd-StartTime)*1000.0, (ForestEnd-GroundEnd)*1000.0,
+        (DetailsEnd-ForestEnd)*1000.0, (EndTime-DetailsEnd)*1000.0);
+    // Opt-in pure frame-time capture: same seed/resolution/route across builds.
+    // Avoid profiling overhead during normal play, and release samples after one run.
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenPerfCapture")))
+    {
+        const TWeakObjectPtr<AForestGenerator> Weak(this);
+        const bool bRoute = FParse::Param(FCommandLine::Get(), TEXT("RavenPerfRoute"));
+        const bool bAutoQuit = FParse::Param(FCommandLine::Get(), TEXT("RavenPerfAutoQuit"));
+        const bool bTorch = FParse::Param(FCommandLine::Get(), TEXT("RavenPerfTorch"));
+        const FVector2D TowardMeadow = NearMeadowCenter(Rng.GetInitialSeed(), 0).GetSafeNormal();
+        const FVector Course(TowardMeadow.X, TowardMeadow.Y, 0.0);
+        FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
+            [Weak, bRoute, bAutoQuit, bTorch, Course, Start = 0.0, Last = 0.0, Samples = TArray<double>(),
+             PreviousPawn = TWeakObjectPtr<APawn>(), LastPosition = FVector::ZeroVector,
+             Direction = FVector::ZeroVector, NextSteer = 0.0, TravelCm = 0.0, Resets = 0,
+             Visited = TSet<FIntPoint>(), TorchPawn = TWeakObjectPtr<APawn>(),
+             Torch = TWeakObjectPtr<AFlashlight>(), NextTorchAttempt = 0.0,
+             TorchActivations = 0, TorchUnlitSamples = 0](float) mutable -> bool
+            {
+                if (!Weak.IsValid()) { return false; }
+                const double Now = FPlatformTime::Seconds();
+                if (Start == 0.0) { Start = Now; }
+                const double Elapsed = Now - Start;
+                // QA-only: use the same held flashlight as normal play; no new light.
+                bool bTorchLit = false;
+                if (bTorch)
+                {
+                    APlayerController* PC = Weak->GetWorld()->GetFirstPlayerController();
+                    APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+                    if (TorchPawn.Get() != Pawn)
+                    {
+                        TorchPawn = Pawn;
+                        Torch.Reset();
+                        NextTorchAttempt = 0.0;
+                    }
+                    if (Pawn && (!Torch.IsValid() || !Torch->IsOn()) && Now >= NextTorchAttempt)
+                    {
+                        NextTorchAttempt = Now + 0.5;
+                        if (UInventoryComponent* Inv = Pawn->FindComponentByClass<UInventoryComponent>())
+                        {
+                            for (int32 I = 0; I < Inv->GetSlots().Num(); ++I)
+                            {
+                                if (AFlashlight* Item = Cast<AFlashlight>(Inv->GetSlots()[I].Item))
+                                {
+                                    if (Inv->GetCurrentItem() == Item || Inv->SelectSlot(I))
+                                    {
+                                        Item->SetOn(true);
+                                        Torch = Item;
+                                        ++TorchActivations;
+                                        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF_TORCH armed elapsed=%.3f pawn=%s"), Elapsed, *Pawn->GetName());
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    bTorchLit = Pawn && Torch.IsValid() && Torch->IsOn();
+                }
+                if (Elapsed < 12.0) { Last = 0.0; return true; }
+                if (bRoute)
+                {
+                    APlayerController* PC = Weak->GetWorld()->GetFirstPlayerController();
+                    APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+                    if (Pawn)
+                    {
+                        const FVector Pos = Pawn->GetActorLocation();
+                        const FVector Local = Pos - Weak->GetActorLocation();
+                        Visited.Add(ForestTile(FVector2D(Local.X, Local.Y)));
+                        if (PreviousPawn.Get() == Pawn)
+                        {
+                            const double Step = FVector::Dist2D(Pos, LastPosition);
+                            if (Step < 200.0) { TravelCm += Step; }
+                            else { ++Resets; } // don't count a respawn/teleport as walking
+                        }
+                        else if (Last != 0.0) { ++Resets; }
+                        PreviousPawn = Pawn;
+                        LastPosition = Pos;
+                        // Drive ordinary capsule movement, not teleportation; a cheap
+                        // obstacle probe every 0.6 s avoids testing one stationary tree.
+                        if (Now >= NextSteer)
+                        {
+                            NextSteer = Now + 0.6;
+                            Direction = Course;
+                            FCollisionQueryParams Query;
+                            Query.AddIgnoredActor(Pawn);
+                            FHitResult Hit;
+                            for (const float Yaw : {0.0f, 35.0f, -35.0f, 70.0f, -70.0f})
+                            {
+                                const FVector Try = Course.RotateAngleAxis(Yaw, FVector::UpVector);
+                                if (!Weak->GetWorld()->LineTraceSingleByChannel(Hit, Pos, Pos + Try * 180.0f, ECC_Pawn, Query))
+                                { Direction = Try; break; }
+                            }
+                            PC->SetControlRotation(Direction.Rotation());
+                        }
+                        Pawn->AddMovementInput(Direction, 1.0f, true);
+                    }
+                }
+                if (Last == 0.0) { Samples.Reserve(6000); Last = Now; return true; }
+                Samples.Add((Now - Last) * 1000.0);
+                if (bTorch && !bTorchLit) { ++TorchUnlitSamples; }
+                Last = Now;
+                if (Elapsed < 42.0) { return true; }
+                Samples.Sort();
+                const int32 Count = Samples.Num();
+                if (Count > 0)
+                {
+                    const auto Percentile = [&](double P) { return Samples[FMath::Clamp(FMath::CeilToInt(P * Count) - 1, 0, Count - 1)]; };
+                    int32 Slow33 = 0, Slow50 = 0;
+                    double Total = 0.0;
+                    for (double Ms : Samples) { Total += Ms; Slow33 += Ms > 33.333; Slow50 += Ms > 50.0; }
+                    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_FRAME_CAPTURE n=%d avgFPS=%.2f p50ms=%.3f p95ms=%.3f p99ms=%.3f over33=%d over50=%d"),
+                        Count, 1000.0 * Count / Total, Percentile(0.50), Percentile(0.95), Percentile(0.99), Slow33, Slow50);
+                }
+                if (bRoute)
+                {
+                    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_ROUTE_CAPTURE travelM=%.2f tiles=%d resets=%d"),
+                        TravelCm / 100.0, Visited.Num(), Resets);
+                }
+                if (bTorch)
+                {
+                    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF_TORCH samples=%d unlit=%d activations=%d"),
+                        Count, TorchUnlitSamples, TorchActivations);
+                }
+                if (bAutoQuit)
+                {
+                    if (APlayerController* PC = Weak->GetWorld()->GetFirstPlayerController())
+                    { PC->ConsoleCommand(TEXT("quit")); }
+                }
+                return false;
+            }), 0.0f);
+    }
+#endif
+
 
 #if !UE_BUILD_SHIPPING
     if (FParse::Param(FCommandLine::Get(), TEXT("RavenLandmarkCheck"))) { PrintLandmarkCheck(); }
@@ -568,7 +1290,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
         }), 18.0f, false);
     }
     int32 CaptureKind = INDEX_NONE;
-    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 4)
+    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 7)
     {
         FTimerHandle Setup;
         GetWorld()->GetTimerManager().SetTimer(Setup, FTimerDelegate::CreateWeakLambda(this, [this, UsedSeed, CaptureKind]()
@@ -587,31 +1309,210 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 }
             }
             if (!Flashlight) { return; }
-            const FVector2D Region = HabitatCenter(CaptureKind, UsedSeed);
-            const FVector2D Goal((FMath::FloorToInt(Region.X / 800.0) + 0.5) * 800.0,
-                (FMath::FloorToInt(Region.Y / 800.0) + 0.5) * 800.0);
-            FVector2D Best = Goal;
-            double BestScore = -1.e20;
-            for (int32 I = 0; I < 32; ++I)
+            FVector2D Goal;
+            FVector2D Best;
+            double CrownAimLocalZ = 0.0;
+            if (CaptureKind == 4)
             {
-                const double Angle = I * 2.0 * PI / 32.0;
-                const FVector2D Dir(FMath::Cos(Angle), FMath::Sin(Angle));
-                const FVector2D Pos = Goal + Dir * (CaptureKind == 3 ? 485.0 : 405.0);
-                if (IsReliefTile(Pos)) { continue; }
-                double Clearance = 420.0;
-                for (const FVector2D& Tree : TreeSpots)
+                // Capture an actually generated hazel, not a separately staged asset.
+                // Choose a clear, repeatable close view based only on instance transforms,
+                // terrain and tree positions (independent of the shrub mesh geometry).
+                TInlineComponentArray<UInstancedStaticMeshComponent*> Batches(this);
+                TArray<FTransform> Hazels;
+                TArray<FVector2D> OtherShrubs;
+                for (UInstancedStaticMeshComponent* Batch : Batches)
                 {
-                    const FVector2D Space = Tree - Pos;
-                    const double Ahead = FVector2D::DotProduct(Space, -Dir);
-                    const double Lateral = (Space + Dir * Ahead).Size();
-                    if (Ahead > -65.0 && Ahead < 420.0)
+                    if (!Batch || !Batch->GetStaticMesh()) { continue; }
+                    const FString Name = Batch->GetStaticMesh()->GetName();
+                    if (!Name.StartsWith(TEXT("SM_Understory_"))) { continue; }
+                    for (int32 I=0; I<Batch->GetInstanceCount(); ++I)
                     {
-                        Clearance = FMath::Min(Clearance, Lateral + FMath::Max(0.0, Ahead) * 0.22);
+                        FTransform T;
+                        if (!Batch->GetInstanceTransform(I,T,false)) { continue; }
+                        const FVector P = T.GetLocation();
+                        if (Name == TEXT("SM_Understory_Hazel")) { Hazels.Add(T); }
+                        OtherShrubs.Add(FVector2D(P.X,P.Y));
                     }
                 }
-                const double Score = Clearance + 0.12 * (GroundHeightAt(Pos) - GroundHeightAt(Goal));
-                if (Score > BestScore) { BestScore = Score; Best = Pos; }
+                double ScoreBest = -1.e20;
+                for (const FTransform& T : Hazels)
+                {
+                    const FVector P = T.GetLocation();
+                    const FVector2D Center(P.X,P.Y);
+                    if (Center.SizeSquared() < FMath::Square(400.0) ||
+                        Center.SizeSquared() > FMath::Square(2400.0)) { continue; }
+                    for (int32 I=0; I<24; ++I)
+                    {
+                        const double Angle = I*2.0*PI/24.0;
+                        const FVector2D Dir(FMath::Cos(Angle),FMath::Sin(Angle));
+                        const FVector2D Eye = Center + Dir * 230.0;
+                        if (IsReliefTile(Eye)) { continue; }
+                        double Clearance = 280.0;
+                        for (const FVector2D& Tree : TreeSpots)
+                        {
+                            const FVector2D D = Tree-Eye;
+                            const double Along = FMath::Clamp(FVector2D::DotProduct(D,-Dir),0.0,230.0);
+                            if (D.SizeSquared()<FMath::Square(520.0))
+                            { Clearance=FMath::Min(Clearance,(D+Dir*Along).Size()); }
+                        }
+                        double ShrubClear = 170.0;
+                        for (const FVector2D& Shrub : OtherShrubs)
+                        {
+                            if ((Shrub-Center).SizeSquared()<FMath::Square(25.0)) { continue; }
+                            const FVector2D D=Shrub-Eye;
+                            const double Along=FMath::Clamp(FVector2D::DotProduct(D,-Dir),0.0,200.0);
+                            if (D.SizeSquared()<FMath::Square(450.0))
+                            { ShrubClear=FMath::Min(ShrubClear,(D+Dir*Along).Size()); }
+                        }
+                        FCollisionQueryParams Sight; Sight.AddIgnoredActor(Player);
+                        FHitResult Obstacle;
+                        const FVector From=GetActorLocation()+FVector(Eye.X,Eye.Y,GroundHeightAt(Eye)+155.0);
+                        const FVector To=GetActorLocation()+FVector(Center.X,Center.Y,P.Z+65.0*T.GetScale3D().Z);
+                        if (GetWorld()->LineTraceSingleByChannel(Obstacle,From,To,ECC_Pawn,Sight)) { continue; }
+                        const double Score=Clearance+1.6*ShrubClear+50.0*T.GetScale3D().Z
+                            -0.07*Center.Size()-0.20*FMath::Abs(GroundHeightAt(Eye)-GroundHeightAt(Center));
+                        if (Score>ScoreBest) { ScoreBest=Score; Goal=Center; Best=Eye; }
+                    }
+                }
+                if (ScoreBest <= -1.e19)
+                {
+                    UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_HAZEL_CAPTURE no suitable instance candidates=%d"),Hazels.Num());
+                    PC->ConsoleCommand(TEXT("quit")); return;
+                }
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HAZEL_CAPTURE candidates=%d target=%s eye=%s score=%.2f"),Hazels.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest);
             }
+            else if (CaptureKind == 6)
+            {
+                // Pick an exposed, generated root (not a staged mesh) independently of
+                // the profile: the legacy toggle and default use identical poses.
+                double ScoreBest = -1.e20;
+                for (const FVector4& Candidate : RootCaptureTargets)
+                {
+                    const FVector2D Center(Candidate.X,Candidate.Y);
+                    const FVector2D Trunk(Candidate.Z,Candidate.W);
+                    const FVector2D Radial=(Center-Trunk).GetSafeNormal();
+                    if (Center.SizeSquared()<FMath::Square(700.0) ||
+                        Center.SizeSquared()>FMath::Square(4800.0)) { continue; }
+                    for (int32 I=0; I<24; ++I)
+                    {
+                        const double Angle=I*2.0*PI/24.0;
+                        const FVector2D Dir(FMath::Cos(Angle),FMath::Sin(Angle));
+                        const double Outward=FVector2D::DotProduct(Radial,Dir);
+                        if (Outward<0.20) { continue; }
+                        const FVector2D Eye=Center+Dir*255.0;
+                        if (IsReliefTile(Eye)) { continue; }
+                        const float EyeGround=GroundHeightAt(Eye);
+                        const float RootGround=GroundHeightAt(Center);
+                        if (FMath::Abs(EyeGround-RootGround)>100.0f) { continue; }
+                        FCollisionQueryParams Sight; Sight.AddIgnoredActor(Player);
+                        FHitResult Obstacle;
+                        const FVector From=GetActorLocation()+FVector(Eye.X,Eye.Y,EyeGround+155.0);
+                        const FVector To=GetActorLocation()+FVector(Center.X,Center.Y,RootGround+20.0);
+                        if (GetWorld()->LineTraceSingleByChannel(Obstacle,From,To,ECC_Pawn,Sight)) { continue; }
+                        double Clearance=300.0;
+                        for (const FVector2D& Tree : TreeSpots)
+                        {
+                            if ((Tree-Trunk).SizeSquared()<FMath::Square(30.0)) { continue; }
+                            const FVector2D D=Tree-Eye;
+                            const double Along=FMath::Clamp(FVector2D::DotProduct(D,-Dir),0.0,255.0);
+                            if (D.SizeSquared()<FMath::Square(550.0))
+                            { Clearance=FMath::Min(Clearance,(D+Dir*Along).Size()); }
+                        }
+                        const double Score=Clearance + 45.0*Outward + 0.30*(Center-Trunk).Size()
+                            -0.035*Center.Size()-0.15*FMath::Abs(EyeGround-RootGround);
+                        if (Score>ScoreBest) { ScoreBest=Score; Goal=Center; Best=Eye; }
+                    }
+                }
+                if (ScoreBest<=-1.e19)
+                {
+                    UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_ROOT_CAPTURE no suitable target candidates=%d"),RootCaptureTargets.Num());
+                    PC->ConsoleCommand(TEXT("quit")); return;
+                }
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_ROOT_CAPTURE candidates=%d target=%s eye=%s score=%.2f"),
+                    RootCaptureTargets.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest);
+            }
+            else if (CaptureKind == 5)
+            {
+                // Diagnostic only: a real spruce-02 instance, seen upwards from
+                // a repeatable, unobstructed ground position. The chosen pose
+                // depends on instance transforms and terrain, not crown geometry.
+                TInlineComponentArray<UInstancedStaticMeshComponent*> Batches(this);
+                TArray<FTransform> Spruces;
+                for (UInstancedStaticMeshComponent* Batch : Batches)
+                {
+                    if (!Batch || !Batch->GetStaticMesh() || Batch->GetStaticMesh()->GetName()!=TEXT("SM_Shade_Spruce_02_Canopy")) { continue; }
+                    for (int32 I=0; I<Batch->GetInstanceCount(); ++I)
+                    {
+                        FTransform T;
+                        if (Batch->GetInstanceTransform(I,T,true)) { Spruces.Add(T); }
+                    }
+                }
+                double ScoreBest=-1.e20;
+                constexpr double EyeDistance=970.0;
+                for (const FTransform& T : Spruces)
+                {
+                    const FVector P=T.GetLocation()-GetActorLocation();
+                    const FVector2D Center(P.X,P.Y);
+                    if (Center.SizeSquared()<FMath::Square(700.0) || Center.SizeSquared()>FMath::Square(3500.0)) { continue; }
+                    for (int32 I=0; I<24; ++I)
+                    {
+                        const double Angle=I*2.0*PI/24.0;
+                        const FVector2D Dir(FMath::Cos(Angle),FMath::Sin(Angle));
+                        const FVector2D Eye=Center+Dir*EyeDistance;
+                        if (IsReliefTile(Eye)) { continue; }
+                        double Clearance=500.0;
+                        for (const FVector2D& Tree : TreeSpots)
+                        {
+                            if ((Tree-Center).SizeSquared()<FMath::Square(120.0)) { continue; }
+                            const FVector2D D=Tree-Eye;
+                            const double Along=FMath::Clamp(FVector2D::DotProduct(D,-Dir),0.0,EyeDistance);
+                            if (D.SizeSquared()<FMath::Square(EyeDistance+600.0))
+                            { Clearance=FMath::Min(Clearance,(D+Dir*Along).Size()); }
+                        }
+                        const double Score=Clearance-0.045*Center.Size()-0.15*FMath::Abs(GroundHeightAt(Eye)-GroundHeightAt(Center));
+                        if (Score>ScoreBest)
+                        {
+                            ScoreBest=Score; Goal=Center; Best=Eye;
+                            CrownAimLocalZ=P.Z+1200.0*T.GetScale3D().Z;
+                        }
+                    }
+                }
+                if (ScoreBest<=-1.e19)
+                {
+                    UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_SPRUCE02_CAPTURE no suitable instance candidates=%d"),Spruces.Num());
+                    PC->ConsoleCommand(TEXT("quit")); return;
+                }
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPRUCE02_CAPTURE candidates=%d target=%s eye=%s aimZ=%.3f score=%.2f"),Spruces.Num(),*Goal.ToString(),*Best.ToString(),CrownAimLocalZ,ScoreBest);
+            }
+            else
+            {
+                const FVector2D Region = HabitatCenter(CaptureKind, UsedSeed);
+                Goal = FVector2D((FMath::FloorToInt(Region.X / 800.0) + 0.5) * 800.0,
+                    (FMath::FloorToInt(Region.Y / 800.0) + 0.5) * 800.0);
+                Best = Goal;
+                double BestScore = -1.e20;
+                for (int32 I = 0; I < 32; ++I)
+                {
+                    const double Angle = I * 2.0 * PI / 32.0;
+                    const FVector2D Dir(FMath::Cos(Angle), FMath::Sin(Angle));
+                    const FVector2D Pos = Goal + Dir * (CaptureKind == 3 ? 485.0 : 405.0);
+                    if (IsReliefTile(Pos)) { continue; }
+                    double Clearance = 420.0;
+                    for (const FVector2D& Tree : TreeSpots)
+                    {
+                        const FVector2D Space = Tree - Pos;
+                        const double Ahead = FVector2D::DotProduct(Space, -Dir);
+                        const double Lateral = (Space + Dir * Ahead).Size();
+                        if (Ahead > -65.0 && Ahead < 420.0)
+                        {
+                            Clearance = FMath::Min(Clearance, Lateral + FMath::Max(0.0, Ahead) * 0.22);
+                        }
+                    }
+                    const double Score = Clearance + 0.12 * (GroundHeightAt(Pos) - GroundHeightAt(Goal));
+                    if (Score > BestScore) { BestScore = Score; Best = Pos; }
+                }
+            }
+
             FVector Place = GetActorLocation() + FVector(Best.X, Best.Y,
                 GroundHeightAt(Best) + Player->GetSimpleCollisionHalfHeight() + 8.0);
             FCollisionQueryParams Query;
@@ -623,7 +1524,17 @@ void AForestGenerator::Generate(const FVector& InCenter)
             }
             const FVector2D Facing = Goal - Best;
             FRotator Rotation = FVector(Facing.X, Facing.Y, 0).Rotation();
-            Rotation.Pitch = CaptureKind == 3 ? -9.0f : -5.0f;
+            Rotation.Pitch = CaptureKind == 4 ? -20.0f : (CaptureKind == 3 ? -9.0f : -5.0f);
+            if (CaptureKind==5)
+            {
+                const double DeltaZ=GetActorLocation().Z+CrownAimLocalZ-(Place.Z+60.0);
+                Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),25.0,60.0);
+            }
+            if (CaptureKind==6)
+            {
+                const double DeltaZ=GetActorLocation().Z+GroundHeightAt(Goal)+20.0-(Place.Z+60.0);
+                Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),-55.0,-15.0);
+            }
             Player->SetActorLocation(Place, false, nullptr, ETeleportType::TeleportPhysics);
             PC->SetControlRotation(Rotation);
             if (AHUD* HUD = PC->GetHUD()) { HUD->bShowHUD = false; }
@@ -633,6 +1544,18 @@ void AForestGenerator::Generate(const FVector& InCenter)
             const bool Baseline = UseReferenceBaseline();
             const FString BaseName = FString::Printf(TEXT("Raven_Ref_%s_%d"), Baseline ? TEXT("Before") : TEXT("After"), CaptureKind);
             UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_CAPTURE kind=%d pose=%s rotation=%s"), CaptureKind, *Place.ToString(), *Rotation.ToString());
+            // Debug-only movie mode: keep exactly the normal generated camera and light on for a whole gust.
+            if (FParse::Param(FCommandLine::Get(), TEXT("RavenMotionCapture")))
+            {
+                UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_MOTION_CAPTURE kind=%d begin=%.3f hold=26"), CaptureKind, GetWorld()->GetTimeSeconds());
+                FTimerHandle MovieExit;
+                GetWorld()->GetTimerManager().SetTimer(MovieExit, FTimerDelegate::CreateWeakLambda(PC, [PC]()
+                {
+                    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_MOTION_CAPTURE_COMPLETE"));
+                    PC->ConsoleCommand(TEXT("quit"));
+                }), 26.0f, false);
+                return;
+            }
             FTimerHandle On, Dark, Off, Exit;
             GetWorld()->GetTimerManager().SetTimer(On, FTimerDelegate::CreateWeakLambda(this, [BaseName]()
             {
@@ -703,15 +1626,73 @@ void AForestGenerator::ApplyNightAtmosphere()
         }
     }
 
+    const bool bLegacyAtmosphere = UseReferenceBaseline() || FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyNightAtmosphere"));
     if (ADirectionalLight* Moon = World->SpawnActor<ADirectionalLight>(
         FVector::ZeroVector, FRotator(-52.0f, -23.0f, 0.0f)))
     {
         ULightComponent* Light = Moon->GetLightComponent();
         Light->SetMobility(EComponentMobility::Movable);
-        Light->SetIntensity(UseReferenceBaseline() ? MoonLightIntensity : 1.32f);
+        Light->SetIntensity(UseReferenceBaseline() ? MoonLightIntensity : 1.86f);
         Light->SetLightColor(FLinearColor(0.65f, 0.76f, 1.0f));
-        Light->SetVolumetricScatteringIntensity(UseReferenceBaseline() ? 0.62f : 0.46f);
+        Light->SetVolumetricScatteringIntensity(UseReferenceBaseline() ? 0.62f : 0.52f);
         Light->SetCastShadows(true);
+        // Keep full nearby moon shadows; avoid spending cascades beyond visible forest.
+        if (!UseReferenceBaseline() && !FParse::Param(FCommandLine::Get(), TEXT("RavenFullQuality")))
+        {
+            if (UDirectionalLightComponent* Directional = Cast<UDirectionalLightComponent>(Light))
+            {
+                Directional->SetDynamicShadowDistanceMovableLight(10000.0f);
+                // Measured on RTX 4060: two CSM cascades instead of the default four
+                // reduced ShadowDepths substantially. Keep the same shadow distance;
+                // the flashlight and all nearby shadow casters remain enabled.
+                Directional->SetDynamicShadowCascades(2);
+                // Same 100 m / two-cascade coverage, slightly smaller CSM atlas.
+                // The 1536 setting saved GPU shadow cost on SM5 while preserving
+                // the observed night scene. Do not raise a lower player setting;
+                // this does not change local flashlight shadow maps or VSM.
+                if (!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyCSMResolution")))
+                {
+                    if (IConsoleVariable* CSMResolution=IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.MaxCSMResolution")))
+                    {
+                        const int32 Previous=CSMResolution->GetInt();
+                        if (Previous>1536) { CSMResolution->Set(1536,ECVF_SetByGameSetting); }
+                        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_PERF moonCSMResolution=%d previous=%d"),CSMResolution->GetInt(),Previous);
+                    }
+                }
+                UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF moonShadowCascades=%d distanceCm=10000"), Directional->DynamicShadowCascades);
+            }
+        }
+    }
+
+    // Very low diffuse sky irradiance lets unlit foliage and trunks retain a blue-grey
+    // silhouette. Only the single moon casts directional shadows; no local fill lamps
+    // or continuous reflection capture. The cubemap is the engine's own sky template.
+    if (!UseReferenceBaseline())
+    {
+        float Fill = bLegacyAtmosphere ? 0.15f : 0.28f;
+        FParse::Value(FCommandLine::Get(), TEXT("RavenSkyFill="), Fill);
+        Fill = FMath::Clamp(Fill, 0.0f, bLegacyAtmosphere ? 0.15f : 0.50f);
+        if (Fill > 0.0f)
+        {
+            UTextureCube* Cube = LoadObject<UTextureCube>(nullptr,
+                TEXT("/Engine/MapTemplates/Sky/DaylightAmbientCubemap.DaylightAmbientCubemap"));
+            if (Cube)
+            {
+                if (ASkyLight* Sky = World->SpawnActor<ASkyLight>(Center, FRotator::ZeroRotator))
+                {
+                    USkyLightComponent* SkyComp = Sky->GetLightComponent();
+                    SkyComp->SetMobility(EComponentMobility::Movable);
+                    SkyComp->SetRealTimeCapture(false);
+                    SkyComp->SourceType = SLS_SpecifiedCubemap;
+                    SkyComp->SetCubemap(Cube);
+                    SkyComp->SetLightColor(bLegacyAtmosphere ? FLinearColor(0.42f, 0.61f, 1.0f) : FLinearColor(0.58f, 0.74f, 0.94f));
+                    SkyComp->SetIntensity(Fill);
+                    SkyComp->SetCastShadows(false);
+                    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_SKY_FILL intensity=%.3f staticCubemap=1"), Fill);
+                }
+            }
+            else { UE_LOG(LogTemp, Warning, TEXT("RAVENWOOD_SKY_FILL engine cubemap unavailable")); }
+        }
     }
 
     // Canopy shadows come from a single cold moon; no suspended spot cones.
@@ -730,7 +1711,11 @@ void AForestGenerator::ApplyNightAtmosphere()
     {
         UExponentialHeightFogComponent* Component = Fog->GetComponent();
         Component->SetFogDensity(NightFogDensity);
-        Component->SetFogInscatteringColor(FLinearColor(0.0009f, 0.00160f, 0.00385f));
+        // Lift the cold distant haze, not the nearby ground or flashlight intensity.
+        float Glow = UseReferenceBaseline() ? 1.0f : bLegacyAtmosphere ? 2.8f : 5.0f;
+        FParse::Value(FCommandLine::Get(), TEXT("RavenFogGlow="), Glow);
+        Glow = FMath::Clamp(Glow, 0.7f, bLegacyAtmosphere ? 5.0f : 8.0f);
+        Component->SetFogInscatteringColor(bLegacyAtmosphere ? FLinearColor(0.0009f * Glow, 0.00160f * Glow, 0.00385f * Glow, 1.0f) : FLinearColor(0.0021f * Glow, 0.0032f * Glow, 0.0040f * Glow, 1.0f));
         Component->SetFogHeightFalloff(0.18f);
         Component->SetFogMaxOpacity(0.79f);
         Component->SetStartDistance(95.0f);
@@ -742,12 +1727,25 @@ void AForestGenerator::ApplyNightAtmosphere()
         Component->SetVolumetricFogScatteringDistribution(0.24f);
         Component->SetVolumetricFogAlbedo(FColor(148, 173, 192));
         Component->SetVolumetricFogEmissive(UseReferenceBaseline()
-            ? FLinearColor(0.00072f, 0.0015f, 0.0030f) : FLinearColor(0.00115f, 0.00272f, 0.00624f));
+            ? FLinearColor(0.00072f, 0.0015f, 0.0030f) : bLegacyAtmosphere ? FLinearColor(0.00140f * Glow, 0.00310f * Glow, 0.00710f * Glow, 1.0f) : FLinearColor(0.0042f * Glow, 0.0064f * Glow, 0.0080f * Glow, 1.0f));
         if (IConsoleVariable* FogEnabled = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog")))
         {
             FogEnabled->Set(1, ECVF_SetByGameSetting);
         }
-        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_VOLUME enabled=1 distanceCm=5100 fogDensity=%.3f"), NightFogDensity);
+        if (!UseReferenceBaseline() && !FParse::Param(FCommandLine::Get(), TEXT("RavenFullQuality")))
+        {
+            // Keep the volumetric distance, extinction, colour and depth slices unchanged.
+            // Increase only an excessively fine XY froxel grid for smoother GPU frame times.
+            if (IConsoleVariable* FogGrid = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog.GridPixelSize")))
+            {
+                const int32 Current = FogGrid->GetInt();
+                if (Current > 0 && Current < 12) { FogGrid->Set(12, ECVF_SetByGameSetting); }
+                UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF fogGridPixelSize=%d previous=%d"), FogGrid->GetInt(), Current);
+            }
+        }
+        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_FOG_GLOW multiplier=%.2f"), Glow);
+        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_VOLUME enabled=1 distanceCm=%.0f fogDensity=%.3f"),
+            UseReferenceBaseline() ? 5100.0f : 6450.0f, NightFogDensity);
     }
 
     // Pools of cold mist stay in the low ground; they do not illuminate the whole forest.
@@ -772,7 +1770,7 @@ void AForestGenerator::ApplyNightAtmosphere()
         }
     }
     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_LOW_FOG pockets=%d"), FogPockets);
-    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_NIGHT moon=%.4f fog=%.4f"), UseReferenceBaseline() ? MoonLightIntensity : 1.32f, NightFogDensity);
+    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_NIGHT moon=%.4f fog=%.4f"), UseReferenceBaseline() ? MoonLightIntensity : 1.86f, NightFogDensity);
 }
 
 UMaterialInterface* AForestGenerator::MakePlainMaterial(const FLinearColor& Color)
@@ -796,14 +1794,21 @@ UMaterialInterface* AForestGenerator::MakePlainMaterial(const FLinearColor& Colo
 }
 
 UInstancedStaticMeshComponent* AForestGenerator::CreateBatch(const TCHAR* Name, UStaticMesh* Mesh,
-	UMaterialInterface* Material, bool bBlocksMovement, bool bBlocksShots)
+	UMaterialInterface* Material, bool bBlocksMovement, bool bBlocksShots, bool bHierarchical)
 {
 	if (!Mesh)
 	{
 		return nullptr;
 	}
 
-	UInstancedStaticMeshComponent* Batch = NewObject<UInstancedStaticMeshComponent>(this, Name);
+	UInstancedStaticMeshComponent* Batch = bHierarchical
+        ? static_cast<UInstancedStaticMeshComponent*>(NewObject<UHierarchicalInstancedStaticMeshComponent>(this, Name))
+        : NewObject<UInstancedStaticMeshComponent>(this, Name);
+    if (UHierarchicalInstancedStaticMeshComponent* Hierarchy = Cast<UHierarchicalInstancedStaticMeshComponent>(Batch))
+    {
+        Hierarchy->bAutoRebuildTreeOnInstanceChanges = false;
+        Hierarchy->SetCanEverAffectNavigation(false);
+    }
 	if (!Batch)
 	{
 		return nullptr;
@@ -849,7 +1854,15 @@ bool AForestGenerator::IsReliefTile(const FVector2D& Position) const
 {
     constexpr float TileSize = 800.0f;
     const FIntPoint Key(FMath::FloorToInt(Position.X / TileSize), FMath::FloorToInt(Position.Y / TileSize));
-    return ReliefTiles.Contains(Key) || CarvedRelief.Contains(Key);
+    if (ReliefTiles.Contains(Key) || CarvedRelief.Contains(Key)) { return true; }
+    if (FMath::Max(FMath::Abs(Position.X), FMath::Abs(Position.Y)) > 14400.0 && !UseReferenceBaseline())
+    {
+        const FStreamWetPocket& Pocket = StreamWetPocket(Rng.GetInitialSeed(), ForestTile(Position), GroundZ,
+            [this](const FVector2D& P) { return RawGroundHeight(P); });
+        // Leave water free of tall plants, roots and trunks; reeds can grow at the rim.
+        return WetPocketRadius(Pocket, Position) < 0.78f;
+    }
+    return false;
 }
 
 float AForestGenerator::RawGroundHeight(const FVector2D& Position) const
@@ -873,11 +1886,22 @@ float AForestGenerator::GroundHeightAt(const FVector2D& Position) const
     constexpr float TileSize = 800.0f;
     const FIntPoint Tile(FMath::FloorToInt(Position.X / TileSize), FMath::FloorToInt(Position.Y / TileSize));
     const float Raw = RawGroundHeight(Position);
+    // Relief keys are created only within the legacy terrain. Outside that area
+    // and its 345 cm influence margin, skip all empty hash map queries.
+    const bool bWithinReliefInfluence = FMath::Abs(Position.X) <= LegacyTerrainHalfWidth + 346.0 &&
+        FMath::Abs(Position.Y) <= LegacyTerrainHalfWidth + 346.0;
     float Weight = 0.0f;
     float Target = Raw;
-    for (int32 X = Tile.X - 1; X <= Tile.X + 1; ++X)
+    // Only the neighbouring tiles whose 345 cm influence reaches this point can contribute.
+    // Conservative 1 cm margin retains the original boundary/tie behaviour.
+    const FVector2D Within = Position - FVector2D(Tile.X * TileSize, Tile.Y * TileSize);
+    const int32 MinX = Tile.X - (Within.X < 346.0 ? 1 : 0);
+    const int32 MaxX = Tile.X + (Within.X > 454.0 ? 1 : 0);
+    const int32 MinY = Tile.Y - (Within.Y < 346.0 ? 1 : 0);
+    const int32 MaxY = Tile.Y + (Within.Y > 454.0 ? 1 : 0);
+    for (int32 X = MinX; bWithinReliefInfluence && X <= MaxX; ++X)
     {
-        for (int32 Y = Tile.Y - 1; Y <= Tile.Y + 1; ++Y)
+        for (int32 Y = MinY; Y <= MaxY; ++Y)
         {
             if (const float* Anchor = ReliefTiles.Find(FIntPoint(X, Y)))
             {
@@ -895,7 +1919,7 @@ float AForestGenerator::GroundHeightAt(const FVector2D& Position) const
         }
     }
     float H = FMath::Lerp(Raw, Target, Weight);
-    if (const FVector4* Shape = CarvedRelief.Find(Tile))
+    if (const FVector4* Shape = bWithinReliefInfluence ? CarvedRelief.Find(Tile) : nullptr)
     {
         const FVector2D Core((Tile.X+0.5)*TileSize, (Tile.Y+0.5)*TileSize);
         const FVector2D Delta = Position - Core;
@@ -913,6 +1937,17 @@ float AForestGenerator::GroundHeightAt(const FVector2D& Position) const
         const float CoreNoise = 12.0f * FMath::PerlinNoise2D(Delta/72.0+FVector2D(12.1,Phase));
         H -= (static_cast<float>(Shape->Z)+CoreNoise)*Profile;
     }
+    if (FMath::Max(FMath::Abs(Position.X), FMath::Abs(Position.Y)) > 14400.0 && !UseReferenceBaseline())
+    {
+        const FStreamWetPocket& Pocket = StreamWetPocket(Rng.GetInitialSeed(), ForestTile(Position), GroundZ,
+            [this](const FVector2D& P) { return RawGroundHeight(P); });
+        const float R = WetPocketRadius(Pocket, Position);
+        if (R < 1.16f)
+        {
+            const float Basin = Pocket.WaterZ + FMath::Lerp(-Pocket.Depth, 18.0f, FMath::SmoothStep(0.12f, 0.88f, R));
+            H = FMath::Lerp(H, Basin, 1.0f - FMath::SmoothStep(0.87f, 1.16f, R));
+        }
+    }
     for (int32 Type = 0; Type < 2; ++Type)
     {
         const FNearLandmark& Site = NearLandmarks[Type];
@@ -929,6 +1964,7 @@ float AForestGenerator::GroundHeightAt(const FVector2D& Position) const
 
 void AForestGenerator::BuildContouredSurface()
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(Ravenwood_BuildContouredSurface);
     UMaterialInterface* Material = UseReferenceBaseline() ? nullptr : LoadReferenceSoil();
     const bool bPhotoSoil = Material != nullptr;
     if (!Material) { Material = LoadObject<UMaterialInterface>(nullptr,
@@ -946,6 +1982,10 @@ void AForestGenerator::BuildContouredSurface()
     constexpr float TileSize = 800.0f;
     constexpr float Step = TileSize / Subdivisions;
     constexpr float GradientDelta = 16.0f;
+    static const bool bSerialStart=FParse::Param(FCommandLine::Get(),TEXT("RavenSerialStartTerrain"));
+    static const bool bTiming=FParse::Param(FCommandLine::Get(),TEXT("RavenTerrainTiming"));
+    double TotalSampleMs=0.0, TotalMeshMs=0.0;
+    uint32 TerrainCRC=0;
     int32 ChunkCount = 0;
     float MinZ = GroundZ;
     float MaxZ = GroundZ;
@@ -960,64 +2000,88 @@ void AForestGenerator::BuildContouredSurface()
             TArray<FVector2D> UVs;
             TArray<FLinearColor> Colors;
             TArray<FProcMeshTangent> Tangents;
-            for (int32 TX = BX; TX < FMath::Min(BX + BlockWidth, Half); ++TX)
+            TArray<FIntPoint> Tiles;
+            Tiles.Reserve(BlockWidth*BlockWidth);
+            for (int32 TX=BX; TX<FMath::Min(BX+BlockWidth,Half); ++TX)
             {
-                for (int32 TY = BY; TY < FMath::Min(BY + BlockWidth, Half); ++TY)
+                for (int32 TY=BY; TY<FMath::Min(BY+BlockWidth,Half); ++TY)
                 {
-                    if (ReliefTiles.Contains(FIntPoint(TX, TY)))
+                    if (!ReliefTiles.Contains(FIntPoint(TX,TY))) { Tiles.Add(FIntPoint(TX,TY)); }
+                }
+            }
+            if (Tiles.IsEmpty()) { continue; }
+            constexpr int32 TileVertexCount=(Subdivisions+1)*(Subdivisions+1);
+            constexpr int32 TileIndexCount=Subdivisions*Subdivisions*6;
+            const int32 VertexCapacity=Tiles.Num()*TileVertexCount;
+            Vertices.SetNum(VertexCapacity); Normals.SetNum(VertexCapacity); UVs.SetNum(VertexCapacity);
+            Colors.SetNum(VertexCapacity); Tangents.SetNum(VertexCapacity);
+            Indices.SetNumUninitialized(Tiles.Num()*TileIndexCount);
+            const double SampleStart=bTiming ? FPlatformTime::Seconds() : 0.0;
+            const auto SampleTile = [&](int32 TI)
+            {
+                const int32 TX=Tiles[TI].X, TY=Tiles[TI].Y;
+                const int32 Start=TI*TileVertexCount;
+                const bool bCarved=CarvedRelief.Contains(Tiles[TI]);
+                for (int32 VY=0; VY<=Subdivisions; ++VY)
+                {
+                    for (int32 VX=0; VX<=Subdivisions; ++VX)
                     {
-                        continue; // Do not cover the modeled ravine or pit with a second surface.
-                    }
-                    const int32 Start = Vertices.Num();
-                    for (int32 VY = 0; VY <= Subdivisions; ++VY)
-                    {
-                        for (int32 VX = 0; VX <= Subdivisions; ++VX)
+                        const FVector2D P(TX*TileSize+VX*Step,TY*TileSize+VY*Step);
+                        const float Z=GroundHeightAt(P);
+                        const float DX=(GroundHeightAt(P+FVector2D(GradientDelta,0))-
+                            GroundHeightAt(P-FVector2D(GradientDelta,0)))/(2*GradientDelta);
+                        const float DY=(GroundHeightAt(P+FVector2D(0,GradientDelta))-
+                            GroundHeightAt(P-FVector2D(0,GradientDelta)))/(2*GradientDelta);
+                        const float Patches=SampleWeatheredForestFloor(P,DX,DY);
+                        const ERavenwoodHabitat Skin=HabitatAt(P,Rng.GetInitialSeed());
+                        const float Tint=bPhotoSoil ?
+                            (Skin==ERavenwoodHabitat::WetHollow ? -0.17f :
+                             Skin==ERavenwoodHabitat::RockyBank ? 0.12f :
+                             Skin==ERavenwoodHabitat::PineRidge ? 0.10f : -0.12f) :
+                            (Skin==ERavenwoodHabitat::WetHollow ? 0.19f :
+                             Skin==ERavenwoodHabitat::RockyBank ? 0.095f :
+                             Skin==ERavenwoodHabitat::PineRidge ? -0.15f : -0.07f);
+                        const float Border=static_cast<float>(FMath::Max(FMath::Abs(P.X),FMath::Abs(P.Y)));
+                        const float HabitatFade=1.0f-FMath::SmoothStep(8500.0f,11950.0f,Border);
+                        const float Exposed=bCarved ? 0.32f*FMath::SmoothStep(2.0f,90.0f,RawGroundHeight(P)-Z) : 0.0f;
+                        const float Earth=FMath::SmoothStep(0.26f,0.78f,
+                            FMath::Clamp(Patches+HabitatFade*(bPhotoSoil ? Tint : -Tint)+Exposed,0.0f,1.0f));
+                        const int32 A=Start+VY*(Subdivisions+1)+VX;
+                        Vertices[A]=FVector(P.X,P.Y,Z);
+                        Normals[A]=FVector(-DX,-DY,1.0).GetSafeNormal();
+                        Tangents[A]=ForestSoilTangent(DX,DY);
+                        UVs[A]=ForestSoilUV(P,Z);
+                        Colors[A]=FLinearColor(Earth,Earth,Earth,1.0f);
+                        if (VX<Subdivisions && VY<Subdivisions)
                         {
-                            const FVector2D P(TX * TileSize + VX * Step, TY * TileSize + VY * Step);
-                            const float Z = GroundHeightAt(P);
-                            const float DX = (GroundHeightAt(P + FVector2D(GradientDelta, 0))
-                                - GroundHeightAt(P - FVector2D(GradientDelta, 0))) / (2 * GradientDelta);
-                            const float DY = (GroundHeightAt(P + FVector2D(0, GradientDelta))
-                                - GroundHeightAt(P - FVector2D(0, GradientDelta))) / (2 * GradientDelta);
-                            const float Patches = SampleWeatheredForestFloor(P, DX, DY);
-                            const ERavenwoodHabitat Skin = HabitatAt(P, Rng.GetInitialSeed());
-                            const float Tint = Skin == ERavenwoodHabitat::WetHollow ? 0.19f :
-                                Skin == ERavenwoodHabitat::RockyBank ? 0.095f :
-                                Skin == ERavenwoodHabitat::PineRidge ? -0.15f : -0.07f;
-                            const float Border = static_cast<float>(FMath::Max(FMath::Abs(P.X), FMath::Abs(P.Y)));
-                            const float HabitatFade = 1.0f - FMath::SmoothStep(8500.0f, 11950.0f, Border);
-                            const bool bCarved = CarvedRelief.Contains(FIntPoint(TX,TY));
-                            const float Exposed = bCarved ? 0.32f * FMath::SmoothStep(2.0f, 90.0f, RawGroundHeight(P) - Z) : 0.0f;
-                            const float Earth = FMath::SmoothStep(0.26f, 0.78f,
-                                FMath::Clamp(Patches + HabitatFade * (bPhotoSoil ? Tint : -Tint) + Exposed, 0.0f, 1.0f));
-                            Vertices.Add(FVector(P.X, P.Y, Z));
-                            Normals.Add(FVector(-DX, -DY, 1.0).GetSafeNormal());
-                            Tangents.Add(ForestSoilTangent(DX, DY));
-                            UVs.Add(ForestSoilUV(P, Z));
-                            Colors.Add(FLinearColor(Earth, Earth, Earth, 1.0f));
-                            MinZ = FMath::Min(MinZ, Z);
-                            if (Z > MaxZ) { MaxZ = Z; Highest = P; }
-                        }
-                    }
-                    for (int32 VY = 0; VY < Subdivisions; ++VY)
-                    {
-                        for (int32 VX = 0; VX < Subdivisions; ++VX)
-                        {
-                            const int32 A = Start + VY * (Subdivisions + 1) + VX;
-                            const int32 B = A + 1;
-                            const int32 C = A + Subdivisions + 1;
-                            const int32 D = C + 1;
-                            // Unreal front-face winding; both triangles point toward the sky.
-                            Indices.Append({A, C, B, B, C, D});
+                            const int32 B=A+1,C=A+Subdivisions+1,D=C+1;
+                            const int32 Dest=TI*TileIndexCount+(VY*Subdivisions+VX)*6;
+                            Indices[Dest]=A; Indices[Dest+1]=C; Indices[Dest+2]=B;
+                            Indices[Dest+3]=B; Indices[Dest+4]=C; Indices[Dest+5]=D;
                         }
                     }
                 }
-            }
-            if (Vertices.IsEmpty())
+            };
+            // No UObject creation or mutation on the worker threads. Tile order and
+            // min/max reduction retain the old ordering, including ties at the peak.
+            ParallelFor(TEXT("RavenwoodInitialTerrainTiles"),Tiles.Num(),2,SampleTile,
+                bSerialStart ? EParallelForFlags::ForceSingleThread : EParallelForFlags::None);
+            for (const FVector& V : Vertices)
             {
-                continue;
+                const float Z=static_cast<float>(V.Z);
+                MinZ=FMath::Min(MinZ,Z);
+                if (Z>MaxZ) { MaxZ=Z; Highest=FVector2D(V.X,V.Y); }
             }
-
+            if (bTiming)
+            {
+                TotalSampleMs+=(FPlatformTime::Seconds()-SampleStart)*1000.0;
+                TerrainCRC=FCrc::MemCrc32(Vertices.GetData(),Vertices.Num()*sizeof(FVector),TerrainCRC);
+                TerrainCRC=FCrc::MemCrc32(Normals.GetData(),Normals.Num()*sizeof(FVector),TerrainCRC);
+                TerrainCRC=FCrc::MemCrc32(UVs.GetData(),UVs.Num()*sizeof(FVector2D),TerrainCRC);
+                TerrainCRC=FCrc::MemCrc32(Colors.GetData(),Colors.Num()*sizeof(FLinearColor),TerrainCRC);
+                TerrainCRC=FCrc::MemCrc32(Indices.GetData(),Indices.Num()*sizeof(int32),TerrainCRC);
+            }
+            const double MeshStart=bTiming ? FPlatformTime::Seconds() : 0.0;
             UProceduralMeshComponent* Patch = NewObject<UProceduralMeshComponent>(this);
             Patch->SetupAttachment(RootComponent);
             Patch->SetMobility(EComponentMobility::Movable);
@@ -1031,8 +2095,14 @@ void AForestGenerator::BuildContouredSurface()
             Patch->SetMaterial(0, Material);
             Patch->RegisterComponent();
             Patch->CreateMeshSection_LinearColor(0, Vertices, Indices, Normals, UVs, Colors, Tangents, true);
+            if (bTiming) { TotalMeshMs+=(FPlatformTime::Seconds()-MeshStart)*1000.0; }
             ++ChunkCount;
         }
+    }
+    if (bTiming)
+    {
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_START_TERRAIN serial=%d chunks=%d samplesMs=%.3f meshMs=%.3f crc=%08x"),
+            bSerialStart ? 1 : 0,ChunkCount,TotalSampleMs,TotalMeshMs,TerrainCRC);
     }
     const FVector Peak = GetActorLocation() + FVector(Highest.X, Highest.Y, MaxZ);
     FHitResult Hit;
@@ -1350,26 +2420,27 @@ void AForestGenerator::BuildGround()
             {
                 const FWaterSample P[] = {Samples[Y][X], Samples[Y + 1][X],
                     Samples[Y + 1][X + 1], Samples[Y][X + 1]};
-                TArray<FVector, TInlineAllocator<8>> Polygon;
+                TArray<FWaterSample, TInlineAllocator<8>> Polygon;
                 for (int32 J = 0; J < 4; ++J)
                 {
                     const FWaterSample A0 = P[J];
                     const FWaterSample A1 = P[(J + 1) % 4];
-                    if (A0.Depth > 0) { Polygon.Add(A0.Local); }
+                    if (A0.Depth > 0) { Polygon.Add(A0); }
                     if ((A0.Depth > 0) != (A1.Depth > 0))
                     {
                         const float Alpha = A0.Depth / (A0.Depth - A1.Depth);
-                        Polygon.Add(FMath::Lerp(A0.Local, A1.Local, Alpha));
+                        Polygon.Add({FMath::Lerp(A0.Local, A1.Local, Alpha), 0.0f});
                     }
                 }
                 if (Polygon.Num() < 3) { continue; }
                 const int32 Base = V.Num();
-                for (const FVector& P0 : Polygon)
+                for (const FWaterSample& P0 : Polygon)
                 {
-                    V.Add(P0);
-                    UV.Add(FVector2D(P0.X, P0.Y) / 440.0);
+                    V.Add(P0.Local);
+                    UV.Add(FVector2D(P0.Local.X, P0.Local.Y) / 440.0);
                     N.Add(FVector::UpVector);
-                    C.Add(FLinearColor::White);
+                    const float Depth = FMath::Clamp(P0.Depth / 50.0f, 0.0f, 1.0f);
+                    C.Add(FLinearColor(Depth, Depth, Depth, 1.0f));
                     T.Add(FProcMeshTangent(1,0,0));
                 }
                 for (int32 J = 1; J + 1 < Polygon.Num(); ++J)
@@ -1437,6 +2508,10 @@ void AForestGenerator::BuildGround()
 
 void AForestGenerator::BuildForest()
 {
+    RootCaptureTargets.Reset();
+    int32 RootCaptureKind=INDEX_NONE;
+    const bool bCaptureRoots=FParse::Value(FCommandLine::Get(),TEXT("RavenCapture="),RootCaptureKind) && RootCaptureKind==6;
+    static const bool bLegacyRootFlare=FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyRootFlare"));
 	UStaticMesh* CylinderMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	UStaticMesh* ConeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cone.Cone"));
 	UStaticMesh* SphereMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
@@ -1467,6 +2542,8 @@ void AForestGenerator::BuildForest()
         { TEXT("SM_Dead_Snag_01"), 1.00f, 32.0f }
     };
     UInstancedStaticMeshComponent* Ravenwood[UE_ARRAY_COUNT(Specs)] = {};
+    TArray<FTransform> InitialSpecies[UE_ARRAY_COUNT(Specs)];
+    TArray<FTransform> InitialTrunks;
     int32 RavenwoodAssets = 0;
     int32 RavenwoodInstances = 0;
     int32 HabitatTrees[HabitatCount] = {};
@@ -1482,7 +2559,7 @@ void AForestGenerator::BuildForest()
             if (Mesh) { UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_CANOPY_VARIANT %s"), *Mesh->GetName()); }
         }
         if (!Mesh) { Mesh = LoadObject<UStaticMesh>(nullptr, *Asset); }
-        Ravenwood[Index] = CreateBatch(Spec.Name, Mesh, nullptr, false, false);
+        Ravenwood[Index] = CreateBatch(Spec.Name, Mesh, nullptr, false, false, !UseReferenceBaseline());
         StreamTrees.Add(Mesh);
         if (Ravenwood[Index] && !UseReferenceBaseline()) { Ravenwood[Index]->SetCullDistances(5500, 7700); }
         if (Ravenwood[Index])
@@ -1538,9 +2615,19 @@ void AForestGenerator::BuildForest()
             {
                 const float A = (2 * PI * J) / Sides - 0.5f * PI;
                 const float W = FMath::Cos(A), H = FMath::Sin(A);
-                const FVector2D Edge = Here + Side * (Width * W);
-                RootVerts.Add(FVector(Edge.X, Edge.Y, Z + H * Width * Flattening));
-                RootNormals.Add(FVector(Side.X * W, Side.Y * W, H / Flattening).GetSafeNormal());
+                if (bLegacyRootFlare)
+                {
+                    const FVector2D Edge = Here + Side * (Width * W);
+                    RootVerts.Add(FVector(Edge.X, Edge.Y, Z + H * Width * Flattening));
+                    RootNormals.Add(FVector(Side.X * W, Side.Y * W, H / Flattening).GetSafeNormal());
+                }
+                else
+                {
+                    const FVector4 Profile=RootButtressProfile(W,H,T,Shape,Flattening);
+                    const FVector2D Edge=Here+Side*(Width*Profile.X);
+                    RootVerts.Add(FVector(Edge.X,Edge.Y,Z+Width*Profile.Y));
+                    RootNormals.Add(FVector(Side.X*Profile.Z,Side.Y*Profile.Z,Profile.W).GetSafeNormal());
+                }
                 RootTangents.Add(FProcMeshTangent(FVector(Axis.X, Axis.Y, 0), false));
                 RootUV.Add(FVector2D(T * Length / 105.0f + Yaw * 0.11f, J / static_cast<float>(Sides)));
                 RootColors.Add(FLinearColor::White);
@@ -1553,8 +2640,13 @@ void AForestGenerator::BuildForest()
             }
         }
         if (RootVerts.Num() > First + Sides + 1) { ++RootCount; }
+        if (bCaptureRoots && !bFork && RootVerts.Num()-First >= 5*(Sides+1))
+        {
+            const FVector2D Center=ExposedRootSpine(P,Yaw,Length,Shape,0.375f);
+            RootCaptureTargets.Add(FVector4(Center.X,Center.Y,P.X,P.Y));
+        }
     };
-	auto PlantArea = [this, &Ravenwood, RavenwoodAssets, &RavenwoodInstances, &HabitatTrees, bReferenceLook, &RootRng, &AddRoot](float InnerRadius, float OuterRadius, float CellSize)
+	auto PlantArea = [this, RavenwoodAssets, &RavenwoodInstances, &HabitatTrees, bReferenceLook, &RootRng, &AddRoot, &InitialSpecies, &InitialTrunks](float InnerRadius, float OuterRadius, float CellSize)
 	{
 		const int32 Cells = FMath::CeilToInt(OuterRadius / CellSize);
 
@@ -1616,7 +2708,8 @@ void AForestGenerator::BuildForest()
                     const float Width = Rng.FRand() < 0.19f ? Rng.FRandRange(0.84f, 1.04f) : Rng.FRandRange(0.54f, 0.81f);
                     const FRotator Rotation(Rng.FRandRange(-1.0f, 1.0f), Rng.FRandRange(0.0f, 360.0f), Rng.FRandRange(-1.0f, 1.0f));
                     const float Burial = !bReferenceLook ? 5.0f : RootRng.FRandRange(27.0f, 52.0f);
-                    const FTransform Transform(Rotation, FVector(Position.X, Position.Y, GroundHeightAt(Position) - Burial), FVector(Scale * Width, Scale * Width, Scale));
+                    const float TreeGround = GroundHeightAt(Position);
+                    const FTransform Transform(Rotation, FVector(Position.X, Position.Y, TreeGround - Burial), FVector(Scale * Width, Scale * Width, Scale));
                     if (bReferenceLook && Position.SizeSquared() < FMath::Square(5750.0) &&
                         RootRng.FRand() < (Zone == ERavenwoodHabitat::WetHollow || Zone == ERavenwoodHabitat::RockyBank ? 0.35f : 0.19f))
                     {
@@ -1637,8 +2730,16 @@ void AForestGenerator::BuildForest()
                             }
                         }
                     }
-                    Ravenwood[Variant]->AddInstance(Transform);
-                    AddTrunk(Position, Specs[Variant].TrunkRadius * Scale * Width, 420.0f * Scale);
+                    InitialSpecies[Variant].Add(Transform);
+                    if (TrunkBatch)
+                    {
+                        const float Radius = Specs[Variant].TrunkRadius * Scale * Width;
+                        const float Height = 420.0f * Scale;
+                        // Consume exactly the same random yaw at the original call site.
+                        InitialTrunks.Emplace(FRotator(0.0f, Rng.FRandRange(0.0f, 360.0f), 0.0f),
+                            FVector(Position.X, Position.Y, TreeGround + Height * 0.5f),
+                            FVector(Radius / 50.0f, Radius / 50.0f, Height / 100.0f));
+                    }
                     ++RavenwoodInstances;
                     ++HabitatTrees[ZoneIndex];
                 }
@@ -1656,6 +2757,20 @@ void AForestGenerator::BuildForest()
 
 	// Редкая зона у поляны и густая стена тайги дальше
 	PlantArea(0.0f, ForestRadius, 345.0f);
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(Specs); ++Index)
+    {
+        if (!Ravenwood[Index] || InitialSpecies[Index].IsEmpty()) { continue; }
+        Ravenwood[Index]->AddInstances(InitialSpecies[Index], false, false, false);
+        if (UHierarchicalInstancedStaticMeshComponent* Hierarchy = Cast<UHierarchicalInstancedStaticMeshComponent>(Ravenwood[Index]))
+        {
+            Hierarchy->bAutoRebuildTreeOnInstanceChanges = true;
+            Hierarchy->BuildTreeIfOutdated(true, true);
+        }
+    }
+    if (TrunkBatch && !InitialTrunks.IsEmpty())
+    {
+        TrunkBatch->AddInstances(InitialTrunks, false, false, true);
+    }
     if (!RootFaces.IsEmpty())
     {
         UMaterialInterface* RootMaterial = LoadObject<UMaterialInterface>(nullptr,
@@ -1691,9 +2806,87 @@ void AForestGenerator::StartForestStreaming()
         TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Forest_Ground_Blend.M_Forest_Ground_Blend")); }
     if (!StreamGround) { StreamGround = LoadObject<UMaterialInterface>(nullptr,
         TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Floor_Humus.M_Floor_Humus")); }
-    GetWorld()->GetTimerManager().SetTimer(StreamTimer, this, &AForestGenerator::UpdateForestStreaming, 0.12f, true, 0.2f);
+    if (!StreamGrass) { StreamGrass = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassFresh.M_Raven_GrassFresh")); }
+    StreamDampRoots = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots"));
+    FTimerManagerTimerParameters StreamParameters;
+    StreamParameters.bLoop = true;
+    StreamParameters.bMaxOncePerFrame = true; // do not catch up several heavy tiles after a long frame
+    StreamParameters.FirstDelay = 0.2f;
+    GetWorld()->GetTimerManager().SetTimer(StreamTimer, this, &AForestGenerator::UpdateForestStreaming, 0.12f, StreamParameters);
 
 #if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenWetStreamCheck")))
+    {
+        FTimerHandle WetCheck;
+        GetWorld()->GetTimerManager().SetTimer(WetCheck, FTimerDelegate::CreateWeakLambda(this, [this]()
+        {
+            APlayerController* PC = GetWorld()->GetFirstPlayerController();
+            APawn* Player = PC ? PC->GetPawn() : nullptr;
+            if (!Player) { return; }
+            const int32 Seed = Rng.GetInitialSeed();
+            FStreamWetPocket Best;
+            double Nearest = TNumericLimits<double>::Max();
+            for (int32 X=-18; X<=18; ++X) for (int32 Y=-18; Y<=18; ++Y)
+            {
+                const FStreamWetPocket Pocket = StreamWetPocket(Seed, FIntPoint(X,Y), GroundZ,
+                    [this](const FVector2D& P) { return RawGroundHeight(P); });
+                if (Pocket.bPresent && Pocket.Center.SizeSquared() < Nearest)
+                { Best=Pocket; Nearest=Pocket.Center.SizeSquared(); }
+            }
+            if (!Best.bPresent)
+            {
+                UE_LOG(LogTemp, Warning, TEXT("RAVENWOOD_WET_STREAM_QA no pocket in search radius"));
+                PC->ConsoleCommand(TEXT("quit")); return;
+            }
+            for (int32 X=-2; X<=2; ++X) for (int32 Y=-2; Y<=2; ++Y)
+            {
+                const FIntPoint K=Best.Tile+FIntPoint(X,Y);
+                if (!StreamTiles.Contains(K)) { BuildStreamTile(K); }
+            }
+            const FVector Local(Best.Center.X,Best.Center.Y,GroundHeightAt(Best.Center));
+            const FVector WorldAt=GetActorLocation()+Local;
+            FHitResult Hit; FCollisionQueryParams Query; Query.AddIgnoredActor(Player);
+            const bool bGround=GetWorld()->LineTraceSingleByChannel(Hit,WorldAt+FVector(0,0,320),
+                WorldAt-FVector(0,0,320),ECC_Pawn,Query);
+            int32 WaterTriangles=0;
+            if (const FStreamTile* T=StreamTiles.Find(Best.Tile))
+            {
+                for (const TWeakObjectPtr<UActorComponent>& Part : T->Parts)
+                {
+                    if (UProceduralMeshComponent* Pool=Cast<UProceduralMeshComponent>(Part.Get());
+                        Pool && Pool->ComponentHasTag(FName(TEXT("RavenStreamWater"))))
+                    {
+                        if (const FProcMeshSection* Section=Pool->GetProcMeshSection(0))
+                        { WaterTriangles+=Section->ProcIndexBuffer.Num()/3; }
+                    }
+                }
+            }
+            UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_WET_STREAM_QA seed=%d tile=%d,%d distanceM=%.1f waterTriangles=%d ground=%d depthCm=%.1f zError=%.1f"),
+                Seed,Best.Tile.X,Best.Tile.Y,FMath::Sqrt(Nearest)/100.0,WaterTriangles,bGround,
+                Best.WaterZ-Local.Z,bGround?FMath::Abs(Hit.ImpactPoint.Z-WorldAt.Z):-1.0);
+            const FVector2D Eye=Best.Center-Best.Axis*(Best.RadiusU*1.15+190.0);
+            Player->SetActorLocation(GetActorLocation()+FVector(Eye.X,Eye.Y,GroundHeightAt(Eye)+Player->GetSimpleCollisionHalfHeight()+8.0),
+                false,nullptr,ETeleportType::TeleportPhysics);
+            FRotator Facing=FVector(Best.Axis.X,Best.Axis.Y,0.0).Rotation(); Facing.Pitch=-10.0f;
+            PC->SetControlRotation(Facing); PC->SetIgnoreMoveInput(true); PC->SetIgnoreLookInput(true);
+            if (AHUD* HUD=PC->GetHUD()) { HUD->bShowHUD=false; }
+            if (UInventoryComponent* Inv=Player->FindComponentByClass<UInventoryComponent>())
+            {
+                for (int32 I=0; I<Inv->GetSlots().Num(); ++I)
+                {
+                    if (AFlashlight* Flashlight=Cast<AFlashlight>(Inv->GetSlots()[I].Item))
+                    { if (Inv->SelectSlot(I)) { Flashlight->SetOn(true); break; } }
+                }
+            }
+            FTimerHandle Snap, Stop;
+            GetWorld()->GetTimerManager().SetTimer(Snap,FTimerDelegate::CreateWeakLambda(this,[]()
+            { FScreenshotRequest::RequestScreenshot(TEXT("Ravenwood_Streamed_Wet_Pocket.png"),false,false); }),5.0f,false);
+            GetWorld()->GetTimerManager().SetTimer(Stop,FTimerDelegate::CreateWeakLambda(PC,[PC]()
+            { PC->ConsoleCommand(TEXT("quit")); }),10.0f,false);
+        }),2.5f,false);
+    }
     if (FParse::Param(FCommandLine::Get(), TEXT("RavenStreamCheck")))
     {
         FTimerHandle Check;
@@ -1728,7 +2921,8 @@ void AForestGenerator::StartForestStreaming()
                     if (UProceduralMeshComponent* Mesh = Cast<UProceduralMeshComponent>(Part.Get()))
                     {
                         const FProcMeshSection* Section = Mesh->GetProcMeshSection(0);
-                        if (Section && !Section->bEnableCollision) { GrassTriangles += Section->ProcIndexBuffer.Num() / 3; }
+                        if (Section && !Section->bEnableCollision && !Mesh->ComponentHasTag(FName(TEXT("RavenGroundDetail"))))
+                        { GrassTriangles += Section->ProcIndexBuffer.Num() / 3; }
                     }
                 }
                 const FVector At = GetActorLocation() + FVector(Sample.X, Sample.Y, GroundHeightAt(Sample));
@@ -1826,11 +3020,12 @@ void AForestGenerator::StartForestStreaming()
         }), 2.0f, false);
     }
 
+    const bool bGrassContactCheck = FParse::Param(FCommandLine::Get(), TEXT("RavenGrassContactCheck"));
     const bool bDuskCheck = FParse::Param(FCommandLine::Get(), TEXT("RavenDuskCheck"));
-    if (bDuskCheck || FParse::Param(FCommandLine::Get(), TEXT("RavenNearFieldCheck")))
+    if (bGrassContactCheck || bDuskCheck || FParse::Param(FCommandLine::Get(), TEXT("RavenNearFieldCheck")))
     {
         FTimerHandle FieldCheck;
-        GetWorld()->GetTimerManager().SetTimer(FieldCheck, FTimerDelegate::CreateWeakLambda(this, [this, bDuskCheck]()
+        GetWorld()->GetTimerManager().SetTimer(FieldCheck, FTimerDelegate::CreateWeakLambda(this, [this, bDuskCheck, bGrassContactCheck]()
         {
             APlayerController* PC = GetWorld()->GetFirstPlayerController();
             APawn* Player = PC ? PC->GetPawn() : nullptr;
@@ -1891,6 +3086,89 @@ void AForestGenerator::StartForestStreaming()
                         if (Inv->SelectSlot(I)) { Flashlight->SetOn(!bDuskCheck); break; }
                     }
                 }
+            }
+            if (bGrassContactCheck)
+            {
+                // A fixed actual first-person view on the lush meadow, with the
+                // player's normal contact update observed first. Only the diagnostic
+                // subsequently overrides the material parameter for a no-contact A/B.
+                Facing.Pitch = -40.0f;
+                PC->SetControlRotation(Facing);
+                TArray<TWeakObjectPtr<UMaterialInstanceDynamic>> GrassMIDs;
+                for (UMaterialInstanceDynamic* M : PlainMaterials)
+                {
+                    if (!IsValid(M) || !M->Parent) { continue; }
+                    const FString Name = M->Parent->GetName();
+                    if (Name == TEXT("M_Raven_GrassFresh") || Name == TEXT("M_Raven_GrassDry"))
+                    { GrassMIDs.Add(M); }
+                }
+                if (GrassMIDs.Num() != 2)
+                {
+                    UE_LOG(LogTemp, Warning,TEXT("RAVENWOOD_CONTACT_QA missing mats=%d"),GrassMIDs.Num());
+                    PC->ConsoleCommand(TEXT("quit")); return;
+                }
+                const FVector Start = Player->GetActorLocation();
+                const FName Param(TEXT("RavenPlayerPosition"));
+                FTimerHandle Natural;
+                GetWorld()->GetTimerManager().SetTimer(Natural, FTimerDelegate::CreateWeakLambda(this,
+                    [PC, Player, Start, Param, GrassMIDs]()
+                    {
+                        if (!IsValid(PC) || !IsValid(Player) || PC->GetPawn()!=Player) { return; }
+                        const FVector PawnAt=Player->GetActorLocation();
+                        for (const TWeakObjectPtr<UMaterialInstanceDynamic>& Weak : GrassMIDs)
+                        {
+                            if (UMaterialInstanceDynamic* M=Weak.Get())
+                            {
+                                const FLinearColor C=M->K2_GetVectorParameterValue(Param);
+                                const double Error=FVector::Distance(PawnAt,FVector(C.R,C.G,C.B));
+                                UE_LOG(LogTemp, Display,TEXT("RAVENWOOD_CONTACT_QA natural mat=%s errorCm=%.4f pawn=%s deltaCm=%.4f"),
+                                    *M->Parent->GetName(),Error,*PawnAt.ToString(),FVector::Distance(PawnAt,Start));
+                            }
+                        }
+                    }),1.4f,false);
+                for (int32 Phase=0; Phase<4; ++Phase)
+                {
+                    // ON1 is the natural, unmodified update. OFF1/ON2/OFF2
+                    // use the two existing MIDs only, with the same view/light.
+                    if (Phase>0)
+                    {
+                        FTimerHandle SetPhase;
+                        GetWorld()->GetTimerManager().SetTimer(SetPhase, FTimerDelegate::CreateWeakLambda(this,
+                            [PC, Player, GrassMIDs, Param, Phase]()
+                            {
+                                if (!IsValid(PC) || !IsValid(Player) || PC->GetPawn()!=Player) { return; }
+                                const bool bOn=(Phase%2)==0;
+                                const FVector P=bOn ? Player->GetActorLocation() : FVector(10000000,10000000,0);
+                                const FLinearColor V(P.X,P.Y,P.Z,1.0f);
+                                for (const TWeakObjectPtr<UMaterialInstanceDynamic>& Weak : GrassMIDs)
+                                { if (UMaterialInstanceDynamic* M=Weak.Get()) { M->SetVectorParameterValue(Param,V); } }
+                            }),2.5f+1.3f*Phase,false);
+                    }
+                    FTimerHandle Capture;
+                    GetWorld()->GetTimerManager().SetTimer(Capture, FTimerDelegate::CreateWeakLambda(this,
+                        [PC, Player, GrassMIDs, Param, Phase, Start]()
+                        {
+                            if (!IsValid(PC) || !IsValid(Player) || PC->GetPawn()!=Player) { return; }
+                            const bool bOn=(Phase%2)==0;
+                            const FVector P=bOn ? Player->GetActorLocation():FVector(10000000,10000000,0);
+                            double MaxError=0.0;
+                            for (const TWeakObjectPtr<UMaterialInstanceDynamic>& Weak : GrassMIDs)
+                            {
+                                if (UMaterialInstanceDynamic* M=Weak.Get())
+                                {
+                                    const FLinearColor C=M->K2_GetVectorParameterValue(Param);
+                                    MaxError=FMath::Max(MaxError,FVector::Distance(P,FVector(C.R,C.G,C.B)));
+                                }
+                            }
+                            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CONTACT_QA phase=%d on=%d paramErrorCm=%.4f pawn=%s deltaCm=%.4f rotation=%s"),
+                                Phase,bOn,MaxError,*Player->GetActorLocation().ToString(),FVector::Distance(Player->GetActorLocation(),Start),*PC->GetControlRotation().ToString());
+                            FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Ravenwood_GrassContact_%d_%s.png"),Phase,bOn?TEXT("On"):TEXT("Off")),false,false);
+                        }),3.0f+1.3f*Phase,false);
+                }
+                FTimerHandle StopContact;
+                GetWorld()->GetTimerManager().SetTimer(StopContact,FTimerDelegate::CreateWeakLambda(PC,[PC]()
+                { PC->ConsoleCommand(TEXT("quit")); }),8.2f,false);
+                return;
             }
             FTimerHandle FieldSnap;
             GetWorld()->GetTimerManager().SetTimer(FieldSnap, FTimerDelegate::CreateWeakLambda(this, [bDuskCheck]()
@@ -1987,22 +3265,38 @@ void AForestGenerator::UpdateForestStreaming()
     if (CenterKey != LastStreamCenter)
     {
         LastStreamCenter = CenterKey;
-        TArray<FIntPoint> Stale;
+        bStreamWindowFilled = false;
+        PendingStreamRemoval.Reset();
         for (const TPair<FIntPoint, FStreamTile>& Entry : StreamTiles)
         {
             const FIntPoint D = Entry.Key - CenterKey;
-            if (FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y)) > RetainRadius) { Stale.Add(Entry.Key); }
+            if (FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y)) > RetainRadius) { PendingStreamRemoval.Add(Entry.Key); }
         }
-        for (const FIntPoint& Key : Stale) { RemoveStreamTile(Key); }
-        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_STREAM playerTile=%d,%d cached=%d removed=%d"),
-            CenterKey.X, CenterKey.Y, StreamTiles.Num(), Stale.Num());
+        UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_STREAM playerTile=%d,%d cached=%d queuedRemoval=%d"),
+            CenterKey.X, CenterKey.Y, StreamTiles.Num(), PendingStreamRemoval.Num());
     }
+    // Never combine a far-tile unload and build on the same streaming tick.
+    // Keep collision directly around the player ahead of stale resource removal.
+    const auto RetireOne = [&]()
+    {
+        if (PendingStreamRemoval.IsEmpty()) { return false; }
+        const FIntPoint StaleKey = PendingStreamRemoval.Pop(EAllowShrinking::No);
+        const double Start = FPlatformTime::Seconds();
+        RemoveStreamTile(StaleKey);
+        const double Ms = (FPlatformTime::Seconds() - Start) * 1000.0;
+        if (Ms >= 4.0)
+        {
+            UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF retireTile=%d,%d ms=%.2f"), StaleKey.X, StaleKey.Y, Ms);
+        }
+        return true;
+    };
+    if (bStreamWindowFilled) { RetireOne(); return; }
 
     // Prioritize collision directly under and ahead of the player. Keep only a local window
     // of live chunks, and spread uploads/collision cooking across timer ticks.
     for (int32 Budget = 0; Budget < 1; ++Budget)
     {
-        FIntPoint Next;
+        FIntPoint Next = CenterKey;
         int32 Distance = MAX_int32;
         for (int32 X = -PreloadRadius; X <= PreloadRadius; ++X)
         {
@@ -2013,8 +3307,15 @@ void AForestGenerator::UpdateForestStreaming()
                 if (Score < Distance && !StreamTiles.Contains(Key)) { Next=Key; Distance=Score; }
             }
         }
-        if (Distance == MAX_int32) { return; }
+        if (Distance == MAX_int32) { bStreamWindowFilled = true; RetireOne(); return; }
+        if (Distance > 2 && RetireOne()) { return; }
+        const double TileStart = FPlatformTime::Seconds();
         BuildStreamTile(Next);
+        const double TileMs = (FPlatformTime::Seconds()-TileStart)*1000.0;
+        if (TileMs >= 8.0)
+        {
+            UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_PERF streamTile=%d,%d ms=%.2f"), Next.X, Next.Y, TileMs);
+        }
     }
 }
 
@@ -2233,7 +3534,24 @@ void AForestGenerator::PrintLandmarkCheck() const
 
 void AForestGenerator::BuildStreamTile(FIntPoint Key)
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(Ravenwood_BuildStreamTile);
     if (StreamTiles.Contains(Key)) { return; }
+#if !UE_BUILD_SHIPPING
+    static const bool bStageTiming = FParse::Param(FCommandLine::Get(),TEXT("RavenStreamStageTiming"));
+#else
+    constexpr bool bStageTiming = false;
+#endif
+    // Opt-in timings for the game thread only; no extra clocks or logging when disabled.
+    const double StageStart = bStageTiming ? FPlatformTime::Seconds() : 0.0;
+    double StageLast=StageStart;
+    const auto MarkStage = [&]()
+    {
+        if (!bStageTiming) { return 0.0; }
+        const double Now=FPlatformTime::Seconds();
+        const double Ms=(Now-StageLast)*1000.0;
+        StageLast=Now; return Ms;
+    };
+    double CoverDataMs=0.0, CoverUploadMs=0.0;
     FStreamTile& Tile = StreamTiles.Add(Key);
     const FVector2D Low(static_cast<double>(Key.X)*StreamTileSize, static_cast<double>(Key.Y)*StreamTileSize);
     const FVector2D High = Low + FVector2D(StreamTileSize, StreamTileSize);
@@ -2249,9 +3567,18 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         TArray<FLinearColor> Colors;
         TArray<FProcMeshTangent> Tangents;
         TArray<int32> Indices;
-        Vertices.Reserve((Grid+1)*(Grid+1));
-        Indices.Reserve(Grid*Grid*6);
-        for (int32 Y=0; Y<=Grid; ++Y)
+        const int32 VertexCapacity = (Grid+1)*(Grid+1);
+        // Sample disjoint rows in parallel; the query functions only read frozen
+        // seed/relief/landmark data, and their deterministic caches are thread-local.
+        // All UObject creation, mesh upload and collision cooking stay on the game thread.
+        Vertices.SetNum(VertexCapacity); Normals.SetNum(VertexCapacity);
+        UVs.SetNum(VertexCapacity); Colors.SetNum(VertexCapacity); Tangents.SetNum(VertexCapacity);
+        Indices.SetNumUninitialized(Grid*Grid*6);
+        static const bool bSerialTerrain = FParse::Param(FCommandLine::Get(), TEXT("RavenSerialTerrain"));
+        static const bool bTiming = FParse::Param(FCommandLine::Get(), TEXT("RavenTerrainTiming"));
+        const double SampleStart = bTiming ? FPlatformTime::Seconds() : 0.0;
+        const FVector2D MoistureSeed(MapSeed % 997, (MapSeed / 83) % 823);
+        const auto SampleRow = [&](int32 Y)
         {
             for (int32 X=0; X<=Grid; ++X)
             {
@@ -2259,20 +3586,39 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
                 const float H = GroundHeightAt(P);
                 const float DX = (GroundHeightAt(P+FVector2D(16,0))-GroundHeightAt(P-FVector2D(16,0)))/32.0f;
                 const float DY = (GroundHeightAt(P+FVector2D(0,16))-GroundHeightAt(P-FVector2D(0,16)))/32.0f;
+                const float Border = static_cast<float>(FMath::Max(FMath::Abs(P.X), FMath::Abs(P.Y)));
+                const float DistantFade = FMath::SmoothStep(12000.0f, 13750.0f, Border);
+                const float Wetness = FMath::PerlinNoise2D(P / 3450.0 + MoistureSeed);
+                const float MossBias = DistantFade * FMath::Lerp(0.10f, -0.18f, FMath::SmoothStep(-0.20f, 0.28f, Wetness));
                 const float Mix = FMath::SmoothStep(0.26f, 0.78f,
-                    FMath::Clamp(SampleWeatheredForestFloor(P, DX, DY), 0.0f, 1.0f));
-                Vertices.Add(FVector(P.X-Low.X,P.Y-Low.Y,H));
-                Normals.Add(FVector(-DX,-DY,1).GetSafeNormal());
-                UVs.Add(ForestSoilUV(P, H));
-                Colors.Add(FLinearColor(Mix,Mix,Mix,1));
-                Tangents.Add(ForestSoilTangent(DX, DY));
+                    FMath::Clamp(SampleWeatheredForestFloor(P, DX, DY) + MossBias, 0.0f, 1.0f));
+                const int32 A=Y*(Grid+1)+X;
+                Vertices[A]=FVector(P.X-Low.X,P.Y-Low.Y,H);
+                Normals[A]=FVector(-DX,-DY,1).GetSafeNormal();
+                UVs[A]=ForestSoilUV(P,H);
+                Colors[A]=FLinearColor(Mix,Mix,Mix,1);
+                Tangents[A]=ForestSoilTangent(DX,DY);
                 if (X<Grid && Y<Grid)
                 {
-                    const int32 A=Y*(Grid+1)+X, B=A+1, C=A+Grid+1;
-                    Indices.Append({A,C,B,B,C,C+1});
+                    const int32 B=A+1,C=A+Grid+1,Dest=(Y*Grid+X)*6;
+                    Indices[Dest]=A; Indices[Dest+1]=C; Indices[Dest+2]=B;
+                    Indices[Dest+3]=B; Indices[Dest+4]=C; Indices[Dest+5]=C+1;
                 }
             }
+        };
+        ParallelFor(TEXT("RavenwoodTerrainRows"),Grid+1,5,SampleRow,
+            bSerialTerrain ? EParallelForFlags::ForceSingleThread : EParallelForFlags::None);
+        const double SampleMs = bTiming ? (FPlatformTime::Seconds()-SampleStart)*1000.0 : 0.0;
+        uint32 TerrainCRC = 0;
+        if (bTiming)
+        {
+            TerrainCRC=FCrc::MemCrc32(Vertices.GetData(),Vertices.Num()*sizeof(FVector));
+            TerrainCRC=FCrc::MemCrc32(Normals.GetData(),Normals.Num()*sizeof(FVector),TerrainCRC);
+            TerrainCRC=FCrc::MemCrc32(UVs.GetData(),UVs.Num()*sizeof(FVector2D),TerrainCRC);
+            TerrainCRC=FCrc::MemCrc32(Colors.GetData(),Colors.Num()*sizeof(FLinearColor),TerrainCRC);
+            TerrainCRC=FCrc::MemCrc32(Indices.GetData(),Indices.Num()*sizeof(int32),TerrainCRC);
         }
+        const double MeshStart = bTiming ? FPlatformTime::Seconds() : 0.0;
         UProceduralMeshComponent* Floor = NewObject<UProceduralMeshComponent>(this);
         Floor->SetupAttachment(RootComponent);
         Floor->SetRelativeLocation(FVector(Low.X,Low.Y,0));
@@ -2287,8 +3633,83 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         Floor->RegisterComponent();
         Floor->CreateMeshSection_LinearColor(0,Vertices,Indices,Normals,UVs,Colors,Tangents,true);
         Tile.Parts.Add(Floor);
+        if (bTiming)
+        {
+            UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_TERRAIN_TIMING tile=%d,%d serial=%d samplesMs=%.3f meshMs=%.3f crc=%08x"),
+                Key.X,Key.Y,bSerialTerrain ? 1 : 0,SampleMs,(FPlatformTime::Seconds()-MeshStart)*1000.0,TerrainCRC);
+        }
+
+        // The clipped water surface reuses the actual terrain triangles and is
+        // collision-free. No raycasts or synchronous shader compilation per tile.
+        const FStreamWetPocket Pocket = StreamWetPocket(MapSeed, Key, GroundZ,
+            [this](const FVector2D& P) { return RawGroundHeight(P); });
+        if (Pocket.bPresent)
+        {
+            UMaterialInterface* Water = LoadObject<UMaterialInterface>(nullptr,
+                TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_ShallowWater.M_Raven_ShallowWater"));
+            if (!Water || !Water->IsComplete())
+            {
+                Water = LoadObject<UMaterialInterface>(nullptr,
+                    TEXT("/Game/StarterContent/Materials/M_Water_Lake.M_Water_Lake"));
+            }
+            if (Water)
+            {
+                TArray<FVector> W, WN;
+                TArray<FVector2D> WUV;
+                TArray<FLinearColor> WC;
+                TArray<FProcMeshTangent> WT;
+                TArray<int32> WI;
+                const auto DepthAt = [&](const FVector& V)
+                {
+                    const float R = WetPocketRadius(Pocket, Low + FVector2D(V.X,V.Y));
+                    return FMath::Min(static_cast<double>(Pocket.WaterZ) - V.Z, (1.01 - R) * 100.0);
+                };
+                TArray<double> WaterDepth;
+                WaterDepth.Reserve(Vertices.Num());
+                for (const FVector& V : Vertices) { WaterDepth.Add(DepthAt(V)); }
+                for (int32 Tri = 0; Tri < Indices.Num(); Tri += 3)
+                {
+                    const FVector P[] = {Vertices[Indices[Tri]], Vertices[Indices[Tri+1]], Vertices[Indices[Tri+2]]};
+                    const double D[] = {WaterDepth[Indices[Tri]],WaterDepth[Indices[Tri+1]],WaterDepth[Indices[Tri+2]]};
+                    if (D[0] <= 0.0 && D[1] <= 0.0 && D[2] <= 0.0) { continue; }
+                    TArray<FVector, TInlineAllocator<4>> Poly;
+                    for (int32 J=0; J<3; ++J)
+                    {
+                        const int32 Next=(J+1)%3;
+                        if (D[J]>0.0) { Poly.Add(P[J]); }
+                        if ((D[J]>0.0)!=(D[Next]>0.0))
+                        { Poly.Add(FMath::Lerp(P[J],P[Next],D[J]/(D[J]-D[Next]))); }
+                    }
+                    if (Poly.Num()<3) { continue; }
+                    const int32 Base=W.Num();
+                    for (FVector V : Poly)
+                    {
+                        const float Depth=FMath::Clamp(static_cast<float>((Pocket.WaterZ-V.Z)/50.0),0.0f,1.0f);
+                        V.Z=Pocket.WaterZ;
+                        W.Add(V); WN.Add(FVector::UpVector); WUV.Add((Low + FVector2D(V.X,V.Y))/440.0);
+                        WC.Add(FLinearColor(Depth,Depth,Depth,1.0f)); WT.Add(FProcMeshTangent(1,0,0));
+                    }
+                    for (int32 J=1; J+1<Poly.Num(); ++J) { WI.Append({Base,Base+J,Base+J+1}); }
+                }
+                if (!WI.IsEmpty())
+                {
+                    UProceduralMeshComponent* Pool = NewObject<UProceduralMeshComponent>(this);
+                    Pool->ComponentTags.Add(FName(TEXT("RavenStreamWater")));
+                    Pool->SetupAttachment(RootComponent);
+                    Pool->SetRelativeLocation(FVector(Low.X,Low.Y,0));
+                    Pool->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                    Pool->SetCanEverAffectNavigation(false); Pool->SetCastShadow(false); Pool->SetCullDistance(5800.0f);
+                    Pool->SetMaterial(0,Water); Pool->RegisterComponent();
+                    Pool->CreateMeshSection_LinearColor(0,W,WI,WN,WUV,WC,WT,false);
+                    Tile.Parts.Add(Pool);
+                    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_STREAM_WATER tile=%d,%d triangles=%d depthCm=%.1f material=%s"),
+                        Key.X, Key.Y, WI.Num()/3, Pocket.Depth, *GetNameSafe(Water));
+                }
+            }
+        }
     }
 
+    const double TerrainMs=MarkStage();
     const FVector2D Far(FMath::Max(FMath::Abs(Low.X),FMath::Abs(High.X)),
         FMath::Max(FMath::Abs(Low.Y),FMath::Abs(High.Y)));
     if (Far.SizeSquared() < FMath::Square(ForestRadius) || StreamTrees.Num() < 5) { return; }
@@ -2454,6 +3875,78 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         }
     }
 
+    // Wet swales receive irregular reed, fern and stone shoulders rather than a
+    // ring of repeated props. Only present in rare wet tiles; no new collision.
+    const FStreamWetPocket Bank = StreamWetPocket(MapSeed, Key, GroundZ,
+        [this](const FVector2D& P) { return RawGroundHeight(P); });
+    if (Bank.bPresent && !UseReferenceBaseline() && StreamGrass)
+    {
+        FRandomStream Reeds(static_cast<int32>(Hash ^ 0x346ab7e1u));
+        const FVector2D Cross(-Bank.Axis.Y, Bank.Axis.X);
+        TArray<FVector> V, N;
+        TArray<FVector2D> UV;
+        TArray<FLinearColor> C;
+        TArray<FProcMeshTangent> T;
+        TArray<int32> I;
+        int32 Clumps = 0, BankFerns = 0, BankStones = 0;
+        for (int32 Group = 0; Group < 18; ++Group)
+        {
+            if (Reeds.FRand() < 0.28f) { continue; }
+            const double A = (Group + Reeds.FRandRange(-0.25f,0.25f)) * (2.0 * PI / 18.0);
+            const float Radius = Reeds.FRandRange(0.87f,1.12f);
+            const FVector2D P = Bank.Center + Bank.Axis * (FMath::Cos(A)*Bank.RadiusU*Radius) +
+                Cross * (FMath::Sin(A)*Bank.RadiusV*Radius);
+            const float H = GroundHeightAt(P);
+            const float R = WetPocketRadius(Bank,P);
+            // Avoid plants floating over the water or rooted on steep drops.
+            if (R < 0.77f || H < Bank.WaterZ - 7.0f || H > Bank.WaterZ + 58.0f) { continue; }
+            const int32 Count = Reeds.RandRange(10,18);
+            const float Height = Reeds.FRandRange(48.0f,96.0f);
+            ++Clumps;
+            for (int32 Blade = 0; Blade < Count; ++Blade)
+            {
+                const double Angle = Reeds.FRandRange(0.0f,2.0f*PI);
+                const FVector Direction(FMath::Cos(Angle),FMath::Sin(Angle),0);
+                const FVector2D Q = P + FVector2D(Direction.X,Direction.Y)*Reeds.FRandRange(2.0f,32.0f);
+                const float Z = GroundHeightAt(Q);
+                if (Z < Bank.WaterZ - 8.0f) { continue; }
+                AppendGrassBlade(V,N,UV,C,T,I,FVector(Q.X-Low.X,Q.Y-Low.Y,Z-2.0f),Direction,
+                    Height*Reeds.FRandRange(0.53f,1.18f),Reeds.FRandRange(0.52f,1.18f),
+                    Reeds.FRandRange(0.25f,0.65f),Reeds.FRandRange(-0.63f,0.63f),
+                    Reeds.FRandRange(0.69f,0.95f),Reeds.FRandRange(0.14f,0.40f),Blade==0);
+            }
+            if (StreamFern && R > 0.90f && Reeds.FRand() < 0.38f)
+            {
+                const FVector2D Q = P + (P-Bank.Center).GetSafeNormal()*Reeds.FRandRange(48.0f,95.0f);
+                const float Z = GroundHeightAt(Q);
+                if (Z > Bank.WaterZ + 4.0f)
+                {
+                    Ferns.Add(FTransform(FRotator(0,Reeds.FRandRange(0,360),0),FVector(Q.X-Low.X,Q.Y-Low.Y,Z-4.0f),
+                        FVector(Reeds.FRandRange(0.58f,1.02f))));
+                    ++BankFerns;
+                }
+            }
+            if (StreamRock && Reeds.FRand() < 0.40f)
+            {
+                const float Size=Reeds.FRandRange(0.16f,0.48f);
+                Rocks.Add(FTransform(FRotator(Reeds.FRandRange(-8,8),Reeds.FRandRange(0,360),Reeds.FRandRange(-8,8)),
+                    FVector(P.X-Low.X,P.Y-Low.Y,H-8.0f),FVector(Size,Size,Size*0.67f)));
+                ++BankStones;
+            }
+        }
+        if (!I.IsEmpty())
+        {
+            UProceduralMeshComponent* Rim=NewObject<UProceduralMeshComponent>(this);
+            Rim->SetupAttachment(RootComponent); Rim->SetRelativeLocation(FVector(Low.X,Low.Y,0));
+            Rim->SetCollisionEnabled(ECollisionEnabled::NoCollision); Rim->SetCanEverAffectNavigation(false);
+            Rim->SetCastShadow(false); Rim->SetCullDistance(3600.0f);
+            Rim->SetMaterial(0,StreamGrass); Rim->RegisterComponent();
+            Rim->CreateMeshSection_LinearColor(0,V,I,N,UV,C,T,false); Tile.Parts.Add(Rim);
+            UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_WET_BANK tile=%d,%d reedClumps=%d foliageTriangles=%d ferns=%d stones=%d"),
+                Key.X,Key.Y,Clumps,I.Num()/3,BankFerns,BankStones);
+        }
+    }
+
     FTransform Landmark;
     FVector2D Footprint;
     bool bLookout = false;
@@ -2532,6 +4025,7 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         Filter(Deadfall, 325);
     }
 
+    const double PlacementMs=MarkStage();
     FRandomStream MeadowRandom(static_cast<int32>(Hash ^ 0x6ab33d19u));
     const FVector2D Midpoint = (Low + High) * 0.5;
     const FVector2D Probe(1000, 1000);
@@ -2547,6 +4041,9 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         TArray<FProcMeshTangent> T;
         TArray<int32> I;
         const int32 Samples = Cover > 0.42f && IsHighField(Midpoint, MapSeed) ? 1230 : 600;
+        const int32 ExpectedBlades = Samples * 5;
+        V.Reserve(ExpectedBlades*5); N.Reserve(ExpectedBlades*5); UV.Reserve(ExpectedBlades*5);
+        C.Reserve(ExpectedBlades*5); T.Reserve(ExpectedBlades*5); I.Reserve(ExpectedBlades*9);
         for (int32 Sample = 0; Sample < Samples; ++Sample)
         {
             const FVector2D P = Low + FVector2D(MeadowRandom.FRandRange(0, StreamTileSize), MeadowRandom.FRandRange(0, StreamTileSize));
@@ -2580,8 +4077,7 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         }
         if (!V.IsEmpty())
         {
-            UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr,
-                TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassFresh.M_Raven_GrassFresh"));
+            UMaterialInterface* Material = StreamGrass;
             if (Material)
             {
                 UProceduralMeshComponent* Meadow = NewObject<UProceduralMeshComponent>(this);
@@ -2600,10 +4096,203 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
     }
 
 
+    const double MeadowMs=MarkStage();
+    // Cover samples stay strictly inside their tile. On a tile wholly beyond
+    // the legacy relief and introductory seats we can reuse its deterministic
+    // wet pocket and avoid duplicate map/pocket queries, including its radius.
+    // The full height function remains authoritative everywhere else.
+    static const bool bLegacyCoverQuery=FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyCoverQuery"));
+    bool bFastCoverQuery=!bLegacyCoverQuery && !UseReferenceBaseline() &&
+        (Low.X>=14400.0 || High.X<=-14400.0 || Low.Y>=14400.0 || High.Y<=-14400.0);
+    if (bFastCoverQuery)
+    {
+        for (const FNearLandmark& Site : NearLandmarks)
+        {
+            if (!Site.bFound || !Site.bGradeSeat) { continue; }
+            const FVector L=Site.Placement.GetLocation();
+            const double DX=L.X-FMath::Clamp(L.X,Low.X,High.X);
+            const double DY=L.Y-FMath::Clamp(L.Y,Low.Y,High.Y);
+            if (DX*DX+DY*DY<=FMath::Square(1120.0)) { bFastCoverQuery=false; break; }
+        }
+    }
+    FVector2D LastCoverPoint=FVector2D::ZeroVector;
+    float LastCoverRadius=2.0f;
+    bool bHaveCoverPoint=false;
+    const auto AcceptCover=[&](const FVector2D& P)
+    {
+        if (P.SizeSquared()<FMath::Square(ForestRadius)) { return false; }
+        if (bFastCoverQuery)
+        {
+            LastCoverPoint=P;
+            LastCoverRadius=WetPocketRadius(Bank,P);
+            bHaveCoverPoint=true;
+            if (LastCoverRadius<0.78f) { return false; }
+        }
+        else if (IsReliefTile(P)) { return false; }
+        return !InLandmarkFootprint(FVector(P.X-Low.X,P.Y-Low.Y,0),25.0);
+    };
+    const auto HeightCover=[&](const FVector2D& P)
+    {
+        if (!bFastCoverQuery) { return GroundHeightAt(P); }
+        const float Raw=RawGroundHeight(P);
+        float H=FMath::Lerp(Raw,Raw,0.0f);
+        const float R=bHaveCoverPoint && LastCoverPoint==P ? LastCoverRadius : WetPocketRadius(Bank,P);
+        if (R<1.16f)
+        {
+            const float Basin=Bank.WaterZ+FMath::Lerp(-Bank.Depth,18.0f,FMath::SmoothStep(0.12f,0.88f,R));
+            H=FMath::Lerp(H,Basin,1.0f-FMath::SmoothStep(0.87f,1.16f,R));
+        }
+        return H;
+    };
+    if (UProceduralMeshComponent* CoverMesh = BuildGroundCover(this, StreamGrass, Low, StreamTileSize, MapSeed, BrushZone,
+        AcceptCover, HeightCover, bStageTiming ? &CoverDataMs : nullptr,
+        bStageTiming ? &CoverUploadMs : nullptr,bFastCoverQuery))
+    {
+        Tile.Parts.Add(CoverMesh);
+    }
+
+    const double CoverMs=MarkStage();
+    // Extend exposed roots and broken wood beyond the starting forest. Generate
+    // them from an independent seed after landmark filtering so navigation,
+    // tree placement and existing grass stay identical.
+    if (StreamDampRoots && !UseReferenceBaseline() &&
+        !FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyGroundDetail")))
+    {
+        FRandomStream Detail(static_cast<int32>(Hash ^ 0x961da67bu));
+        const FStreamWetPocket DetailPocket = StreamWetPocket(MapSeed, Key, GroundZ,
+            [this](const FVector2D& P) { return RawGroundHeight(P); });
+        TArray<FVector> V, N;
+        TArray<FVector2D> UV;
+        TArray<FLinearColor> C;
+        TArray<FProcMeshTangent> T;
+        TArray<int32> I;
+        V.Reserve(1200); N.Reserve(1200); UV.Reserve(1200);
+        C.Reserve(1200); T.Reserve(1200); I.Reserve(3600);
+        int32 Roots = 0, Sticks = 0, RootedTrees = 0;
+        auto SafePoint = [&](const FVector2D& P)
+        {
+            return ForestTile(P) == Key && P.SizeSquared() >= FMath::Square(ForestRadius) &&
+                !IsReliefTile(P) && WetPocketRadius(DetailPocket, P) > 1.07f &&
+                !InLandmarkFootprint(FVector(P.X-Low.X,P.Y-Low.Y,0), 30.0);
+        };
+        auto AddWood = [&](const FVector2D& Origin, float Angle, float Length,
+            float Radius, float Bend, bool bRoot)
+        {
+            constexpr int32 Rings = 5, Sides = 5;
+            static const bool bLegacyRootFlare=FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyRootFlare"));
+            FVector2D Spine[Rings];
+            float Ground[Rings];
+            for (int32 K=0; K<Rings; ++K)
+            {
+                Spine[K] = ExposedRootSpine(Origin, Angle, Length, Bend, static_cast<float>(K)/(Rings-1));
+                if (!SafePoint(Spine[K])) { return false; }
+                Ground[K] = GroundHeightAt(Spine[K]);
+                if (K>0 && FMath::Abs(Ground[K]-Ground[K-1]) > Length/(Rings-1)*0.70f) { return false; }
+            }
+            const int32 First = V.Num();
+            const float Spin = Detail.FRandRange(0.0f,4.0f);
+            for (int32 K=0; K<Rings; ++K)
+            {
+                const float F = static_cast<float>(K)/(Rings-1);
+                const FVector2D Axis = (Spine[FMath::Min(K+1,Rings-1)]-Spine[FMath::Max(K-1,0)]).GetSafeNormal();
+                const FVector2D Side(-Axis.Y,Axis.X);
+                const float R = Radius * (bRoot ? FMath::Max(0.06f,FMath::Pow(1.0f-F,1.20f)) :
+                    (1.0f-0.80f*F)) * (0.94f + 0.13f*FMath::Sin(Spin+F*17.0f));
+                const float CenterZ = Ground[K] + (bRoot ? Radius * 0.78f * FMath::Square(1.0f-F) -
+                    3.2f*FMath::SmoothStep(0.58f,1.0f,F) : R*0.68f);
+                const float Flat = bRoot ? 0.72f : 0.93f;
+                for (int32 J=0; J<=Sides; ++J)
+                {
+                    const float A = J * (2.0f*PI/Sides)-0.5f*PI;
+                    const float X = FMath::Cos(A), Z = FMath::Sin(A);
+                    if (!bRoot || bLegacyRootFlare)
+                    {
+                        const FVector2D Edge = Spine[K]+Side*(R*X);
+                        V.Add(FVector(Edge.X-Low.X,Edge.Y-Low.Y,CenterZ+R*Z*Flat));
+                        N.Add(FVector(Side.X*X,Side.Y*X,Z/Flat).GetSafeNormal());
+                    }
+                    else
+                    {
+                        const FVector4 Profile=RootButtressProfile(X,Z,F,Bend,Flat);
+                        const FVector2D Edge=Spine[K]+Side*(R*Profile.X);
+                        V.Add(FVector(Edge.X-Low.X,Edge.Y-Low.Y,CenterZ+R*Profile.Y));
+                        N.Add(FVector(Side.X*Profile.Z,Side.Y*Profile.Z,Profile.W).GetSafeNormal());
+                    }
+                    UV.Add(FVector2D(Spin+F*Length/105.0f,static_cast<float>(J)/Sides));
+                    C.Add(FLinearColor::White);
+                    T.Add(FProcMeshTangent(FVector(Axis.X,Axis.Y,0),false));
+                    if (K>0 && J<Sides)
+                    {
+                        const int32 A0=First+(K-1)*(Sides+1)+J, B0=A0+Sides+1;
+                        I.Append({A0,B0,A0+1,A0+1,B0,B0+1});
+                    }
+                }
+            }
+            return true;
+        };
+        const bool bMoistWood = BrushZone == ERavenwoodHabitat::SpruceThicket || BrushZone == ERavenwoodHabitat::WetHollow;
+        for (const FTransform& Trunk : Trunks)
+        {
+            if (RootedTrees>=8) { break; }
+            const FVector P = Trunk.GetLocation();
+            const FVector2D Tree = Low + FVector2D(P.X,P.Y);
+            if (Detail.FRand()>(bMoistWood ? 0.56f : 0.36f) || MeadowOpenness(Tree,MapSeed)>0.26f) { continue; }
+            const float R = FMath::Clamp(static_cast<float>(Trunk.GetScale3D().X)*50.0f,16.0f,46.0f);
+            const float Yaw = Detail.FRandRange(0.0f,2.0f*PI);
+            const int32 Count = bMoistWood ? Detail.RandRange(2,3) : 2;
+            int32 Made=0;
+            for (int32 K=0;K<Count;++K)
+            {
+                const float Heading = Yaw + K*2.399f + Detail.FRandRange(-0.4f,0.4f);
+                const FVector2D Dir(FMath::Cos(Heading),FMath::Sin(Heading));
+                if (AddWood(Tree+Dir*(R*0.30f),Heading,R*Detail.FRandRange(2.4f,4.7f),
+                    R*Detail.FRandRange(0.24f,0.42f),Detail.FRandRange(-0.8f,0.8f),true)) { ++Roots; ++Made; }
+            }
+            if (Made>0) { ++RootedTrees; }
+        }
+        // Short tapered sticks collect in a few irregular patches, never a repeated grid.
+        const int32 Groups = bMoistWood ? 8 : 5;
+        for (int32 K=0;K<Groups;++K)
+        {
+            const FVector2D P = Low+FVector2D(Detail.FRandRange(180,StreamTileSize-180),Detail.FRandRange(180,StreamTileSize-180));
+            if (MeadowOpenness(P,MapSeed)>0.36f || !SafePoint(P)) { continue; }
+            const float Yaw = Detail.FRandRange(0.0f,2.0f*PI);
+            const float Len = Detail.FRandRange(35.0f,104.0f);
+            const float Radius = Detail.FRandRange(0.9f,2.9f);
+            const float Bend = Detail.FRandRange(-0.65f,0.65f);
+            if (AddWood(P,Yaw,Len,Radius,Bend,false))
+            {
+                ++Sticks;
+                if (Len>60.0f && Detail.FRand()<0.57f &&
+                    AddWood(ExposedRootSpine(P,Yaw,Len,Bend,0.48f),Yaw+Detail.FRandRange(0.45f,0.85f),
+                        Len*0.50f,Radius*0.64f,-Bend,false)) { ++Sticks; }
+            }
+        }
+        if (!I.IsEmpty())
+        {
+            UProceduralMeshComponent* Wood = NewObject<UProceduralMeshComponent>(this);
+            Wood->ComponentTags.Add(FName(TEXT("RavenGroundDetail")));
+            Wood->SetupAttachment(RootComponent); Wood->SetRelativeLocation(FVector(Low.X,Low.Y,0));
+            Wood->SetCollisionEnabled(ECollisionEnabled::NoCollision); Wood->SetCanEverAffectNavigation(false);
+            Wood->SetCastShadow(false); Wood->SetCullDistance(3000.0f);
+            Wood->SetMaterial(0,StreamDampRoots); Wood->RegisterComponent();
+            Wood->CreateMeshSection_LinearColor(0,V,I,N,UV,C,T,false);
+            Tile.Parts.Add(Wood);
+#if !UE_BUILD_SHIPPING
+            if (FParse::Param(FCommandLine::Get(),TEXT("RavenWetStreamCheck")) ||
+                FParse::Param(FCommandLine::Get(),TEXT("RavenStreamCheck")))
+            { UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_GROUND_DETAIL tile=%d,%d roots=%d trees=%d sticks=%d triangles=%d"),Key.X,Key.Y,Roots,RootedTrees,Sticks,I.Num()/3); }
+#endif
+        }
+    }
+
+    const double RootsMs=MarkStage();
     auto Install = [&](UStaticMesh* Mesh, const TArray<FTransform>& Instances, bool bProxy, bool bFern, bool bPhysical = false)
     {
         if (!Mesh || Instances.IsEmpty()) { return; }
-        UHierarchicalInstancedStaticMeshComponent* Part = NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
+        UInstancedStaticMeshComponent* Part = bProxy
+            ? NewObject<UInstancedStaticMeshComponent>(this)
+            : static_cast<UInstancedStaticMeshComponent*>(NewObject<UHierarchicalInstancedStaticMeshComponent>(this));
         Part->SetupAttachment(RootComponent);
         Part->SetRelativeLocation(FVector(Low.X,Low.Y,0));
         Part->SetStaticMesh(Mesh);
@@ -2632,6 +4321,15 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
     const UBodySetup* Body = StreamDeadfall ? StreamDeadfall->GetBodySetup() : nullptr;
     Install(StreamDeadfall, Deadfall, false, false, Body &&
         (Body->CollisionTraceFlag == CTF_UseComplexAsSimple || Body->AggGeom.GetElementCount() > 0));
+    const double InstanceMs=MarkStage();
+#if !UE_BUILD_SHIPPING
+    if (bStageTiming)
+    {
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_STREAM_STAGE tile=%d,%d terrain=%d total=%.3f floor=%.3f placement=%.3f meadow=%.3f cover=%.3f coverData=%.3f coverUpload=%.3f roots=%.3f instances=%.3f trees=%d parts=%d"),
+            Key.X,Key.Y,bOutsideTerrain?1:0,(StageLast-StageStart)*1000.0,
+            TerrainMs,PlacementMs,MeadowMs,CoverMs,CoverDataMs,CoverUploadMs,RootsMs,InstanceMs,Tile.Trees,Tile.Parts.Num());
+    }
+#endif
 }
 
 void AForestGenerator::AddTrunk(const FVector2D& Position, float Radius, float Height)
@@ -2769,7 +4467,7 @@ void AForestGenerator::BuildDetails()
     for (int32 I = 0; I < UE_ARRAY_COUNT(FernBatch); ++I)
     {
         const FString Name = FString::Printf(TEXT("SM_Scan_Fern_%02d"), I + 1);
-        FernBatch[I] = CreateBatch(*Name, LoadScan(*Name), nullptr, false, false);
+        FernBatch[I] = CreateBatch(*Name, LoadScan(*Name), nullptr, false, false, !UseReferenceBaseline());
         if (FernBatch[I]) { FernBatch[I]->SetCullDistances(2800, 4400); }
     }
     for (int32 I = 0; I < UE_ARRAY_COUNT(MossStone); ++I)
@@ -2790,7 +4488,7 @@ void AForestGenerator::BuildDetails()
     };
     for (int32 Index = 0; Index < 3; ++Index)
     {
-        Understory[Index] = CreateBatch(ShrubNames[Index], LoadDetail(ShrubNames[Index]), nullptr, false, false);
+        Understory[Index] = CreateBatch(ShrubNames[Index], LoadDetail(ShrubNames[Index]), nullptr, false, false, !UseReferenceBaseline());
         if (Understory[Index])
         {
             Understory[Index]->SetCullDistances(3200, 5000);
@@ -3053,6 +4751,39 @@ void AForestGenerator::BuildDetails()
     int32 NearTallTufts = 0, FieldTallTufts = 0, FieldShortTufts = 0;
     int32 GrassBatches = 0, FieldFillGroups = 0;
     const int32 SeedUsed = Rng.GetInitialSeed();
+    UMaterialInterface* GrassDry = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassDry.M_Raven_GrassDry"));
+    UMaterialInterface* GrassFresh = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassFresh.M_Raven_GrassFresh"));
+    UMaterialInterface* GrassFallback = (!GrassDry || !GrassFresh)
+        ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_forest.M_Floor_Leaf_forest")) : nullptr;
+    // One dynamic material per grass type, updated from the actual local pawn, not every blade.
+    UMaterialInstanceDynamic* DryContact = GrassDry ? UMaterialInstanceDynamic::Create(GrassDry, this) : nullptr;
+    UMaterialInstanceDynamic* FreshContact = GrassFresh ? UMaterialInstanceDynamic::Create(GrassFresh, this) : nullptr;
+    if (DryContact) { GrassDry = DryContact; PlainMaterials.Add(DryContact); }
+    if (FreshContact) { GrassFresh = FreshContact; PlainMaterials.Add(FreshContact); }
+    StreamGrass = GrassFresh ? GrassFresh : GrassFallback;
+    if (!UseReferenceBaseline() && (DryContact || FreshContact))
+    {
+        const TWeakObjectPtr<UMaterialInstanceDynamic> Dry(DryContact), Fresh(FreshContact);
+        FTimerHandle ContactTimer;
+        FTimerManagerTimerParameters ContactParameters;
+        ContactParameters.bLoop = true;
+        ContactParameters.bMaxOncePerFrame = true;
+        GetWorld()->GetTimerManager().SetTimer(ContactTimer, FTimerDelegate::CreateWeakLambda(this,
+            [this, Dry, Fresh, Last = FVector(10000000, 10000000, 0)]() mutable
+            {
+                const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+                const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+                const FVector P = Pawn ? Pawn->GetActorLocation() : FVector(10000000, 10000000, 0);
+                if (FVector::DistSquared(P, Last) < 2.25) { return; }
+                Last = P;
+                static const FName Param(TEXT("RavenPlayerPosition"));
+                const FLinearColor Value(static_cast<float>(P.X), static_cast<float>(P.Y), static_cast<float>(P.Z), 1.0f);
+                if (UMaterialInstanceDynamic* M = Dry.Get()) { M->SetVectorParameterValue(Param, Value); }
+                if (UMaterialInstanceDynamic* M = Fresh.Get()) { M->SetVectorParameterValue(Param, Value); }
+            }), 1.0f / 30.0f, ContactParameters);
+    }
     for (int32 CX = -4; CX <= 3; ++CX)
     {
         for (int32 CY = -4; CY <= 3; ++CY)
@@ -3069,11 +4800,9 @@ void AForestGenerator::BuildDetails()
                     MeadowOpenness(PatchCenter + FVector2D(Probe.X,-Probe.Y), SeedUsed) > 0.22f) ||
                 (IsHighField(PatchCenter + FVector2D(-Probe.X,Probe.Y), SeedUsed) &&
                     MeadowOpenness(PatchCenter + FVector2D(-Probe.X,Probe.Y), SeedUsed) > 0.22f);
-            const TCHAR* LeafPath = (!bLushPatch && (GrassZone == ERavenwoodHabitat::PineRidge || GrassZone == ERavenwoodHabitat::RockyBank))
-                ? TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassDry.M_Raven_GrassDry")
-                : TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassFresh.M_Raven_GrassFresh");
-            UMaterialInterface* BladeMaterial = LoadObject<UMaterialInterface>(nullptr, LeafPath);
-            if (!BladeMaterial) { BladeMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_forest.M_Floor_Leaf_forest")); }
+            UMaterialInterface* BladeMaterial = (!bLushPatch && (GrassZone == ERavenwoodHabitat::PineRidge || GrassZone == ERavenwoodHabitat::RockyBank))
+                ? GrassDry : GrassFresh;
+            if (!BladeMaterial) { BladeMaterial = GrassFallback; }
             TArray<FVector> V;
             TArray<FVector> N;
             TArray<FVector2D> UV;
@@ -3084,6 +4813,9 @@ void AForestGenerator::BuildDetails()
                 PatchCenter.SizeSquared() < FMath::Square(5250.0) ? 465 :
                 (GrassZone == ERavenwoodHabitat::WetHollow ? 310 :
                  (GrassZone == ERavenwoodHabitat::SpruceThicket ? 220 : (GrassZone == ERavenwoodHabitat::PineRidge ? 155 : 110)));
+            const int32 ExpectedBlades = Attempts*6 + (bLushPatch ? 48*48*2 : 0);
+            V.Reserve(ExpectedBlades*5); N.Reserve(ExpectedBlades*5); UV.Reserve(ExpectedBlades*5);
+            C.Reserve(ExpectedBlades*5); T.Reserve(ExpectedBlades*5); I.Reserve(ExpectedBlades*9);
             for (int32 Sample = 0; Sample < Attempts; ++Sample)
             {
                 const FVector2D Pos = PatchCenter + FVector2D(Rng.FRandRange(-875,875),Rng.FRandRange(-875,875));
@@ -3199,6 +4931,24 @@ void AForestGenerator::BuildDetails()
             ++GrassBatches;
         }
     }
+    int32 CoverPatches = 0;
+    if (!UseReferenceBaseline())
+    {
+        constexpr double CoverSize = 1750.0;
+        const int32 Half = FMath::CeilToInt(ForestRadius / CoverSize);
+        for (int32 X = -Half; X < Half; ++X) for (int32 Y = -Half; Y < Half; ++Y)
+        {
+            const FVector2D Low(X * CoverSize, Y * CoverSize);
+            const FVector2D Mid = Low + FVector2D(CoverSize*0.5, CoverSize*0.5);
+            const ERavenwoodHabitat Zone = HabitatAt(Mid, SeedUsed);
+            UMaterialInterface* Material = (Zone == ERavenwoodHabitat::RockyBank || Zone == ERavenwoodHabitat::PineRidge) ? GrassDry : GrassFresh;
+            if (!Material) { Material = GrassFallback; }
+            if (BuildGroundCover(this, Material, Low, CoverSize, SeedUsed, Zone,
+                [this](const FVector2D& P) { return P.SizeSquared() < FMath::Square(ForestRadius) && !IsReliefTile(P); },
+                [this](const FVector2D& P) { return GroundHeightAt(P); })) { ++CoverPatches; }
+        }
+    }
+    UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_GRASS_COVER initialPatches=%d"), CoverPatches);
     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_GRASS tufts=%d tall=%d nearTall=%d fieldTall=%d fieldShort=%d denseFill=%d groups=%d"),
         TuftCount, TallTufts, NearTallTufts, FieldTallTufts, FieldShortTufts, FieldFillGroups, GrassBatches);
     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_FOREST_FLOOR shrubs=%d deadfall=%d"), ShrubCount, DeadfallCount);
@@ -3278,6 +5028,17 @@ void AForestGenerator::BuildDetails()
 	}
 
 	// Поваленные стволы
+    // Build spatial clusters once, after all understory instances have been added.
+    const auto FinalizeDetailHierarchy = [](UInstancedStaticMeshComponent* Batch)
+    {
+        if (UHierarchicalInstancedStaticMeshComponent* Hierarchy = Cast<UHierarchicalInstancedStaticMeshComponent>(Batch))
+        {
+            Hierarchy->bAutoRebuildTreeOnInstanceChanges = true;
+            if (Hierarchy->GetInstanceCount() > 0) { Hierarchy->BuildTreeIfOutdated(true, true); }
+        }
+    };
+    for (UInstancedStaticMeshComponent* Batch : FernBatch) { FinalizeDetailHierarchy(Batch); }
+    for (UInstancedStaticMeshComponent* Batch : Understory) { FinalizeDetailHierarchy(Batch); }
     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_SCAN_PROPS fern=%d rock=%d fallen=%d"), ScanFernCount, ScanRockCount, ScanLogCount);
 
 	if (LogBatch && DeadfallCount == 0)

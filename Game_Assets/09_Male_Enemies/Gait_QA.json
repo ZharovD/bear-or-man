@@ -1,0 +1,1992 @@
+{
+  "CH_Tall_Ranger": [
+    {
+      "clip": "Walk",
+      "frame_count": 24,
+      "period_sec": 0.9583333333333334,
+      "stance_fraction": 0.57,
+      "nominal_cm_s": 150.0,
+      "estimated_cm_per_model_unit": 98.54369205762877,
+      "plant_travel_cm": 81.9375,
+      "min_knee_forward_cm": 7.069704746265257,
+      "max_ankle_error_cm": 1.8933450533526745e-05,
+      "min_sole_cm": 0.24634431104320167,
+      "max_planted_sole_cm": 0.24636486885936149,
+      "max_pelvis_drop_cm": 11.437180963236548,
+      "trace": [
+        {
+          "L": {
+            "y": -0.403742,
+            "z": 0.154496,
+            "sole": 0.0025,
+            "knee_forward": 0.071742,
+            "stance": true
+          },
+          "R": {
+            "y": 0.32563,
+            "z": 0.156519,
+            "sole": 0.0025,
+            "knee_forward": 0.160065,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.340318,
+            "z": 0.150001,
+            "sole": 0.0025,
+            "knee_forward": 0.071742,
+            "stance": true
+          },
+          "R": {
+            "y": 0.389054,
+            "z": 0.172007,
+            "sole": 0.0025,
+            "knee_forward": 0.100973,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.276895,
+            "z": 0.142443,
+            "sole": 0.0025,
+            "knee_forward": 0.129258,
+            "stance": true
+          },
+          "R": {
+            "y": 0.445851,
+            "z": 0.180024,
+            "sole": 0.008076,
+            "knee_forward": 0.071742,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.213471,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.128359,
+            "stance": true
+          },
+          "R": {
+            "y": 0.437556,
+            "z": 0.198097,
+            "sole": 0.036205,
+            "knee_forward": 0.071742,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.150047,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.071742,
+            "stance": true
+          },
+          "R": {
+            "y": 0.364931,
+            "z": 0.217236,
+            "sole": 0.069782,
+            "knee_forward": 0.099788,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.086624,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.086689,
+            "stance": true
+          },
+          "R": {
+            "y": 0.246073,
+            "z": 0.237692,
+            "sole": 0.098644,
+            "knee_forward": 0.182964,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.0232,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.095707,
+            "stance": true
+          },
+          "R": {
+            "y": 0.099075,
+            "z": 0.254545,
+            "sole": 0.115545,
+            "knee_forward": 0.227003,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.040224,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.100366,
+            "stance": true
+          },
+          "R": {
+            "y": -0.057965,
+            "z": 0.255466,
+            "sole": 0.116466,
+            "knee_forward": 0.232286,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.103647,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.100548,
+            "stance": true
+          },
+          "R": {
+            "y": -0.206953,
+            "z": 0.240192,
+            "sole": 0.101192,
+            "knee_forward": 0.199374,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.167071,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.093663,
+            "stance": true
+          },
+          "R": {
+            "y": -0.329792,
+            "z": 0.215131,
+            "sole": 0.073343,
+            "knee_forward": 0.123535,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.230495,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.142345,
+            "stance": true
+          },
+          "R": {
+            "y": -0.408389,
+            "z": 0.187171,
+            "sole": 0.039846,
+            "knee_forward": 0.071742,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.293918,
+            "z": 0.14811,
+            "sole": 0.0025,
+            "knee_forward": 0.169782,
+            "stance": true
+          },
+          "R": {
+            "y": -0.424646,
+            "z": 0.161857,
+            "sole": 0.010476,
+            "knee_forward": 0.071742,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.357342,
+            "z": 0.165175,
+            "sole": 0.0025,
+            "knee_forward": 0.133896,
+            "stance": true
+          },
+          "R": {
+            "y": -0.37203,
+            "z": 0.153222,
+            "sole": 0.0025,
+            "knee_forward": 0.071742,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.420766,
+            "z": 0.175377,
+            "sole": 0.0025,
+            "knee_forward": 0.071742,
+            "stance": true
+          },
+          "R": {
+            "y": -0.308607,
+            "z": 0.145884,
+            "sole": 0.0025,
+            "knee_forward": 0.09504,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.450876,
+            "z": 0.188644,
+            "sole": 0.02066,
+            "knee_forward": 0.071742,
+            "stance": false
+          },
+          "R": {
+            "y": -0.245183,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.137855,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.408154,
+            "z": 0.207671,
+            "sole": 0.053024,
+            "knee_forward": 0.071742,
+            "stance": false
+          },
+          "R": {
+            "y": -0.181759,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.098478,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.31015,
+            "z": 0.22706,
+            "sole": 0.085322,
+            "knee_forward": 0.146664,
+            "stance": false
+          },
+          "R": {
+            "y": -0.118336,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.079748,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.17496,
+            "z": 0.247925,
+            "sole": 0.108925,
+            "knee_forward": 0.2101,
+            "stance": false
+          },
+          "R": {
+            "y": -0.054912,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.091842,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.02068,
+            "z": 0.257109,
+            "sole": 0.118109,
+            "knee_forward": 0.234333,
+            "stance": false
+          },
+          "R": {
+            "y": 0.008512,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.098529,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.134596,
+            "z": 0.249713,
+            "sole": 0.110713,
+            "knee_forward": 0.220775,
+            "stance": false
+          },
+          "R": {
+            "y": 0.071935,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.101119,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.272772,
+            "z": 0.228207,
+            "sole": 0.088475,
+            "knee_forward": 0.167667,
+            "stance": false
+          },
+          "R": {
+            "y": 0.135359,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.098258,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.375752,
+            "z": 0.201276,
+            "sole": 0.056758,
+            "knee_forward": 0.071742,
+            "stance": false
+          },
+          "R": {
+            "y": 0.198783,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.101415,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.42544,
+            "z": 0.173624,
+            "sole": 0.023894,
+            "knee_forward": 0.071742,
+            "stance": false
+          },
+          "R": {
+            "y": 0.262206,
+            "z": 0.14246,
+            "sole": 0.0025,
+            "knee_forward": 0.162543,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.403742,
+            "z": 0.154496,
+            "sole": 0.0025,
+            "knee_forward": 0.071742,
+            "stance": true
+          },
+          "R": {
+            "y": 0.32563,
+            "z": 0.156519,
+            "sole": 0.0025,
+            "knee_forward": 0.160065,
+            "stance": true
+          }
+        }
+      ]
+    },
+    {
+      "clip": "Run",
+      "frame_count": 16,
+      "period_sec": 0.625,
+      "stance_fraction": 0.3,
+      "nominal_cm_s": 500.0,
+      "estimated_cm_per_model_unit": 98.54369205762877,
+      "plant_travel_cm": 93.75,
+      "min_knee_forward_cm": 7.069715243141254,
+      "max_ankle_error_cm": 2.6359999965686074e-05,
+      "min_sole_cm": 0.24635018470496162,
+      "max_planted_sole_cm": 0.2463619320284815,
+      "max_pelvis_drop_cm": 21.619496675507442,
+      "trace": [
+        {
+          "L": {
+            "y": -0.463677,
+            "z": 0.151067,
+            "sole": 0.0025,
+            "knee_forward": 0.071742,
+            "stance": true
+          },
+          "R": {
+            "y": 0.493225,
+            "z": 0.340081,
+            "sole": 0.196729,
+            "knee_forward": 0.241168,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.252265,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.094135,
+            "stance": true
+          },
+          "R": {
+            "y": 0.303317,
+            "z": 0.391645,
+            "sole": 0.252645,
+            "knee_forward": 0.292668,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.040853,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.142604,
+            "stance": true
+          },
+          "R": {
+            "y": 0.072318,
+            "z": 0.417899,
+            "sole": 0.278899,
+            "knee_forward": 0.33089,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.170559,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.095727,
+            "stance": true
+          },
+          "R": {
+            "y": -0.166899,
+            "z": 0.408991,
+            "sole": 0.269991,
+            "knee_forward": 0.314187,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.381971,
+            "z": 0.164332,
+            "sole": 0.0025,
+            "knee_forward": 0.071742,
+            "stance": true
+          },
+          "R": {
+            "y": -0.381461,
+            "z": 0.366848,
+            "sole": 0.227778,
+            "knee_forward": 0.264526,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.572496,
+            "z": 0.200011,
+            "sole": 0.020063,
+            "knee_forward": 0.071742,
+            "stance": false
+          },
+          "R": {
+            "y": -0.538497,
+            "z": 0.302712,
+            "sole": 0.161207,
+            "knee_forward": 0.204724,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.629133,
+            "z": 0.253065,
+            "sole": 0.085197,
+            "knee_forward": 0.087598,
+            "stance": false
+          },
+          "R": {
+            "y": -0.605132,
+            "z": 0.230533,
+            "sole": 0.085197,
+            "knee_forward": 0.071742,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.562497,
+            "z": 0.311798,
+            "sole": 0.161207,
+            "knee_forward": 0.212743,
+            "stance": false
+          },
+          "R": {
+            "y": -0.548496,
+            "z": 0.168198,
+            "sole": 0.020063,
+            "knee_forward": 0.071742,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.405462,
+            "z": 0.367104,
+            "sole": 0.227778,
+            "knee_forward": 0.264563,
+            "stance": false
+          },
+          "R": {
+            "y": -0.357971,
+            "z": 0.144867,
+            "sole": 0.0025,
+            "knee_forward": 0.071742,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.190899,
+            "z": 0.408991,
+            "sole": 0.269991,
+            "knee_forward": 0.318866,
+            "stance": false
+          },
+          "R": {
+            "y": -0.146559,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.132835,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.048318,
+            "z": 0.417899,
+            "sole": 0.278899,
+            "knee_forward": 0.329336,
+            "stance": false
+          },
+          "R": {
+            "y": 0.064853,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.131702,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.279317,
+            "z": 0.391644,
+            "sole": 0.252644,
+            "knee_forward": 0.295104,
+            "stance": false
+          },
+          "R": {
+            "y": 0.276265,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.071742,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.469225,
+            "z": 0.336665,
+            "sole": 0.196729,
+            "knee_forward": 0.2345,
+            "stance": false
+          },
+          "R": {
+            "y": 0.487678,
+            "z": 0.184252,
+            "sole": 0.0025,
+            "knee_forward": 0.071742,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.585169,
+            "z": 0.266666,
+            "sole": 0.123252,
+            "knee_forward": 0.155017,
+            "stance": false
+          },
+          "R": {
+            "y": 0.618278,
+            "z": 0.224776,
+            "sole": 0.049708,
+            "knee_forward": 0.071742,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.594278,
+            "z": 0.196696,
+            "sole": 0.049708,
+            "knee_forward": 0.071742,
+            "stance": false
+          },
+          "R": {
+            "y": 0.609169,
+            "z": 0.28254,
+            "sole": 0.123252,
+            "knee_forward": 0.167544,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.463677,
+            "z": 0.151067,
+            "sole": 0.0025,
+            "knee_forward": 0.071742,
+            "stance": true
+          },
+          "R": {
+            "y": 0.493225,
+            "z": 0.340081,
+            "sole": 0.196729,
+            "knee_forward": 0.241168,
+            "stance": false
+          }
+        }
+      ]
+    }
+  ],
+  "CH_Broad_Craftsman": [
+    {
+      "clip": "Walk",
+      "frame_count": 23,
+      "period_sec": 0.9166666666666666,
+      "stance_fraction": 0.57,
+      "nominal_cm_s": 120.0,
+      "estimated_cm_per_model_unit": 100.05527831579747,
+      "plant_travel_cm": 62.69999999999999,
+      "min_knee_forward_cm": 5.3726118419826125,
+      "max_ankle_error_cm": 3.1837762478188904e-05,
+      "min_sole_cm": 0.2501364662992903,
+      "max_planted_sole_cm": 0.25015584851708655,
+      "max_pelvis_drop_cm": 8.21641956631674,
+      "trace": [
+        {
+          "L": {
+            "y": -0.301327,
+            "z": 0.154496,
+            "sole": 0.0025,
+            "knee_forward": 0.053697,
+            "stance": true
+          },
+          "R": {
+            "y": 0.24837,
+            "z": 0.156519,
+            "sole": 0.0025,
+            "knee_forward": 0.12439,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.251355,
+            "z": 0.149645,
+            "sole": 0.0025,
+            "knee_forward": 0.053697,
+            "stance": true
+          },
+          "R": {
+            "y": 0.298342,
+            "z": 0.172479,
+            "sole": 0.0025,
+            "knee_forward": 0.088822,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.201382,
+            "z": 0.142044,
+            "sole": 0.0025,
+            "knee_forward": 0.080842,
+            "stance": true
+          },
+          "R": {
+            "y": 0.340769,
+            "z": 0.179566,
+            "sole": 0.008141,
+            "knee_forward": 0.053697,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.15141,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.076841,
+            "stance": true
+          },
+          "R": {
+            "y": 0.32781,
+            "z": 0.191074,
+            "sole": 0.03109,
+            "knee_forward": 0.053696,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.101437,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.067037,
+            "stance": true
+          },
+          "R": {
+            "y": 0.263894,
+            "z": 0.202321,
+            "sole": 0.057196,
+            "knee_forward": 0.102233,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.051465,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.075557,
+            "stance": true
+          },
+          "R": {
+            "y": 0.164604,
+            "z": 0.217218,
+            "sole": 0.078218,
+            "knee_forward": 0.154309,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.001493,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.081489,
+            "stance": true
+          },
+          "R": {
+            "y": 0.045523,
+            "z": 0.227484,
+            "sole": 0.088484,
+            "knee_forward": 0.180178,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.04848,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.086007,
+            "stance": true
+          },
+          "R": {
+            "y": -0.077765,
+            "z": 0.224344,
+            "sole": 0.085344,
+            "knee_forward": 0.176314,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.098452,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.087999,
+            "stance": true
+          },
+          "R": {
+            "y": -0.189678,
+            "z": 0.208979,
+            "sole": 0.069604,
+            "knee_forward": 0.142247,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.148425,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.084637,
+            "stance": true
+          },
+          "R": {
+            "y": -0.274631,
+            "z": 0.189381,
+            "sole": 0.045382,
+            "knee_forward": 0.074826,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.198397,
+            "z": 0.142176,
+            "sole": 0.0025,
+            "knee_forward": 0.120623,
+            "stance": true
+          },
+          "R": {
+            "y": -0.317042,
+            "z": 0.169066,
+            "sole": 0.019528,
+            "knee_forward": 0.053697,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.24837,
+            "z": 0.156519,
+            "sole": 0.0025,
+            "knee_forward": 0.12439,
+            "stance": true
+          },
+          "R": {
+            "y": -0.301327,
+            "z": 0.154496,
+            "sole": 0.0025,
+            "knee_forward": 0.053697,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.298342,
+            "z": 0.172479,
+            "sole": 0.0025,
+            "knee_forward": 0.088822,
+            "stance": true
+          },
+          "R": {
+            "y": -0.251355,
+            "z": 0.149645,
+            "sole": 0.0025,
+            "knee_forward": 0.053697,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.340769,
+            "z": 0.179566,
+            "sole": 0.008141,
+            "knee_forward": 0.053697,
+            "stance": false
+          },
+          "R": {
+            "y": -0.201382,
+            "z": 0.142044,
+            "sole": 0.0025,
+            "knee_forward": 0.080842,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.32781,
+            "z": 0.191074,
+            "sole": 0.03109,
+            "knee_forward": 0.053696,
+            "stance": false
+          },
+          "R": {
+            "y": -0.15141,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.076841,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.263894,
+            "z": 0.202321,
+            "sole": 0.057196,
+            "knee_forward": 0.102233,
+            "stance": false
+          },
+          "R": {
+            "y": -0.101437,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.067037,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.164604,
+            "z": 0.217218,
+            "sole": 0.078218,
+            "knee_forward": 0.154309,
+            "stance": false
+          },
+          "R": {
+            "y": -0.051465,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.075557,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.045523,
+            "z": 0.227484,
+            "sole": 0.088484,
+            "knee_forward": 0.180178,
+            "stance": false
+          },
+          "R": {
+            "y": -0.001493,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.081489,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.077765,
+            "z": 0.224344,
+            "sole": 0.085344,
+            "knee_forward": 0.176314,
+            "stance": false
+          },
+          "R": {
+            "y": 0.04848,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.086007,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.189678,
+            "z": 0.208979,
+            "sole": 0.069604,
+            "knee_forward": 0.142247,
+            "stance": false
+          },
+          "R": {
+            "y": 0.098452,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.087999,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.274631,
+            "z": 0.189381,
+            "sole": 0.045382,
+            "knee_forward": 0.074826,
+            "stance": false
+          },
+          "R": {
+            "y": 0.148425,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.084637,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.317042,
+            "z": 0.169066,
+            "sole": 0.019528,
+            "knee_forward": 0.053697,
+            "stance": false
+          },
+          "R": {
+            "y": 0.198397,
+            "z": 0.142176,
+            "sole": 0.0025,
+            "knee_forward": 0.120623,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.301327,
+            "z": 0.154496,
+            "sole": 0.0025,
+            "knee_forward": 0.053697,
+            "stance": true
+          },
+          "R": {
+            "y": 0.24837,
+            "z": 0.156519,
+            "sole": 0.0025,
+            "knee_forward": 0.12439,
+            "stance": true
+          }
+        }
+      ]
+    },
+    {
+      "clip": "Run",
+      "frame_count": 18,
+      "period_sec": 0.7083333333333334,
+      "stance_fraction": 0.3,
+      "nominal_cm_s": 350.0,
+      "estimated_cm_per_model_unit": 100.05527831579747,
+      "plant_travel_cm": 74.375,
+      "min_knee_forward_cm": 5.372600863773314,
+      "max_ankle_error_cm": 5.7221796760973306e-05,
+      "min_sole_cm": 0.2501364662992903,
+      "max_planted_sole_cm": 0.25015883039674747,
+      "max_pelvis_drop_cm": 18.317376641780108,
+      "trace": [
+        {
+          "L": {
+            "y": -0.35967,
+            "z": 0.151067,
+            "sole": 0.0025,
+            "knee_forward": 0.053697,
+            "stance": true
+          },
+          "R": {
+            "y": 0.388004,
+            "z": 0.291122,
+            "sole": 0.14777,
+            "knee_forward": 0.178343,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.213917,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.081624,
+            "stance": true
+          },
+          "R": {
+            "y": 0.25924,
+            "z": 0.32469,
+            "sole": 0.18569,
+            "knee_forward": 0.218196,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.068164,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.120731,
+            "stance": true
+          },
+          "R": {
+            "y": 0.103127,
+            "z": 0.34591,
+            "sole": 0.20691,
+            "knee_forward": 0.250733,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.077589,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.105868,
+            "stance": true
+          },
+          "R": {
+            "y": -0.062691,
+            "z": 0.346951,
+            "sole": 0.207951,
+            "knee_forward": 0.249902,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.223342,
+            "z": 0.141557,
+            "sole": 0.0025,
+            "knee_forward": 0.053696,
+            "stance": true
+          },
+          "R": {
+            "y": -0.220568,
+            "z": 0.327645,
+            "sole": 0.188645,
+            "knee_forward": 0.222569,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.369095,
+            "z": 0.183457,
+            "sole": 0.0025,
+            "knee_forward": 0.053696,
+            "stance": true
+          },
+          "R": {
+            "y": -0.352861,
+            "z": 0.291873,
+            "sole": 0.152151,
+            "knee_forward": 0.175602,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.474473,
+            "z": 0.205383,
+            "sole": 0.02798,
+            "knee_forward": 0.053696,
+            "stance": false
+          },
+          "R": {
+            "y": -0.441925,
+            "z": 0.247226,
+            "sole": 0.104617,
+            "knee_forward": 0.131835,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.491274,
+            "z": 0.239227,
+            "sole": 0.074287,
+            "knee_forward": 0.09142,
+            "stance": false
+          },
+          "R": {
+            "y": -0.470117,
+            "z": 0.200615,
+            "sole": 0.054652,
+            "knee_forward": 0.053697,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.436617,
+            "z": 0.274085,
+            "sole": 0.124454,
+            "knee_forward": 0.160168,
+            "stance": false
+          },
+          "R": {
+            "y": -0.419791,
+            "z": 0.161696,
+            "sole": 0.013469,
+            "knee_forward": 0.053697,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.328143,
+            "z": 0.308054,
+            "sole": 0.168479,
+            "knee_forward": 0.194542,
+            "stance": false
+          },
+          "R": {
+            "y": -0.286793,
+            "z": 0.145908,
+            "sole": 0.0025,
+            "knee_forward": 0.053697,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.183499,
+            "z": 0.337679,
+            "sole": 0.198679,
+            "knee_forward": 0.23882,
+            "stance": false
+          },
+          "R": {
+            "y": -0.14104,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.110115,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.020328,
+            "z": 0.349043,
+            "sole": 0.210043,
+            "knee_forward": 0.254381,
+            "stance": false
+          },
+          "R": {
+            "y": 0.004712,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.11913,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.143724,
+            "z": 0.33972,
+            "sole": 0.20072,
+            "knee_forward": 0.237196,
+            "stance": false
+          },
+          "R": {
+            "y": 0.150465,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.076702,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.291015,
+            "z": 0.311275,
+            "sole": 0.172226,
+            "knee_forward": 0.19972,
+            "stance": false
+          },
+          "R": {
+            "y": 0.296218,
+            "z": 0.162405,
+            "sole": 0.0025,
+            "knee_forward": 0.053697,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.4039,
+            "z": 0.27027,
+            "sole": 0.129278,
+            "knee_forward": 0.158888,
+            "stance": false
+          },
+          "R": {
+            "y": 0.43376,
+            "z": 0.191281,
+            "sole": 0.010449,
+            "knee_forward": 0.053696,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.464733,
+            "z": 0.22365,
+            "sole": 0.079315,
+            "knee_forward": 0.088514,
+            "stance": false
+          },
+          "R": {
+            "y": 0.492909,
+            "z": 0.221839,
+            "sole": 0.049921,
+            "knee_forward": 0.053696,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.455871,
+            "z": 0.179402,
+            "sole": 0.032091,
+            "knee_forward": 0.053696,
+            "stance": false
+          },
+          "R": {
+            "y": 0.471775,
+            "z": 0.256767,
+            "sole": 0.099569,
+            "knee_forward": 0.132889,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.35967,
+            "z": 0.151067,
+            "sole": 0.0025,
+            "knee_forward": 0.053697,
+            "stance": true
+          },
+          "R": {
+            "y": 0.388004,
+            "z": 0.291122,
+            "sole": 0.14777,
+            "knee_forward": 0.178343,
+            "stance": false
+          }
+        }
+      ]
+    }
+  ],
+  "CH_Average_Traveler": [
+    {
+      "clip": "Walk",
+      "frame_count": 21,
+      "period_sec": 0.8333333333333334,
+      "stance_fraction": 0.57,
+      "nominal_cm_s": 150.0,
+      "estimated_cm_per_model_unit": 100.37981255746608,
+      "plant_travel_cm": 71.25,
+      "min_knee_forward_cm": 6.025497885413096,
+      "max_ankle_error_cm": 3.5301575697461646e-05,
+      "min_sole_cm": 0.25092386388149446,
+      "max_planted_sole_cm": 0.2509477962937749,
+      "max_pelvis_drop_cm": 9.570134904420737,
+      "trace": [
+        {
+          "L": {
+            "y": -0.342902,
+            "z": 0.154495,
+            "sole": 0.0025,
+            "knee_forward": 0.060027,
+            "stance": true
+          },
+          "R": {
+            "y": 0.279733,
+            "z": 0.156519,
+            "sole": 0.0025,
+            "knee_forward": 0.137529,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.280639,
+            "z": 0.1488,
+            "sole": 0.0025,
+            "knee_forward": 0.060027,
+            "stance": true
+          },
+          "R": {
+            "y": 0.341997,
+            "z": 0.17345,
+            "sole": 0.0025,
+            "knee_forward": 0.082518,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.218375,
+            "z": 0.141529,
+            "sole": 0.0025,
+            "knee_forward": 0.109566,
+            "stance": true
+          },
+          "R": {
+            "y": 0.386922,
+            "z": 0.182956,
+            "sole": 0.013082,
+            "knee_forward": 0.060027,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.156111,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.084162,
+            "stance": true
+          },
+          "R": {
+            "y": 0.353253,
+            "z": 0.198724,
+            "sole": 0.043333,
+            "knee_forward": 0.060027,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.093848,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.075829,
+            "stance": true
+          },
+          "R": {
+            "y": 0.256152,
+            "z": 0.215076,
+            "sole": 0.074167,
+            "knee_forward": 0.133119,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.031584,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.085293,
+            "stance": true
+          },
+          "R": {
+            "y": 0.119112,
+            "z": 0.233683,
+            "sole": 0.094683,
+            "knee_forward": 0.187447,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.030679,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.090835,
+            "stance": true
+          },
+          "R": {
+            "y": -0.034375,
+            "z": 0.237369,
+            "sole": 0.098369,
+            "knee_forward": 0.199369,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.092943,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.092604,
+            "stance": true
+          },
+          "R": {
+            "y": -0.180813,
+            "z": 0.223087,
+            "sole": 0.084086,
+            "knee_forward": 0.169081,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.155206,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.087337,
+            "stance": true
+          },
+          "R": {
+            "y": -0.296709,
+            "z": 0.19913,
+            "sole": 0.056296,
+            "knee_forward": 0.091612,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.21747,
+            "z": 0.141705,
+            "sole": 0.0025,
+            "knee_forward": 0.134369,
+            "stance": true
+          },
+          "R": {
+            "y": -0.35857,
+            "z": 0.173313,
+            "sole": 0.024239,
+            "knee_forward": 0.060027,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.279733,
+            "z": 0.156519,
+            "sole": 0.0025,
+            "knee_forward": 0.137529,
+            "stance": true
+          },
+          "R": {
+            "y": -0.342902,
+            "z": 0.154495,
+            "sole": 0.0025,
+            "knee_forward": 0.060027,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.341997,
+            "z": 0.17345,
+            "sole": 0.0025,
+            "knee_forward": 0.082518,
+            "stance": true
+          },
+          "R": {
+            "y": -0.280639,
+            "z": 0.1488,
+            "sole": 0.0025,
+            "knee_forward": 0.060027,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.386922,
+            "z": 0.182956,
+            "sole": 0.013082,
+            "knee_forward": 0.060027,
+            "stance": false
+          },
+          "R": {
+            "y": -0.218375,
+            "z": 0.141529,
+            "sole": 0.0025,
+            "knee_forward": 0.109566,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.353253,
+            "z": 0.198724,
+            "sole": 0.043333,
+            "knee_forward": 0.060027,
+            "stance": false
+          },
+          "R": {
+            "y": -0.156111,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.084162,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.256152,
+            "z": 0.215076,
+            "sole": 0.074167,
+            "knee_forward": 0.133119,
+            "stance": false
+          },
+          "R": {
+            "y": -0.093848,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.075829,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.119112,
+            "z": 0.233683,
+            "sole": 0.094683,
+            "knee_forward": 0.187447,
+            "stance": false
+          },
+          "R": {
+            "y": -0.031584,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.085293,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.034375,
+            "z": 0.237369,
+            "sole": 0.098369,
+            "knee_forward": 0.199369,
+            "stance": false
+          },
+          "R": {
+            "y": 0.030679,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.090835,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.180813,
+            "z": 0.223087,
+            "sole": 0.084086,
+            "knee_forward": 0.169081,
+            "stance": false
+          },
+          "R": {
+            "y": 0.092943,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.092604,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.296709,
+            "z": 0.19913,
+            "sole": 0.056296,
+            "knee_forward": 0.091612,
+            "stance": false
+          },
+          "R": {
+            "y": 0.155206,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.087337,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.35857,
+            "z": 0.173313,
+            "sole": 0.024239,
+            "knee_forward": 0.060027,
+            "stance": false
+          },
+          "R": {
+            "y": 0.21747,
+            "z": 0.141705,
+            "sole": 0.0025,
+            "knee_forward": 0.134369,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.342902,
+            "z": 0.154495,
+            "sole": 0.0025,
+            "knee_forward": 0.060027,
+            "stance": true
+          },
+          "R": {
+            "y": 0.279733,
+            "z": 0.156519,
+            "sole": 0.0025,
+            "knee_forward": 0.137529,
+            "stance": true
+          }
+        }
+      ]
+    },
+    {
+      "clip": "Run",
+      "frame_count": 16,
+      "period_sec": 0.625,
+      "stance_fraction": 0.3,
+      "nominal_cm_s": 445.0,
+      "estimated_cm_per_model_unit": 100.37981255746608,
+      "plant_travel_cm": 83.4375,
+      "min_knee_forward_cm": 6.0254911759677405,
+      "max_ankle_error_cm": 5.359805190853306e-05,
+      "min_sole_cm": 0.25092984698456455,
+      "max_planted_sole_cm": 0.25094330896647227,
+      "max_pelvis_drop_cm": 20.78657297073357,
+      "trace": [
+        {
+          "L": {
+            "y": -0.403609,
+            "z": 0.151066,
+            "sole": 0.0025,
+            "knee_forward": 0.060027,
+            "stance": true
+          },
+          "R": {
+            "y": 0.432456,
+            "z": 0.308292,
+            "sole": 0.16494,
+            "knee_forward": 0.198872,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.218894,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.091758,
+            "stance": true
+          },
+          "R": {
+            "y": 0.26653,
+            "z": 0.350704,
+            "sole": 0.211704,
+            "knee_forward": 0.247193,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.034179,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.12969,
+            "stance": true
+          },
+          "R": {
+            "y": 0.064701,
+            "z": 0.372661,
+            "sole": 0.233661,
+            "knee_forward": 0.280583,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.150536,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.08867,
+            "stance": true
+          },
+          "R": {
+            "y": -0.144308,
+            "z": 0.365211,
+            "sole": 0.226211,
+            "knee_forward": 0.265746,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.335252,
+            "z": 0.164332,
+            "sole": 0.0025,
+            "knee_forward": 0.060027,
+            "stance": true
+          },
+          "R": {
+            "y": -0.331775,
+            "z": 0.329977,
+            "sole": 0.190907,
+            "knee_forward": 0.22009,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.501717,
+            "z": 0.197137,
+            "sole": 0.017188,
+            "knee_forward": 0.060027,
+            "stance": false
+          },
+          "R": {
+            "y": -0.46898,
+            "z": 0.276736,
+            "sole": 0.135232,
+            "knee_forward": 0.168918,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.551202,
+            "z": 0.23953,
+            "sole": 0.071662,
+            "knee_forward": 0.072329,
+            "stance": false
+          },
+          "R": {
+            "y": -0.527201,
+            "z": 0.216998,
+            "sole": 0.071662,
+            "knee_forward": 0.060027,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.492981,
+            "z": 0.285823,
+            "sole": 0.135232,
+            "knee_forward": 0.17509,
+            "stance": false
+          },
+          "R": {
+            "y": -0.477717,
+            "z": 0.165324,
+            "sole": 0.017188,
+            "knee_forward": 0.060027,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": 0.355776,
+            "z": 0.330233,
+            "sole": 0.190907,
+            "knee_forward": 0.219459,
+            "stance": false
+          },
+          "R": {
+            "y": -0.311252,
+            "z": 0.144867,
+            "sole": 0.0025,
+            "knee_forward": 0.060027,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": 0.168308,
+            "z": 0.365211,
+            "sole": 0.226211,
+            "knee_forward": 0.270114,
+            "stance": false
+          },
+          "R": {
+            "y": -0.126536,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.122341,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.040701,
+            "z": 0.372661,
+            "sole": 0.233661,
+            "knee_forward": 0.279133,
+            "stance": false
+          },
+          "R": {
+            "y": 0.058179,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.119642,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.242529,
+            "z": 0.350704,
+            "sole": 0.211704,
+            "knee_forward": 0.247716,
+            "stance": false
+          },
+          "R": {
+            "y": 0.242894,
+            "z": 0.1415,
+            "sole": 0.0025,
+            "knee_forward": 0.060027,
+            "stance": true
+          }
+        },
+        {
+          "L": {
+            "y": -0.408456,
+            "z": 0.304875,
+            "sole": 0.164939,
+            "knee_forward": 0.193304,
+            "stance": false
+          },
+          "R": {
+            "y": 0.427609,
+            "z": 0.184252,
+            "sole": 0.0025,
+            "knee_forward": 0.060027,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.509759,
+            "z": 0.246903,
+            "sole": 0.103489,
+            "knee_forward": 0.128273,
+            "stance": false
+          },
+          "R": {
+            "y": 0.541717,
+            "z": 0.217049,
+            "sole": 0.041982,
+            "knee_forward": 0.060027,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.517717,
+            "z": 0.18897,
+            "sole": 0.041982,
+            "knee_forward": 0.060027,
+            "stance": false
+          },
+          "R": {
+            "y": 0.533759,
+            "z": 0.262776,
+            "sole": 0.103489,
+            "knee_forward": 0.137699,
+            "stance": false
+          }
+        },
+        {
+          "L": {
+            "y": -0.403609,
+            "z": 0.151066,
+            "sole": 0.0025,
+            "knee_forward": 0.060027,
+            "stance": true
+          },
+          "R": {
+            "y": 0.432456,
+            "z": 0.308292,
+            "sole": 0.16494,
+            "knee_forward": 0.198872,
+            "stance": false
+          }
+        }
+      ]
+    }
+  ]
+}

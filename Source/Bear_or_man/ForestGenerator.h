@@ -99,6 +99,8 @@ protected:
     FTimerHandle StreamTimer;
     TMap<FIntPoint, FStreamTile> StreamTiles;
     FIntPoint LastStreamCenter = FIntPoint(MAX_int32, MAX_int32);
+    TArray<FIntPoint> PendingStreamRemoval;
+    bool bStreamWindowFilled = false;
     UPROPERTY(Transient)
     TArray<TObjectPtr<UStaticMesh>> StreamTrees;
     UPROPERTY(Transient)
@@ -113,13 +115,17 @@ protected:
     TObjectPtr<UStaticMesh> StreamDeadfall;
     UPROPERTY(Transient)
     TObjectPtr<UMaterialInterface> StreamGround;
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> StreamGrass;
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> StreamDampRoots;
 
 	/** Ночная атмосфера для хоррор-леса: тусклая «луна», чёрное небо, туман */
 	void ApplyNightAtmosphere();
 
 	/** Создаёт батч инстансов с нужным мешем, материалом и коллизией */
 	UInstancedStaticMeshComponent* CreateBatch(const TCHAR* Name, UStaticMesh* Mesh,
-		UMaterialInterface* Material, bool bBlocksMovement, bool bBlocksShots);
+		UMaterialInterface* Material, bool bBlocksMovement, bool bBlocksShots, bool bHierarchical = false);
 
 	/** Плоская цветная краска для кроны/камней */
 	UMaterialInterface* MakePlainMaterial(const FLinearColor& Color);
@@ -172,5 +178,7 @@ protected:
 
 	/** Уже занятые деревьями точки (для минимального расстояния) */
 	TArray<FVector2D> TreeSpots;
+    // Diagnostic roots only populated for -RavenCapture=6.
+    TArray<FVector4> RootCaptureTargets;
 	TArray<float> TreeRadii;
 };
