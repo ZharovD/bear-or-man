@@ -1,5 +1,8 @@
 # bear-or-man
 
+> **РАЗРАБОТЧИКИ / DEEPSEEK — НАЧНИТЕ ЗДЕСЬ:** [AGENTS.md](AGENTS.md), [DEEPSEEK_START_HERE.md](DEEPSEEK_START_HERE.md), [NPC_QA.md](NPC_QA.md). Оба участника могут развивать всю игру; сохраняйте проверенные системы и дорабатывайте их с тестами. Последний этап AR: исправлены колени, масштаб и материалы всех трёх NPC, добавлены новые детали моделей.
+
+
 Unreal Engine 5.9 C++ forest horror prototype.
 
 ## Project structure
