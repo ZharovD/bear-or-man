@@ -4,6 +4,7 @@
 
 #include "EnemyCharacter.h"
 #include "HostileMan.h"
+#include "Cigarette.h"
 #include "Flashlight.h"
 #include "ForestGenerator.h"
 #include "HoldableActor.h"
@@ -129,7 +130,8 @@ ABearOrManCharacter::ABearOrManCharacter()
 	Health = MaxHealth;
 	MaxFear = 100.0f;
 	Fear = 0.0f;
-	FearDecayRate = 8.0f;
+	FearPerSecond = 0.5f;
+	StartingCigarettes = 3;
 	FearPerDamage = 1.5f;
 	FearPerShot = 3.0f;
 	PanicFearThreshold = 0.8f;
@@ -257,13 +259,27 @@ void ABearOrManCharacter::BeginPlay()
 		SpawnTestEnemies();
 	}
 
-	// Фонарик выдаём чуть позже старта мира: иначе его BeginPlay
+	// Сигареты и фонарик выдаём чуть позже старта мира: иначе их BeginPlay
 	// пересекается с BeginPlay мира и срабатывает ensure движка.
 	{
 		FTimerHandle FlashlightGiveTimer;
 		GetWorldTimerManager().SetTimer(FlashlightGiveTimer, FTimerDelegate::CreateLambda([this]()
 		{
-			if (Inventory && !Inventory->HasItemOfClass(AFlashlight::StaticClass()))
+			if (!Inventory)
+			{
+				return;
+			}
+
+			for (int32 Index = 0; Index < StartingCigarettes; ++Index)
+			{
+				Inventory->AddItem(ACigarette::StaticClass());
+			}
+			if (StartingCigarettes > 0)
+			{
+				UE_LOG(LogTemp, Display, TEXT("CIGARETTE_GIVE count=%d"), StartingCigarettes);
+			}
+
+			if (!Inventory->HasItemOfClass(AFlashlight::StaticClass()))
 			{
 				const bool bAdded = Inventory->AddItem(AFlashlight::StaticClass());
 				UE_LOG(LogTemp, Warning, TEXT("FLASHLIGHT_GIVE added=%d current=%s"),
@@ -766,18 +782,8 @@ void ABearOrManCharacter::UpdateFear(float DeltaSeconds)
 		return;
 	}
 
-	// Чем меньше здоровья, тем выше «фон» страха
-	const float LowHealthFear = (1.0f - GetHealthPercent()) * MaxFear;
-
-	// Страх спадает к этому уровню, но не ниже
-	if (Fear > LowHealthFear)
-	{
-		Fear = FMath::Max(LowHealthFear, Fear - FearDecayRate * DeltaSeconds);
-	}
-	else
-	{
-		Fear = FMath::Min(LowHealthFear, Fear + FearDecayRate * DeltaSeconds * 0.5f);
-	}
+	// Страх понемногу растёт сам по себе каждую секунду
+	Fear = FMath::Clamp(Fear + FearPerSecond * DeltaSeconds, 0.0f, MaxFear);
 
 	// Паника: на высоком страхе здоровье начинает уходить
 	if (GetFearPercent() >= PanicFearThreshold)
@@ -1017,6 +1023,13 @@ void ABearOrManCharacter::StartFire()
 	if (AFlashlight* Flashlight = Cast<AFlashlight>(Inventory->GetCurrentItem()))
 	{
 		Flashlight->Toggle();
+		return;
+	}
+
+	// Сигареты в руках: ЛКМ — затянуться (снижает страх)
+	if (ACigarette* Cigarette = Cast<ACigarette>(Inventory->GetCurrentItem()))
+	{
+		Cigarette->Use();
 		return;
 	}
 

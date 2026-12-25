@@ -68,6 +68,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
 	AInventoryItem* TakeOneFromSelectedSlot();
 
+	/**
+	 * Израсходовать Amount предметов из выбранной ячейки (например, сигареты).
+	 * Если стопка опустела — ячейка очищается, предмет уничтожается, руки пустеют.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	bool ConsumeSelectedItem(int32 Amount = 1);
+
 	/** Сколько предметов в выбранной ячейке */
 	UFUNCTION(BlueprintPure, Category = "Inventory")
 	int32 GetSelectedSlotCount() const;

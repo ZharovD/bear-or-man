@@ -199,9 +199,13 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Survival|Fear")
 	float Fear;
 
-	/** Насколько быстро страх спадает, единиц в секунду */
+	/** Насколько страх растёт сам по себе каждую секунду */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Survival|Fear", meta = (ClampMin = "0.0"))
-	float FearDecayRate;
+	float FearPerSecond;
+
+	/** Сколько сигарет дать персонажу на старте */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Survival|Fear", meta = (ClampMin = "0"))
+	int32 StartingCigarettes;
 
 	/** Сколько страха добавляет единица полученного урона */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Survival|Fear", meta = (ClampMin = "0.0"))

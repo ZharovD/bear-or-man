@@ -241,6 +241,38 @@ AInventoryItem* UInventoryComponent::TakeOneFromSelectedSlot()
 	return Item;
 }
 
+bool UInventoryComponent::ConsumeSelectedItem(int32 Amount)
+{
+	if (Amount <= 0 || !Slots.IsValidIndex(SelectedSlot))
+	{
+		return false;
+	}
+
+	FInventorySlot& Slot = Slots[SelectedSlot];
+	if (!Slot.Item)
+	{
+		return false;
+	}
+
+	Slot.Count = FMath::Max(0, Slot.Count - Amount);
+	if (Slot.Count > 0)
+	{
+		return true;
+	}
+
+	// Стопка закончилась: ячейка пустеет, предмет уничтожается, руки свободны
+	AInventoryItem* Item = Slot.Item;
+	if (CurrentItem == Item)
+	{
+		CurrentItem->OnUnequipped();
+		CurrentItem = nullptr;
+	}
+
+	Slot.Item = nullptr;
+	Item->Destroy();
+	return true;
+}
+
 int32 UInventoryComponent::GetSelectedSlotCount() const
 {
 	return Slots.IsValidIndex(SelectedSlot) ? Slots[SelectedSlot].Count : 0;
