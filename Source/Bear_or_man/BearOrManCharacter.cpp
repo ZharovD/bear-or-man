@@ -36,6 +36,7 @@
 #include "TimerManager.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "HAL/IConsoleManager.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
@@ -231,6 +232,63 @@ ABearOrManCharacter::ABearOrManCharacter()
 void ABearOrManCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+#if !UE_BUILD_SHIPPING
+    // Opt-in screenshot experiment; no new rendering passes, no light attenuation,
+    // no eye adaptation, no shadow lift, no production default change.
+    int32 RollOffMode=INDEX_NONE;
+    if (FirstPersonCamera && FParse::Value(FCommandLine::Get(),TEXT("RavenHighlightRollOff="),RollOffMode))
+    {
+        auto& P=FirstPersonCamera->PostProcessSettings;
+        const auto* DefaultTone=IConsoleManager::Get().FindConsoleVariable(TEXT("r.DefaultFeature.TonemappingMethod"));
+        const auto* ToneOverride=IConsoleManager::Get().FindConsoleVariable(TEXT("r.LUT.TonemappingMethod"));
+        const int32 ProjectTone=DefaultTone?DefaultTone->GetInt():INDEX_NONE;
+        const int32 LUTTone=ToneOverride?ToneOverride->GetInt():INDEX_NONE;
+        // Match renderer GetTonemappingMethod: an explicit camera mode supersedes
+        // project default, and the renderer CVar can then supersede either.
+        const int32 CameraTone=static_cast<int32>(P.TonemappingMethod);
+        const int32 Tone=(LUTTone>=0)?LUTTone:
+            ((P.bOverride_TonemappingMethod && (CameraTone==0 || CameraTone==1))?CameraTone:ProjectTone);
+        const bool bFilmic=Tone!=1 && DefaultTone && ToneOverride;
+        const bool bFixedDark=P.bOverride_AutoExposureMethod && P.AutoExposureMethod==AEM_Manual &&
+            P.bOverride_AutoExposureApplyPhysicalCameraExposure && !P.AutoExposureApplyPhysicalCameraExposure &&
+            P.bOverride_AutoExposureBias && FMath::IsNearlyZero(P.AutoExposureBias) &&
+            FirstPersonCamera->PostProcessBlendWeight>=0.99f;
+        const bool bWhite=(RollOffMode==1 || RollOffMode==3);
+        const bool bGain=(RollOffMode==2 || RollOffMode==3);
+        const bool bUnmodified=(!bWhite || !P.bOverride_FilmWhiteClip) &&
+            (!bGain || (!P.bOverride_ColorGainHighlights && !P.bOverride_ColorCorrectionHighlightsMin &&
+                       !P.bOverride_ColorCorrectionHighlightsMax));
+        const bool bApplied=RollOffMode>=0 && RollOffMode<=3 && bFixedDark && bUnmodified &&
+            (!bWhite || bFilmic);
+        if (bApplied)
+        {
+            if (bWhite)
+            {
+                // Filmic white asymptote 1.0, rather than engine's default 1.04.
+                // Keep default toe, shoulder and slope; no contrast change to shadows.
+                P.bOverride_FilmWhiteClip=true;
+                P.FilmWhiteClip=0.0f;
+            }
+            if (bGain)
+            {
+                // Scene-linear luminance weights before tonemapping. Values <=.85
+                // see identity gain; smoothly compress only bright regions up to
+                // the 5.0 threshold. Using W-only gain avoids hue rotation.
+                P.bOverride_ColorGainHighlights=true;
+                P.ColorGainHighlights=FVector4(1.0f,1.0f,1.0f,0.60f);
+                P.bOverride_ColorCorrectionHighlightsMin=true;
+                P.ColorCorrectionHighlightsMin=0.85f;
+                P.bOverride_ColorCorrectionHighlightsMax=true;
+                P.ColorCorrectionHighlightsMax=5.0f;
+            }
+        }
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HIGHLIGHT_QA mode=%d applied=%d fixedManual=%d projectTone=%d lutOverride=%d cameraTone=%d filmic=%d originalOverridesSafe=%d whiteOverride=%d whiteClip=%.3f gainOverride=%d gainW=%.3f highMin=%.3f highMax=%.3f exposureBias=%.3f localShadow=%.3f localHighlight=%.3f slope=%.3f toe=%.3f shoulder=%.3f bloom=%.3f blend=%.3f"),
+            RollOffMode,bApplied?1:0,bFixedDark?1:0,ProjectTone,LUTTone,CameraTone,bFilmic?1:0,bUnmodified?1:0,
+            P.bOverride_FilmWhiteClip?1:0,P.FilmWhiteClip,P.bOverride_ColorGainHighlights?1:0,P.ColorGainHighlights.W,
+            P.ColorCorrectionHighlightsMin,P.ColorCorrectionHighlightsMax,P.AutoExposureBias,P.LocalExposureShadowContrastScale,
+            P.LocalExposureHighlightContrastScale,P.FilmSlope,P.FilmToe,P.FilmShoulder,P.BloomIntensity,FirstPersonCamera->PostProcessBlendWeight);
+    }
+#endif
 #if !UE_BUILD_SHIPPING
     ScheduleRavenGameplaySmoke(this);
     ScheduleRavenHumanSmoke(this);
@@ -557,6 +615,7 @@ void ABearOrManCharacter::MaintainHumanEnemies()
 void ABearOrManCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	GetWorldTimerManager().ClearTimer(HumanSpawnTimer);
+    HorrorAudio.Stop();
     Super::EndPlay(EndPlayReason);
 }
 
@@ -583,6 +642,7 @@ void ABearOrManCharacter::Tick(float DeltaSeconds)
 	UpdateRecoil(DeltaSeconds);
 	UpdateFear(DeltaSeconds);
     UpdateStepFeedback(DeltaSeconds);
+    if (RavenForestAudio::FState::IsEnabled()) { HorrorAudio.UpdateAmbient(this); }
 	UpdateArms(DeltaSeconds);
 }
 
@@ -620,7 +680,8 @@ void ABearOrManCharacter::UpdateStepFeedback(float DeltaSeconds)
         const float Advanced = StepPhase + Distance / StepLength;
         if (FMath::FloorToInt(Advanced) != FMath::FloorToInt(StepPhase))
         {
-            PlayForestFootfall(this, RunBlend);
+            if (RavenForestAudio::FState::IsEnabled()) { HorrorAudio.PlayStep(this, RunBlend); }
+            else { PlayForestFootfall(this, RunBlend); }
         }
         StepPhase = FMath::Fmod(Advanced, 2.0f);
     }

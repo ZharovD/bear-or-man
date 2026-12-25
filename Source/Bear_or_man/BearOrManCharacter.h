@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "TimerManager.h"
+#include "RavenForestAudio.h"
 #include "BearOrManCharacter.generated.h"
 
 class UCameraComponent;
@@ -341,6 +342,7 @@ private:
     float StepDip = 0.0f;
     float StepSide = 0.0f;
     bool bStepSampleReady = false;
+    RavenForestAudio::FState HorrorAudio;
 
 	/** Чтобы колесо мыши не переключало несколько ячеек за один щелчок */
 	float LastSlotCycleTime;

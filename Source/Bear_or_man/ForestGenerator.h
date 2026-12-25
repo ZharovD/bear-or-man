@@ -5,12 +5,14 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "TimerManager.h"
+#include "RavenForestAudio.h"
 #include "ForestGenerator.generated.h"
 
 class UInstancedStaticMeshComponent;
 class UStaticMesh;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
+class UProceduralMeshComponent;
 
 /**
  * Процедурная генерация леса вокруг точки старта игрока.
@@ -35,6 +37,10 @@ public:
 
 	/** Лес в этом мире (может быть nullptr) */
 	static AForestGenerator* Get(const UObject* WorldContext);
+
+    // Non-reflected, read-only audio classification of an actual grounded floor hit.
+    int32 GetForestAudioSeed() const { return Rng.GetInitialSeed(); }
+    RavenForestAudio::FSurfaceSample SampleForestAudio(const FVector& WorldFoot) const;
 
 	/** Радиус, в котором растут деревья, см */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Forest")
@@ -185,4 +191,5 @@ protected:
     // Diagnostic roots only populated for -RavenCapture=6.
     TArray<FVector4> RootCaptureTargets;
 	TArray<float> TreeRadii;
+    TArray<TWeakObjectPtr<UProceduralMeshComponent>> AudioNearWaterMeshes;
 };
