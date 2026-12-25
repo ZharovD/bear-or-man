@@ -1,0 +1,132 @@
+{
+  "version": "RAVENWOOD_MALE_VISUAL_V1",
+  "size": 512,
+  "layout": {
+    "Surface": "R tone=(0.72+0.56*R); G roughness; B dirt",
+    "NormalDX": "RGB directx tangent normal"
+  },
+  "assets": {
+    "T_RavenHumanV1_Canvas_Surface.png": {
+      "sha256": "0445542892c9af83b74fa5c9439bcf464a2a6f26d0b1382bdf27e9f3c3db98c8",
+      "size": 592974,
+      "kind": "Canvas",
+      "map": "Surface"
+    },
+    "T_RavenHumanV1_Canvas_NormalDX.png": {
+      "sha256": "e19aad7a6b79a45e114bbf27f48fc0ee8c2c9c7a209a2dcdd62665170d525b6a",
+      "size": 303834,
+      "kind": "Canvas",
+      "map": "NormalDX"
+    },
+    "T_RavenHumanV1_Wool_Surface.png": {
+      "sha256": "682a8595c0c1b2e6a5610e4389da918a4a883ecdf296198cb430250a58b6d6e5",
+      "size": 638272,
+      "kind": "Wool",
+      "map": "Surface"
+    },
+    "T_RavenHumanV1_Wool_NormalDX.png": {
+      "sha256": "1ec23dc809d7929e6daac7eff38560e1dacccf947a9e1c68f942ea0cdbbdfbb6",
+      "size": 339177,
+      "kind": "Wool",
+      "map": "NormalDX"
+    },
+    "T_RavenHumanV1_Twill_Surface.png": {
+      "sha256": "52e7d546ce9e5a10eabaeb6a56049ce225171aaed08a545ea98a254e9ac54f26",
+      "size": 615520,
+      "kind": "Twill",
+      "map": "Surface"
+    },
+    "T_RavenHumanV1_Twill_NormalDX.png": {
+      "sha256": "bbc6e30dbd4b0e321c82127424f015dcdc80a87eb966f689452fbbe191b4b2a3",
+      "size": 226648,
+      "kind": "Twill",
+      "map": "NormalDX"
+    },
+    "T_RavenHumanV1_Leather_Surface.png": {
+      "sha256": "cbc7e338f9ef8b64d1d1806c6e4b56ef45261a1ad14dbdb0861436675b463a90",
+      "size": 524295,
+      "kind": "Leather",
+      "map": "Surface"
+    },
+    "T_RavenHumanV1_Leather_NormalDX.png": {
+      "sha256": "9fe6d56ba58f41dd550addd912538cb9a6e59062c2bff0b3fa9b153faa877291",
+      "size": 184856,
+      "kind": "Leather",
+      "map": "NormalDX"
+    },
+    "T_RavenHumanV1_Skin_Surface.png": {
+      "sha256": "2e8c39c413ca8a2c552b1f674fc3671ec57228a59598bc65adfa019a66d5603f",
+      "size": 193377,
+      "kind": "Skin",
+      "map": "Surface"
+    },
+    "T_RavenHumanV1_Skin_NormalDX.png": {
+      "sha256": "28de6c04523e572d34c4c75dce90a819c95d706f44636aca063c737a6fb4e376",
+      "size": 75848,
+      "kind": "Skin",
+      "map": "NormalDX"
+    },
+    "T_RavenHumanV1_Hair_Surface.png": {
+      "sha256": "d604c0e225c58a71e495daabb9355fb0aa90cd8b6b032ecac0082caaf3335726",
+      "size": 567163,
+      "kind": "Hair",
+      "map": "Surface"
+    },
+    "T_RavenHumanV1_Hair_NormalDX.png": {
+      "sha256": "6b54a54e33eaada37e2b3c06c9d4435bb27662e53d7453a5c8e3eb443b630bc1",
+      "size": 120268,
+      "kind": "Hair",
+      "map": "NormalDX"
+    }
+  },
+  "statistics": {
+    "Canvas": {
+      "tone_min": 0.8156,
+      "tone_max": 1.2029,
+      "tone_mean": 1.007,
+      "roughness_min": 0.751,
+      "roughness_max": 0.907,
+      "roughness_mean": 0.8069
+    },
+    "Wool": {
+      "tone_min": 0.7774,
+      "tone_max": 1.22,
+      "tone_mean": 0.9837,
+      "roughness_min": 0.8066,
+      "roughness_max": 0.9508,
+      "roughness_mean": 0.8649
+    },
+    "Twill": {
+      "tone_min": 0.8162,
+      "tone_max": 1.1883,
+      "tone_mean": 1.004,
+      "roughness_min": 0.7125,
+      "roughness_max": 0.8771,
+      "roughness_mean": 0.7757
+    },
+    "Leather": {
+      "tone_min": 0.8228,
+      "tone_max": 1.22,
+      "tone_mean": 1.0005,
+      "roughness_min": 0.6274,
+      "roughness_max": 0.9041,
+      "roughness_mean": 0.7049
+    },
+    "Skin": {
+      "tone_min": 0.916,
+      "tone_max": 1.084,
+      "tone_mean": 1.008,
+      "roughness_min": 0.5727,
+      "roughness_max": 0.7202,
+      "roughness_mean": 0.649
+    },
+    "Hair": {
+      "tone_min": 0.7854,
+      "tone_max": 1.22,
+      "tone_mean": 1.0233,
+      "roughness_min": 0.6178,
+      "roughness_max": 0.8706,
+      "roughness_mean": 0.7397
+    }
+  }
+}
