@@ -1,0 +1,162 @@
+{
+  "Idle": {
+    "keys": 49,
+    "length": 2.0,
+    "frame_rate": [
+      24,
+      1
+    ],
+    "old_root_scale": [
+      1,
+      1,
+      1
+    ],
+    "new_root_scale": [
+      100.0,
+      100.0,
+      100.0
+    ],
+    "old_root_translation_first": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "old_root_translation_last": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "source_max_world_error_cm": 2.302509455107909e-05,
+    "compressed_max_world_error_cm": 0.0,
+    "initial_head_foot_z_cm": 158.59998464340336,
+    "final_head_foot_z_cm": 158.59998464340336
+  },
+  "Walk": {
+    "keys": 24,
+    "length": 0.9583333134651184,
+    "frame_rate": [
+      24,
+      1
+    ],
+    "old_root_scale": [
+      1,
+      1,
+      1
+    ],
+    "new_root_scale": [
+      100.0,
+      100.0,
+      100.0
+    ],
+    "old_root_translation_first": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "old_root_translation_last": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "source_max_world_error_cm": 2.2657071776146462e-05,
+    "compressed_max_world_error_cm": 0.0,
+    "initial_head_foot_z_cm": 145.87183449947213,
+    "final_head_foot_z_cm": 145.87183449947213
+  },
+  "Run": {
+    "keys": 16,
+    "length": 0.625,
+    "frame_rate": [
+      24,
+      1
+    ],
+    "old_root_scale": [
+      1,
+      1,
+      1
+    ],
+    "new_root_scale": [
+      100.0,
+      100.0,
+      100.0
+    ],
+    "old_root_translation_first": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "old_root_translation_last": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "source_max_world_error_cm": 2.233132293160587e-05,
+    "compressed_max_world_error_cm": 0.0,
+    "initial_head_foot_z_cm": 141.18040706072017,
+    "final_head_foot_z_cm": 141.18040706072017
+  },
+  "Attack": {
+    "keys": 25,
+    "length": 1.0,
+    "frame_rate": [
+      24,
+      1
+    ],
+    "old_root_scale": [
+      1,
+      1,
+      1
+    ],
+    "new_root_scale": [
+      100.0,
+      100.0,
+      100.0
+    ],
+    "old_root_translation_first": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "old_root_translation_last": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "source_max_world_error_cm": 2.4360605497640526e-05,
+    "compressed_max_world_error_cm": 0.0,
+    "initial_head_foot_z_cm": 158.59998464340336,
+    "final_head_foot_z_cm": 158.59998464340336
+  },
+  "Death": {
+    "keys": 28,
+    "length": 1.125,
+    "frame_rate": [
+      24,
+      1
+    ],
+    "old_root_scale": [
+      1,
+      1,
+      1
+    ],
+    "new_root_scale": [
+      100.0,
+      100.0,
+      100.0
+    ],
+    "old_root_translation_first": [
+      0.0,
+      0.0,
+      0.012000003829598427
+    ],
+    "old_root_translation_last": [
+      0.0,
+      0.0,
+      0.22946026921272278
+    ],
+    "source_max_world_error_cm": 6.87609682799873e-05,
+    "compressed_max_world_error_cm": 0.0,
+    "initial_head_foot_z_cm": 158.5999846700337,
+    "final_head_foot_z_cm": 8.80595987901675
+  }
+}
