@@ -1,0 +1,223 @@
+{
+  "version": "CB_LOCAL_POSITION_DISCOVERY_V1",
+  "prior_receipt_sha256": "4ffc1690ae096c6fa55f1c8eaa9abb42a65c8bf60b35a702a177698a3cd85587",
+  "types": {
+    "LocalPositionOrigin": {
+      "doc": "Specifies the reference point of the local position. This can be different in some cases, e.g. for instanced meshes.\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionLocalPosition.h\r\n",
+      "fields": [
+        "INSTANCE",
+        "INSTANCE_PRE_SKINNING",
+        "value"
+      ],
+      "members": {
+        "INSTANCE": "<LocalPositionOrigin.INSTANCE: 0>",
+        "INSTANCE_PRE_SKINNING": "<LocalPositionOrigin.INSTANCE_PRE_SKINNING: 1>",
+        "PRIMITIVE": "<LocalPositionOrigin.PRIMITIVE: 2>"
+      }
+    },
+    "MaterialExpressionActorPositionWS": {
+      "doc": "Material Expression Actor Position WS\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionActorPositionWS.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``origin_type`` (PositionOrigin):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionBentNormalCustomOutput": {
+      "doc": "Material Expression Bent Normal Custom Output\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionBentNormalCustomOutput.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionCameraPositionWS": {
+      "doc": "Material Expression Camera Position WS\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionCameraPositionWS.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionClearCoatNormalCustomOutput": {
+      "doc": "Material Expression Clear Coat Normal Custom Output\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionClearCoatNormalCustomOutput.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionCollectionTransform": {
+      "doc": "Node that uses 3 to 5 consecutive vector elements of a Material Parameter Collection as a Transform matrix\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionCollectionTransform.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``collection`` (MaterialParameterCollection):  [Read-Write] The Parameter Collection to use.\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``parameter_name`` (Name):  [Read-Write] Name of the parameter being referenced.\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.\r\n- ``transform_type`` (ParameterCollectionTransformType):  [Read-Write]",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionCustom": {
+      "doc": "Material Expression Custom\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionCustom.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``additional_defines`` (Array[CustomDefine]):  [Read-Write]\r\n- ``additional_outputs`` (Array[CustomOutput]):  [Read-Write]\r\n- ``code`` (str):  [Read-Write]\r\n- ``contains_clip_instruction`` (CustomMaterialClipInstruction):  [Read-Write] Controls whether this expression is considered to contain a clip() or discard instruction that may conditionally discard pixels.\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``description`` (str):  [Read-Write]\r\n- ``include_file_paths`` (Array[str]):  [Read-Write]\r\n- ``inputs`` (Array[CustomInput]):  [Read-Write]\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``output_type`` (CustomMaterialOutputType):  [Read-Write]\r\n- ``preamble`` (str):  [Read-Write] Multiline HLSL pasted as-is before the generated custom function. Intended for small helper functions used by Code.\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.\r\n- ``show_code`` (bool):  [Read-Only]",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionCustomOutput": {
+      "doc": "Material Expression Custom Output\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionCustomOutput.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionInverseLinearInterpolate": {
+      "doc": "Material Expression Inverse Linear Interpolate\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionInverseLinearInterpolate.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``clamp_result`` (bool):  [Read-Write] Clamp the result to 0 to 1\r\n- ``const_a`` (float):  [Read-Write] only used if A is not hooked up\r\n- ``const_b`` (float):  [Read-Write] only used if B is not hooked up\r\n- ``const_value`` (float):  [Read-Write] only used if Value is not hooked up\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionLinearInterpolate": {
+      "doc": "Material Expression Linear Interpolate\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionLinearInterpolate.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``const_a`` (float):  [Read-Write] only used if A is not hooked up\r\n- ``const_alpha`` (float):  [Read-Write] only used if Alpha is not hooked up\r\n- ``const_b`` (float):  [Read-Write] only used if B is not hooked up\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionLocalPosition": {
+      "doc": "Material Expression Local Position\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionLocalPosition.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``included_offsets`` (PositionIncludedOffsets):  [Read-Write]\r\n- ``local_origin`` (LocalPositionOrigin):  [Read-Write]\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ],
+      "defaults": {
+        "local_origin": "<LocalPositionOrigin.INSTANCE: 0>",
+        "included_offsets": "<PositionIncludedOffsets.INCLUDE_OFFSETS: 0>"
+      }
+    },
+    "MaterialExpressionObjectPositionWS": {
+      "doc": "Material Expression Object Position WS\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionObjectPositionWS.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``origin_type`` (PositionOrigin):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionParticlePositionWS": {
+      "doc": "Material Expression Particle Position WS\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionParticlePositionWS.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``origin_type`` (PositionOrigin):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionPerInstanceCustomData": {
+      "doc": "Material Expression Per Instance Custom Data\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionPerInstanceCustomData.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``const_default_value`` (float):  [Read-Write]\r\n- ``data_index`` (uint32):  [Read-Write]\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionPerInstanceCustomData3Vector": {
+      "doc": "Material Expression Per Instance Custom Data 3Vector\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionPerInstanceCustomData.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``const_default_value`` (LinearColor):  [Read-Write]\r\n- ``data_index`` (uint32):  [Read-Write]\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionPreSkinnedPosition": {
+      "doc": "Material Expression Pre Skinned Position\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionPreSkinnedPosition.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionRuntimeVirtualTextureCustomData": {
+      "doc": "Get the float4 custom material data stored on a Runtime Virtual Texture asset.\nThis only has valid data during the pass that writes to Runtime Virtual Texture Output.\nIn other passes it will return zero.\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionRuntimeVirtualTextureCustomData.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionScreenPosition": {
+      "doc": "Material Expression Screen Position\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionScreenPosition.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionTransform": {
+      "doc": "Material Expression Transform\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionTransform.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.\r\n- ``transform_source_type`` (MaterialVectorCoordTransformSource):  [Read-Write] Source coordinate space of the FVector\r\n- ``transform_type`` (MaterialVectorCoordTransform):  [Read-Write] Destination coordinate space of the FVector",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionTransformPosition": {
+      "doc": "Material Expression Transform Position\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionTransformPosition.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``const_first_person_interpolation_alpha`` (float):  [Read-Write] Only used if FirstPersonInterpolationAlpha is not hooked up. Interpolates between translated world space and first person space. Valid range is [0, 1], from translated world space to first person space.\r\n- ``const_periodic_world_tile_size`` (float):  [Read-Write] only used if PeriodicWorldTileSize is not hooked up\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.\r\n- ``transform_source_type`` (MaterialPositionTransformSource):  [Read-Write] source format of the position that will be transformed\r\n- ``transform_type`` (MaterialPositionTransformSource):  [Read-Write] type of transform to apply to the input expression",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionVertexInterpolator": {
+      "doc": "Material Expression Vertex Interpolator\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionVertexInterpolator.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialExpressionWorldPosition": {
+      "doc": "Material Expression World Position\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionWorldPosition.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``desc`` (str):  [Read-Write] A description that level designers can add (shows in the material editor UI).\r\n- ``material_expression_editor_x`` (int32):  [Read-Write]\r\n- ``material_expression_editor_y`` (int32):  [Read-Write]\r\n- ``precision`` (MaterialExpressionPrecision):  [Read-Write] Per node precision override.  Requires new material translator and platform with half precision support.\r\n- ``world_position_shader_offset`` (WorldPositionIncludedOffsets):  [Read-Write]",
+      "fields": [
+        "get_typed_outer",
+        "static_class"
+      ]
+    },
+    "MaterialPositionTransformSource": {
+      "doc": "EMaterial Position Transform Source\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionTransformPosition.h\r\n",
+      "fields": [
+        "TRANSFORMPOSSOURCE_CAMERA",
+        "TRANSFORMPOSSOURCE_FIRST_PERSON_TRANSLATED_WORLD",
+        "TRANSFORMPOSSOURCE_INSTANCE",
+        "TRANSFORMPOSSOURCE_LOCAL",
+        "TRANSFORMPOSSOURCE_PERIODIC_WORLD",
+        "TRANSFORMPOSSOURCE_TRANSLATED_WORLD",
+        "TRANSFORMPOSSOURCE_VIEW",
+        "TRANSFORMPOSSOURCE_WORLD",
+        "value"
+      ],
+      "members": {
+        "TRANSFORMPOSSOURCE_CAMERA": "<MaterialPositionTransformSource.TRANSFORMPOSSOURCE_CAMERA: 6>",
+        "TRANSFORMPOSSOURCE_FIRST_PERSON_TRANSLATED_WORLD": "<MaterialPositionTransformSource.TRANSFORMPOSSOURCE_FIRST_PERSON_TRANSLATED_WORLD: 4>",
+        "TRANSFORMPOSSOURCE_INSTANCE": "<MaterialPositionTransformSource.TRANSFORMPOSSOURCE_INSTANCE: 8>",
+        "TRANSFORMPOSSOURCE_LOCAL": "<MaterialPositionTransformSource.TRANSFORMPOSSOURCE_LOCAL: 0>",
+        "TRANSFORMPOSSOURCE_PERIODIC_WORLD": "<MaterialPositionTransformSource.TRANSFORMPOSSOURCE_PERIODIC_WORLD: 2>",
+        "TRANSFORMPOSSOURCE_TRANSLATED_WORLD": "<MaterialPositionTransformSource.TRANSFORMPOSSOURCE_TRANSLATED_WORLD: 3>",
+        "TRANSFORMPOSSOURCE_VIEW": "<MaterialPositionTransformSource.TRANSFORMPOSSOURCE_VIEW: 5>",
+        "TRANSFORMPOSSOURCE_WORLD": "<MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD: 1>"
+      }
+    },
+    "PositionIncludedOffsets": {
+      "doc": "Specifies which shader generated offsets should included in the position (displacement/WPO etc.)\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionLocalPosition.h\r\n",
+      "fields": [
+        "EXCLUDE_OFFSETS",
+        "INCLUDE_OFFSETS",
+        "value"
+      ],
+      "members": {
+        "EXCLUDE_OFFSETS": "<PositionIncludedOffsets.EXCLUDE_OFFSETS: 1>",
+        "INCLUDE_OFFSETS": "<PositionIncludedOffsets.INCLUDE_OFFSETS: 0>"
+      }
+    },
+    "WorldPositionIncludedOffsets": {
+      "doc": "Specifies which shader generated offsets should included in the world position (displacement/WPO etc.)\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: Engine\r\n- **File**: MaterialExpressionWorldPosition.h\r\n",
+      "fields": [
+        "WPT_CAMERA_RELATIVE_NO_OFFSETS",
+        "WPT_EXCLUDE_ALL_SHADER_OFFSETS",
+        "value"
+      ]
+    }
+  },
+  "methods": {
+    "create_material_expression": "X.create_material_expression(material, expression_class, node_pos_x=0, node_pos_y=0) -> MaterialExpression\r\nCreate a new material expression node within the supplied material\nTo call a material function, use CreateMaterialFunctionCall, which also creates the node's pins.\r\n\r\nArgs:\r\n    material (Material): Material asset to add an expression to\r\n    expression_class (type(Class)): Class of expression to add\r\n    node_pos_x (int32): X position of new expression node\r\n    node_pos_y (int32): Y position of new expression node\r\n\r\nReturns:\r\n    MaterialExpression:",
+    "connect_material_expressions": "X.connect_material_expressions(from_expression, from_output_name, to_expression, to_input_name) -> bool\r\nCreate connection between two material expressions\r\n\r\nArgs:\r\n    from_expression (MaterialExpression): Expression to make connection from\r\n    from_output_name (str): Name of output of FromExpression to make connection from, as listed by GetMaterialExpressionOutputNames, ignoring case (e.g. \"RGB\" or \"A\" on a VertexColor). Leave empty to use first output.\r\n    to_expression (MaterialExpression): Expression to make connection to\r\n    to_input_name (str): Name of input of ToExpression to make connection to, as listed by GetMaterialExpressionInputNames. The full property name of a shortened pin also works (e.g. \"Coordinates\" for \"UVs\"). Leave empty to use first input.\r\n\r\nReturns:\r\n    bool: true if the connection was made. false, with nothing connected, if either expression is null, if FromExpression has no output named FromOutputName, or if ToExpression has no input named ToInputName.",
+    "connect_material_property": "X.connect_material_property(from_expression, from_output_name, property_) -> bool\r\nConnect a material expression output to one of the material property inputs (e.g. diffuse color, opacity etc)\r\n\r\nArgs:\r\n    from_expression (MaterialExpression): Expression to make connection from\r\n    from_output_name (str): Name of output of FromExpression to make connection from, as ConnectMaterialExpressions takes it. Leave empty to use first output.\r\n    property_ (MaterialProperty): Property input on material to make connection to\r\n\r\nReturns:\r\n    bool: true if the connection was made. false, with nothing connected, if FromExpression is null or not in a Material, or if FromExpression has no output named FromOutputName. Raises, and returns false, if the material has no input for Property.",
+    "get_inputs_for_material_expression": "X.get_inputs_for_material_expression(material, material_expression) -> Array[MaterialExpression]\r\nGet the set of nodes acting as inputs to a node from an active material editor\r\n\r\nArgs:\r\n    material (Material): \r\n    material_expression (MaterialExpression): \r\n\r\nReturns:\r\n    Array[MaterialExpression]:"
+  },
+  "explicit_instance_local_position_ready": true,
+  "read_only": true,
+  "no_packages_dirty_or_saved": true
+}
