@@ -1,0 +1,102 @@
+[
+  {
+    "file": "AppliedReceipt.json",
+    "sha256": "97fd6df90be04b8fd2415d837709935abc653fe8d5c1e60ff0fb004da74e2104",
+    "bytes": 6018
+  },
+  {
+    "file": "BU_BV_FINAL_QA.md",
+    "sha256": "7039f8dd904bad018efc0ec8cf78f9e6be4238a848cb53962d907c532285b63d",
+    "bytes": 1645
+  },
+  {
+    "file": "BU_HandSkin_Manifest.json",
+    "sha256": "eb66bd1997655d7f56f6a401b144ddf69dd641a926a5a42c090e2d564760b383",
+    "bytes": 2274
+  },
+  {
+    "file": "Build_BU_HandSkin_Detail.py",
+    "sha256": "9cdcffb5ad39664ded6aca8253f0daf5b162fb39fde19933902b8b8a45037f5a",
+    "bytes": 6796
+  },
+  {
+    "file": "Build_BV_CompactDetail.py",
+    "sha256": "95aefa4354ac334c934575d8da3437d819ebc033da7ac46e9a0c8d7fd11660fd",
+    "bytes": 9958
+  },
+  {
+    "file": "BV_ActualSource.json",
+    "sha256": "f056f18ffccd4c2933b18c8e9fb197b61e6f7776d9e2a19df739f57079e2fe3d",
+    "bytes": 1931
+  },
+  {
+    "file": "BV_IntegrationManifest.json",
+    "sha256": "933e9bb5fcd92133296faded99d539b095e39343262f09918f1de3119ee2de9d",
+    "bytes": 7047
+  },
+  {
+    "file": "BV_SourceManifest.json",
+    "sha256": "d0d4f2afe5383bc31bfcd607ccec95310905e4a20435c6cf8b9f3cc3848c1fde",
+    "bytes": 4804
+  },
+  {
+    "file": "Hands_Comparison_Close.jpg",
+    "sha256": "5f9ad794dcc5ec77e6542dc272a04b01c85c3cc2104d1612cc0d860664766559",
+    "bytes": 67687
+  },
+  {
+    "file": "Import_BV_CompactDetail_UE.py",
+    "sha256": "6b583a1645d33241c2f2d11dbb405c7de00ff43cebe14067a3621c759e17600d",
+    "bytes": 8432
+  },
+  {
+    "file": "Install_BU_HandSkin_Detail_UE_V3.py",
+    "sha256": "0c07015b3a83a864502537066d7267e2bb46b0b3da58e578b9f2061a74560025",
+    "bytes": 17578
+  },
+  {
+    "file": "InstallerV3Manifest.json",
+    "sha256": "21cbc07d11e0df10de3fb78c5b72ec0f77cc8ac1aedc0c2d3d95008c8a8fee0d",
+    "bytes": 1345
+  },
+  {
+    "file": "Natural_Flashlight.jpg",
+    "sha256": "48c45ac6b6e481245b458360e0de3010d277085e0e8b3d7c1560e03b921b0864",
+    "bytes": 70394
+  },
+  {
+    "file": "Ravenwood_BU_BV_ViewArtFinal_20261226_markers.txt",
+    "sha256": "d94e2495679eb669c1835e924b9097afd60fa182d573211c0babc80b39708f6b",
+    "bytes": 3533
+  },
+  {
+    "file": "Ravenwood_BU_BV_ViewArtNatural_20261226_markers.txt",
+    "sha256": "e1bf886d7614daab579e23c841c65f7920424a33855db0ccc60dc4fbd3ec6528",
+    "bytes": 2237
+  },
+  {
+    "file": "SM_BV_CompactProp_Solid.blend",
+    "sha256": "f12b6592bb12237aa214263dd52eb445113527de241cfa157c26b0dd59227603",
+    "bytes": 310993
+  },
+  {
+    "file": "SM_BV_CompactProp_Solid.fbx",
+    "sha256": "071f67f676be72c953acf659d8e4ec645889c34df150149c2df8b81e61357070",
+    "bytes": 253836
+  },
+  {
+    "file": "T_BU_HandSkin_NormalDX.png",
+    "sha256": "488f99e3737ae1d2f2c8ec2441b4f27455e746efd47c12feb67b112974815850",
+    "bytes": 442112
+  },
+  {
+    "file": "T_BU_HandSkin_Surface.png",
+    "sha256": "ebed802f00ea5fe35eff91b21813e8252096e6888eabe9f08aa96949ca3122e7",
+    "bytes": 451799
+  },
+  {
+    "file": "UE_BV_Art_Receipt.json",
+    "sha256": "726f161975fcc33fae6da2a65178602ef18ca013d9d632d21074fefbb2fe55c3",
+    "bytes": 5470
+  }
+]
