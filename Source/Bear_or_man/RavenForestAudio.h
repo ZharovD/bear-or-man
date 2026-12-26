@@ -9,7 +9,7 @@ class UMaterialParameterCollectionInstance;
 
 namespace RavenForestAudio
 {
-    enum class ESurface : uint8 { DryLitter, DampSoil, Stone, ShallowWater };
+    enum class ESurface : uint8 { DryLitter, DampSoil, Stone, ShallowWater, CabinWood };
 
     struct FSurfaceSample
     {
@@ -30,6 +30,11 @@ namespace RavenForestAudio
     private:
         bool EnsureInitialized(ABearOrManCharacter* Player);
         FRandomStream StepRandom;
+        FRandomStream CabinStepRandom;
+        FRandomStream CabinCreakRandom;
+        int32 CabinStepsUntilCreak=0;
+        int32 CabinStepCount=0;
+        double NextCabinCreakAllowed=0.0;
         FRandomStream EventRandom;
         FRandomStream WindRandom;
         TWeakObjectPtr<AForestGenerator> Forest;

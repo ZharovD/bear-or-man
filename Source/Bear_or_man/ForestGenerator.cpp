@@ -99,6 +99,50 @@ namespace
         return LoadObject<UStaticMesh>(nullptr, *(Package + TEXT(".") + FPackageName::GetShortName(Package)));
     }
 
+    // Exact orientation measured from actual imported render triangles, not FBX guesses.
+    FVector RavenCabinToMesh(const FVector& P) { return FVector(1*P.X,-1*P.Y,P.Z); }
+    FVector RavenCabinToCanonical(const FVector& P) { return FVector(1*P.X,-1*P.Y,P.Z); }
+    FVector RavenCabinExtents(const FVector& P) { return P; }
+    // An open cabin is selected only at its original rare placement when the
+    // raised plank floor and approach actually clear the procedural terrain.
+    UStaticMesh* ResolveCabinMesh(const FTransform& Placement, TFunctionRef<float(const FVector2D&)> Height)
+    {
+        if (!FParse::Param(FCommandLine::Get(),TEXT("RavenNoOpenCabin")) &&
+            !FParse::Param(FCommandLine::Get(),TEXT("RavenBaseline")))
+        {
+            const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/RareLandmarks/SM_Raven_AbandonedCabin_Open");
+            const auto Ground=[&](double X,double Y)
+            {
+                const FVector P=Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(X,Y,0)));
+                return Height(FVector2D(P.X,P.Y))-Placement.GetLocation().Z;
+            };
+            bool bFits=true;
+            for (int32 X=-270;X<=270;X+=45)
+            for (int32 Y=-220;Y<=220;Y+=44)
+            {
+                const double Z=Ground(X,Y); if (Z>39.0 || Z < -15.0) { bFits=false; }
+            }
+            // Both stair surfaces and ground just outside must be walkable.
+            for (int32 X=-110;X<=-40;X+=35)
+            for (int32 Y=-370;Y<=-230;Y+=20)
+            {
+                const double Z=Ground(X,Y);
+                if (Z < -13.0 || Z > 39.0) { bFits=false; }
+            }
+            if (bFits && FPackageName::DoesPackageExist(Package))
+            {
+                if (UStaticMesh* Open=LoadObject<UStaticMesh>(nullptr,*(Package+TEXT(".SM_Raven_AbandonedCabin_Open"))))
+                { return Open; }
+            }
+        }
+        return LoadForestLandmark(false);
+    }
+
+    bool IsOpenCabinMesh(const UStaticMesh* Mesh)
+    {
+        return Mesh && Mesh->GetFName()==TEXT("SM_Raven_AbandonedCabin_Open");
+    }
+
     // One world-continuous transform for legacy ground, wet banks, and streamed ground.
     // Rotation breaks section-aligned repetition, two low-frequency offsets de-phase
     // the photoscan repeats, and the oblique height term gives steep banks extra coverage.
@@ -1240,7 +1284,8 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 const TCHAR* Label = bLookout ? TEXT("Lookout") : TEXT("Cabin");
                 APlayerController* PC = GetWorld()->GetFirstPlayerController();
                 APawn* Pawn = PC ? PC->GetPawn() : nullptr;
-                UStaticMesh* Expected = LoadForestLandmark(bLookout);
+                UStaticMesh* Expected = bLookout ? LoadForestLandmark(true) :
+                    ResolveCabinMesh(Fixture.WorldRelative,[this](const FVector2D& XY){return GroundHeightAt(XY);});
                 if (!Pawn || !Expected || !Fixture.bFound)
                 {
                     UE_LOG(LogTemp, Error, TEXT("RAVENWOOD_LANDMARK_RENDER type=%s pawn=%d asset=%d fixture=%d"), Label, Pawn != nullptr, Expected != nullptr, Fixture.bFound);
@@ -1276,7 +1321,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 const bool bRemoved = !StreamTiles.Contains(Fixture.Key);
                 BuildStreamTile(Fixture.Key);
                 const FIntVector After = Inspect();
-                const int32 Count = bLookout ? 4 : 1;
+                const int32 Count = bLookout ? 4 : (IsOpenCabinMesh(Expected)?10:1);
                 const bool bPass = bRemoved && Before == After && After == FIntVector(1, Count, Count);
                 if (bPass)
                 {
@@ -1290,7 +1335,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
 
                 const FVector L = Fixture.WorldRelative.GetLocation();
                 const FVector RelativeView = Fixture.WorldRelative.TransformPositionNoScale(
-                    bLookout ? FVector(410, -680, 0) : FVector(335, -610, 0));
+                    bLookout ? FVector(410, -680, 0) : (IsOpenCabinMesh(Expected)?RavenCabinToMesh(FVector(335,-610,0)):FVector(335,-610,0)));
                 BuildStreamTile(ForestTile(FVector2D(RelativeView.X, RelativeView.Y)));
                 const FVector View(GetActorLocation().X + RelativeView.X, GetActorLocation().Y + RelativeView.Y,
                     GetActorLocation().Z + GroundHeightAt(FVector2D(RelativeView.X, RelativeView.Y)));
@@ -1335,6 +1380,178 @@ void AForestGenerator::Generate(const FVector& InCenter)
         {
             if (APlayerController* PC = GetWorld()->GetFirstPlayerController()) { PC->ConsoleCommand(TEXT("quit")); }
         }), 18.0f, false);
+    }
+    if (FParse::Param(FCommandLine::Get(),TEXT("RavenCabinWalkCheck")))
+    {
+        FTimerHandle SetupCabin;
+        GetWorld()->GetTimerManager().SetTimer(SetupCabin,FTimerDelegate::CreateWeakLambda(this,[this]()
+        {
+            APlayerController* PC=GetWorld()->GetFirstPlayerController();
+            ACharacter* Player=PC?Cast<ACharacter>(PC->GetPawn()):nullptr;
+            const FNearLandmark Fixture=NearLandmarks[0];
+            if (!Player || !Fixture.bFound)
+            {
+                UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_CABIN_WALK missing player or landmark"));
+                if (PC) { PC->ConsoleCommand(TEXT("quit")); } return;
+            }
+            BuildStreamTile(Fixture.Tile);
+            UStaticMesh* Expected=ResolveCabinMesh(Fixture.Placement,[this](const FVector2D& XY){return GroundHeightAt(XY);});
+            if (!IsOpenCabinMesh(Expected))
+            {
+                UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_CABIN_WALK selected closed fallback"));
+                PC->ConsoleCommand(TEXT("quit")); return;
+            }
+            FTransform Frame=Fixture.Placement;
+            Frame.AddToTranslation(GetActorLocation());
+            const FVector Entry=Frame.TransformPositionNoScale(RavenCabinToMesh(FVector(-75,-370,0)));
+            const FVector Relative=Entry-GetActorLocation();
+            BuildStreamTile(ForestTile(FVector2D(Relative.X,Relative.Y)));
+            FCollisionQueryParams Params(SCENE_QUERY_STAT(RavenCabinWalk),false);
+            Params.AddIgnoredActor(Player);
+            FHitResult Ground;
+            if (!GetWorld()->LineTraceSingleByChannel(Ground,Entry+FVector(0,0,300),Entry-FVector(0,0,300),ECC_Pawn,Params))
+            {
+                UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_CABIN_WALK no approach ground"));
+                PC->ConsoleCommand(TEXT("quit")); return;
+            }
+            FVector Start=Ground.ImpactPoint+FVector(0,0,Player->GetSimpleCollisionHalfHeight()+2);
+            Player->SetActorLocation(Start,false,nullptr,ETeleportType::TeleportPhysics);
+            Player->GetCharacterMovement()->StopMovementImmediately();
+            Player->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+            const FVector Along=Frame.TransformVectorNoScale(RavenCabinToMesh(FVector(0,1,0)));
+            PC->SetControlRotation(Along.Rotation());
+            if (AHUD* HUD=PC->GetHUD()) { HUD->bShowHUD=false; }
+            if (UInventoryComponent* Inv=Player->FindComponentByClass<UInventoryComponent>())
+            {
+                for (int32 I=0;I<Inv->GetSlots().Num();++I)
+                {
+                    if (AFlashlight* Flashlight=Cast<AFlashlight>(Inv->GetSlots()[I].Item))
+                    {
+                        if (Inv->SelectSlot(I)) { Flashlight->SetOn(true); break; }
+                    }
+                }
+            }
+            struct FCabinWalkState
+            {
+                int32 Phase=0,Ticks=0,LongLegs=0;
+                double StartTime=0.0,NextDiag=0.0,SettleUntil=0.0;
+                bool bBenchAim=false,bBenchCaptured=false;
+                bool bWall=false,bFloor=false,bInterior=false;
+                double MinY=100000,MaxY=-100000;
+            };
+            TSharedRef<FCabinWalkState> State=MakeShared<FCabinWalkState>();
+            State->StartTime=GetWorld()->GetTimeSeconds();
+            const TWeakObjectPtr<AForestGenerator> WeakForest(this);
+            const TWeakObjectPtr<ACharacter> WeakWalker(Player);
+            const TWeakObjectPtr<APlayerController> WeakPC(PC);
+            // Drive the same real movement input every frame as the existing route/wet walk.
+            // Timer impulses were not sustained player input (zero velocity between callbacks).
+            FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([WeakForest,WeakWalker,WeakPC,Frame,Along,State](float)
+            {
+                AForestGenerator* Forest=WeakForest.Get();
+                ACharacter* Player=WeakWalker.Get();
+                APlayerController* PC=WeakPC.Get();
+                if(!Forest || !PC || !Forest->GetWorld()) { return false; }
+                if(!Player || PC->GetPawn()!=Player)
+                { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_CABIN_WALK pawn_changed")); PC->ConsoleCommand(TEXT("quit")); return false; }
+                const double Now=Forest->GetWorld()->GetTimeSeconds();
+                const bool bLong=FParse::Param(FCommandLine::Get(),TEXT("RavenCabinAudioLongCheck"));
+                ++State->Ticks;
+                const FVector Local=RavenCabinToCanonical(Frame.InverseTransformPositionNoScale(Player->GetActorLocation()));
+                State->MinY=FMath::Min(State->MinY,Local.Y); State->MaxY=FMath::Max(State->MaxY,Local.Y);
+                auto Finish=[&](bool bPass)
+                {
+                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CABIN_WALK pass=%d interior=%d floor=%d wall=%d minY=%.1f maxY=%.1f final=%s ticks=%d"),
+                        bPass,State->bInterior,State->bFloor,State->bWall,State->MinY,State->MaxY,*Local.ToString(),State->Ticks);
+                    PC->ConsoleCommand(TEXT("quit"));
+                    return false;
+                };
+                if(Now>=State->NextDiag || Now-State->StartTime>(bLong?35.0:25.0))
+                {
+                    State->NextDiag=Now+2.0;
+                    const UCharacterMovementComponent* Move=Player->GetCharacterMovement();
+                    const FHitResult& Floor=Move->CurrentFloor.HitResult;
+                    const UPrimitiveComponent* FloorComp=Floor.GetComponent();
+                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CABIN_WALK_DIAG ticks=%d phase=%d local=%s speed=%.1f grounded=%d floor=%s floorDistance=%.2f floorImpact=%s"),
+                        State->Ticks,State->Phase,*Local.ToString(),Player->GetVelocity().Size2D(),Move->IsMovingOnGround(),
+                        *GetNameSafe(FloorComp),Move->CurrentFloor.FloorDist,*RavenCabinToCanonical(Frame.InverseTransformPositionNoScale(Floor.ImpactPoint)).ToString());
+                    FCollisionQueryParams Probe(SCENE_QUERY_STAT(RavenCabinWalkBlock),false); Probe.AddIgnoredActor(Player);
+                    FHitResult Block;
+                    const FVector Test=Player->GetActorLocation()+((State->Phase==2||State->Phase==3)?-Along:Along)*150.0;
+                    const FCollisionShape FullCapsule=FCollisionShape::MakeCapsule(Player->GetSimpleCollisionRadius(),Player->GetSimpleCollisionHalfHeight());
+                    if(Forest->GetWorld()->SweepSingleByChannel(Block,Player->GetActorLocation(),Test,FQuat::Identity,ECC_Pawn,FullCapsule,Probe))
+                    {
+                        const UPrimitiveComponent* Blocking=Block.GetComponent();
+                        const UBoxComponent* BB=Cast<UBoxComponent>(Blocking);
+                        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CABIN_WALK_BLOCK component=%s actor=%s parent=%s center=%s extent=%s hitLocal=%s normal=%s startPen=%d time=%.4f"),
+                            *GetNameSafe(Blocking),*GetNameSafe(Block.GetActor()),*GetNameSafe(Blocking?Blocking->GetAttachParent():nullptr),
+                            BB?*BB->GetRelativeLocation().ToString():TEXT("none"),BB?*BB->GetUnscaledBoxExtent().ToString():TEXT("none"),
+                            *RavenCabinToCanonical(Frame.InverseTransformPositionNoScale(Block.ImpactPoint)).ToString(),*Block.ImpactNormal.ToString(),Block.bStartPenetrating,Block.Time);
+                    }
+                }
+                if (Now-State->StartTime>(bLong?35.0:25.0)) { return Finish(false); }
+                if (State->Phase==0)
+                {
+                    if (Local.Y < 65.0) { Player->AddMovementInput(Along,0.65f,true); return true; }
+                    Player->GetCharacterMovement()->StopMovementImmediately();
+                    State->Phase=1; State->SettleUntil=Now+1.4;
+                    State->bInterior=FMath::Abs(Local.X+75.0)<35 && Local.Y>60 && Local.Y<180;
+                    const UBoxComponent* BaseBox=Cast<UBoxComponent>(Player->GetCharacterMovement()->CurrentFloor.HitResult.GetComponent());
+                    const UStaticMeshComponent* BaseModel=BaseBox?Cast<UStaticMeshComponent>(BaseBox->GetAttachParent()):nullptr;
+                    State->bFloor=FMath::Abs(Local.Z-Player->GetSimpleCollisionHalfHeight()-45.0)<6 && Player->GetCharacterMovement()->IsMovingOnGround() && BaseModel && IsOpenCabinMesh(BaseModel->GetStaticMesh()) && BaseBox->GetRelativeLocation().Equals(FVector(0,0,39),0.1);
+                    FCollisionQueryParams Q(SCENE_QUERY_STAT(RavenCabinWall),false); Q.AddIgnoredActor(Player);
+                    FHitResult Wall;
+                    const FCollisionShape Capsule=FCollisionShape::MakeCapsule(Player->GetSimpleCollisionRadius(),Player->GetSimpleCollisionHalfHeight()-2.0f);
+                    State->bWall=Forest->GetWorld()->SweepSingleByChannel(Wall,Player->GetActorLocation(),Frame.TransformPositionNoScale(RavenCabinToMesh(FVector(340,Local.Y,Local.Z))),
+                        FQuat::Identity,ECC_Pawn,Capsule,Q);
+                    const UBoxComponent* WallBox=Cast<UBoxComponent>(Wall.GetComponent());
+                    State->bWall=State->bWall && WallBox && BaseModel && WallBox->GetAttachParent()==BaseModel && FMath::Abs(RavenCabinToCanonical(Frame.InverseTransformPositionNoScale(Wall.ImpactPoint)).X-268.0)<8.0;
+                    FScreenshotRequest::RequestScreenshot(TEXT("Raven_OpenCabin_Interior.png"),false,false);
+                    return true;
+                }
+                if (State->Phase==1)
+                {
+                    if (Now<State->SettleUntil || FScreenshotRequest::IsScreenshotRequested()) { return true; }
+                    if (!State->bBenchAim)
+                    {
+                        const FVector Aim=Frame.TransformPositionNoScale(RavenCabinToMesh(FVector(175,166,100)));
+                        FVector Eye; FRotator CurrentRotation;
+                        PC->GetPlayerViewPoint(Eye,CurrentRotation);
+                        PC->SetControlRotation((Aim-Eye).Rotation());
+                        State->bBenchAim=true; State->SettleUntil=Now+0.65; return true;
+                    }
+                    if (!State->bBenchCaptured)
+                    {
+                        FScreenshotRequest::RequestScreenshot(TEXT("Raven_OpenCabin_Bench.png"),false,false);
+                        State->bBenchCaptured=true; State->SettleUntil=Now+0.7; return true;
+                    }
+                    State->Phase=bLong?3:2;
+                    PC->SetControlRotation((-Along).Rotation());
+                }
+                if (State->Phase==3 || State->Phase==4)
+                {
+                    // Optional only: enough actual steps on the floor to exercise a naturally due
+                    // creak, not forced audio. Both directions remain in the authored open room.
+                    const bool bBack=State->Phase==3;
+                    const bool bReached=bBack?Local.Y<=-140.0:Local.Y>=125.0;
+                    if (!bReached) { Player->AddMovementInput(bBack?-Along:Along,0.65f,true); return true; }
+                    ++State->LongLegs;
+                    Player->GetCharacterMovement()->StopMovementImmediately();
+                    if (State->LongLegs>=6)
+                    {
+                        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CABIN_WALK_LONG legs=%d"),State->LongLegs);
+                        State->Phase=2; PC->SetControlRotation((-Along).Rotation());
+                    }
+                    else
+                    {
+                        State->Phase=bBack?4:3;
+                        PC->SetControlRotation((bBack?Along:-Along).Rotation()); return true;
+                    }
+                }
+                if (Local.Y>-350.0) { Player->AddMovementInput(-Along,0.60f,true); return true; }
+                return Finish(State->bInterior&&State->bFloor&&State->bWall&&FMath::Abs(Local.X+75.0)<45.0);
+            }));
+        }),4.0f,false);
     }
     int32 CaptureKind = INDEX_NONE;
     if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 11)
@@ -4490,7 +4707,8 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
     bool bLandmark = false;
     if (FindLandmark(Key, Landmark, Footprint, bLookout))
     {
-        if (UStaticMesh* Mesh = LoadForestLandmark(bLookout))
+        if (UStaticMesh* Mesh = bLookout ? LoadForestLandmark(true) :
+            ResolveCabinMesh(Landmark,[this](const FVector2D& XY){return GroundHeightAt(XY);}))
         {
             UStaticMeshComponent* Model = NewObject<UStaticMeshComponent>(this);
             Model->SetupAttachment(RootComponent);
@@ -4524,6 +4742,22 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
                     FVector(-143, -143, 89), FVector(147, -146, 89)
                 };
                 for (const FVector& PostCenter : FootCenters) { PlaceCollision(PostCenter, FVector(21, 21, 94)); }
+            }
+            else if (IsOpenCabinMesh(Mesh))
+            {
+                const auto PlaceOpenCollision=[&](const FVector& Center,const FVector& Extent){PlaceCollision(RavenCabinToMesh(Center),RavenCabinExtents(Extent));};
+                // Individual colliders match the authored structure. The 110 cm
+                // opening is clear for the actual 68 cm character capsule.
+                PlaceOpenCollision(FVector(0,0,39),FVector(270,220,6));             // continuous plank floor
+                PlaceOpenCollision(FVector(-284,0,150),FVector(16,249,150));
+                PlaceOpenCollision(FVector(284,0,150),FVector(16,249,150));
+                PlaceOpenCollision(FVector(0,215,150),FVector(313,15,150));
+                PlaceOpenCollision(FVector(-221.5,-215,150),FVector(91.5,15,150));
+                PlaceOpenCollision(FVector(146.5,-215,150),FVector(166.5,15,150));
+                PlaceOpenCollision(FVector(-75,-215,270.5),FVector(55,15,29.5));
+                PlaceOpenCollision(FVector(-76.5,-281,15),FVector(66.5,20,7));
+                PlaceOpenCollision(FVector(-76.5,-243,38),FVector(66.5,20,7));
+                PlaceOpenCollision(FVector(176.5,166,67.5),FVector(71.5,22,22.5));
             }
             else
             {

@@ -1,0 +1,23 @@
+{
+  "name": "SM_Raven_AbandonedCabin_Open",
+  "triangles": 6552,
+  "dimensions_m": [
+    6.930694580078125,
+    5.840637683868408,
+    4.722263813018799
+  ],
+  "origin": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "materials": [
+    "LM_Bark",
+    "LM_WeatheredWood",
+    "LM_EndGrain",
+    "LM_Roof",
+    "LM_Moss",
+    "LM_Void"
+  ],
+  "collision_m": []
+}
