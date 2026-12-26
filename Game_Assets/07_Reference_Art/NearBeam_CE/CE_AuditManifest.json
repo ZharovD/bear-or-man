@@ -1,0 +1,39 @@
+{
+  "version": "CE_NEAR_BEAM_READONLY_PLAN",
+  "source_sha256": {
+    "Source/Bear_or_man/Flashlight.cpp": "c3131b94c309640b686a7feb414915ca4ad4a1958724f6e04ecb0176fedb183d",
+    "Source/Bear_or_man/Flashlight.h": "086e691a97a468dd743f40568d35b767a9732a5ab1def26bd18f0d28e2776910",
+    "Source/Bear_or_man/BearOrManCharacter.cpp": "062fefe3273bc4ce7694b5fbaf263efe145f654da1d93a8335541bf189816e3a",
+    "Config/DefaultEngine.ini": "9e0abb9da34d1fea17bb64992d55402438282ff9870902c63dad59c35fb6ae51",
+    "HORROR_VISUAL_QA.md": "7716c9d0280212e5b83a0aa7b094476a793878abf70cf6fdd6be7201a7ca83cb"
+  },
+  "installed_engine_sha256": {
+    "Source/Runtime/Engine/Classes/Components/LightComponent.h": "78fee9ea60765c5eb4157c64370789f16195d9aeba79b2e9189b6722f5812ce5",
+    "Source/Runtime/Engine/Private/Components/LightComponent.cpp": "c1ac5e3114e47afcaaafd2840120c577c233fd8acb8c58eb7df2ef2dca643c94",
+    "Shaders/Private/LightFunctionCommon.ush": "91ac5e95b8caad31e5a0f752282958a8545ebe6a827f0e87a08b14fea807c320",
+    "Shaders/Private/LightFunctionPixelShader.usf": "b309eda324361531dd543c4aa7bab656f1fbcdf71fada78d8af1b28f401220ae",
+    "Shaders/Private/LightFunctionAtlas/LightFunctionAtlasCommon.usf": "9ddc29265ce09502dd4b2169d05cf0e99b690a3ab285644e4d9c7961d4687f8a",
+    "Shaders/Private/LightFunctionAtlas/LightFunctionAtlasRender.usf": "15326f6e7bee8142170a1b3a9feed76ce0c14988021c37f7a75833d0cc52d29b",
+    "Shaders/Private/VolumetricFogLightFunction.usf": "455a3a9f49916300e217dd164fd4f16d3fdb44d42139149aef00c6a9d0b63209",
+    "Source/Runtime/Renderer/Private/LightFunctionAtlas.cpp": "1bf02b800971ff2115c06ce813590e108d34d752c6f840686116912915a3baa0",
+    "Source/Runtime/Renderer/Private/VolumetricFogLightFunction.cpp": "881bbb0455c37c2af7f69ad0caef1fb395ca57241decdfd695cd81507438224d",
+    "Source/Runtime/Renderer/Private/LightFunctionRendering.cpp": "0f0538acc7c496f84a424dee8cf23ed4df9fb6cc0b1b259c40c2142c6db749e5"
+  },
+  "actual_image_sha256": {
+    "Capture13_314159_Candidate_On_20261226_V2.png": "e7ca203659d2a8dba1c91d271828d4692f635def2ae543e9faacbe38b26376b4",
+    "Capture13_314159_Candidate_Off_20261226_V2.png": "343fd5202110244e212be83aaa8e2558b2a11714a352c4adf80f2590de7d62eb",
+    "Capture13_271828_Candidate_On_20261226_V2.png": "7fd5ea7321eb767d573d5b71e6bcedebada79fcb0847c9449f742da7f15ca8c2",
+    "Capture13_271828_Candidate_Off_20261226_V2.png": "f96fd9bdb11eda3b351b26b0dc94d5aa6f63106c26558231195efdb3573fc284"
+  },
+  "doc_sha256": "c190a720aa76afb95bbc73b90e685b0e0b736ee3798ddcd379cc439b65507c8c",
+  "candidate": {
+    "constant": 0.65,
+    "fade_cm": 350,
+    "full_effect_cm": 280,
+    "disabled_brightness": 1,
+    "experimental_default_off": true,
+    "near_fog_may_change": true,
+    "atlas_cost_unverified": true
+  },
+  "no_live_edits": true
+}

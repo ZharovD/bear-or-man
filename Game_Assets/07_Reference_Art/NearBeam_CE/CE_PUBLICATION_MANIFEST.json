@@ -1,0 +1,302 @@
+{
+  "version": "CE_FINAL_LOCAL_DEFAULT_ACCEPTED",
+  "qualifications": [
+    "Actual editor game only, no packaged CE",
+    "Modest near improvement, far mean luma down3.07%",
+    "No exact frame equivalence or universal FPS"
+  ],
+  "files_sha256": {
+    "Candidate/Flashlight.cpp": "6d7c84a69a141758cf10fe68547e45f60f2443a218639c77c14e72bb4fc7cc06",
+    "Candidate/Flashlight.cpp.diff": "f56ddc487e8548bd4f6b5dae0f57b02059e68a93d411f5c56a471b739483c775",
+    "Candidate/Flashlight.h": "0b1cea0a8c4e5d82ac2288b14413ace9c7bfd054f89a18e5d8596700c193150b",
+    "Candidate/Flashlight.h.diff": "8a7b73bf705469a1fdca31c785f97dce540606ec7e27740739694c354837d516",
+    "Candidate/ForestGenerator.cpp": "210ab775b23d349d772170ff04d79ef1dce53c225d44c7e830dacb6ecc5683c3",
+    "Candidate/ForestGenerator.cpp.diff": "e0f9acadf424411c89477d35e9a35e3aaf2e81df720a5751ec7484713e9c0371",
+    "Candidate/Install_CE_NearBeam_UE.py": "2f8c593249f6dded8fd4b2e05705227a6996b9af43e963ac97eb02770d840679",
+    "Candidate/MaterialManifest.json": "abf4230cc7aae12c3880fbec124e18a11c1ddc65b0bdbaa39c33893e2a7f4b45",
+    "Candidate/SourceManifest.json": "ec7191e89757cc3c82909760c012ca1313d4e51038ae5ff701e8c624307a313b",
+    "Candidate/UE_CE_MaterialPreflight.json": "6ddb77b9d42ca5e565201e0a12a9bedbdbf42bec00436946dc32d3e9b7477ac8",
+    "Candidate/UE_CE_MaterialReceipt.json": "5f4bcd1af12567211c496d70dafc8fd8d4f8742560ee2c41b4d4e51cba6d0231",
+    "CE_AuditManifest.json": "36a4a4c5f7675466d9a61d15b7c772b25ee78f2082914bc9db5f7c252706bcfd",
+    "CE_NEAR_BEAM_FEASIBILITY_RU.md": "c190a720aa76afb95bbc73b90e685b0e0b736ee3798ddcd379cc439b65507c8c",
+    "CE_NEAR_BEAM_FINAL_QA.md": "eb4d72eff8e1ee2ccaa3c983a44963555caeae3f42fbf3e48a926a33ddcd2592",
+    "DefaultCandidate/Build_Default_Source.py": "dac99b5e944442ef9396cfcd5a82c6fa543a9e94c054b9ca3ebd7be1d026ee41",
+    "DefaultCandidate/DefaultManifest.json": "93590ad2b169025a9e9b46aba4435d91d5d82cfa40bbbf27f525ebeb4b2c0d29",
+    "DefaultCandidate/Flashlight.cpp": "fa2406d1b9f05a6011914acd1d975f55c5081e41f216c94fb759125462a388bc",
+    "DefaultCandidate/Flashlight.cpp.diff": "8ebee1398510c75149fcfd872ef1a6d20c6e66aba2e3e5c076a8edbf27deb70a",
+    "Logs/Ravenwood_CE_Build_20261226.log": "6508e184bdbdc3e8a8674e58ee5b0ac939dcb6d41cc3c38ef78ddb9c68dcfc73",
+    "Logs/Ravenwood_CE_Capture1_271828_Candidate_CE_V1.log": "a0ec7870443436d6baf6b36c39fa12da934c2f771ce7db96adb511c3d9fbade6",
+    "Logs/Ravenwood_CE_Capture1_271828_Control_CE_V1.log": "49271c6c2b180281e08487616e7d69af1106d299c7368b4017eddfb33a4f53ef",
+    "Logs/Ravenwood_CE_Capture1_314159_Candidate_CE_V1.log": "db6ba7eab821af8aa54ac3d0edb123d6c790912d9993ec8f32e452257dac4b8a",
+    "Logs/Ravenwood_CE_Capture1_314159_Control_CE_V1.log": "c5c7c5ba45da3e39d42cc063015b973d58efc341a094d047c3196b1134eb49dc",
+    "Logs/Ravenwood_CE_Capture10_314159_Candidate_CE_V1.log": "be2d6e40f9752f13ce0f1e8db9730348f7949ccf2d6c03857f9c969fbb7a9dd2",
+    "Logs/Ravenwood_CE_Capture10_314159_Control_CE_V1.log": "2e86d010da898eb5d85425ea7f846b6f32c13e519094a07749b2a864052aadcc",
+    "Logs/Ravenwood_CE_Capture13_271828_Candidate_CE_V1.log": "884197fb968fa8746fcf02d2d2457864a7d29e24ce44c111f90751ed0ab5d96a",
+    "Logs/Ravenwood_CE_Capture13_271828_Control_CE_V1.log": "b464a6d4ce6c58070fcf356bd363c5b388eff1fb8104fb7fc63b80f731624f71",
+    "Logs/Ravenwood_CE_Capture13_314159_Candidate_CE_Default_V1.log": "3bc2d3461bdfd1a07e2050d63b426b2a9faf959e17d54b8b5c528a7114a3cd4d",
+    "Logs/Ravenwood_CE_Capture13_314159_Candidate_CE_V1.log": "4d9d90c216262ba06178926c2e5506b2db5f11c65e2d4508d288dcb3283a861a",
+    "Logs/Ravenwood_CE_Capture13_314159_Control_CE_Default_V1.log": "73eb1c7d93e626f8ec1c9606b2f5b4995df80147bb11d30be5f321f262debb9e",
+    "Logs/Ravenwood_CE_Capture13_314159_Control_CE_V1.log": "ef5c13498ca353dab5d6d4351c8d944453b283a9ee672379bbe78191d65c0499",
+    "Logs/Ravenwood_CE_Capture3_271828_Candidate_CE_Default_V1.log": "d0d8e7b14f9a0c23981347641ebd83bc3f63f90140ef18bd80fa2ebe8f777f6d",
+    "Logs/Ravenwood_CE_Capture3_271828_Candidate_CE_V1.log": "b13f7eee973cc32da56bd82bbb52c9f0975e0caa641afae673303a45b2e57cb2",
+    "Logs/Ravenwood_CE_Capture3_271828_Control_CE_Default_V1.log": "266185dd235d4d41b1ea769b740987a2015838ec2a4fe97b0044b7be7fde7410",
+    "Logs/Ravenwood_CE_Capture3_271828_Control_CE_V1.log": "244f74d14695573973345280b78922ff927e34ad1bcaeee002ea077cdeda1fa5",
+    "Logs/Ravenwood_CE_Capture3_314159_Candidate_CE_V1.log": "48762dae07c0c5d606321703d22ced14e53293457594b8689e4ea5695380dc1d",
+    "Logs/Ravenwood_CE_Capture3_314159_Control_CE_V1.log": "e2b72c8d2cbd83e74f89dc6e394f83727bbb9364eda18e868b80d2978b8331c2",
+    "Logs/Ravenwood_CE_DefaultBuild_20261226.log": "78c8985a212957fa257716511b3e80ae928ce9684f42f015ed12a4d0ded9d4da",
+    "Logs/Ravenwood_CE_MaterialApply_20261226.log": "ba9c61b87fe98d59a5a2c60293334e865f60a96b6df3b542934ecc2f7258f62a",
+    "Logs/Ravenwood_CE_MaterialPreflight_20261226.log": "2c4b136fbf0161a915c39fd8c7a4140c5f3d0a7403d5c6b191fda041d32c0310",
+    "Logs/Ravenwood_CE_Preflight_20261226.log": "6a3dced96da4158cbe5f8c0885634cef3a0428c05dc4b729c214ed031c61e3ba",
+    "Logs/Ravenwood_CE_Route_271828_Candidate_CE_V1.log": "2a4049ed75a4ea42b29d416a5f9006febf15cbb7a6f15babb8e8fa03d33464f7",
+    "Logs/Ravenwood_CE_Route_271828_Control_CE_V1.log": "528a6b2f9925f5fbcd42356af8cc7f9047eecfdf0b5c0882a7e086a1659a5e25",
+    "Logs/Ravenwood_CE_Route_314159_Candidate_CE_V1.log": "9741c654d6a8709ee41497c609a4c05a0335a83d1123133d20f337557b81b9d1",
+    "Logs/Ravenwood_CE_Route_314159_Control_CE_V1.log": "f18b334d48043ccadf799736588cf31388680e34f7a09fc78446c90444d4e4f4",
+    "Logs/Ravenwood_CE_Static_271828_Candidate_CE_V1.log": "c71f5ea2c9765c53b10bee5933e1d72e33e62c184ea3af692dc91af24e027def",
+    "Logs/Ravenwood_CE_Static_271828_Control_CE_V1.log": "07213ee35d4a86aa6c9af7246e6556438dd676a6a3a6b83812ace8cd7f497799",
+    "Logs/Ravenwood_CE_Static_314159_Candidate_CE_Repeat1.log": "dc98fc8dcafdf1ef45173210c5c5a217c90feb9cc5af0abf83e72b0aa65b4467",
+    "Logs/Ravenwood_CE_Static_314159_Candidate_CE_V1.log": "cf3a0d60b682bc4d06c5ea33c1cdbe876fab4ddcff4c9df240dc17d611e1ff6b",
+    "Logs/Ravenwood_CE_Static_314159_Control_CE_Repeat1.log": "aed4c878d2c12bed45efca0fd053ab9bad918291f324ebd0a44dc4d63f660fe6",
+    "Logs/Ravenwood_CE_Static_314159_Control_CE_V1.log": "b58c429c82e06415f49314b7134a222890a298b38ad51b7cf4d4bd8890e18ed6",
+    "Preflight/Audit_CE_NearBeam_UE.py": "ed27b5346149b16c1ec56b7b2e45d0e0ed6fcd8402ffab87e1860ea63f82adaf",
+    "Preflight/UE_CE_NearBeam_Preflight.json": "6e0d2e49fa75c567bbf97fad5d30cf3be2aea7d3f485acd496b2c170dbb67a33",
+    "Proof/Capture10_314159_Candidate_Off_CE_V1.png": "666586a88daaf82a1847935998d9ed526d70b53a7fddd2744e7e8a916cd6ac26",
+    "Proof/Capture10_314159_Candidate_On_CE_V1.png": "9e1f3050564553b7c0283d7f27d66d426792f3e861ca6909c889d814b8e0cd29",
+    "Proof/Capture10_314159_Control_Off_CE_V1.png": "68f85a04c95c130f6a75856edf46bd1c0c439b8c1824d89b486e4105e8fbb340",
+    "Proof/Capture10_314159_Control_On_CE_V1.png": "022ceb898b448f0fa009016fb78949085e6d06fc34264966b3a1429542b28623",
+    "Proof/Capture13_271828_Candidate_Off_CE_V1.png": "ac38ba3767f8b1d5b3c16141b70f0a981191e50d09ad3200e37bca45dc896eed",
+    "Proof/Capture13_271828_Candidate_On_CE_V1.png": "030e6f21aa2b1286d673a0e2ad2bbba2150e525b18b3566cd2e342bd72b739f6",
+    "Proof/Capture13_271828_Control_Off_CE_V1.png": "d5d13440a10fc1c6c63a4df2f23126be1799e9df444d167558d9c427a19d9fb5",
+    "Proof/Capture13_271828_Control_On_CE_V1.png": "ed0be723ca93ec24bb231fa0b5a949be3e110b0b7104fabe6cac4ffb2f733698",
+    "Proof/Capture13_314159_Candidate_Off_CE_Default_V1.png": "57d4264a6b0c0ba4c23d168b5a8dafd9dd639693aa4204ba8b22206432602c68",
+    "Proof/Capture13_314159_Candidate_On_CE_Default_V1.png": "01f50b0b553e131206e923a6fb22068d99483f1fe79199aab87c0c2b8b7d31c3",
+    "Proof/Capture13_314159_Control_Off_CE_Default_V1.png": "ca9948ff82880020b918d70746210d716a3f611877271d6e0527e34c3fa05583",
+    "Proof/Capture13_314159_Control_On_CE_Default_V1.png": "303c6ad59aa5dbbc3bcedf4699830957a72c962964755103affb2af4b8ea1240",
+    "Proof/Capture3_271828_Candidate_Off_CE_Default_V1.png": "b0a7090572286e3a5370748dc9149d3ef31c561c82348c6840f2f157c556393c",
+    "Proof/Capture3_271828_Candidate_On_CE_Default_V1.png": "90557836d0f229ad82f69e0704766260b5fff1f8771b5544bc41fe3f40f22aa4",
+    "Proof/Capture3_271828_Control_Off_CE_Default_V1.png": "4814dd1209a485dc2ababac43708917115594682a29c1fd7f39ddbcf965078ad",
+    "Proof/Capture3_271828_Control_On_CE_Default_V1.png": "e9a186eceea46ad69764cccf17c65505b695b9322fbfc84d968eca596e8e10e1",
+    "QA/Analyze_CE_Capture_V2.py": "14817a32606a2e26687229f2c740b1dd0ee1d30f3b0109282bf1425b5489acb7",
+    "QA/Analyze_CE_Capture_V3.py": "cf3074b5fa7db68c088a5c41c870feaa2f00f06a2e44b567cc1a4f5ad7cac9da",
+    "QA/Analyze_CE_Capture.py": "8dff97169fef47601d1b631c05ec650c827aaf8d8da26dbed6235723db38ca70",
+    "QA/Analyze_CE_Default_QA.py": "d8603eddef2eea899506fe036fca6329a258c3641173037c204fd17c03579873",
+    "QA/CE_ActualVisualProof.json": "9cd7b388aaefa24412812e46fe016ec28da86958cef82a63947698056652175a",
+    "QA/Run_CE_Default_QA.ps1": "f72cd9557b1691c61cad3b625aa303c344dde52709283104cc3c7068c042aa26",
+    "QA/Run_CE_QA_V2.ps1": "4dea02f3d7c2cdcf1a5769f3d6745f38ca2889623a7e61f3f927ea816465d96a",
+    "QA/Run_CE_QA.ps1": "1450c97e4bd989c56fb347dbfb4e00251aa556d2506a02198d220d1b6144b88e"
+  },
+  "all_original_qa_png_sha256": {
+    "Capture1_271828_Candidate_Off_CE_V1.png": "14eb643ce779ecefa9e01c9bcbffce9ae4f6564d74ddb7247a998bfc184e4192",
+    "Capture1_271828_Candidate_On_CE_V1.png": "827148c8907e86a1fbbf6f3178770ab87fa4b5a7eae962bb75c45c67a297bcd9",
+    "Capture1_271828_Control_Off_CE_V1.png": "2345d8bf1577e1338741a754dec53ce1e650fc3145ecd3ee10335f64ab965a62",
+    "Capture1_271828_Control_On_CE_V1.png": "6583c7f1af5f4841945f95d5ffdfbbeb0903976d2876d4954ebf997e7a4a17b6",
+    "Capture1_314159_Candidate_Off_CE_V1.png": "21e054e1684de6487502db2b9743a61bc72b1b5fdfe9d6e7637afbc567498b56",
+    "Capture1_314159_Candidate_On_CE_V1.png": "e8e4b7085601a843f360f363b3c2d7038ef87a92ad4fa7cb9a08f1036b356505",
+    "Capture1_314159_Control_Off_CE_V1.png": "1e0a1b0a8f5798e961fbbe67f3ca0bd521c47102f3b9c07e2ff0570ebe6621d0",
+    "Capture1_314159_Control_On_CE_V1.png": "ac75571e56d3f2e617eda5d6bf73266d4487e4efe5f429f388412a977ac56124",
+    "Capture10_314159_Candidate_Off_CE_V1.png": "666586a88daaf82a1847935998d9ed526d70b53a7fddd2744e7e8a916cd6ac26",
+    "Capture10_314159_Candidate_On_CE_V1.png": "9e1f3050564553b7c0283d7f27d66d426792f3e861ca6909c889d814b8e0cd29",
+    "Capture10_314159_Control_Off_CE_V1.png": "68f85a04c95c130f6a75856edf46bd1c0c439b8c1824d89b486e4105e8fbb340",
+    "Capture10_314159_Control_On_CE_V1.png": "022ceb898b448f0fa009016fb78949085e6d06fc34264966b3a1429542b28623",
+    "Capture13_271828_Candidate_Off_CE_V1.png": "ac38ba3767f8b1d5b3c16141b70f0a981191e50d09ad3200e37bca45dc896eed",
+    "Capture13_271828_Candidate_On_CE_V1.png": "030e6f21aa2b1286d673a0e2ad2bbba2150e525b18b3566cd2e342bd72b739f6",
+    "Capture13_271828_Control_Off_CE_V1.png": "d5d13440a10fc1c6c63a4df2f23126be1799e9df444d167558d9c427a19d9fb5",
+    "Capture13_271828_Control_On_CE_V1.png": "ed0be723ca93ec24bb231fa0b5a949be3e110b0b7104fabe6cac4ffb2f733698",
+    "Capture13_314159_Candidate_Off_CE_Default_V1.png": "57d4264a6b0c0ba4c23d168b5a8dafd9dd639693aa4204ba8b22206432602c68",
+    "Capture13_314159_Candidate_Off_CE_V1.png": "15a73a24e9b15230ee28477381dabce5c91a8e3c0772cd5bd027ab2803df3977",
+    "Capture13_314159_Candidate_On_CE_Default_V1.png": "01f50b0b553e131206e923a6fb22068d99483f1fe79199aab87c0c2b8b7d31c3",
+    "Capture13_314159_Candidate_On_CE_V1.png": "fff79631a57eb7c1ef948ec84d99365c30f61983d0cf5768fe889a79cfad67d3",
+    "Capture13_314159_Control_Off_CE_Default_V1.png": "ca9948ff82880020b918d70746210d716a3f611877271d6e0527e34c3fa05583",
+    "Capture13_314159_Control_Off_CE_V1.png": "c6dd6f234693dea834abca39a413d983156f9427f948910163fd0ffbc3d95950",
+    "Capture13_314159_Control_On_CE_Default_V1.png": "303c6ad59aa5dbbc3bcedf4699830957a72c962964755103affb2af4b8ea1240",
+    "Capture13_314159_Control_On_CE_V1.png": "604c47f2e59b93a59691fdf3a377347626df82f698f57ab5c56ab650ffe71d32",
+    "Capture3_271828_Candidate_Off_CE_Default_V1.png": "b0a7090572286e3a5370748dc9149d3ef31c561c82348c6840f2f157c556393c",
+    "Capture3_271828_Candidate_Off_CE_V1.png": "45de5073a10d575cd7b1a95ab6ff93f2a3f68822d037622b76068afcfe1eaaa6",
+    "Capture3_271828_Candidate_On_CE_Default_V1.png": "90557836d0f229ad82f69e0704766260b5fff1f8771b5544bc41fe3f40f22aa4",
+    "Capture3_271828_Candidate_On_CE_V1.png": "c8c003661820948dc13b762e99f61e7132b74df55b748e8a6e681e8e86a8fbe4",
+    "Capture3_271828_Control_Off_CE_Default_V1.png": "4814dd1209a485dc2ababac43708917115594682a29c1fd7f39ddbcf965078ad",
+    "Capture3_271828_Control_Off_CE_V1.png": "5324afa51d31d32f3480f34b02edfaa7b819b3cd1ed9a1c821c7172b8a4f3e2c",
+    "Capture3_271828_Control_On_CE_Default_V1.png": "e9a186eceea46ad69764cccf17c65505b695b9322fbfc84d968eca596e8e10e1",
+    "Capture3_271828_Control_On_CE_V1.png": "25e0738cd564a713defec96ed1f05d01f73922e1b4cec74f5ed043fe66a1892d",
+    "Capture3_314159_Candidate_Off_CE_V1.png": "80adc61e7ec14d7bf10f473fad0aa78de40c311210639a271eb735691b2aba12",
+    "Capture3_314159_Candidate_On_CE_V1.png": "951f6b1e82c3c0b9226cc551c573d3c7458973773d74d67193a686d4b6708439",
+    "Capture3_314159_Control_Off_CE_V1.png": "bc85947bd523e433335d32cd604d67ba49d5692ef8797c6f54320c4b34aa64ea",
+    "Capture3_314159_Control_On_CE_V1.png": "32d43921ed9746d1fc24773c7dcacfd9a4e95b4be57d5fae75170aaf4a8fb6ab"
+  },
+  "production_sha256": {
+    "Source/Bear_or_man/Flashlight.cpp": "fa2406d1b9f05a6011914acd1d975f55c5081e41f216c94fb759125462a388bc",
+    "Source/Bear_or_man/Flashlight.h": "0b1cea0a8c4e5d82ac2288b14413ace9c7bfd054f89a18e5d8596700c193150b",
+    "Source/Bear_or_man/ForestGenerator.cpp": "210ab775b23d349d772170ff04d79ef1dce53c225d44c7e830dacb6ecc5683c3",
+    "Content/Ravenwood/ReferenceArt/NearBeam_CE/M_CE_NearBeamSoft.uasset": "936849943052b2618303576a195662eda2e0b97fecf29b9a8820bd577749c441",
+    "Config/DefaultGame.ini": "63f1168737d3b47bec243d8dac5e990e09c7937fc3587adf754b0e0ef0339814"
+  },
+  "old_package_unchanged": true,
+  "opt_in_visual_pairs": 7,
+  "default_visual_pairs": 2,
+  "perf_runs": 10,
+  "legacy": [
+    "RavenLegacyNearBeam",
+    "RavenBaseline"
+  ],
+  "source_baseline_commit": "fb7dca8faa75ae901a5baad23666e63fd1af72d3",
+  "privacy_redaction": {
+    "description": "Public log copies only; original files retained locally, source/game assets and proof markers identical.",
+    "files": {
+      "Logs/Ravenwood_CE_Capture1_271828_Candidate_CE_V1.log": {
+        "original_local_sha256": "551543fe45124e4f0512815c8a4d4aa4910e80a72cefe4170231013f721a936a",
+        "public_sha256": "a0ec7870443436d6baf6b36c39fa12da934c2f771ce7db96adb511c3d9fbade6",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture1_271828_Control_CE_V1.log": {
+        "original_local_sha256": "82433269ab0b34cb7c9f5a0d51c019a022b926b705d4ffffed29fc7eecc935fe",
+        "public_sha256": "49271c6c2b180281e08487616e7d69af1106d299c7368b4017eddfb33a4f53ef",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture1_314159_Candidate_CE_V1.log": {
+        "original_local_sha256": "eba0008a95f9aff08b5d1916cc4f52cb3e022ccef5145a5c7de0d550a553428e",
+        "public_sha256": "db6ba7eab821af8aa54ac3d0edb123d6c790912d9993ec8f32e452257dac4b8a",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture1_314159_Control_CE_V1.log": {
+        "original_local_sha256": "41263d07d54cef0f9ccd4237045a74446fe8918276f47b251c3db3f18e4e2f9c",
+        "public_sha256": "c5c7c5ba45da3e39d42cc063015b973d58efc341a094d047c3196b1134eb49dc",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture10_314159_Candidate_CE_V1.log": {
+        "original_local_sha256": "877137dcd444ce8d13c928653c23079ceeb3759e0353bdcecce54b7e1e7c8fd8",
+        "public_sha256": "be2d6e40f9752f13ce0f1e8db9730348f7949ccf2d6c03857f9c969fbb7a9dd2",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture10_314159_Control_CE_V1.log": {
+        "original_local_sha256": "7407b28342d27dd39d55de910c1c1b53c0ce4b4dc9be36b37d721aee8b994387",
+        "public_sha256": "2e86d010da898eb5d85425ea7f846b6f32c13e519094a07749b2a864052aadcc",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture13_271828_Candidate_CE_V1.log": {
+        "original_local_sha256": "f889822b0c030bcaa0ac41a08fa40b89bf04d4ef8c05fbe4809a3ec9e5e1711b",
+        "public_sha256": "884197fb968fa8746fcf02d2d2457864a7d29e24ce44c111f90751ed0ab5d96a",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture13_271828_Control_CE_V1.log": {
+        "original_local_sha256": "a69652a6e9212aa5199be6a2017532ba19b0cee880a058c677d04d64d2ca47b4",
+        "public_sha256": "b464a6d4ce6c58070fcf356bd363c5b388eff1fb8104fb7fc63b80f731624f71",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture13_314159_Candidate_CE_Default_V1.log": {
+        "original_local_sha256": "72308b7cfa823335a2fa51855dbb1ed0a1427b0302e52427a389dc68079d28e3",
+        "public_sha256": "3bc2d3461bdfd1a07e2050d63b426b2a9faf959e17d54b8b5c528a7114a3cd4d",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture13_314159_Candidate_CE_V1.log": {
+        "original_local_sha256": "2cc2efb3511bf14332eb8fad8bf510d0bacf4e809977dd63a029a93c781fd35b",
+        "public_sha256": "4d9d90c216262ba06178926c2e5506b2db5f11c65e2d4508d288dcb3283a861a",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture13_314159_Control_CE_Default_V1.log": {
+        "original_local_sha256": "af14118d68182c5290260cf02636e86a7ca96245e40ebbb56b3608d56e73beb1",
+        "public_sha256": "73eb1c7d93e626f8ec1c9606b2f5b4995df80147bb11d30be5f321f262debb9e",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture13_314159_Control_CE_V1.log": {
+        "original_local_sha256": "5ca7249737da328edb31f1071afea774b1995d7e3594da8d3ce862c416e26a0a",
+        "public_sha256": "ef5c13498ca353dab5d6d4351c8d944453b283a9ee672379bbe78191d65c0499",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture3_271828_Candidate_CE_Default_V1.log": {
+        "original_local_sha256": "a05b776f9eb436df9c9276a2d1d0d637eceb6d2fed10afed69e4776720433f5f",
+        "public_sha256": "d0d8e7b14f9a0c23981347641ebd83bc3f63f90140ef18bd80fa2ebe8f777f6d",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture3_271828_Candidate_CE_V1.log": {
+        "original_local_sha256": "993f3f4df1c728e801d11abdc4d91f20470a045a75ab903cfccaa705eb2220ef",
+        "public_sha256": "b13f7eee973cc32da56bd82bbb52c9f0975e0caa641afae673303a45b2e57cb2",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture3_271828_Control_CE_Default_V1.log": {
+        "original_local_sha256": "417cb1e04fb4bdf59cfe7ea3515af9d982f5db878e1b3e20c57f04de0bfc5c92",
+        "public_sha256": "266185dd235d4d41b1ea769b740987a2015838ec2a4fe97b0044b7be7fde7410",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture3_271828_Control_CE_V1.log": {
+        "original_local_sha256": "c0da9aa87bd0b796ce25b73e04d16341050687a4a089bc5b236abcb8915c2f4c",
+        "public_sha256": "244f74d14695573973345280b78922ff927e34ad1bcaeee002ea077cdeda1fa5",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture3_314159_Candidate_CE_V1.log": {
+        "original_local_sha256": "7e1fee93f8c6ae8c948a6ae0c245d0fc5bfd41d00658a2f8c7311544fc667df5",
+        "public_sha256": "48762dae07c0c5d606321703d22ced14e53293457594b8689e4ea5695380dc1d",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Capture3_314159_Control_CE_V1.log": {
+        "original_local_sha256": "3a14dd9f864f15fc639f2abfb1eea2a1a13a552f49d98a2bfd5e0cd1ea125f37",
+        "public_sha256": "e2b72c8d2cbd83e74f89dc6e394f83727bbb9364eda18e868b80d2978b8331c2",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_MaterialApply_20261226.log": {
+        "original_local_sha256": "4a3e0dcae79c8d5f4c6beb424f7aaea5b61835b3fab7a2b5524b20730e6836ed",
+        "public_sha256": "ba9c61b87fe98d59a5a2c60293334e865f60a96b6df3b542934ecc2f7258f62a",
+        "redacted_lines": 14
+      },
+      "Logs/Ravenwood_CE_MaterialPreflight_20261226.log": {
+        "original_local_sha256": "8cd949982d4d68692298bedc1f1f5516bed8f5d255f99cab036e5861d27e847c",
+        "public_sha256": "2c4b136fbf0161a915c39fd8c7a4140c5f3d0a7403d5c6b191fda041d32c0310",
+        "redacted_lines": 14
+      },
+      "Logs/Ravenwood_CE_Preflight_20261226.log": {
+        "original_local_sha256": "c945c92d49e56e9f4fcb28095c9401ed5c826df605773037fd309825f20c43a1",
+        "public_sha256": "6a3dced96da4158cbe5f8c0885634cef3a0428c05dc4b729c214ed031c61e3ba",
+        "redacted_lines": 14
+      },
+      "Logs/Ravenwood_CE_Route_271828_Candidate_CE_V1.log": {
+        "original_local_sha256": "c3b628bfa22e21b569fa162b01204a1eae9a5a1c817966d77e2535ad73bce90b",
+        "public_sha256": "2a4049ed75a4ea42b29d416a5f9006febf15cbb7a6f15babb8e8fa03d33464f7",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Route_271828_Control_CE_V1.log": {
+        "original_local_sha256": "dd315dd8021c5863a1624196a61ce5556c4604070675b30ef0c9eafdb4703dd8",
+        "public_sha256": "528a6b2f9925f5fbcd42356af8cc7f9047eecfdf0b5c0882a7e086a1659a5e25",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Route_314159_Candidate_CE_V1.log": {
+        "original_local_sha256": "580a969710962a4fd8ad15acdf36b0acaf18f04a70decf021c09a2b974483981",
+        "public_sha256": "9741c654d6a8709ee41497c609a4c05a0335a83d1123133d20f337557b81b9d1",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Route_314159_Control_CE_V1.log": {
+        "original_local_sha256": "d5321bd0ed149d85fb01b35e738beded038a0c8ca4528a5e0d61ab240dfd5864",
+        "public_sha256": "f18b334d48043ccadf799736588cf31388680e34f7a09fc78446c90444d4e4f4",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Static_271828_Candidate_CE_V1.log": {
+        "original_local_sha256": "adfc802d0ad0960efdd1f526ce5127fa4986f1b9ea49ba8555a5ab18fee03549",
+        "public_sha256": "c71f5ea2c9765c53b10bee5933e1d72e33e62c184ea3af692dc91af24e027def",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Static_271828_Control_CE_V1.log": {
+        "original_local_sha256": "32c189fa4de4cd9ab88f79288ea0c4ff7d7dfb3bda0de6990e6115dc5f3832b5",
+        "public_sha256": "07213ee35d4a86aa6c9af7246e6556438dd676a6a3a6b83812ace8cd7f497799",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Static_314159_Candidate_CE_Repeat1.log": {
+        "original_local_sha256": "c276cb2ebebbbadcb3a49090125df7f6d6ac187e6c2247c5d3ff5b880d0a5807",
+        "public_sha256": "dc98fc8dcafdf1ef45173210c5c5a217c90feb9cc5af0abf83e72b0aa65b4467",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Static_314159_Candidate_CE_V1.log": {
+        "original_local_sha256": "8f146abcde1495b8cc9eaea4a9d9ae4f6e9a9025218997613831d451b8011e50",
+        "public_sha256": "cf3a0d60b682bc4d06c5ea33c1cdbe876fab4ddcff4c9df240dc17d611e1ff6b",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Static_314159_Control_CE_Repeat1.log": {
+        "original_local_sha256": "ff15a4ce9628bfa5c9086396ce5cea49e75a53d2a51d02341e82cf232c9292fd",
+        "public_sha256": "aed4c878d2c12bed45efca0fd053ab9bad918291f324ebd0a44dc4d63f660fe6",
+        "redacted_lines": 12
+      },
+      "Logs/Ravenwood_CE_Static_314159_Control_CE_V1.log": {
+        "original_local_sha256": "506d07f0a5c9b2d881cae325d80664d721d03b8a8709e7ab5ad07746116b609b",
+        "public_sha256": "b58c429c82e06415f49314b7134a222890a298b38ad51b7cf4d4bd8890e18ed6",
+        "redacted_lines": 12
+      }
+    },
+    "original_local_manifest_sha256": "990217aa107934d1702e0e539faf3a282cbb82a72cfc97343d09094c607f2002"
+  }
+}
