@@ -1,0 +1,10 @@
+{
+  "version": "BR_COLOR_V2_SOURCE_ONLY_PENDING_ACTUAL_MATERIAL_AUDIT",
+  "v1_source_sha256": "4d2c4df8593571fb02b56a42ce5d2bd8c87a881c220ef107b33d7a84b71bb4cd",
+  "v2_candidate_sha256": "0bfb2418a68b55522ba692059bda20f5e9305073026283ab4115d49e7203cb87",
+  "v1_character_sha256": "062fefe3273bc4ce7694b5fbaf263efe145f654da1d93a8335541bf189816e3a",
+  "old_damproots_sha256": "4f712c7c4b4decc887d35ff136e2071241182a8bcf4a0f56c29f782cc5da8c45",
+  "new_material": "/Game/Ravenwood/ReferenceArt/SplitLimb_BR/M_BR_WeatheredLimbColor",
+  "no_extra_section": true,
+  "rare_color_only": true
+}
