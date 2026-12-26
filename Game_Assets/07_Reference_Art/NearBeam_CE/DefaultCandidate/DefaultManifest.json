@@ -1,0 +1,17 @@
+{
+  "version": "CE_DEFAULT_CANDIDATE_PENDING_ACTUAL",
+  "base_source": {
+    "Flashlight.cpp": "6d7c84a69a141758cf10fe68547e45f60f2443a218639c77c14e72bb4fc7cc06",
+    "Flashlight.h": "0b1cea0a8c4e5d82ac2288b14413ace9c7bfd054f89a18e5d8596700c193150b",
+    "ForestGenerator.cpp": "210ab775b23d349d772170ff04d79ef1dce53c225d44c7e830dacb6ecc5683c3"
+  },
+  "candidate_flashlight_cpp": "fa2406d1b9f05a6011914acd1d975f55c5081e41f216c94fb759125462a388bc",
+  "material_sha256": "936849943052b2618303576a195662eda2e0b97fecf29b9a8820bd577749c441",
+  "material_receipt_sha256": "5f4bcd1af12567211c496d70dafc8fd8d4f8742560ee2c41b4d4e51cba6d0231",
+  "default_local_held": true,
+  "legacy_flags": [
+    "RavenLegacyNearBeam",
+    "RavenBaseline"
+  ],
+  "historical_optin_compatible": true
+}
