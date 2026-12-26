@@ -1,0 +1,68 @@
+{
+  "unchanged_accepted_BI_and_old_gameplay": [
+    "void ABearOrManCharacter::ApplyMovementSettings()",
+    "bool UseLegacyDirectionalSprint()",
+    "float DirectionalSprintBoost(",
+    "void ABearOrManCharacter::Tick(",
+    "void ABearOrManCharacter::UpdateDirectionalSprintQA()",
+    "void ABearOrManCharacter::CalcCamera(",
+    "void ABearOrManCharacter::UpdateStepFeedback(",
+    "void ABearOrManCharacter::UpdateArms(",
+    "void ABearOrManCharacter::MoveForward(",
+    "void ABearOrManCharacter::MoveRight(",
+    "void ABearOrManCharacter::StartSprint()",
+    "void ABearOrManCharacter::StopSprint()",
+    "float ABearOrManCharacter::GetFearPercent()",
+    "void ABearOrManCharacter::AddFear(",
+    "void ABearOrManCharacter::AddHealth(",
+    "float ABearOrManCharacter::TakeDamage(",
+    "void ABearOrManCharacter::Respawn()",
+    "void ABearOrManCharacter::ToggleFlashlight()"
+  ],
+  "old_panic_health_block_exact": true,
+  "flashlight_cpp_getter_only": true,
+  "protected_BK_exact": true,
+  "reference_rates_points_sec": {
+    "legacy": 0.5,
+    "working": 0.45,
+    "not_working": 0.55
+  },
+  "reference_panic80_sec": {
+    "legacy": 160.0,
+    "working": 177.77777777777777,
+    "not_working": 145.45454545454544
+  },
+  "reference_50_50_average": 0.5,
+  "actual_fixture_expected_rates_not_runtime": {
+    "selected_off": 0.55,
+    "selected_working": 0.45,
+    "selected_on_beam_invisible": 0.55,
+    "unequipped": 0.55
+  },
+  "float32_numeric_reference": {
+    "15": {
+      "selected_off": 0.5500030230729195,
+      "selected_working": 0.45000312365575235,
+      "selected_on_beam_invisible": 0.5500030230729195,
+      "unequipped": 0.5500030230729195
+    },
+    "30": {
+      "selected_off": 0.5500030230729195,
+      "selected_working": 0.44999597109875233,
+      "selected_on_beam_invisible": 0.5500030230729195,
+      "unequipped": 0.5500030230729195
+    },
+    "60": {
+      "selected_off": 0.5500030230729195,
+      "selected_working": 0.45001027621275236,
+      "selected_on_beam_invisible": 0.5500030230729195,
+      "unequipped": 0.5500030230729195
+    },
+    "120": {
+      "selected_off": 0.5500030230729195,
+      "selected_working": 0.4499816659847523,
+      "selected_on_beam_invisible": 0.5500030230729195,
+      "unequipped": 0.5500030230729195
+    }
+  }
+}
