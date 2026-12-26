@@ -1,0 +1,17 @@
+# AZ cabin-only sound source candidate
+
+Only RavenForestAudio.h/.cpp are staged; no UE, compiler, import, Content, Source, Git or cabin runtime changes. Exact base and candidate SHA256 in CabinAudioCandidate/SHA256_MANIFEST.json. Before adopting verify both original and candidate SHA256, or regenerate Prepare_CabinAudio_Candidate.ps1 with a fresh child -OutDir. It refuses to modify live paths.
+
+## Classification
+The existing grounded-distance foot plant is unchanged. For the actual CurrentFloor.HitResult under an ordinary forest-owned floor, require:
+- UBoxComponent directly attached to UStaticMeshComponent whose exact mesh name and package are /Game/Ravenwood/ReferenceArt/RareLandmarks/SM_Raven_AbandonedCabin_Open.SM_Raven_AbandonedCabin_Open.
+- Actual top contact on the box (walkable hit, world impact normal Z>=.70, local impact point near top).
+- Authored continuous plank floor unscaled half-extents (270,220,6), relative center Z39; entry tread half-extents (66.5,20,7), center Z15/38. Small tolerance, sorted XY dimensions supports yaw/axis swap. Walls, bench, old solid cabin, lookout, foliage and ordinary terrain don't match. If runtime orientation audit changes the measured profiles, adapt only against confirmed actual geometry; never accept all attached boxes or proximity.
+If not recognized, use the exact previous forest surface query and sound generator. No hit probes, extra collision, components, actors, timers, geometry or gameplay changes.
+
+## Sound
+Original procedural non-musical 24kHz sound. Damped hollow timber board resonances and boot transient. Rare short, gentle irregular creak mixed into the same actual footfall, no extra voice: first after 5-9 wood footfalls, then at least 5-9 actual wood steps and 5-9 world seconds before the next. Creak only on wood footfall, none during pause/jump. Separate layout-seeded wood synth and creak pacing streams; no wood random consumption from StepRandom, EventRandom or WindRandom. Other MakeFootstep/MakeEvent/UpdateAmbient/Stop blocks byte-identical.
+Normal wood duration .21s, rare creak .26s, existing gait volume and pitch bounds preserved. Reference numeric JS test (not UE, not C++ compile or audition) six seeds both variants: first/last exactly zero, no saturation, deterministic repeats, peak .237-.324, RMS normal -30.54..-29.93 dBFS and creak -28.98..-28.60 dBFS. Reference results in DSP_Reference_QA.json.
+
+## Later integration/QA
+Only after open-cabin physical orientation, collider and walk tests pass: compare staged diff with current source, build actual project. -RavenLegacyCabinAudio disables only new classification and synthesis; runtime code/asset rollback otherwise restore the exact two original files. Use -RavenCabinAudioCheck (nonshipping diagnostic) with normal actual cabin route, plus -RavenHorrorAudioCheck for existing forest audio logs. On actual treads and plank floor look for RAVENWOOD_CABIN_AUDIO_QA woodStep support=tread/floor creak=0 (some 1 after enough separate foot plants) samples=5040 or 6240 voice=1. Verify player really traverses geometry; no debug surface overrides. Do not claim sound playback from null voice or just a log. Walk in/out, across old cabin/bench/terrain if available, verify wood only on exact tread/floor profiles, and no new steps while standing, jumping or teleporting. Confirm legacy flag produces no wood logs. Use original wet walk/horror audio QA separately for unchanged water/dry surfaces, and actual normal FHD torch perf test. Don't publish or claim audibility before actual build/runtime mix check.

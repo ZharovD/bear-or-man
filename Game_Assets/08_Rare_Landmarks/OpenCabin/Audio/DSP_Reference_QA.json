@@ -1,0 +1,149 @@
+{
+  "kind": "JS numeric reference only (not actual UE DSP or compile)",
+  "results": [
+    {
+      "seed": 314159,
+      "creak": false,
+      "count": 5040,
+      "seconds": 0.21,
+      "first": 0,
+      "last": 0,
+      "peak": 0.27423095703125,
+      "rmsDb": -30.345568367566198,
+      "saturations": 0,
+      "hash": 998156580
+    },
+    {
+      "seed": 314159,
+      "creak": true,
+      "count": 6240,
+      "seconds": 0.26,
+      "first": 0,
+      "last": 0,
+      "peak": 0.27423095703125,
+      "rmsDb": -28.796510240209194,
+      "saturations": 0,
+      "hash": 755394641
+    },
+    {
+      "seed": 11,
+      "creak": false,
+      "count": 5040,
+      "seconds": 0.21,
+      "first": 0,
+      "last": 0,
+      "peak": 0.324462890625,
+      "rmsDb": -29.931145280056658,
+      "saturations": 0,
+      "hash": 923049899
+    },
+    {
+      "seed": 11,
+      "creak": true,
+      "count": 6240,
+      "seconds": 0.26,
+      "first": 0,
+      "last": 0,
+      "peak": 0.324462890625,
+      "rmsDb": -28.635821117097265,
+      "saturations": 0,
+      "hash": 3305961081
+    },
+    {
+      "seed": 101,
+      "creak": false,
+      "count": 5040,
+      "seconds": 0.21,
+      "first": 0,
+      "last": 0,
+      "peak": 0.237060546875,
+      "rmsDb": -29.931939865342137,
+      "saturations": 0,
+      "hash": 800922229
+    },
+    {
+      "seed": 101,
+      "creak": true,
+      "count": 6240,
+      "seconds": 0.26,
+      "first": 0,
+      "last": 0,
+      "peak": 0.237060546875,
+      "rmsDb": -28.599527458938624,
+      "saturations": 0,
+      "hash": 940028549
+    },
+    {
+      "seed": 98237,
+      "creak": false,
+      "count": 5040,
+      "seconds": 0.21,
+      "first": 0,
+      "last": 0,
+      "peak": 0.28253173828125,
+      "rmsDb": -30.42811027955385,
+      "saturations": 0,
+      "hash": 2493270769
+    },
+    {
+      "seed": 98237,
+      "creak": true,
+      "count": 6240,
+      "seconds": 0.26,
+      "first": 0,
+      "last": 0,
+      "peak": 0.28253173828125,
+      "rmsDb": -28.98138737867166,
+      "saturations": 0,
+      "hash": 1370719217
+    },
+    {
+      "seed": 1,
+      "creak": false,
+      "count": 5040,
+      "seconds": 0.21,
+      "first": 0,
+      "last": 0,
+      "peak": 0.272857666015625,
+      "rmsDb": -30.193336760031585,
+      "saturations": 0,
+      "hash": 1289142552
+    },
+    {
+      "seed": 1,
+      "creak": true,
+      "count": 6240,
+      "seconds": 0.26,
+      "first": 0,
+      "last": 0,
+      "peak": 0.272857666015625,
+      "rmsDb": -28.77529760300075,
+      "saturations": 0,
+      "hash": 1847135547
+    },
+    {
+      "seed": 123456,
+      "creak": false,
+      "count": 5040,
+      "seconds": 0.21,
+      "first": 0,
+      "last": 0,
+      "peak": 0.24188232421875,
+      "rmsDb": -30.537491208643786,
+      "saturations": 0,
+      "hash": 4228288332
+    },
+    {
+      "seed": 123456,
+      "creak": true,
+      "count": 6240,
+      "seconds": 0.26,
+      "first": 0,
+      "last": 0,
+      "peak": 0.24188232421875,
+      "rmsDb": -28.83597641524139,
+      "saturations": 0,
+      "hash": 3924800626
+    }
+  ]
+}
