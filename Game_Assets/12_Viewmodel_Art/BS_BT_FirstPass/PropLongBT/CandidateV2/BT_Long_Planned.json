@@ -1,0 +1,112 @@
+{
+  "version": "BT_LONG_COSMETIC_ART_V2",
+  "assets": {
+    "SM_BT_LongOliveProp_Solid": {
+      "slot": 1,
+      "planned_art_bounds": [
+        [
+          -14.059999999999999,
+          -2.74,
+          -13.411971982926012
+        ],
+        [
+          27.8,
+          2.74,
+          3.4650000000000003
+        ]
+      ],
+      "part_count": 25,
+      "pre_bevel_triangles": 460,
+      "solid_closed_parts": true,
+      "vertex_color_palette": [
+        [
+          0.085,
+          0.102,
+          0.069,
+          1
+        ],
+        [
+          0.038,
+          0.044,
+          0.035,
+          1
+        ],
+        [
+          0.115,
+          0.126,
+          0.094,
+          1
+        ],
+        [
+          0.15,
+          0.128,
+          0.071,
+          1
+        ]
+      ],
+      "existing_grip_envelope": true,
+      "collision": false,
+      "functional_components": false,
+      "material_slots": [
+        "LM_BT_Graphite",
+        "LM_BT_DarkComposite",
+        "LM_BT_SatinEdge",
+        "LM_BT_DullBadge"
+      ]
+    },
+    "SM_BT_LongColdProp_Solid": {
+      "slot": 3,
+      "planned_art_bounds": [
+        [
+          -18.06,
+          -2.44,
+          -13.411971982926012
+        ],
+        [
+          33.75,
+          2.44,
+          3.0300000000000002
+        ]
+      ],
+      "part_count": 21,
+      "pre_bevel_triangles": 412,
+      "solid_closed_parts": true,
+      "vertex_color_palette": [
+        [
+          0.066,
+          0.071,
+          0.077,
+          1
+        ],
+        [
+          0.029,
+          0.033,
+          0.039,
+          1
+        ],
+        [
+          0.115,
+          0.122,
+          0.133,
+          1
+        ],
+        [
+          0.085,
+          0.102,
+          0.107,
+          1
+        ]
+      ],
+      "existing_grip_envelope": true,
+      "collision": false,
+      "functional_components": false,
+      "material_slots": [
+        "LM_BT_Graphite",
+        "LM_BT_DarkComposite",
+        "LM_BT_SatinEdge",
+        "LM_BT_DullBadge"
+      ]
+    }
+  },
+  "note": "Virtual source geometry only; actual source and Unreal held visual proof required."
+}
