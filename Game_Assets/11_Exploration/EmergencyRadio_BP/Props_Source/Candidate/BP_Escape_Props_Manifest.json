@@ -1,0 +1,122 @@
+{
+  "version": "RAVENWOOD_BP_ESCAPE_PROPS_V1",
+  "assets": [
+    {
+      "name": "SM_Escape_NoteStake",
+      "triangles": 372,
+      "vertices": 218,
+      "faces": 165,
+      "bounds_m": [
+        [
+          -0.054,
+          0.077
+        ],
+        [
+          -0.18133333333333332,
+          0.18633333333333332
+        ],
+        [
+          -0.02499999999999991,
+          1.113
+        ]
+      ],
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "collision": false,
+      "front_axis": "UE +X",
+      "expected_ue_bounds_cm": [
+        [
+          -5.4,
+          7.7
+        ],
+        [
+          -18.633333333333333,
+          18.133333333333333
+        ],
+        [
+          -2.499999999999991,
+          111.3
+        ]
+      ],
+      "interaction_ue_cm": [
+        9.0,
+        0.0,
+        100.0
+      ],
+      "interaction_ray_front_hit_ue_x_cm": 6.800000000000001,
+      "interaction_ray_material": "LM_EscapeSurface",
+      "materials": [
+        "LM_EscapeWood",
+        "LM_EscapeSurface"
+      ],
+      "section_triangles": {
+        "LM_EscapeWood": 180,
+        "LM_EscapeSurface": 192
+      },
+      "closed_edges": 351,
+      "fbx_sha256": "b2fbf64005931334ebb2f881a87eb5fbd647cc59a41cb0405dd162f672b323cb"
+    },
+    {
+      "name": "SM_Escape_RadioStand",
+      "triangles": 886,
+      "vertices": 511,
+      "faces": 374,
+      "bounds_m": [
+        [
+          -0.17750000000000002,
+          0.202
+        ],
+        [
+          -0.2175,
+          0.2175
+        ],
+        [
+          -0.024999999999999967,
+          1.0704390141488602
+        ]
+      ],
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "collision": false,
+      "front_axis": "UE +X",
+      "expected_ue_bounds_cm": [
+        [
+          -17.750000000000004,
+          20.200000000000003
+        ],
+        [
+          -21.75,
+          21.75
+        ],
+        [
+          -2.4999999999999964,
+          107.04390141488602
+        ]
+      ],
+      "interaction_ue_cm": [
+        20.0,
+        0.0,
+        85.0
+      ],
+      "interaction_ray_front_hit_ue_x_cm": 18.85,
+      "interaction_ray_material": "LM_EscapeSurface",
+      "materials": [
+        "LM_EscapeWood",
+        "LM_EscapeSurface"
+      ],
+      "section_triangles": {
+        "LM_EscapeWood": 144,
+        "LM_EscapeSurface": 742
+      },
+      "closed_edges": 817,
+      "fbx_sha256": "3d8500ad5c70294331475cc3f53da38225003f605cec865322b7567a996295f4"
+    }
+  ],
+  "builder_sha256": "6c22ae26721a2f2858fa0f95fa66d7511663b81f162d5f837fed1b01292ef266"
+}
