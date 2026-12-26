@@ -1,0 +1,41 @@
+{
+  "CH_Tall_Ranger": {
+    "animation": "Armature|Pinewatch | Character cast",
+    "rig": "Armature",
+    "bones": 16,
+    "meshes": 0,
+    "frame_span": [
+      2.0,
+      146.0
+    ],
+    "head_foot_height": 1.5665728747844696,
+    "relative_foot_drift": 2.549663674355957e-07,
+    "relative_loop_position_error": 0.0
+  },
+  "CH_Broad_Craftsman": {
+    "animation": "Armature.001|Pinewatch | Character cast",
+    "rig": "Armature.001",
+    "bones": 16,
+    "meshes": 0,
+    "frame_span": [
+      2.0,
+      170.0
+    ],
+    "head_foot_height": 1.3376213014125824,
+    "relative_foot_drift": 2.2965790647063825e-07,
+    "relative_loop_position_error": 0.0
+  },
+  "CH_Average_Traveler": {
+    "animation": "Armature.002|Pinewatch | Character cast",
+    "rig": "Armature.002",
+    "bones": 16,
+    "meshes": 0,
+    "frame_span": [
+      2.0,
+      158.0
+    ],
+    "head_foot_height": 1.3779308497905731,
+    "relative_foot_drift": 3.246049100514854e-07,
+    "relative_loop_position_error": 0.0
+  }
+}

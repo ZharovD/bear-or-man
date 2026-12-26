@@ -1,0 +1,389 @@
+{
+  "version": "RAVENWOOD_QUIET_IDLE_AY_V1",
+  "base_commit": "8ab925aa160d41643f2ba1b3fcfb9401cfb618dd",
+  "base_tree": "455fd279b4684272abd6d70e8cb25a089af856ca",
+  "source_blend": "Game_Assets\\09_Male_Enemies\\Male_Visual\\GeometryV2\\Pinewatch_Male_Enemies_Refined.blend",
+  "source_blend_sha256": "16249c27e488c439dd1d247586c8ee7b01b218b09c68bb3ce1ba7239bb7ea043",
+  "editable_candidate_sha256": "7f2ebef50416e21d8cf4aae38c9008dfaad17f231e4d9e6af4b1c58a1fd04e68",
+  "protected_paths_sha256": {
+    "Game_Assets\\09_Male_Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger_Walk.fbx": "1950f2c73879bcecdfe22d19bf5621b9e8278180bf7d43ff956df2bdfe85d919",
+    "Game_Assets\\09_Male_Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger_Run.fbx": "95c040404256a9ffe0422f4db7692d60fa0f31bc4de737eba16db88ac7f0d09d",
+    "Game_Assets\\09_Male_Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger_Attack.fbx": "0bc65834cc2326d490a4667a110c07d34cb33492efa37895c6f35d8ab1c2921e",
+    "Game_Assets\\09_Male_Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger_Death.fbx": "a475ad8094a704b454430e7fe5c99c0e4533ad431e0e9cb1ac6957233c786f7d",
+    "Game_Assets\\09_Male_Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger.fbx": "f8cd29dc9b3c04c0bce936746d2665493c07e5ba210eca40c7e35cc7c29aa3a4",
+    "Content\\Ravenwood\\Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger_Walk.uasset": "30252577159d1bbc5c60151a27e7492142d65fe5d4bf986accff207f4b53af6f",
+    "Content\\Ravenwood\\Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger_Run.uasset": "c8c3047298a939513f64b6736db07800d0b6a65896a4afc9df1d3351c61df067",
+    "Content\\Ravenwood\\Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger_Attack.uasset": "bb13e99e88a491d8e6697cb78632c1ae5d5c7536b678e9e40ee4a33b3c34e393",
+    "Content\\Ravenwood\\Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger_Death.uasset": "5813965573c8850a59c8741b0e42c151a3b3616ad80ac0e920a3487a080fc824",
+    "Content\\Ravenwood\\Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger.uasset": "1d1283ff9b0a5c5b86c2e5eb3cc264b71fd62b678685704b26e05600b5f4049d",
+    "Content\\Ravenwood\\Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger_Skeleton.uasset": "6fcb4703cac06d331c2c0889ec54f9b6e9d9d026e0825bf1d3ac3339a59fb748",
+    "Game_Assets\\09_Male_Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman_Walk.fbx": "516c1bf1e783a76fd9b6bf29ff724f5e3a89e0ffdbbb9a1b50da4a2dd705931b",
+    "Game_Assets\\09_Male_Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman_Run.fbx": "ae85de0aa9a198ebb678156c65e84b7ba1a2bfe0e406070b086593e5a61d51c1",
+    "Game_Assets\\09_Male_Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman_Attack.fbx": "8bc6e9dfd77b71b34e5d1f66ff8c7f54a7064ebc027257886ec369d76cbe5000",
+    "Game_Assets\\09_Male_Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman_Death.fbx": "94fd40e1906439072183627d3a7ef6477c08442029f674589422bd7b01230b2c",
+    "Game_Assets\\09_Male_Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman.fbx": "e2f7c0fa5d1a40f1a17633aa719a7c25b08ef4f19e4e2081c9aae20489c3a752",
+    "Content\\Ravenwood\\Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman_Walk.uasset": "a3847f478b1b14c83a6facba90b89a197d13316ab2d7981fb84d8be2969bd712",
+    "Content\\Ravenwood\\Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman_Run.uasset": "55446b0153febcacb01a3f4b1eab88e54ce916f685da4566bc349d2ebf38299d",
+    "Content\\Ravenwood\\Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman_Attack.uasset": "1f0f61fefa5f10a95fb864cb1e52aee6a4d99da5bd49e73a2b59406f5d505f86",
+    "Content\\Ravenwood\\Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman_Death.uasset": "e9a61c1ac967437f0356926febec359085415f2414349906dd2e88095ccd3037",
+    "Content\\Ravenwood\\Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman.uasset": "28812d6e1d16bceb40b5a1772b35adee36d58f8af07e8e1a066e89839f64fe37",
+    "Content\\Ravenwood\\Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman_Skeleton.uasset": "9ef246e9bab2886a1bf580635c2693acf121f5eb689abe72d98c67e3972ce4d1",
+    "Game_Assets\\09_Male_Enemies\\CH_Average_Traveler\\CH_Average_Traveler_Walk.fbx": "78f0d9930f1fddb103e1d1cc2959d8f5e72409d860ad56d43b7d43ad54a5a5f2",
+    "Game_Assets\\09_Male_Enemies\\CH_Average_Traveler\\CH_Average_Traveler_Run.fbx": "904738c28004588f55908d0cbc823eecb0402363797caad57b25ff3d181d4acf",
+    "Game_Assets\\09_Male_Enemies\\CH_Average_Traveler\\CH_Average_Traveler_Attack.fbx": "763b0f2b1bae3d76a6ef2406f445a595690a38f5d548f7cee5011ec9d6afe53b",
+    "Game_Assets\\09_Male_Enemies\\CH_Average_Traveler\\CH_Average_Traveler_Death.fbx": "972f26ca047fa5a918f877e5fcbbaf2394abf92979a65a9baee68e97b0e0222d",
+    "Game_Assets\\09_Male_Enemies\\CH_Average_Traveler\\CH_Average_Traveler.fbx": "9a4fe350aa8dfb0ff5e34143c4483d0c1f75bcae9a25051e9493122edb6226a5",
+    "Content\\Ravenwood\\Enemies\\CH_Average_Traveler\\CH_Average_Traveler_Walk.uasset": "535048520934b327e820388b6613c56d0f1b9bdbff4a33d1bb2c7c442e5f8834",
+    "Content\\Ravenwood\\Enemies\\CH_Average_Traveler\\CH_Average_Traveler_Run.uasset": "1d40472c262dbc6cfaf6154167848e6a31e935de95521d615918b75c405e297b",
+    "Content\\Ravenwood\\Enemies\\CH_Average_Traveler\\CH_Average_Traveler_Attack.uasset": "6476131fd5df48a388533cd7f6d1d44f3bbd897a8ff72f95b3aa6dc8ea6ff06e",
+    "Content\\Ravenwood\\Enemies\\CH_Average_Traveler\\CH_Average_Traveler_Death.uasset": "449f8965e960368538b8be08dd99b3d460810cf05511636260c657a6a7287cd8",
+    "Content\\Ravenwood\\Enemies\\CH_Average_Traveler\\CH_Average_Traveler.uasset": "491edc955921032675c351c60b915226f053d0f4b7399f0209f8aef6aa111ba8",
+    "Content\\Ravenwood\\Enemies\\CH_Average_Traveler\\CH_Average_Traveler_Skeleton.uasset": "b0bac9fb6f7688298d46a589bf65a882897557190273043e9eedc8038ae63cad"
+  },
+  "replaced_idle_base_sha256": {
+    "Game_Assets\\09_Male_Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger_Idle.fbx": "87a3208a37cf0153d0aa83431f756876e867b818946a4ddacb5799b88d7ed29c",
+    "Content\\Ravenwood\\Enemies\\CH_Tall_Ranger\\CH_Tall_Ranger_Idle.uasset": "96f6572de46bbf1deffef9297d35489c56d6e1b90e869d9f2d413e505ed93017",
+    "Game_Assets\\09_Male_Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman_Idle.fbx": "65d653fba6700e534790aaa204ae0b2847f539ac39b2a08bc5755951f49e083b",
+    "Content\\Ravenwood\\Enemies\\CH_Broad_Craftsman\\CH_Broad_Craftsman_Idle.uasset": "45ce9bc004f0e7b13752347e39d30f89f4e620d3e71d735c4331366b64f672ce",
+    "Game_Assets\\09_Male_Enemies\\CH_Average_Traveler\\CH_Average_Traveler_Idle.fbx": "03aa977c6bd9a6f2fc935159e236941fd4798cffa2003fcc4036022bf60c4c10",
+    "Content\\Ravenwood\\Enemies\\CH_Average_Traveler\\CH_Average_Traveler_Idle.uasset": "a52235eaad2e43c310709a17840bfb7632b002e93a80214dfb946dc3b88dd97c"
+  },
+  "variants": {
+    "CH_Tall_Ranger": {
+      "clip": "Idle",
+      "duration_sec": 6.0,
+      "frame_count": 145,
+      "source_old_duration_sec": 2.0,
+      "old_ankle_drift_cm": 0.3941814447363277,
+      "max_ankle_drift_cm": 2.3506116236013238e-05,
+      "max_ankle_error_cm": 1.7849894346612282e-05,
+      "min_knee_forward_cm": 8.422521008641022,
+      "min_sole_cm": 0.2463413742123217,
+      "max_sole_cm": 0.24637074252112143,
+      "max_pelvis_drop_cm": 1.99485118571581,
+      "min_pelvis_drop_cm": 1.566014406414108,
+      "pelvis_x_range_cm": [
+        -1.2809678956028379,
+        1.2809678956028379
+      ],
+      "max_head_local_deg": 3.3190717019679834,
+      "head_yaw_range_deg": [
+        -3.141299611978432,
+        2.86161316228497
+      ],
+      "root_translation_cm": 0.0,
+      "loop_loc_error_cm": 0.0,
+      "loop_quaternion_dot": 1.0,
+      "rest_sha256": "2a48528cd340d4440b5af9973839700b073d581203d112807c4b1cedac942005",
+      "geometry_sha256": "ea575b85879de5bb2e3a529dfe57cf6692bb5c34623a2aacc011d922c62a089a",
+      "fbx_sha256": "06d8b59d5d4f0063380c68c885762e49f32d06b5a1620daec2d50eb51f00f33b",
+      "fbx_relpath": "CH_Tall_Ranger\\CH_Tall_Ranger_Idle.fbx",
+      "sample_poses": [
+        {
+          "frame": 1,
+          "head_yaw_deg": 1.4048456179505724,
+          "pelvis_x_cm": 0.15132431806515706,
+          "pelvis_z_cm": -1.6831025496639802,
+          "left_ankle": [
+            -0.11388000100851059,
+            0.01199999451637268,
+            0.14149990677833557
+          ],
+          "right_ankle": [
+            0.11388000100851059,
+            0.01199997216463089,
+            0.1415000557899475
+          ]
+        },
+        {
+          "frame": 37,
+          "head_yaw_deg": 2.0529165957686835,
+          "pelvis_x_cm": 1.2720991252251377,
+          "pelvis_z_cm": -1.8117465717707648,
+          "left_ankle": [
+            -0.11388000845909119,
+            0.011999942362308502,
+            0.14149999618530273
+          ],
+          "right_ankle": [
+            0.11388000100851059,
+            0.012000054121017456,
+            0.14150002598762512
+          ]
+        },
+        {
+          "frame": 73,
+          "head_yaw_deg": -0.3164626017408233,
+          "pelvis_x_cm": -0.15132431806515706,
+          "pelvis_z_cm": -1.6831025496639802,
+          "left_ankle": [
+            -0.11388000100851059,
+            0.01200009137392044,
+            0.14149993658065796
+          ],
+          "right_ankle": [
+            0.11388000845909119,
+            0.012000009417533875,
+            0.14149987697601318
+          ]
+        },
+        {
+          "frame": 109,
+          "head_yaw_deg": -3.141299611978432,
+          "pelvis_x_cm": -1.2720991252251377,
+          "pelvis_z_cm": -1.8117465717707648,
+          "left_ankle": [
+            -0.11387999355792999,
+            0.012000009417533875,
+            0.14149996638298035
+          ],
+          "right_ankle": [
+            0.11388000100851059,
+            0.011999964714050293,
+            0.1415000557899475
+          ]
+        },
+        {
+          "frame": 145,
+          "head_yaw_deg": 1.4048456179505724,
+          "pelvis_x_cm": 0.15132431806515706,
+          "pelvis_z_cm": -1.6831025496639802,
+          "left_ankle": [
+            -0.11388000100851059,
+            0.01199999451637268,
+            0.14149990677833557
+          ],
+          "right_ankle": [
+            0.11388000100851059,
+            0.01199997216463089,
+            0.1415000557899475
+          ]
+        }
+      ]
+    },
+    "CH_Broad_Craftsman": {
+      "clip": "Idle",
+      "duration_sec": 7.0,
+      "frame_count": 169,
+      "source_old_duration_sec": 2.0,
+      "old_ankle_drift_cm": 0.40022193175483195,
+      "max_ankle_drift_cm": 2.120334511751595e-05,
+      "max_ankle_error_cm": 2.6467462905209982e-05,
+      "min_knee_forward_cm": 7.3273513328503235,
+      "min_sole_cm": 0.2501379572391208,
+      "max_sole_cm": 0.25016181227640844,
+      "max_pelvis_drop_cm": 2.003245765714407,
+      "min_pelvis_drop_cm": 1.5703731909298535,
+      "pelvis_x_range_cm": [
+        -0.9004450036324566,
+        0.9004450036324566
+      ],
+      "max_head_local_deg": 2.507651956641316,
+      "head_yaw_range_deg": [
+        -1.9659227940910688,
+        2.2771676200502045
+      ],
+      "root_translation_cm": 0.0,
+      "loop_loc_error_cm": 0.0,
+      "loop_quaternion_dot": 0.9999999403953552,
+      "rest_sha256": "b90d0f539ac558b856661c5368f51a600c0ff7eb934afcc11d8834b57d05f6d9",
+      "geometry_sha256": "ee4ab35834d8599a816207fca0b367563565e77b7572fb93d5655fd44111160e",
+      "fbx_sha256": "a21aa76a43abf510976a8831600993404b08ff2a98dd7e0dcc025ed4316e9b93",
+      "fbx_relpath": "CH_Broad_Craftsman\\CH_Broad_Craftsman_Idle.fbx",
+      "sample_poses": [
+        {
+          "frame": 1,
+          "head_yaw_deg": 2.1613505190821685,
+          "pelvis_x_cm": 0.3380231527418186,
+          "pelvis_z_cm": -1.5869343641993354,
+          "left_ankle": [
+            -0.15756000578403473,
+            0.012000106275081635,
+            0.1415000557899475
+          ],
+          "right_ankle": [
+            0.15756000578403473,
+            0.01200009137392044,
+            0.14150002598762512
+          ]
+        },
+        {
+          "frame": 43,
+          "head_yaw_deg": 0.4992554787394029,
+          "pelvis_x_cm": 0.834647312952455,
+          "pelvis_z_cm": -1.945029969991088,
+          "left_ankle": [
+            -0.15756002068519592,
+            0.01200009137392044,
+            0.14150011539459229
+          ],
+          "right_ankle": [
+            0.15756002068519592,
+            0.012000046670436859,
+            0.14150014519691467
+          ]
+        },
+        {
+          "frame": 85,
+          "head_yaw_deg": -1.1916771164399313,
+          "pelvis_x_cm": -0.3380231527418186,
+          "pelvis_z_cm": -1.5869343641993354,
+          "left_ankle": [
+            -0.15756000578403473,
+            0.01200014352798462,
+            0.1415000557899475
+          ],
+          "right_ankle": [
+            0.15756000578403473,
+            0.012000039219856262,
+            0.14150011539459229
+          ]
+        },
+        {
+          "frame": 127,
+          "head_yaw_deg": -1.46892888138164,
+          "pelvis_x_cm": -0.834647312952455,
+          "pelvis_z_cm": -1.945029969991088,
+          "left_ankle": [
+            -0.15756000578403473,
+            0.012000024318695068,
+            0.14150011539459229
+          ],
+          "right_ankle": [
+            0.15756000578403473,
+            0.012000076472759247,
+            0.14150014519691467
+          ]
+        },
+        {
+          "frame": 169,
+          "head_yaw_deg": 2.1613505190821685,
+          "pelvis_x_cm": 0.3380231527418186,
+          "pelvis_z_cm": -1.5869343641993354,
+          "left_ankle": [
+            -0.15756000578403473,
+            0.012000106275081635,
+            0.1415000557899475
+          ],
+          "right_ankle": [
+            0.15756000578403473,
+            0.01200009137392044,
+            0.14150002598762512
+          ]
+        }
+      ]
+    },
+    "CH_Average_Traveler": {
+      "clip": "Idle",
+      "duration_sec": 6.5,
+      "frame_count": 157,
+      "source_old_duration_sec": 2.0,
+      "old_ankle_drift_cm": 0.4015200713763245,
+      "max_ankle_drift_cm": 1.8196897584882776e-05,
+      "max_ankle_error_cm": 2.7382937220334913e-05,
+      "min_knee_forward_cm": 7.7699302481415735,
+      "min_sole_cm": 0.25092835120879703,
+      "max_sole_cm": 0.25095228362107747,
+      "max_pelvis_drop_cm": 1.9854729347864404,
+      "min_pelvis_drop_cm": 1.564837791405418,
+      "pelvis_x_range_cm": [
+        -1.6059890134057082,
+        1.6059890134057082
+      ],
+      "max_head_local_deg": 3.94814789532483,
+      "head_yaw_range_deg": [
+        -2.6465736270344276,
+        3.9273346216054965
+      ],
+      "root_translation_cm": 0.0,
+      "loop_loc_error_cm": 0.0,
+      "loop_quaternion_dot": 1.0,
+      "rest_sha256": "24130f14522262c9dd8ff93a371856690f5a0b9fc62bfb8576c1d134fec191c5",
+      "geometry_sha256": "7cb0a92c3d13e85aa5bb0a1967b24f1e3893f5fcbc97d91df3dcef1a1c4c079a",
+      "fbx_sha256": "97e9c4b93209b56776cb262296972d893f2f1ec01147d811f3bca369c5818b73",
+      "fbx_relpath": "CH_Average_Traveler\\CH_Average_Traveler_Idle.fbx",
+      "sample_poses": [
+        {
+          "frame": 1,
+          "head_yaw_deg": 3.657595098494399,
+          "pelvis_x_cm": 0.9782293121679175,
+          "pelvis_z_cm": -1.5769421698321593,
+          "left_ankle": [
+            -0.12620002031326294,
+            0.012000083923339844,
+            0.14149996638298035
+          ],
+          "right_ankle": [
+            0.12620002031326294,
+            0.012000083923339844,
+            0.1414998471736908
+          ]
+        },
+        {
+          "frame": 40,
+          "head_yaw_deg": -1.1791557333835283,
+          "pelvis_x_cm": 1.273793855943372,
+          "pelvis_z_cm": -1.9852803536563712,
+          "left_ankle": [
+            -0.12620002031326294,
+            0.01200014352798462,
+            0.14149996638298035
+          ],
+          "right_ankle": [
+            0.12620002031326294,
+            0.012000083923339844,
+            0.14149987697601318
+          ]
+        },
+        {
+          "frame": 79,
+          "head_yaw_deg": -2.5531071610906566,
+          "pelvis_x_cm": -0.9782293121679175,
+          "pelvis_z_cm": -1.5769421698321593,
+          "left_ankle": [
+            -0.12620002031326294,
+            0.012000158429145813,
+            0.14149990677833557
+          ],
+          "right_ankle": [
+            0.12620002031326294,
+            0.012000001966953278,
+            0.14149990677833557
+          ]
+        },
+        {
+          "frame": 118,
+          "head_yaw_deg": 0.07466779597978401,
+          "pelvis_x_cm": -1.273793855943372,
+          "pelvis_z_cm": -1.9852803536563712,
+          "left_ankle": [
+            -0.12620002031326294,
+            0.012000031769275665,
+            0.1414998471736908
+          ],
+          "right_ankle": [
+            0.12620002031326294,
+            0.012000121176242828,
+            0.14149990677833557
+          ]
+        },
+        {
+          "frame": 157,
+          "head_yaw_deg": 3.657595098494399,
+          "pelvis_x_cm": 0.9782293121679175,
+          "pelvis_z_cm": -1.5769421698321593,
+          "left_ankle": [
+            -0.12620002031326294,
+            0.012000083923339844,
+            0.14149996638298035
+          ],
+          "right_ankle": [
+            0.12620002031326294,
+            0.012000083923339844,
+            0.1414998471736908
+          ]
+        }
+      ]
+    }
+  }
+}
