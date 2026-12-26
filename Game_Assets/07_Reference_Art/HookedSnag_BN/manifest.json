@@ -1,0 +1,32 @@
+{
+  "name": "SM_Dead_Snag_Hook_01",
+  "triangles": 1032,
+  "vertices": 530,
+  "faces": 583,
+  "bounds_m": [
+    [
+      -1.2485837936401367,
+      -0.7463449835777283,
+      -0.10000000149011612
+    ],
+    [
+      1.7963230609893799,
+      0.3582253158092499,
+      13.071121215820312
+    ]
+  ],
+  "material_slots": [
+    "M_Bark_Deadwood",
+    "M_Floor_SplitWood"
+  ],
+  "pivot": [
+    0,
+    0,
+    0
+  ],
+  "lod_count": 1,
+  "max_lower_radius_m": 0.3140000236965998,
+  "collision": false,
+  "variant_of": "SM_Dead_Snag_Broken_01",
+  "sha256": "f793680e02c1e097982d73befee49cefa47ce3e58375fc3dab2f589fdf5d2179"
+}
