@@ -1,0 +1,23 @@
+{
+  "sx": 1,
+  "sy": -1,
+  "swap": false,
+  "portal_center": [
+    -75.0,
+    215.0,
+    0.0
+  ],
+  "approach": [
+    -75.0,
+    370.0,
+    0.0
+  ],
+  "inward": [
+    0.0,
+    -1.0,
+    0.0
+  ],
+  "passed": 38,
+  "total": 38,
+  "asset_sha256": "df439d40f10c8afa5fa90e7b3b90afeb951c9d789dfa8bf6f102c8edc7d33bae"
+}

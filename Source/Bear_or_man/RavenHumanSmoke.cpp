@@ -73,18 +73,23 @@ struct FHumanShowcase
         static const TCHAR* Names[]={TEXT("CH_Tall_Ranger"),TEXT("CH_Broad_Craftsman"),TEXT("CH_Average_Traveler")};
         return Names[I];
     }
+    static bool IsIdleShowcase() { return FParse::Param(FCommandLine::Get(),TEXT("RavenMaleIdleShowcase")); }
     static const TCHAR* ShotName(int32 I)
     {
+        static const TCHAR* IdleNames[]={TEXT("IdlePhaseA"),TEXT("IdlePhaseB"),TEXT("IdlePhaseC")};
+        if(IsIdleShowcase())return IdleNames[I];
         static const TCHAR* Names[]={TEXT("FrontThreeQuarter"),TEXT("WalkProfile"),TEXT("RunProfile")};
         return Names[I];
     }
     static float ShotPhase(int32 I)
     {
+        static const float IdlePhases[]={.10f,.38f,.72f};
+        if(IsIdleShowcase())return IdlePhases[I];
         static const float Phases[]={.14f,.79f,.55f};
         return Phases[I];
     }
-    static float ShotYaw(int32 I) { return I==0 ? -28.f : 90.f; }
-    static const TCHAR* ShotClip(int32 I) { return I==2?TEXT("Run"):TEXT("Walk"); }
+    static float ShotYaw(int32 I) { return IsIdleShowcase() ? -28.f : (I==0 ? -28.f : 90.f); }
+    static const TCHAR* ShotClip(int32 I) { return IsIdleShowcase()?TEXT("Idle"):(I==2?TEXT("Run"):TEXT("Walk")); }
 
     bool StageMesh(UWorld* W,UStaticMesh* Cube,UMaterialInterface* Material,
         const FVector& Center,const FVector& Scale,const FLinearColor& Color)
@@ -258,7 +263,7 @@ struct FHumanShowcase
         if(!W||!Camera.IsValid()){Done(false);return false;}
         const double Now=W->GetTimeSeconds();
         if(Now<Deadline)return true;
-        if(FParse::Param(FCommandLine::Get(),TEXT("RavenMaleMotionShowcase")))
+        if(!IsIdleShowcase()&&FParse::Param(FCommandLine::Get(),TEXT("RavenMaleMotionShowcase")))
         {
             if(!bMotionPlaying)
             {

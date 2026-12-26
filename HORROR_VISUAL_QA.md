@@ -27,3 +27,6 @@ Keep all legacy meshes and collision/navigation rules. Do not edit the existing 
 
 ## AX: cold basin mist, accepted
 Matched real Capture10/3 visually show a more distinct ground-relative fog layer over wet soil and water, no new bright veil in the spruce Capture1. Torch-on fog center RGB39.07/47.64/45.09→57.41/66.77/66.33; outside cone near-identical, 0% clipping in sample ROIs. Off stays dark; intervening NPC means no claim of central off-pixel equivalence. Preserve the three local fog actors, do not increase global height fog. Detailed A/B and FPS `Game_Assets/07_Reference_Art/LowMist/LOW_MIST_QA.md`.
+
+## AZ: explorable weathered cabin
+Actual open door and steps, floor/bench, unique colder weathered wood. Direct UE LOD0 render audit 38/38 and exact unchanged geometryHash through material edits. Matched approximate walk interior images and actual exterior fixture: close beam sampled clipping28.22→0.80%, bench darker, log ends less fresh orange. No global exposure/torch changes. See Game_Assets/08_Rare_Landmarks/OpenCabin/OPEN_CABIN_QA.md and compact final comparison images.

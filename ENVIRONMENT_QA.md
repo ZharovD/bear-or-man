@@ -367,3 +367,8 @@ One new triplanar photo material, explicit world-space high-quality normal funct
 
 ### AX — local low-mist A/B, accepted
 Actual UE5.9 14 runs, exact pose Capture10/3/1. Low mist densifies wet hollow under torch without global EHF/torch/exposure changes, neighboring spruce preserved. Stream signatures, wet water120tri/depth48.3/ground1 unchanged. RTX4060 FHD static63.66→62.72 FPS, route58.14→60.08 FPS (different travel, no gain claim), all0>33/50 and torch unlit0. Full evidence and reproduction `Game_Assets/07_Reference_Art/LowMist/LOW_MIST_QA.md`. `-RavenNoLowMist` control.
+
+### AZ open cabin + weathered wood (26 Dec 2026)
+Actual 6552-triangle open landmark, same rare placement/fallback. UE render rays 38/38 proved mirrored Y entrance; actual continuous capsule walked in/out, exact floor and own wall, ten collider proxies reload stable, lookout four unchanged. Three unique open-only materials preserve exact geometryHash and shared materials; close wood sample clipping28.22%→0.80%, bench cooler. Stream exact nine prior signatures, wet water120tri/48.3cm ground1. Real static62.76 FPS; route61.49 but short22.94m not representative. See Game_Assets/08_Rare_Landmarks/OpenCabin/OPEN_CABIN_QA.md for final additional route tests. Preserve original closed model and control -RavenNoOpenCabin.
+
+Final AZ two routes: seed314159 57.69 FPS, 136.52m/4 tiles/2 resets; seed271828 55.01 FPS,147.80m/9 tiles/0 resets, both0>33/50 unlit0. Actual second seed open cabin10/10 and lookout4/4 reload stable. Accepted (no FPS improvement claim).
