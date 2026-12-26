@@ -17,18 +17,26 @@ public:
     void ConfigureVariant(int32 InVariant);
     static float VariantHalfHeight(int32 InVariant);
     bool IsDead() const { return bDead; }
+    bool IsWatchingPlayer() const { return bWatchingPlayer && State==EEnemyState::Wander; }
     int32 GetVariant() const { return Variant; }
     virtual void Tick(float DeltaSeconds) override;
 
 protected:
     virtual void BeginPlay() override;
     virtual bool CanDetectPlayer(const ABearOrManCharacter* Player) const override;
+    virtual bool HoldBeforeChase(ABearOrManCharacter* Player,float Distance,float DeltaSeconds) override;
     virtual void TryAttack(ABearOrManCharacter* Player) override;
     virtual void HandleDeath() override;
 
 private:
     void SetClip(UAnimSequence* Animation, bool bLoop);
     bool HasClearSight(const ABearOrManCharacter* Player) const;
+    void EndHumanWatch(double Now,const TCHAR* Reason);
+    bool HasPlayerViewLine(const ABearOrManCharacter* Player) const;
+    bool bWatchingPlayer=false;
+    uint32 WatchRejectMask=0; // diagnostic reasons logged once per actor, opt-in only
+    double WatchStartsAt=0.0, WatchEndsAt=0.0, NextWatchProbeAt=0.0;
+    FVector WatchOrigin=FVector::ZeroVector;
     int32 Variant = 0;
     float SwingHitTime = 0.0f;
     float AttackVisualEnd = 0.0f;

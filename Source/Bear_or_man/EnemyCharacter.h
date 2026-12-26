@@ -67,6 +67,8 @@ protected:
 	virtual void TryAttack(ABearOrManCharacter* Player);
     virtual void HandleDeath();
     virtual bool CanDetectPlayer(const ABearOrManCharacter* Player) const { return true; }
+    // Optional human-only anticipation; passive bear returns before this hook.
+    virtual bool HoldBeforeChase(ABearOrManCharacter* Player,float Distance,float DeltaSeconds) { return false; }
 
 	void ApplyEnemyMaterials();
 

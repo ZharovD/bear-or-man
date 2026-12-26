@@ -21,6 +21,7 @@
 #include "Animation/AnimSequence.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "CollisionQueryParams.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -317,10 +318,16 @@ struct FHumanSmoke
     FVector Origin;
     float Start=0, HP=0;
     bool bWalking=false,bRunning=false,bAttack=false,bHit=false,bMovedPlayer=false;
+    bool bWatchCheck=false,bWatchedIdle=false;
+    bool bWatchCameraSetup=false;
+    float WatchCameraSetupAt=0.0f;
+    double WatchFirst=-1.0,WatchDuration=0.0,WatchDrift=0.0;
+    FVector WatchAt=FVector::ZeroVector;
     int32 Spawned=0;
     bool Begin(ABearOrManCharacter* P)
     {
         UWorld* W=P->GetWorld();Player=P;
+        bWatchCheck=FParse::Param(FCommandLine::Get(),TEXT("RavenHumanWatchCheck"));
         for(TActorIterator<AHostileMan> It(W);It;++It)
             if(IsValid(*It)&&It->GetMesh()->GetSkeletalMeshAsset()&&It->GetMesh()->GetNumBones()>12) ++Spawned;
         if(Spawned!=3){ UE_LOG(LogTemp,Error,TEXT("RAVEN_HUMAN expected 3 world NPCs got %d"),Spawned);return false; }
@@ -347,18 +354,90 @@ struct FHumanSmoke
         bRunning|=H->GetState()==EEnemyState::Chase && H->GetVelocity().Size2D()>210 && Name.EndsWith(TEXT("_Run"));
         bAttack|=H->GetState()==EEnemyState::Attack && Name.EndsWith(TEXT("_Attack"));
         bHit|=P->GetHealth()<HP;
+        if (bWatchCheck && H->IsWatchingPlayer())
+        {
+            if (WatchFirst<0.0) { WatchFirst=Sec; WatchAt=H->GetActorLocation(); }
+            WatchDuration=Sec-WatchFirst;
+            WatchDrift=FMath::Max(WatchDrift,FVector::Dist2D(WatchAt,H->GetActorLocation()));
+            bWatchedIdle|=H->GetVelocity().Size2D()<12.f && Name.EndsWith(TEXT("_Idle"));
+        }
         if(Sec>4&&!bMovedPlayer)
         {
-            const FVector HFloor=H->GetActorLocation()-FVector(0,0,H->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
-            Place(P,HFloor+FVector(700,0,0));H->SetActorRotation(FRotator::ZeroRotator);bMovedPlayer=true;
+            if (!bWatchCheck)
+            {
+                const FVector HFloor=H->GetActorLocation()-FVector(0,0,H->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+                Place(P,HFloor+FVector(700,0,0));H->SetActorRotation(FRotator::ZeroRotator);bMovedPlayer=true;
+            }
+            else
+            {
+                // In the existing isolated smoke stage, align the player actor
+                // BEFORE setting camera world rotation. Parent pawn yaw otherwise
+                // rotates the attached camera again on the first controller tick.
+                // Hold only the fixture actor's acquisition tick while the real
+                // camera and both collision-floor states settle. No AI gate/state
+                // or LOS is forced; release to the unchanged real acquisition code.
+                UCameraComponent* Camera=P->GetFirstPersonCamera();
+                AController* Control=P->GetController();
+                auto* HMove=H->GetCharacterMovement();
+                if (!Camera || !Control || !HMove || !P->GetCharacterMovement())
+                { UE_LOG(LogTemp,Error,TEXT("RAVEN_HUMAN_WATCH_FIXTURE fail=missing_camera_or_movement"));Done(false);return false; }
+                if (!bWatchCameraSetup)
+                {
+                    if (!bWalking || H->GetState()!=EEnemyState::Wander || !HMove->IsMovingOnGround())
+                    {
+                        if (Sec>7.0f)
+                        { UE_LOG(LogTemp,Error,TEXT("RAVEN_HUMAN_WATCH_FIXTURE fail=not_wandering_grounded"));Done(false);return false; }
+                        return true;
+                    }
+                    H->SetActorTickEnabled(false);
+                    HMove->StopMovementImmediately();H->ConsumeMovementInputVector();
+                    const FVector HFloor=H->GetActorLocation()-FVector(0,0,H->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+                    const FRotator Facing(0,180,0);
+                    Control->SetControlRotation(Facing);P->SetActorRotation(Facing);
+                    Place(P,HFloor+FVector(1100,0,0));Camera->SetWorldRotation(Facing);
+                    H->SetActorRotation(FRotator::ZeroRotator);
+                    bWatchCameraSetup=true;WatchCameraSetupAt=Sec;
+                    UE_LOG(LogTemp,Display,TEXT("RAVEN_HUMAN_WATCH_FIXTURE pose_ready t=%.2f player=%s npc=%s camera=%s view=%s"),
+                        Sec,*P->GetActorLocation().ToString(),*H->GetActorLocation().ToString(),
+                        *Camera->GetComponentLocation().ToString(),*Camera->GetForwardVector().ToString());
+                    return true;
+                }
+                if (Sec-WatchCameraSetupAt<.5f) { return true; }
+                const FVector Eye=Camera->GetComponentLocation();
+                const FVector Chest=H->GetActorLocation()+FVector(0,0,AHostileMan::VariantHalfHeight(H->GetVariant())*.45f);
+                const double CamDot=FVector::DotProduct(Camera->GetForwardVector(),(Chest-Eye).GetSafeNormal());
+                const double NpcDot=FVector::DotProduct(H->GetActorForwardVector(),(P->GetActorLocation()-H->GetActorLocation()).GetSafeNormal2D());
+                const double Distance=FVector::Dist2D(P->GetActorLocation(),H->GetActorLocation());
+                const bool bGrounded=HMove->IsMovingOnGround() && P->GetCharacterMovement()->IsMovingOnGround();
+                FCollisionQueryParams Sight(SCENE_QUERY_STAT(HumanWatchFixtureSight),false,H);Sight.AddIgnoredActor(P);
+                FHitResult PlayerHit,NpcHit;
+                const bool bPlayerClear=!P->GetWorld()->LineTraceSingleByChannel(PlayerHit,Eye,Chest,ECC_Visibility,Sight);
+                const bool bNpcClear=!P->GetWorld()->LineTraceSingleByChannel(NpcHit,
+                    H->GetActorLocation()+FVector(0,0,AHostileMan::VariantHalfHeight(H->GetVariant())*.7f),
+                    P->GetActorLocation()+FVector(0,0,35),ECC_Visibility,Sight);
+                const bool bReady=bGrounded && H->GetState()==EEnemyState::Wander && CamDot>=.72 && NpcDot>=-.15 &&
+                    Distance>=800.0 && Distance<=1800.0 && bPlayerClear && bNpcClear;
+                if (!bReady && Sec-WatchCameraSetupAt<2.5f) { return true; }
+                UE_LOG(LogTemp,Display,TEXT("RAVEN_HUMAN_WATCH_FIXTURE release=%d grounded=%d cameraDot=%.3f npcDot=%.3f distanceM=%.2f playerLOS=%d npcLOS=%d playerBlock=%s playerComponent=%s npcBlock=%s npcComponent=%s t=%.2f"),
+                    bReady,bGrounded,CamDot,NpcDot,Distance/100.0,bPlayerClear,bNpcClear,
+                    *GetNameSafe(PlayerHit.GetActor()),*GetNameSafe(PlayerHit.GetComponent()),*GetNameSafe(NpcHit.GetActor()),*GetNameSafe(NpcHit.GetComponent()),Sec);
+                if (!bReady) { Done(false);return false; }
+                H->SetActorTickEnabled(true);bMovedPlayer=true;
+            }
         }
-        if((bWalking&&bRunning&&bAttack&&bHit)||Sec>12.0f)
+        if((bWalking&&bRunning&&bAttack&&bHit)||Sec>(bWatchCheck?16.0f:12.0f))
         {
             const float Before=H->GetHealthPercent();
             UGameplayStatics::ApplyDamage(H,10.0f,P->GetController(),P,UDamageType::StaticClass());
             const bool bHP=H->GetHealthPercent()<Before;
             UE_LOG(LogTemp,Display,TEXT("RAVEN_HUMAN_TEST spawn=%d walk=%d run=%d attack=%d hit=%d hp=%d"),Spawned,bWalking,bRunning,bAttack,bHit,bHP);
-            Done(Spawned==3&&bWalking&&bRunning&&bAttack&&bHit&&bHP);return false;
+            const bool bWatchOK=!bWatchCheck || (bWatchedIdle && WatchDuration>=1.6 && WatchDuration<=3.0 && WatchDrift<22.0);
+            if (bWatchCheck)
+            {
+                UE_LOG(LogTemp,Display,TEXT("RAVEN_HUMAN_WATCH_SMOKE idle=%d hold=%.2f driftCm=%.2f thenRun=%d thenHit=%d pass=%d"),
+                    bWatchedIdle,WatchDuration,WatchDrift,bRunning,bHit,bWatchOK&&bRunning&&bHit);
+            }
+            Done(Spawned==3&&bWalking&&bRunning&&bAttack&&bHit&&bHP&&bWatchOK);return false;
         }
         return true;
     }

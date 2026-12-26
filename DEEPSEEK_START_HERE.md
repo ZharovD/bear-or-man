@@ -118,3 +118,6 @@ DeepSeek: работай в feature/gameplay. Не правь ForestGenerator.*,
 
 ## AU - verified horror forest visual pass (2026-12-26 03:28 MSK)
 New original broken snag added without increasing placements or changing terrain/collision; old mesh retained. Default close highlights roll off selectively, no exposure/shadow change. Keep existing logic and test controls (`-RavenNoBrokenSnag`, `-RavenHighlightRollOff=0`, dev only). See `HORROR_VISUAL_QA.md` and `Game_Assets/07_Reference_Art/BrokenSnags`. Build and 11 real tests passed. Later changes are welcome, but compare actual same-seed views, physics and frame times; do not overwrite verified assets or blindly rerun source stage scripts.
+
+## AV - verified human anticipation (2026-12-26 04:15 MSK)
+A rare standing human may react to the visible player before pursuing; world cooldown, true mutual geometric LOS, real camera cone and original movement rules. Keep `-RavenLegacyHumanWatch` fallback, `-RavenHumanWatchCheck` and paired `-RavenHumanSmoke -RavenHumanWatchCheck` prerequisite. The normal game never stages actors or forces camera for this behavior. Preserve existing hidden enemy HP, corpse persistence, refill, passive bear, fear and combat behavior; extend via the human hook, not a second enemy manager. Read `HORROR_ENCOUNTER_QA.md`; seven actual tests and a natural event verified.

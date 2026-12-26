@@ -31,3 +31,6 @@
 
 - Developer-only `-RavenMaleMotionShowcase` вместе с `-RavenMaleShowcase -RavenMaleShowcaseRequireKnee`: три модели последовательно показывают живой Walk в ракурсе 3/4, Walk сбоку и Run сбоку, по 6 секунд, на месте для проверки сгиба ног. Все три стартовые позы прошли 18 измерений колена (5.759–27.443 см вперёд), `RAVEN_MALE_MOTION_COMPLETE`, exit0. Это не тест перемещения AI; для него сохраняем HumanSmoke/Lifecycle/GaitCheck. Модели пока стилизованы; приоритет дальнейшей работы — анатомия верхнего тела, лица, руки, естественность движения и контакт подошвы с землёй.
 - В обычной игре стенд не включается. Видео и покадровые PNG оставлены в локальном Saved, не добавляются в Git. Для следующих итераций достаточно обычных тестов и необходимых кадров.
+
+## AV - Rare anticipation before human chase (2026-12-26 04:15 MSK)
+Grounded visible NPC pauses only before acquisition at 8-18m, 1.8-2.7s, world cooldown 30-45s. Original states, attacks, HP/HUD, spawning and corpse persistence retained. Corrected isolated paired fixture passed: actual hold2.21s, drift0cm, then Run/Attack/hit; natural forest actual onset17.55m/hold2.50s; lifecycle alive7/dead1/stayed/fallen. Route 58.69 vs59.62 FPS legacy; no material regression seen. All seven retry tests passed. See `HORROR_ENCOUNTER_QA.md` for limits and controls.
