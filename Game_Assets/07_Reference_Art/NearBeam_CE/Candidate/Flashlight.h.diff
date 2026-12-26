@@ -1,0 +1,24 @@
+--- old/Flashlight.h
++++ new/Flashlight.h
+@@ -10,6 +10,7 @@
+ class USpotLightComponent;
+ class UPointLightComponent;
+ class UMaterialInstanceDynamic;
++class UMaterialInterface;
+ 
+ /**
+  * Фонарик — предмет инвентаря.
+@@ -64,6 +65,13 @@
+ 	UMaterialInstanceDynamic* LensMaterial;
+ 
+ private:
++    void ApplyNearBeamSoft(ABearOrManCharacter* Holder);
++    void RestoreNearBeamSoft();
++    void LogNearBeamState(const TCHAR* Phase) const;
++    UPROPERTY(Transient)
++    TObjectPtr<UMaterialInterface> NearBeamAppliedMaterial;
++    float OriginalNearBeamFade=100000.f;
++    float OriginalNearBeamDisabled=.5f;
+ 	bool bIsOn;
+     float HeldTime = 0.0f;
+     float StepPhase = 0.0f;
