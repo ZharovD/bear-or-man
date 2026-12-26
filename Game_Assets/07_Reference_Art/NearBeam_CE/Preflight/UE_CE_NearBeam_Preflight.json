@@ -1,0 +1,50 @@
+{
+  "version": "CE_NEAR_BEAM_READONLY_V1",
+  "audit_manifest_sha256": "36a4a4c5f7675466d9a61d15b7c772b25ee78f2082914bc9db5f7c252706bcfd",
+  "flashlight_class": "/Script/Bear_or_man.Flashlight",
+  "beam_cdo": "/Script/Bear_or_man.Default__Flashlight:BeamLight",
+  "spill_cdo": "/Script/Bear_or_man.Default__Flashlight:SpillLight",
+  "beam_properties": {
+    "intensity": 350.0,
+    "intensity_units": "<LightUnits.CANDELAS: 1>",
+    "attenuation_radius": 3200.0,
+    "inner_cone_angle": 5.0,
+    "outer_cone_angle": 31.5,
+    "light_color": "<Struct 'Color' (0x000001B7F36457B8) {b: 247, g: 253, r: 255, a: 255}>",
+    "cast_shadows": true,
+    "volumetric_scattering_intensity": 1.7999999523162842,
+    "source_radius": 1.5,
+    "soft_source_radius": 3.0,
+    "mobility": "<ComponentMobility.MOVABLE: 2>",
+    "affects_world": true,
+    "visible": false,
+    "light_function_material": null,
+    "light_function_scale": "<Struct 'Vector' (0x000001B7F3645860) {x: 1024.000000, y: 1024.000000, z: 1024.000000}>",
+    "light_function_fade_distance": 100000.0,
+    "disabled_brightness": 0.5
+  },
+  "spill_properties": {
+    "intensity": 1.7999999523162842,
+    "intensity_units": "<LightUnits.CANDELAS: 1>",
+    "attenuation_radius": 65.0,
+    "cast_shadows": false,
+    "visible": false,
+    "light_function_material": null
+  },
+  "domain": "<MaterialDomain.MD_LIGHT_FUNCTION: 2>",
+  "methods": {
+    "set_light_function_material": true,
+    "set_light_function_fade_distance": true,
+    "set_light_function_disabled_brightness": true,
+    "set_light_function_scale": true
+  },
+  "cvars": {
+    "r.LightFunctionAtlas": 1,
+    "r.Deferred.UsesLightFunctionAtlas": 1,
+    "r.VolumetricFog.UsesLightFunctionAtlas": 1,
+    "r.Lumen.UsesLightFunctionAtlas": 1,
+    "r.Shadow.Virtual.Enable": 0
+  },
+  "no_packages_dirty_or_saved": true,
+  "qualification": "Actual native flashlight defaults and reflection only. Runtime local held ownership/registered state/toggle/equip restore must be verified in actual game; no spawned actor."
+}
