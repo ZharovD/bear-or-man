@@ -1,6 +1,8 @@
 # DEEPSEEK_START_HERE — оптимизация игровой части Bear or Man
 
 
+> **AZ (26 Dec 2026, latest):** Rare cabin now has a genuinely walkable interior, weathered open-only wood and wooden steps with rare natural creak. Read [OPEN_CABIN_QA.md](Game_Assets/08_Rare_Landmarks/OpenCabin/OPEN_CABIN_QA.md). Preserve verified local mist (AX), layout rarity, actual +Y UE doorway orientation, safe closed fallback on unsuitable grade, and specific floor/tread colliders. Collaborators are welcome to improve everything after actual verification; do not overwrite tested assets with old full imports.
+
 > **AT (26 Dec 2026):** original forest horror sound system now tested in the real game: dry, damp, stone, water footsteps, brush, occasional spatial woodland noises and gust synced to wind. Preserve the existing grounded stride cadence and real water-triangle query, independent audio random streams and game state. See [HORROR_AUDIO_QA.md](HORROR_AUDIO_QA.md). All improvements welcome after verification.
 
 
@@ -127,3 +129,6 @@ Existing rootplate collision geometry remains byte-identical; only component soi
 
 ### AX — low cold mist (accepted 2026-12-26)
 Three pre-existing local fog volumes now seek terrain depressions, not a global fog increase. Runtime `ForestGenerator.cpp`; `-RavenNoLowMist` restores legacy local parameters in a fresh standalone process, and the stock local-volume start override (1000→450cm) is standalone-only, never PIE. Keep global fog/exposure/flashlight, forest layout and collider parameters unchanged. Read `Game_Assets/07_Reference_Art/LowMist/LOW_MIST_QA.md` before tuning. 14 real UE runs passed; exact matched visual fixtures, stream/wet signatures preserved, torch static62.72/route60.08 FPS (route not equal-distance). Do not raise global fog to create white haze.
+
+### AZ open cabin
+The original closed cabin and lookout remain untouched. New open variant only on safe existing terrain, no extra placements/RNG. Exact Unreal render-geometry orientation sx1 sy-1, local entrance +Y; preserve floor/tread/wall proxies and real player movement tests. Only three unique OpenCabin wood materials, no global torch changes. Wood audio uses actual UBox floor/tread hits and independent RNG, no music and no forced creak. Controls -RavenNoOpenCabin and -RavenLegacyCabinAudio; source provenance and real tests in Game_Assets/08_Rare_Landmarks/OpenCabin/OPEN_CABIN_QA.md. QA-only -RavenMaleIdleShowcase added for actual original/candidate comparisons; no Idle asset replacement in AZ. Do not rerun original import scripts against final assets. Free to further develop all branches with these contracts and actual A/B checks.
