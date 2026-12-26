@@ -1,0 +1,8 @@
+{
+  "source": "BearOrManHUD.cpp",
+  "baseSHA256": "0ba6e28cc1dd632b0ee355dbd712481fe8dd973c66b3e4c2216e418f633e413b",
+  "candidateSHA256": "722f6544b8f5a04c1137b129c1db9247dd507603291b876fd4983000e3f61183",
+  "baseCRLF": 0,
+  "candidateCRLF": 0,
+  "scope": "BP active actual nonempty prompt, pickup excluded; ordinary hint/default off unchanged"
+}
