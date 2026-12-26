@@ -1,0 +1,6 @@
+[2026.12.26-13.03.28:865][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=preflight content=[] maps=[]
+[2026.12.26-13.03.28:984][  2]LogPython: RAVENWOOD_BZ_PREFLIGHT source=1 old_cloth_render=1336 exactOldSkinComponents=2 exactProtected=17 newTargetOnly=1
+[2026.12.26-13.03.30:989][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=imported content=['/Game/Ravenwood/ReferenceArt/HandsBS/SM_BZ_Hands_HeavyOrganic'] maps=[]
+[2026.12.26-13.03.31:532][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=presave content=['/Game/Ravenwood/ReferenceArt/HandsBS/SM_BZ_Hands_HeavyOrganic'] maps=[]
+[2026.12.26-13.03.31:714][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=postsave content=[] maps=[]
+[2026.12.26-13.03.31:735][  2]LogPython: RAVENWOOD_BZ_IMPORTED newOnly=1 exactOldSleeves=1 exactTwoSkinShells=1 protected17=1 noCollision=1 signedSamples=1
