@@ -30,6 +30,8 @@
 #include "Engine/LocalFogVolume.h"
 #include "Components/LocalFogVolumeComponent.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "TimerManager.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -1000,7 +1002,8 @@ void AForestGenerator::Generate(const FVector& InCenter)
 	UE_LOG(LogTemp, Log, TEXT("Forest: генерация, сид %d, радиус %.0f см"), UsedSeed, ForestRadius);
 
     const double StartTime = FPlatformTime::Seconds();
-	BuildGround();
+	AudioNearWaterMeshes.Reset();
+    BuildGround();
     const double GroundEnd = FPlatformTime::Seconds();
 	BuildForest();
     const double ForestEnd = FPlatformTime::Seconds();
@@ -1922,6 +1925,96 @@ UInstancedStaticMeshComponent* AForestGenerator::CreateBatch(const TCHAR* Name, 
 	return Batch;
 }
 
+// Read-only audio query; does not add collision to the water or change forest RNG.
+RavenForestAudio::FSurfaceSample AForestGenerator::SampleForestAudio(const FVector& WorldFoot) const
+{
+    using namespace RavenForestAudio;
+    FSurfaceSample Result;
+    if (UseReferenceBaseline()) { return Result; }
+    const FVector Local = WorldFoot - GetActorLocation();
+    const FVector2D P(Local.X, Local.Y);
+    const auto WaterDepth = [&WorldFoot](UProceduralMeshComponent* Water) -> float
+    {
+        if (!IsValid(Water) || !Water->IsRegistered()) { return 0.0f; }
+        const FBox Bounds = Water->Bounds.GetBox();
+        if (WorldFoot.X < Bounds.Min.X || WorldFoot.X > Bounds.Max.X ||
+            WorldFoot.Y < Bounds.Min.Y || WorldFoot.Y > Bounds.Max.Y ||
+            WorldFoot.Z > Bounds.Max.Z + 0.5 || WorldFoot.Z < Bounds.Min.Z - 110.0) { return 0.0f; }
+        const FProcMeshSection* Section = Water->GetProcMeshSection(0);
+        if (!Section) { return 0.0f; }
+        const FVector Point = Water->GetComponentTransform().InverseTransformPosition(WorldFoot);
+        const auto Cross2 = [](const FVector& A, const FVector& B, const FVector& Q)
+        {
+            return (B.X-A.X)*(Q.Y-A.Y)-(B.Y-A.Y)*(Q.X-A.X);
+        };
+        const auto& V = Section->ProcVertexBuffer;
+        const auto& Indices = Section->ProcIndexBuffer;
+        for (int32 I=0; I+2<Indices.Num(); I+=3)
+        {
+            const FVector& A=V[Indices[I]].Position;
+            const FVector& B=V[Indices[I+1]].Position;
+            const FVector& C=V[Indices[I+2]].Position;
+            const double Area = Cross2(A,B,C);
+            if (FMath::Abs(Area) < 0.001) { continue; }
+            const double AB=Cross2(A,B,Point), BC=Cross2(B,C,Point), CA=Cross2(C,A,Point);
+            if ((AB>=-0.01 && BC>=-0.01 && CA>=-0.01) || (AB<=0.01 && BC<=0.01 && CA<=0.01))
+            {
+                // Both rendered near and streamed surfaces are flat, horizontal planes.
+                // Compare actual floor hit to that surface; a log above it stays dry.
+                return static_cast<float>(FMath::Max(0.0, A.Z - Point.Z));
+            }
+        }
+        return 0.0f;
+    };
+    float Depth=0.0f;
+    for (const TWeakObjectPtr<UProceduralMeshComponent>& W : AudioNearWaterMeshes)
+    {
+        Depth=FMath::Max(Depth, WaterDepth(W.Get()));
+    }
+    if (const FStreamTile* Tile = StreamTiles.Find(ForestTile(P)))
+    {
+        for (const TWeakObjectPtr<UActorComponent>& Part : Tile->Parts)
+        {
+            UProceduralMeshComponent* Water = Cast<UProceduralMeshComponent>(Part.Get());
+            if (Water && Water->ComponentHasTag(FName(TEXT("RavenStreamWater"))))
+            {
+                Depth=FMath::Max(Depth, WaterDepth(Water));
+            }
+        }
+    }
+    if (Depth > 1.5f)
+    {
+        Result.Surface = ESurface::ShallowWater;
+        Result.WaterDepthCm = Depth;
+        return Result;
+    }
+    // A cabin floor, crossing log or large object above the terrain should not rustle like grass.
+    if (Local.Z - GroundHeightAt(P) > 36.0) { return Result; }
+    const int32 LayoutSeed = Rng.GetInitialSeed();
+    const bool bInitial = P.SizeSquared() < FMath::Square(static_cast<double>(ForestRadius));
+    const ERavenwoodHabitat Zone = bInitial ? HabitatAt(P, LayoutSeed) : DistantHabitatAt(P, LayoutSeed);
+    if (Depth > 0.0f || Zone == ERavenwoodHabitat::WetHollow) { Result.Surface = ESurface::DampSoil; }
+    else if (Zone == ERavenwoodHabitat::RockyBank) { Result.Surface = ESurface::Stone; }
+    // Non-colliding grass blades cannot give movement HitResults. Estimate soft brushing
+    // using the SAME habitat and tall-field signals as placement, not extra overlap actors.
+    // It is a density cue, not a claim of per-blade detection.
+    if (P.SizeSquared() < FMath::Square(210.0) || IsReliefTile(P)) { return Result; }
+    const float Open = MeadowOpenness(P, LayoutSeed);
+    const float Patch = FMath::PerlinNoise2D(P/230.0 + FVector2D(32.7,18.3));
+    if (IsHighField(P, LayoutSeed) && Open > 0.38f)
+    {
+        Result.Foliage = FMath::Clamp(0.68f + Patch*0.49f, 0.45f, 1.0f);
+    }
+    else
+    {
+        const float Base = Zone == ERavenwoodHabitat::WetHollow ? 0.55f :
+            Zone == ERavenwoodHabitat::SpruceThicket ? 0.38f :
+            Zone == ERavenwoodHabitat::PineRidge ? 0.23f : 0.08f;
+        Result.Foliage = FMath::Clamp(Base + Patch*0.7f + Open*0.15f, 0.0f, 0.76f);
+    }
+    return Result;
+}
+
 bool AForestGenerator::IsReliefTile(const FVector2D& Position) const
 {
     constexpr float TileSize = 800.0f;
@@ -2531,6 +2624,7 @@ void AForestGenerator::BuildGround()
         PoolMesh->SetMaterial(0, WaterSurface);
         PoolMesh->RegisterComponent();
         PoolMesh->CreateMeshSection_LinearColor(0, V, I, N, UV, C, T, false);
+        AudioNearWaterMeshes.Add(PoolMesh);
         if (WaterCandidate && WaterCandidate != WaterSurface)
         {
             // Keep the original dark water visible while shaders finish, never show the grid fallback.
@@ -2889,7 +2983,8 @@ void AForestGenerator::StartForestStreaming()
     GetWorld()->GetTimerManager().SetTimer(StreamTimer, this, &AForestGenerator::UpdateForestStreaming, 0.12f, StreamParameters);
 
 #if !UE_BUILD_SHIPPING
-    if (FParse::Param(FCommandLine::Get(), TEXT("RavenWetStreamCheck")))
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenWetStreamCheck")) ||
+        FParse::Param(FCommandLine::Get(), TEXT("RavenAudioWetWalk")))
     {
         FTimerHandle WetCheck;
         GetWorld()->GetTimerManager().SetTimer(WetCheck, FTimerDelegate::CreateWeakLambda(this, [this]()
@@ -2938,6 +3033,111 @@ void AForestGenerator::StartForestStreaming()
             UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_WET_STREAM_QA seed=%d tile=%d,%d distanceM=%.1f waterTriangles=%d ground=%d depthCm=%.1f zError=%.1f"),
                 Seed,Best.Tile.X,Best.Tile.Y,FMath::Sqrt(Nearest)/100.0,WaterTriangles,bGround,
                 Best.WaterZ-Local.Z,bGround?FMath::Abs(Hit.ImpactPoint.Z-WorldAt.Z):-1.0);
+            // The additional audio fixture is opt-in. The original wet screenshot/check is unchanged.
+            if (FParse::Param(FCommandLine::Get(), TEXT("RavenAudioWetWalk")))
+            {
+                ACharacter* Walker = Cast<ACharacter>(Player);
+                UCharacterMovementComponent* Move = Walker ? Walker->GetCharacterMovement() : nullptr;
+                if (!Move || WaterTriangles <= 0)
+                {
+                    UE_LOG(LogTemp, Warning, TEXT("RAVENWOOD_WET_AUDIO_WALK fail=no_character_or_water"));
+                    PC->ConsoleCommand(TEXT("quit")); return;
+                }
+                // Select a real walkable transect through the same generated wet pocket.
+                // Test its actual terrain hit and actual rendered water, never synthesize an audio surface.
+                const FVector2D Cross(-Best.Axis.Y, Best.Axis.X);
+                const double Extent = Best.RadiusU*1.14+200.0;
+                FVector StartFloor, GoalFloor;
+                int32 BestWet = 0;
+                for (double Offset : {0.0, -65.0, 65.0, -110.0, 110.0})
+                {
+                    constexpr int32 Segments = 20;
+                    int32 Wet = 0;
+                    bool bSafe = true;
+                    FVector First, Last;
+                    for (int32 I=0; I<=Segments; ++I)
+                    {
+                        const FVector2D P = Best.Center + Cross*Offset + Best.Axis*FMath::Lerp(-Extent, Extent, I/double(Segments));
+                        const FVector At = GetActorLocation()+FVector(P.X,P.Y,GroundHeightAt(P));
+                        FHitResult Floor;
+                        if (!GetWorld()->LineTraceSingleByChannel(Floor, At+FVector(0,0,180), At-FVector(0,0,180), ECC_Pawn, Query) ||
+                            Floor.GetActor()!=this || Floor.ImpactNormal.Z<.76f || FMath::Abs(Floor.ImpactPoint.Z-At.Z)>12.0 ||
+                            (I>0 && FMath::Abs(Floor.ImpactPoint.Z-Last.Z)>55.0))
+                        { bSafe=false; break; }
+                        const auto Surface=SampleForestAudio(Floor.ImpactPoint);
+                        const bool bWater=Surface.Surface==RavenForestAudio::ESurface::ShallowWater && Surface.WaterDepthCm>1.5f;
+                        if (bWater && (I==0 || I==Segments)) { bSafe=false; break; }
+                        Wet+=bWater ? 1 : 0;
+                        if (I==0) { First=Floor.ImpactPoint; }
+                        Last=Floor.ImpactPoint;
+                    }
+                    if (bSafe && Wet>BestWet) { BestWet=Wet; StartFloor=First; GoalFloor=Last; }
+                }
+                if (BestWet<3)
+                {
+                    UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_WET_AUDIO_WALK fail=no_safe_crossing wetProbes=%d"),BestWet);
+                    PC->ConsoleCommand(TEXT("quit")); return;
+                }
+                const FVector Direction=(GoalFloor-StartFloor).GetSafeNormal2D();
+                const double Length=FVector::Dist2D(StartFloor,GoalFloor);
+                Walker->SetActorLocation(StartFloor+FVector(0,0,Walker->GetSimpleCollisionHalfHeight()+8.0),false,nullptr,ETeleportType::TeleportPhysics);
+                Move->StopMovementImmediately();
+                Walker->ConsumeMovementInputVector();
+                PC->SetControlRotation(Direction.Rotation()); PC->SetIgnoreMoveInput(true); PC->SetIgnoreLookInput(true);
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_WET_AUDIO_WALK plannedM=%.2f waterProbes=%d start=%s goal=%s"),Length/100.0,BestWet,*StartFloor.ToString(),*GoalFloor.ToString());
+                const TWeakObjectPtr<AForestGenerator> WeakForest(this);
+                const TWeakObjectPtr<ACharacter> WeakWalker(Walker);
+                const TWeakObjectPtr<APlayerController> WeakPC(PC);
+                FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
+                    [WeakForest,WeakWalker,WeakPC,Direction,StartFloor,Length,
+                    StartTime=GetWorld()->GetTimeSeconds(), StableSince=-1.0, WalkSince=-1.0,
+                    LastPosition=FVector::ZeroVector, Travel=0.0, NextSample=0.0,
+                    WetSamples=0, MaxDepth=0.0f](float) mutable
+                    {
+                        AForestGenerator* Forest=WeakForest.Get();
+                        ACharacter* Character=WeakWalker.Get();
+                        APlayerController* Control=WeakPC.Get();
+                        if (!Forest || !Control || !Forest->GetWorld()) { return false; }
+                        if (!Character || Control->GetPawn()!=Character || !Character->GetCharacterMovement())
+                        { UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_WET_AUDIO_WALK fail=pawn_changed")); Control->ConsoleCommand(TEXT("quit")); return false; }
+                        UCharacterMovementComponent* Movement=Character->GetCharacterMovement();
+                        const double Now=Forest->GetWorld()->GetTimeSeconds();
+                        const FVector Position=Character->GetActorLocation();
+                        const bool bOnGround=Movement->IsMovingOnGround() && Movement->CurrentFloor.IsWalkableFloor() &&
+                            Movement->CurrentFloor.HitResult.GetActor()==Forest;
+                        if (WalkSince<0.0)
+                        {
+                            if (bOnGround && Character->GetVelocity().Size2D()<20.0)
+                            { if (StableSince<0.0) { StableSince=Now; } }
+                            else { StableSince=-1.0; }
+                            if (StableSince>=0.0 && Now-StableSince>=0.55)
+                            { WalkSince=Now; LastPosition=Position; UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_WET_AUDIO_WALK start settled=1")); }
+                            else if (Now-StartTime>5.0)
+                            { UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_WET_AUDIO_WALK fail=floor_not_stable")); Control->ConsoleCommand(TEXT("quit")); return false; }
+                            return true;
+                        }
+                        Travel+=FVector::Dist2D(Position,LastPosition); LastPosition=Position;
+                        const double Along=FVector::DotProduct(Position-StartFloor,Direction);
+                        if (bOnGround && Now>=NextSample)
+                        {
+                            NextSample=Now+0.12;
+                            const auto Surface=Forest->SampleForestAudio(Movement->CurrentFloor.HitResult.ImpactPoint);
+                            if (Surface.WaterDepthCm>1.5f) { ++WetSamples; MaxDepth=FMath::Max(MaxDepth,Surface.WaterDepthCm); }
+                            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_WET_AUDIO_WALK sample alongM=%.2f travelM=%.2f depthCm=%.2f"),Along/100.0,Travel/100.0,Surface.WaterDepthCm);
+                        }
+                        const bool bReached=Along>=Length-60.0;
+                        if (bReached || Now-WalkSince>12.0)
+                        {
+                            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_WET_AUDIO_WALK complete reached=%d travelM=%.2f alongM=%.2f wetSamples=%d maxDepthCm=%.2f elapsed=%.2f"),
+                                bReached,Travel/100.0,Along/100.0,WetSamples,MaxDepth,Now-WalkSince);
+                            Movement->StopMovementImmediately(); Character->ConsumeMovementInputVector();
+                            Control->ConsoleCommand(TEXT("quit")); return false;
+                        }
+                        Character->AddMovementInput(Direction,0.68f,true);
+                        return true;
+                    }));
+                return;
+            }
             const FVector2D Eye=Best.Center-Best.Axis*(Best.RadiusU*1.15+190.0);
             Player->SetActorLocation(GetActorLocation()+FVector(Eye.X,Eye.Y,GroundHeightAt(Eye)+Player->GetSimpleCollisionHalfHeight()+8.0),
                 false,nullptr,ETeleportType::TeleportPhysics);
