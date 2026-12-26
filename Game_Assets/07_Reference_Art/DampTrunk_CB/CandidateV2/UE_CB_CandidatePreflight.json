@@ -1,0 +1,35 @@
+{
+  "version": "CB_DAMP_TRUNK_TWO_SPECIES_V2",
+  "manifest_sha256": "ac8dd539eef41370a320a89de6422e1216347a25713ed11774541000d3f67026",
+  "receipt_sha256": "4ffc1690ae096c6fa55f1c8eaa9abb42a65c8bf60b35a702a177698a3cd85587",
+  "targets": [
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_01_Canopy",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Fir_01_Canopy"
+  ],
+  "protected_assets": {
+    "/Game/Ravenwood/Materials/M_Bark_Spruce": "33e0f6afdd2b4d36176ae77658c496c81ca5ed6b8d3d0d969f03f95b26b324a3",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_01_Canopy": "c46eeba4bd569110d175771ec4f227a7a4e4df1cb4c1ef2e2db82af8ea639fcd",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_02_Canopy": "d9ecd1e2e4cfe10ddca8abf14236a15e92eecfe47814c1398f9247bf840c0609",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Fir_01_Canopy": "a44bf7423787946b762cc6364d6bb76b0b78401f97972dccc7ab7dffb8360443",
+    "/Game/Ravenwood/Meshes/SM_Shade_Spruce_01": "385a4bf12a8a3161cb8e0f32eee38bd8695c04709dcfebe0fe7fdadd76bbc26e",
+    "/Game/Ravenwood/Meshes/SM_Shade_Spruce_02": "c04cdc898c9956570c74cc80962cfa6789d7a410689b7099990d306f019521e7",
+    "/Game/Ravenwood/Meshes/SM_Shade_Fir_01": "33cb6dfd7e8696315a2802643dd88b761ed7c6a71107d5a774821671947b9d7f",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Pine_Splintered": "4821fa8e9ca0918062b8a875ec4c2226f326143ec6b7e8fefc5e5c292c6c3fd2",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Spruce_Rootplate": "fcff064a4cd44af898da6e2dc8602667b0ae58a8ac5776ec93921c2a4f47dcea",
+    "/Game/Ravenwood/ReferenceArt/Canopies/SM_Shade_Fir_01_Canopy": "0c0d8309e53aba3c2dd6120b6b7ba498abf15c725d293d3869a70081e5615d2b",
+    "/Game/Ravenwood/ReferenceArt/Canopies/SM_Shade_Spruce_01_Canopy": "c73bd5310982ef6d0056df8a6b703845f2afa1b6acf8254085997fb1c2688475",
+    "/Game/Ravenwood/ReferenceArt/Canopies/SM_Shade_Spruce_02_Canopy": "15c77708b982aa453582803a10b7b8972cc902b2ed4d40959288511b1c81c123",
+    "/Game/Ravenwood/ReferenceArt/CanopyAsymmetricSources/SM_Shade_Spruce_01_Canopy_BranchStudy": "30ed76f1569ac63e24903479b5d4bfd348a4c108418530f6ef131ac955f2bb45",
+    "/Game/Ravenwood/ReferenceArt/CanopyAsymmetricSources/SM_Shade_Spruce_02_Canopy_Drooping": "512bc23ac6b2615eb4fcc25dfda820e4ffda1a424e682cd03549f2d3a3ba4859",
+    "/Game/Ravenwood/ReferenceArt/CanopyBranchSources/SM_Shade_Spruce_01_Canopy_BranchStudy": "a1a9592036411772f2f1b8d472822b801472628e95eaeb36b0acff74f3698aa8",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_tree_bark_03_nor_dx": "7abde3267b5b4cda3c7bbe02b5dcaa446e6263c35979532ad4d0753d4d704a33",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_tree_bark_03_diffuse": "d313331751d0cf97191d4fdc59f3886b1cf45793731f91dc8e07d7bf025e3d69",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_tree_bark_03_rough": "e81453c212f35a64878fea30da6aa8c1d7cb624f428316c4f843a36be48dd7fa",
+    "/Game/Ravenwood/Materials/M_Needles_Spruce": "7419fb995cc5cf19cc3bb2f016031ef645cd110824fd4659b4fe5addfc9a18c9",
+    "/Game/Ravenwood/Materials/M_Needles_Fir": "0f71879607d2934b49a70b5532e748c9249ad57ffb500d45e768d74f1cd922e9"
+  },
+  "explicit_instance_local_position": true,
+  "position_discovery_sha256": "c2422ddc5e95c9f12988ae9a13925ea418c2efecaef78ff3c337d13a48339da2",
+  "dirty": 0,
+  "saved": 0
+}
