@@ -1,6 +1,9 @@
 # DEEPSEEK_START_HERE — оптимизация игровой части Bear or Man
 
 
+> **AT (26 Dec 2026):** original forest horror sound system now tested in the real game: dry, damp, stone, water footsteps, brush, occasional spatial woodland noises and gust synced to wind. Preserve the existing grounded stride cadence and real water-triangle query, independent audio random streams and game state. See [HORROR_AUDIO_QA.md](HORROR_AUDIO_QA.md). All improvements welcome after verification.
+
+
 > **AS (26 Dec 2026):** four original mushroom assets and deterministic sparse soil/wood placement passed UE build and five game tests. See [ENVIRONMENT_QA.md](ENVIRONMENT_QA.md) and Game_Assets/07_Reference_Art/WoodlandMushrooms. Preserve the independent fungi RNG, physical floor/wood traces, no collision/navigation and -RavenNoMushrooms rollback; freely improve after testing. Next: horror audio, broken snags, flashlight highlight detail.
 
 > **НОВОЕ — AR-I, 26 декабря 2026, 01:52 МСК.** Объединённый конфиг: SM6 + Lumen + Atlas8192 оставлены, VSM заменены на CSM (25.5 → 61.0 FPS в маршруте на RTX4060). SM5 дополнительно доступен через `-sm5`, с иным качеством. Перед изменением теней повтори маршрут и static, см. [ENVIRONMENT_QA.md](ENVIRONMENT_QA.md). Не удаляй B-03/B-04 и AR; разрешено улучшать всё с проверкой. Следующие приоритеты: грибы/растительность, реалистичность NPC и освещения.
