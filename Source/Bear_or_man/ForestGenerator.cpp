@@ -78,6 +78,18 @@ namespace
         return true;
     }
 
+    // A mortality patch changes only the visual mesh of already chosen dead snags.
+    // Tile-local deterministic hash, not the forest, root, brush or encounter RNG.
+    bool RavenBrokenSnagPatch(const FVector2D& P, int32 Seed)
+    {
+        const FIntPoint Cell(FMath::FloorToInt(P.X/StreamTileSize), FMath::FloorToInt(P.Y/StreamTileSize));
+        const FVector2D Center((Cell.X+0.5)*StreamTileSize,(Cell.Y+0.5)*StreamTileSize);
+        const double Phase=static_cast<double>(Seed%997)*0.0083;
+        const double Chance=FMath::Clamp(0.43+0.22*FMath::PerlinNoise2D(Center/4800.0+FVector2D(Phase,23.1)),0.30,0.58);
+        FRandomStream Choice(static_cast<int32>(HashCombineFast(static_cast<uint32>(Seed)^0xb79f2a13u,GetTypeHash(Cell))));
+        return Choice.FRand()<Chance;
+    }
+
     UStaticMesh* LoadForestLandmark(bool bLookout)
     {
         const FString Package = bLookout
@@ -1295,7 +1307,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
         }), 18.0f, false);
     }
     int32 CaptureKind = INDEX_NONE;
-    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 8)
+    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 9)
     {
         FTimerHandle Setup;
         GetWorld()->GetTimerManager().SetTimer(Setup, FTimerDelegate::CreateWeakLambda(this, [this, UsedSeed, CaptureKind]()
@@ -1496,6 +1508,60 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_ROOT_CAPTURE candidates=%d target=%s eye=%s score=%.2f"),
                     RootCaptureTargets.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest);
             }
+            else if (CaptureKind == 8)
+            {
+                TInlineComponentArray<UInstancedStaticMeshComponent*> Batches(this);
+                TArray<FTransform> Snags;
+                for (UInstancedStaticMeshComponent* Batch:Batches)
+                {
+                    if(!Batch||!Batch->GetStaticMesh()){continue;}
+                    const FString Name=Batch->GetStaticMesh()->GetName();
+                    if(Name!=TEXT("SM_Dead_Snag_01")&&Name!=TEXT("SM_Dead_Snag_Broken_01")){continue;}
+                    for(int32 I=0;I<Batch->GetInstanceCount();++I)
+                    {
+                        FTransform T;
+                        if(Batch->GetInstanceTransform(I,T,true))
+                        {
+                            const FVector Local=T.GetLocation()-GetActorLocation();
+                            const FVector2D P(Local.X,Local.Y);
+                            if(RavenBrokenSnagPatch(P,UsedSeed)&&P.SizeSquared()<FMath::Square(3300.0)&&P.SizeSquared()>FMath::Square(600.0)){Snags.Add(T);}
+                        }
+                    }
+                }
+                // Independent of geometry and instance insertion order, for exact poses.
+                Snags.Sort([](const FTransform& A,const FTransform& B)
+                {
+                    const FVector X=A.GetLocation(),Y=B.GetLocation();
+                    return X.X!=Y.X?X.X<Y.X:X.Y<Y.Y;
+                });
+                double ScoreBest=-1.e20;
+                constexpr double EyeDistance=1380.0;
+                for(const FTransform& T:Snags)
+                {
+                    const FVector P=T.GetLocation()-GetActorLocation();
+                    const FVector2D Center(P.X,P.Y);
+                    for(int32 I=0;I<24;++I)
+                    {
+                        const double Angle=I*2.0*PI/24.0;
+                        const FVector2D Dir(FMath::Cos(Angle),FMath::Sin(Angle));
+                        const FVector2D Eye=Center+Dir*EyeDistance;
+                        if(IsReliefTile(Eye)||TreeSpots.ContainsByPredicate([&](const FVector2D& V){return (V-Eye).SizeSquared()<FMath::Square(105.0);})){continue;}
+                        double Clearance=500.0;
+                        for(const FVector2D& Tree:TreeSpots)
+                        {
+                            if((Tree-Center).SizeSquared()<FMath::Square(80.0)){continue;}
+                            const FVector2D D=Tree-Eye;
+                            if(D.SizeSquared()>FMath::Square(EyeDistance+600.0)){continue;}
+                            const double Along=FMath::Clamp(FVector2D::DotProduct(D,-Dir),0.0,EyeDistance);
+                            Clearance=FMath::Min(Clearance,(D+Dir*Along).Size());
+                        }
+                        const double Score=Clearance-0.045*Center.Size()-0.15*FMath::Abs(GroundHeightAt(Eye)-GroundHeightAt(Center));
+                        if(Score>ScoreBest){ScoreBest=Score;Goal=Center;Best=Eye;CrownAimLocalZ=P.Z+840.0*T.GetScale3D().Z;}
+                    }
+                }
+                if(ScoreBest<=-1.e19){UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_SNAG_CAPTURE missing candidates=%d"),Snags.Num());PC->ConsoleCommand(TEXT("quit"));return;}
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SNAG_CAPTURE candidates=%d target=%s eye=%s aimZ=%.2f score=%.2f"),Snags.Num(),*Goal.ToString(),*Best.ToString(),CrownAimLocalZ,ScoreBest);
+            }
             else if (CaptureKind == 5)
             {
                 // Diagnostic only: a real spruce-02 instance, seen upwards from
@@ -1595,10 +1661,10 @@ void AForestGenerator::Generate(const FVector& InCenter)
             const FVector2D Facing = Goal - Best;
             FRotator Rotation = FVector(Facing.X, Facing.Y, 0).Rotation();
             Rotation.Pitch = CaptureKind == 4 ? -20.0f : (CaptureKind == 3 ? -9.0f : -5.0f);
-            if (CaptureKind==5)
+            if (CaptureKind==5 || CaptureKind==8)
             {
                 const double DeltaZ=GetActorLocation().Z+CrownAimLocalZ-(Place.Z+60.0);
-                Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),25.0,60.0);
+                Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),CaptureKind==8?15.0:25.0,60.0);
             }
             if (CaptureKind==7)
             {
@@ -2742,6 +2808,15 @@ void AForestGenerator::BuildForest()
     }
 
     const bool bReferenceLook = !UseReferenceBaseline();
+    StreamBrokenSnag=nullptr;
+    if (bReferenceLook && !FParse::Param(FCommandLine::Get(),TEXT("RavenNoBrokenSnag")))
+    {
+        const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/DeadSnags/SM_Dead_Snag_Broken_01");
+        if (FPackageName::DoesPackageExist(Package))
+        {
+            StreamBrokenSnag=LoadObject<UStaticMesh>(nullptr,*(Package+TEXT(".SM_Dead_Snag_Broken_01")));
+        }
+    }
     FRandomStream RootRng(Rng.GetInitialSeed() ^ 0x34728a13);
     TArray<FVector> RootVerts, RootNormals;
     TArray<FVector2D> RootUV;
@@ -2923,6 +2998,40 @@ void AForestGenerator::BuildForest()
 
 	// Редкая зона у поляны и густая стена тайги дальше
 	PlantArea(0.0f, ForestRadius, 345.0f);
+    // Keep tree records, transforms, proxy geometry and all RNG consumption unchanged.
+    // At most one extra near HISM, with existing snag transforms only.
+    int32 BrokenCount=0;
+    constexpr int32 DeadSpec=UE_ARRAY_COUNT(Specs)-1;
+    const int32 SnagTotal=InitialSpecies[DeadSpec].Num();
+    if (StreamBrokenSnag && Ravenwood[DeadSpec] && SnagTotal>0)
+    {
+        TArray<FTransform> OldSnags, BrokenSnags;
+        for (const FTransform& T:InitialSpecies[DeadSpec])
+        {
+            const FVector P=T.GetLocation();
+            (RavenBrokenSnagPatch(FVector2D(P.X,P.Y),Rng.GetInitialSeed())?BrokenSnags:OldSnags).Add(T);
+        }
+        if (!BrokenSnags.IsEmpty())
+        {
+            if (UInstancedStaticMeshComponent* Broken=CreateBatch(TEXT("SM_Dead_Snag_Broken_01"),StreamBrokenSnag,nullptr,false,false,true))
+            {
+                Broken->SetCullDistances(5500,7700);
+                Broken->SetCanEverAffectNavigation(false);
+                Broken->AddInstances(BrokenSnags,false,false,false);
+                if (auto* Hierarchy=Cast<UHierarchicalInstancedStaticMeshComponent>(Broken))
+                {
+                    Hierarchy->bAutoRebuildTreeOnInstanceChanges=true;
+                    Hierarchy->BuildTreeIfOutdated(true,true);
+                }
+                BrokenCount=BrokenSnags.Num();
+                InitialSpecies[DeadSpec]=MoveTemp(OldSnags);
+            }
+        }
+    }
+#if !UE_BUILD_SHIPPING
+    if(FParse::Param(FCommandLine::Get(),TEXT("RavenBrokenSnagCheck")))
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_BROKEN_SNAG_NEAR old=%d broken=%d total=%d variant=%d"),SnagTotal-BrokenCount,BrokenCount,SnagTotal,StreamBrokenSnag?1:0);
+#endif
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(Specs); ++Index)
     {
         if (!Ravenwood[Index] || InitialSpecies[Index].IsEmpty()) { continue; }
@@ -3054,7 +3163,7 @@ void AForestGenerator::StartForestStreaming()
                     constexpr int32 Segments = 20;
                     int32 Wet = 0;
                     bool bSafe = true;
-                    FVector First, Last;
+                    FVector First = FVector::ZeroVector, Last = FVector::ZeroVector;
                     for (int32 I=0; I<=Segments; ++I)
                     {
                         const FVector2D P = Best.Center + Cross*Offset + Best.Axis*FMath::Lerp(-Extent, Extent, I/double(Segments));
@@ -4581,7 +4690,17 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
     };
     for (int32 I=0; I<UE_ARRAY_COUNT(Species); ++I)
     {
-        if (StreamTrees.IsValidIndex(I)) { Install(StreamTrees[I], Species[I], false, false); }
+        if (StreamTrees.IsValidIndex(I))
+        {
+            // Use one existing draw batch per tree species per stream tile; select
+            // alternative only AFTER landmark filters, so no additional trees.
+            const bool bBroken=I==5 && StreamBrokenSnag && RavenBrokenSnagPatch((Low+High)*0.5,MapSeed);
+            Install(bBroken?StreamBrokenSnag.Get():StreamTrees[I].Get(),Species[I],false,false);
+#if !UE_BUILD_SHIPPING
+            if (I==5 && !Species[I].IsEmpty() && FParse::Param(FCommandLine::Get(),TEXT("RavenBrokenSnagCheck")))
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_BROKEN_SNAG_TILE tile=%d,%d old=%d broken=%d total=%d"),Key.X,Key.Y,bBroken?0:Species[I].Num(),bBroken?Species[I].Num():0,Species[I].Num());
+#endif
+        }
     }
     Install(StreamCollision, Trunks, true, false);
     Install(StreamFern, Ferns, false, true);

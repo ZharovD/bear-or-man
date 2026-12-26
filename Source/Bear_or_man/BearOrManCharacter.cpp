@@ -232,11 +232,17 @@ ABearOrManCharacter::ABearOrManCharacter()
 void ABearOrManCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+    // Tested highlight roll-off: preserve fixed manual dark exposure and distant visibility.
+    // No additional passes, light attenuation, eye adaptation or shadow lift.
+    int32 RollOffMode=2;
 #if !UE_BUILD_SHIPPING
-    // Opt-in screenshot experiment; no new rendering passes, no light attenuation,
-    // no eye adaptation, no shadow lift, no production default change.
-    int32 RollOffMode=INDEX_NONE;
-    if (FirstPersonCamera && FParse::Value(FCommandLine::Get(),TEXT("RavenHighlightRollOff="),RollOffMode))
+    int32 RequestedRollOff=INDEX_NONE;
+    if (FParse::Value(FCommandLine::Get(),TEXT("RavenHighlightRollOff="),RequestedRollOff))
+    {
+        RollOffMode=RequestedRollOff;
+    }
+#endif
+    if (FirstPersonCamera)
     {
         auto& P=FirstPersonCamera->PostProcessSettings;
         const auto* DefaultTone=IConsoleManager::Get().FindConsoleVariable(TEXT("r.DefaultFeature.TonemappingMethod"));
@@ -282,13 +288,14 @@ void ABearOrManCharacter::BeginPlay()
                 P.ColorCorrectionHighlightsMax=5.0f;
             }
         }
+#if !UE_BUILD_SHIPPING
         UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HIGHLIGHT_QA mode=%d applied=%d fixedManual=%d projectTone=%d lutOverride=%d cameraTone=%d filmic=%d originalOverridesSafe=%d whiteOverride=%d whiteClip=%.3f gainOverride=%d gainW=%.3f highMin=%.3f highMax=%.3f exposureBias=%.3f localShadow=%.3f localHighlight=%.3f slope=%.3f toe=%.3f shoulder=%.3f bloom=%.3f blend=%.3f"),
             RollOffMode,bApplied?1:0,bFixedDark?1:0,ProjectTone,LUTTone,CameraTone,bFilmic?1:0,bUnmodified?1:0,
             P.bOverride_FilmWhiteClip?1:0,P.FilmWhiteClip,P.bOverride_ColorGainHighlights?1:0,P.ColorGainHighlights.W,
             P.ColorCorrectionHighlightsMin,P.ColorCorrectionHighlightsMax,P.AutoExposureBias,P.LocalExposureShadowContrastScale,
             P.LocalExposureHighlightContrastScale,P.FilmSlope,P.FilmToe,P.FilmShoulder,P.BloomIntensity,FirstPersonCamera->PostProcessBlendWeight);
-    }
 #endif
+    }
 #if !UE_BUILD_SHIPPING
     ScheduleRavenGameplaySmoke(this);
     ScheduleRavenHumanSmoke(this);
