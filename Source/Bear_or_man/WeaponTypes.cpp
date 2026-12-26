@@ -6,6 +6,38 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Materials/MaterialInterface.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+
+namespace
+{
+    // Shared presentation-only setup for the two new fictional decorative
+    // shells. Existing virtual components/poses/behavior remain intact.
+    void SetupLongDecorativeArt(UStaticMeshComponent* Art,UStaticMeshComponent* Body,
+        UStaticMeshComponent* OldSecond,UStaticMeshComponent* OldGrip,UStaticMesh* Mesh,const TCHAR* ExpectedPath)
+    {
+        Art->SetupAttachment(Body->GetAttachParent());Art->SetRelativeTransform(FTransform::Identity);
+        Art->SetCollisionEnabled(ECollisionEnabled::NoCollision);Art->SetCollisionResponseToAllChannels(ECR_Ignore);
+        Art->SetGenerateOverlapEvents(false);Art->SetCanEverAffectNavigation(false);
+        Art->SetCastShadow(false);Art->bCastDynamicShadow=false;
+        Art->SetOnlyOwnerSee(true);Art->SetVisibility(false);
+        if (!Body->GetAttachParent() || !Mesh || Mesh->GetPathName()!=ExpectedPath || Mesh->GetStaticMaterials().Num()!=4) { return; }
+        TSet<FString> ExpectedMaterials={
+            TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_Graphite.M_BT_Graphite"),
+            TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DarkComposite.M_BT_DarkComposite"),
+            TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_SatinEdge.M_BT_SatinEdge"),
+            TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DullBadge.M_BT_DullBadge")};
+        for (const FStaticMaterial& ArtSlot:Mesh->GetStaticMaterials())
+        {
+            if (ArtSlot.MaterialInterface) { ExpectedMaterials.Remove(ArtSlot.MaterialInterface->GetPathName()); }
+        }
+        if (!ExpectedMaterials.IsEmpty()) { return; }
+        Art->SetStaticMesh(Mesh);Art->SetVisibility(true);
+        // Presentation visibility only; do not remove or reparent old components.
+        Body->SetVisibility(false);OldSecond->SetVisibility(false);OldGrip->SetVisibility(false);
+    }
+}
 
 APistol::APistol()
 {
@@ -28,6 +60,59 @@ APistol::APistol()
 	BodyMesh->SetRelativeScale3D(FVector(0.16f, 0.05f, 0.06f));
 	BarrelMesh->SetRelativeLocation(FVector(12.0f, 0.0f, 0.0f));
 	BarrelMesh->SetRelativeScale3D(FVector(0.03f, 0.03f, 0.10f));
+
+    // Original nonfunctional ornamental artwork, purely first-person visuals.
+    // Attach to the identical existing art pivot, not to an independently moved
+    // or scaled component. Keep the old parts and all their interfaces intact.
+    UStaticMeshComponent* CompactArt=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BTCompactArt"));
+    CompactArt->SetupAttachment(BodyMesh->GetAttachParent());
+    CompactArt->SetRelativeTransform(FTransform::Identity);
+    CompactArt->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    CompactArt->SetCollisionResponseToAllChannels(ECR_Ignore);
+    CompactArt->SetGenerateOverlapEvents(false);
+    CompactArt->SetCanEverAffectNavigation(false);
+    CompactArt->SetCastShadow(false);CompactArt->bCastDynamicShadow=false;
+    CompactArt->SetOnlyOwnerSee(true);CompactArt->SetVisibility(false);
+    if (!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyCompactVisual")) && BodyMesh->GetAttachParent())
+    {
+        const auto IsValidCompactArt=[](const UStaticMesh* Art,const TCHAR* ExpectedPath)->bool
+        {
+            if (!Art || Art->GetPathName()!=ExpectedPath || Art->GetStaticMaterials().Num()!=4) { return false; }
+            TSet<FString> ExpectedMaterials={
+                TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_Graphite.M_BT_Graphite"),
+                TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DarkComposite.M_BT_DarkComposite"),
+                TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_SatinEdge.M_BT_SatinEdge"),
+                TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DullBadge.M_BT_DullBadge")};
+            for (const FStaticMaterial& ArtSlot:Art->GetStaticMaterials())
+            {
+                if (ArtSlot.MaterialInterface) { ExpectedMaterials.Remove(ArtSlot.MaterialInterface->GetPathName()); }
+            }
+            return ExpectedMaterials.IsEmpty();
+        };
+        UStaticMesh* CompactMesh=nullptr;
+        // BV is only a cosmetic exterior preference. Missing/invalid asset or
+        // explicit previous-art mode retains the accepted BT visual shell.
+        if (!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyCompactDetail")))
+        {
+            static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> DetailFinder(
+                TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BV_CompactProp_Solid.SM_BV_CompactProp_Solid"),LOAD_Quiet|LOAD_NoWarn);
+            UStaticMesh* DetailArt=DetailFinder.Get();
+            if (IsValidCompactArt(DetailArt,TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BV_CompactProp_Solid.SM_BV_CompactProp_Solid"))) { CompactMesh=DetailArt; }
+        }
+        if (!CompactMesh)
+        {
+            static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> CompactFinder(
+                TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_CompactProp_Solid.SM_BT_CompactProp_Solid"),LOAD_Quiet|LOAD_NoWarn);
+            UStaticMesh* PreviousArt=CompactFinder.Get();
+            if (IsValidCompactArt(PreviousArt,TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_CompactProp_Solid.SM_BT_CompactProp_Solid"))) { CompactMesh=PreviousArt; }
+        }
+        if (CompactMesh)
+        {
+            CompactArt->SetStaticMesh(CompactMesh);CompactArt->SetVisibility(true);
+            // Preserve the accepted cosmetic component and old fallback parts.
+            BodyMesh->SetVisibility(false);BarrelMesh->SetVisibility(false);GripMesh->SetVisibility(false);
+        }
+    }
 	MuzzlePoint->SetRelativeLocation(FVector(18.0f, 0.0f, 0.0f));
 }
 
@@ -52,6 +137,15 @@ ARifle::ARifle()
 	BodyMesh->SetRelativeScale3D(FVector(0.28f, 0.055f, 0.07f));
 	BarrelMesh->SetRelativeLocation(FVector(16.0f, 0.0f, 0.0f));
 	BarrelMesh->SetRelativeScale3D(FVector(0.03f, 0.03f, 0.24f));
+
+    UStaticMeshComponent* DecorativeArt=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BTLongOliveArt"));
+    UStaticMesh* DecorativeMesh=nullptr;
+    if (!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyLongVisual")) && BodyMesh->GetAttachParent())
+    {
+        static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> DecorativeFinder(TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongOliveProp_Solid.SM_BT_LongOliveProp_Solid"),LOAD_Quiet|LOAD_NoWarn);
+        DecorativeMesh=DecorativeFinder.Get();
+    }
+    SetupLongDecorativeArt(DecorativeArt,BodyMesh,BarrelMesh,GripMesh,DecorativeMesh,TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongOliveProp_Solid.SM_BT_LongOliveProp_Solid"));
 	MuzzlePoint->SetRelativeLocation(FVector(30.0f, 0.0f, 0.0f));
 }
 
@@ -106,6 +200,39 @@ AShotgun::AShotgun()
 
 void AShotgun::ApplyWeaponMaterials()
 {
+    // Presentation only: an original subdued external decorative finish.
+    // All six actual old material slots must match and every new asset must
+    // load before ANY visual override; otherwise keep the entire old palette.
+    if (!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyHeavyVisual")) && BodyMesh && BodyMesh->GetStaticMesh() &&
+        BodyMesh->GetStaticMesh()->GetPathName()==TEXT("/Game/Models/Shotgun/SM_Bearclaw_Prop.SM_Bearclaw_Prop"))
+    {
+        const TMap<FName,FString> FinishPaths={
+            { TEXT("M_CinnamonWood"),TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_WarmWood.M_BT_Heavy_WarmWood") },
+            { TEXT("M_RoastedUmber"),TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_DarkWood.M_BT_Heavy_DarkWood") },
+            { TEXT("M_InkSteel"),TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_DarkSteel.M_BT_Heavy_DarkSteel") },
+            { TEXT("M_HoneyBronze"),TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_OxidizedBronze.M_BT_Heavy_OxidizedBronze") },
+            { TEXT("M_JadeEnamel"),TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_MutedGreen.M_BT_Heavy_MutedGreen") },
+            { TEXT("M_SatinSteel"),TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_SatinGrey.M_BT_Heavy_SatinGrey") }
+        };
+        const TArray<FStaticMaterial>& ArtSlots=BodyMesh->GetStaticMesh()->GetStaticMaterials();
+        if (ArtSlots.Num()==FinishPaths.Num())
+        {
+            TArray<UMaterialInterface*> Loaded;TSet<FName> Seen;
+            for (const FStaticMaterial& ArtSlot:ArtSlots)
+            {
+                const FString* Path=FinishPaths.Find(ArtSlot.MaterialSlotName);
+                if (!Path || Seen.Contains(ArtSlot.MaterialSlotName)) { break; }
+                UMaterialInterface* Finish=LoadObject<UMaterialInterface>(nullptr,**Path);
+                if (!Finish || Finish->GetPathName()!=*Path) { break; }
+                Seen.Add(ArtSlot.MaterialSlotName);Loaded.Add(Finish);
+            }
+            if (Loaded.Num()==ArtSlots.Num())
+            {
+                for (int32 Index=0;Index<Loaded.Num();++Index) { BodyMesh->SetMaterial(Index,Loaded[Index]); }
+                return;
+            }
+        }
+    }
 	// Цвета из материалов Blender (дерево, сталь, бронза, нефрит)
 	const TMap<FName, FLinearColor> Palette =
 	{
@@ -149,5 +276,14 @@ ASniperRifle::ASniperRifle()
 	BodyMesh->SetRelativeScale3D(FVector(0.36f, 0.05f, 0.06f));
 	BarrelMesh->SetRelativeLocation(FVector(18.0f, 0.0f, 0.0f));
 	BarrelMesh->SetRelativeScale3D(FVector(0.025f, 0.025f, 0.32f));
+
+    UStaticMeshComponent* DecorativeArt=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BTLongColdArt"));
+    UStaticMesh* DecorativeMesh=nullptr;
+    if (!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyLongVisual")) && BodyMesh->GetAttachParent())
+    {
+        static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> DecorativeFinder(TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongColdProp_Solid.SM_BT_LongColdProp_Solid"),LOAD_Quiet|LOAD_NoWarn);
+        DecorativeMesh=DecorativeFinder.Get();
+    }
+    SetupLongDecorativeArt(DecorativeArt,BodyMesh,BarrelMesh,GripMesh,DecorativeMesh,TEXT("/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongColdProp_Solid.SM_BT_LongColdProp_Solid"));
 	MuzzlePoint->SetRelativeLocation(FVector(36.0f, 0.0f, 0.0f));
 }

@@ -1,0 +1,29 @@
+{
+  "version": "CB_DAMP_TRUNK_READONLY_V1",
+  "targets": [
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_01_Canopy",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_02_Canopy",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Fir_01_Canopy"
+  ],
+  "excluded_legacy_fallback": [
+    "/Game/Ravenwood/Meshes/SM_Shade_Spruce_01",
+    "/Game/Ravenwood/Meshes/SM_Shade_Spruce_02",
+    "/Game/Ravenwood/Meshes/SM_Shade_Fir_01"
+  ],
+  "base": "/Game/Ravenwood/Materials/M_Bark_Spruce",
+  "assets": {
+    "/Game/Ravenwood/Materials/M_Bark_Spruce": "33e0f6afdd2b4d36176ae77658c496c81ca5ed6b8d3d0d969f03f95b26b324a3",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_01_Canopy": "c46eeba4bd569110d175771ec4f227a7a4e4df1cb4c1ef2e2db82af8ea639fcd",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_02_Canopy": "d9ecd1e2e4cfe10ddca8abf14236a15e92eecfe47814c1398f9247bf840c0609",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Fir_01_Canopy": "a44bf7423787946b762cc6364d6bb76b0b78401f97972dccc7ab7dffb8360443",
+    "/Game/Ravenwood/Meshes/SM_Shade_Spruce_01": "385a4bf12a8a3161cb8e0f32eee38bd8695c04709dcfebe0fe7fdadd76bbc26e",
+    "/Game/Ravenwood/Meshes/SM_Shade_Spruce_02": "c04cdc898c9956570c74cc80962cfa6789d7a410689b7099990d306f019521e7",
+    "/Game/Ravenwood/Meshes/SM_Shade_Fir_01": "33cb6dfd7e8696315a2802643dd88b761ed7c6a71107d5a774821671947b9d7f"
+  },
+  "forest_source": {
+    "ForestGenerator.cpp": "a5c44e1bc6512c8189d7312c6e274d1bc12a2dc14d201685db884a9cdc4e78fe",
+    "ForestGenerator.h": "ac84a3d03a039aeafb2ee713d824b785217411457b41994be8a9927e24ad50a7"
+  },
+  "historical_al_sha256": "10bbb4ac52dbf92cfa6bd5c10d2bca3bf5fb717462b93e591ee3277f96d9b4d1",
+  "script_sha256": "7bacbdf5cf380e292e8625f7edce42f94094411707f9b3f4bfb95e064fd203fa"
+}

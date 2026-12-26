@@ -1,0 +1,16 @@
+{
+  "version": "RAVEN_BK_FIXTURE_ISOLATION_V1",
+  "base_commit": "7aed5be202fdd2a699e83b273cf04f97faed04c2",
+  "base_tree": "34c2aeeeabd1c8c8d9fa5d7987a39f61c313759c",
+  "baseline_sha256": {
+    "BearOrManCharacter.cpp": "30ddfc4da808a51b9567e864d1f404ff7808045e7796e8f3be97f0f46e95837f",
+    "BearOrManCharacter.h": "e37269de9e0b4c0e21effc9d0da9ce2d8f61d13beca0c26717be1c5f8dc29096",
+    "RavenForestAudio.cpp": "df86d2537bfde0557ee4b3b1350d4ed3ba45f2c6d46fcfb2f0accfbbceb1e174",
+    "RavenForestAudio.h": "dcfa7e743289d22d92cc742d01cb082579314b1e4b7e6c916bc26ad0cdb1c133"
+  },
+  "candidate_sha256": {
+    "BearOrManCharacter.cpp": "d2d922dfeea684dd76911c20bdfe2f2b1986aad05cdda118eb24ade3330e85a7"
+  },
+  "failed_actual_log_sha256": "da93abdea3d0f32b723c2f37a7d02a4acb17fd88a245464025d6068f0d6cbb04",
+  "static_proof": "remove sole inserted NS QA guard => exact original bytes; production spawn, fear, health, audio unchanged"
+}

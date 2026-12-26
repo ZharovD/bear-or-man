@@ -1,5 +1,11 @@
 #include "RavenHands.h"
 #include "ProceduralMeshComponent.h"
+#include "KismetProceduralMeshLibrary.h"
+#include "Engine/StaticMesh.h"
+#include "StaticMeshResources.h"
+#include "Misc/CommandLine.h"
+#include "Misc/PackageName.h"
+#include "Misc/Parse.h"
 #include "Components/SceneComponent.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -71,6 +77,58 @@ struct FSurface
         if(V.Num()>0) M->CreateMeshSection_LinearColor(Section,V,I,N,UV,C,T,false);
     }
 };
+// Source mesh is original editable Blender view art. Copy into the existing PMC
+// once on equip; never create a second runtime component, collision or input state.
+bool InstallAuthoredHands(UProceduralMeshComponent* M,const TCHAR* Pose,const TCHAR* FlashlightArtwork=nullptr)
+{
+    const FString Root=TEXT("/Game/Ravenwood/ReferenceArt/HandsBS/");
+    const FString Name=FlashlightArtwork?FString(FlashlightArtwork):FString::Printf(TEXT("SM_BS_Hands_%s"),Pose);
+    const FString Package=Root+Name;
+    if(!FPackageName::DoesPackageExist(Package)){return false;}
+    UStaticMesh* Mesh=LoadObject<UStaticMesh>(nullptr,*(Package+TEXT(".")+Name));
+    if(!Mesh||!Mesh->bAllowCPUAccess||!Mesh->GetRenderData()||
+        !Mesh->GetRenderData()->LODResources.IsValidIndex(0)||Mesh->GetNumSections(0)!=3){return false;}
+    const FStaticMeshLODResources& LOD=Mesh->GetRenderData()->LODResources[0];
+    const TCHAR* MaterialNames[]={TEXT("M_BS_HandSkin"),TEXT("M_BS_HandNail"),TEXT("M_BS_HandCloth")};
+    FSurface Surface[3]; UMaterialInterface* Materials[3]={}; bool Seen[3]={};
+    int32 Triangles=0;
+    for(int32 I=0;I<LOD.Sections.Num();++I)
+    {
+        const FStaticMeshSection& Section=LOD.Sections[I];
+        UMaterialInterface* Material=Mesh->GetMaterial(Section.MaterialIndex);
+        int32 Semantic=INDEX_NONE;
+        for(int32 Slot=0;Slot<3;++Slot)
+        {
+            if(Material&&Material->GetPathName()==Root+MaterialNames[Slot]+TEXT(".")+MaterialNames[Slot]){Semantic=Slot;break;}
+        }
+        if(Semantic==INDEX_NONE||Seen[Semantic]||Section.bEnableCollision){return false;}
+        FSurface& S=Surface[Semantic];
+        UKismetProceduralMeshLibrary::GetSectionFromStaticMesh(Mesh,0,I,S.V,S.I,S.N,S.UV,S.T);
+        if(S.V.IsEmpty()||S.I.IsEmpty()||S.I.Num()%3||S.I.Num()/3!=int32(Section.NumTriangles)||
+            S.N.Num()!=S.V.Num()||S.UV.Num()!=S.V.Num()||S.T.Num()!=S.V.Num()){return false;}
+        for(const int32 J:S.I){if(!S.V.IsValidIndex(J)){return false;}}
+        for(const FVector& V:S.V){if(V.ContainsNaN()||V.GetAbsMax()>85.0){return false;}}
+        Seen[Semantic]=true;Materials[Semantic]=Material;Triangles+=S.I.Num()/3;
+    }
+    if(!Seen[0]||!Seen[1]||!Seen[2]||Triangles<4000||Triangles>=15000){return false;}
+    M->SetCanEverAffectNavigation(false);
+    for(int32 Slot=0;Slot<3;++Slot){Surface[Slot].Install(M,Slot);M->SetMaterial(Slot,Materials[Slot]);}
+    for(int32 Slot=0;Slot<3;++Slot)
+    {
+        const FProcMeshSection* Actual=M->GetProcMeshSection(Slot);
+        if(!Actual||Actual->bEnableCollision||Actual->ProcVertexBuffer.Num()!=Surface[Slot].V.Num()||
+            Actual->ProcIndexBuffer.Num()!=Surface[Slot].I.Num()||M->GetMaterial(Slot)!=Materials[Slot])
+        {M->ClearAllMeshSections();return false;}
+    }
+#if !UE_BUILD_SHIPPING
+    if(FParse::Param(FCommandLine::Get(),TEXT("RavenHandsCheck")))
+    {
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HANDS_SOURCE pose=%s authored=1 source=%s sections=3 tris=%d actualPMC=1 noCollision=%d ownerOnly=%d relScale=%s"),
+            Pose,*Mesh->GetPathName(),Triangles,M->GetCollisionEnabled()==ECollisionEnabled::NoCollision?1:0,M->bOnlyOwnerSee?1:0,*M->GetRelativeScale3D().ToString());
+    }
+#endif
+    return true;
+}
 void Finger(FSurface& Skin,FSurface& Nail,const TArray<FVector>& P,float Width)
 {
     TArray<FRing> Rings;
@@ -133,6 +191,33 @@ UProceduralMeshComponent* RavenHands::Create(AActor* Owner,USceneComponent* Pare
     M->SetCastShadow(false);
     M->SetOnlyOwnerSee(true);
     M->RegisterComponent();
+    const TCHAR* Pose=bFlashlight?TEXT("Flashlight"):bHeavy?TEXT("Heavy"):bPistol?TEXT("Pistol"):TEXT("Long");
+    if(!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyHands")))
+    {
+        // Flashlight visual only. Keep the four accepted BS meshes unmodified.
+        // Missing/invalid organic art falls back to the exact accepted BS
+        // flashlight hand, then the original procedural fallback if needed.
+        if(bFlashlight&&!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyFlashlightHandOrganic"))&&
+            InstallAuthoredHands(M,Pose,TEXT("SM_BW_Hands_FlashlightOrganic"))){return M;}
+        // Long visual hand art only, with independent opt-out to the
+        // accepted BS Long art. Keep the existing BW flashlight choice above
+        // and every other pose, attachment, animation and gameplay untouched.
+        if(!bFlashlight&&!bHeavy&&!bPistol&&!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyLongHandOrganic"))&&
+            InstallAuthoredHands(M,Pose,TEXT("SM_BX_Hands_LongOrganic"))){return M;}
+        // Existing Pistol-designated decorative hand pose only. Independent
+        // opt-out to accepted BS art, with BW and BX choices above unchanged.
+        if(!bFlashlight&&!bHeavy&&bPistol&&!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyPistolHandOrganic"))&&
+            InstallAuthoredHands(M,Pose,TEXT("SM_BY_Hands_PistolOrganic"))){return M;}
+        // Existing Heavy-designated decorative hand pose only. Independent
+        // opt-out to accepted BS art, with BW, BX and BY choices above unchanged.
+        if(!bFlashlight&&bHeavy&&!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyHeavyHandOrganic"))&&
+            InstallAuthoredHands(M,Pose,TEXT("SM_BZ_Hands_HeavyOrganic"))){return M;}
+        if(InstallAuthoredHands(M,Pose)){return M;}
+    }
+#if !UE_BUILD_SHIPPING
+    if(FParse::Param(FCommandLine::Get(),TEXT("RavenHandsCheck")))
+    {UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HANDS_SOURCE pose=%s authored=0 legacy=1 relScale=%s"),Pose,*M->GetRelativeScale3D().ToString());}
+#endif
     FSurface Skin,Nail,Cloth;
     if(bFlashlight) HorizontalGrip(Skin,Nail,Cloth,FVector(-3,0,0),FVector(-38,6,-23),1.f,1.85f);
     else if(bHeavy)

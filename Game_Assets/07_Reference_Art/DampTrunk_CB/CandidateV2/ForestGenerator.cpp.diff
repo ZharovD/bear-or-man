@@ -1,0 +1,95 @@
+--- old/ForestGenerator.cpp
++++ new/ForestGenerator.cpp
+@@ -159,6 +159,28 @@
+             CRC=FCrc::MemCrc32(Data,sizeof(Data),CRC);
+         }
+         return CRC;
++    }
++#endif
++
++    bool RavenDampTrunkEligible(UStaticMesh* Mesh)
++    {
++        if (!Mesh || Mesh->GetStaticMaterials().Num()!=2 || !Mesh->GetMaterial(0)) { return false; }
++        const FString Path=Mesh->GetPathName();
++        return (Path==TEXT("/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_01_Canopy.SM_Shade_Spruce_01_Canopy") ||
++                Path==TEXT("/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Fir_01_Canopy.SM_Shade_Fir_01_Canopy")) &&
++               Mesh->GetMaterial(0)->GetPathName()==TEXT("/Game/Ravenwood/Materials/M_Bark_Spruce.M_Bark_Spruce");
++    }
++#if !UE_BUILD_SHIPPING
++    void RavenDampTrunkAudit(UInstancedStaticMeshComponent* Batch, const TArray<FTransform>& Planned, int32 X, int32 Y, int32 Species, bool bNear, int32 PartsDelta, UMaterialInterface* Damp)
++    {
++        if (!Batch || !FParse::Param(FCommandLine::Get(),TEXT("RavenDampTrunkCheck"))) { return; }
++        UStaticMesh* Mesh=Batch->GetStaticMesh();
++        if (!Mesh) { return; }
++        TArray<FTransform> Actual;
++        for(int32 I=0;I<Batch->GetInstanceCount();++I){FTransform T;if(Batch->GetInstanceTransform(I,T,false)){Actual.Add(T);}}
++        const bool bEligible=RavenDampTrunkEligible(Mesh);
++        const bool bApplied=Damp && Batch->GetMaterial(0)==Damp;
++        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CB_TRUNK_BATCH near=%d tile=%d,%d species=%d asset=%s eligible=%d applied=%d material=%s needleExact=%d count=%d actual=%d sourceCRC=%08x actualCRC=%08x noCollision=%d partsDelta=%d"),bNear?1:0,X,Y,Species,*Mesh->GetPathName(),bEligible?1:0,bApplied?1:0,*GetNameSafe(Batch->GetMaterial(0)),Batch->GetMaterial(1)==Mesh->GetMaterial(1)?1:0,Planned.Num(),Actual.Num(),RavenHookTransformCRC(Planned),RavenHookTransformCRC(Actual),Batch->GetCollisionEnabled()==ECollisionEnabled::NoCollision?1:0,PartsDelta);
+     }
+ #endif
+ 
+@@ -3460,6 +3482,12 @@
+     UInstancedStaticMeshComponent* Ravenwood[UE_ARRAY_COUNT(Specs)] = {};
+     TArray<FTransform> InitialSpecies[UE_ARRAY_COUNT(Specs)];
+     TArray<FTransform> InitialTrunks;
++    StreamDampTrunk=nullptr;
++    if (!UseReferenceBaseline() && !FParse::Param(FCommandLine::Get(),TEXT("RavenNoDampTrunk")))
++    {
++        const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/DampTrunk_CB/M_CB_DampTrunk");
++        if(FPackageName::DoesPackageExist(Package)){StreamDampTrunk=LoadObject<UMaterialInterface>(nullptr,*(Package+TEXT(".M_CB_DampTrunk")));}
++    }
+     int32 RavenwoodAssets = 0;
+     int32 RavenwoodInstances = 0;
+     int32 HabitatTrees[HabitatCount] = {};
+@@ -3476,6 +3504,7 @@
+         }
+         if (!Mesh) { Mesh = LoadObject<UStaticMesh>(nullptr, *Asset); }
+         Ravenwood[Index] = CreateBatch(Spec.Name, Mesh, nullptr, false, false, !UseReferenceBaseline());
++        if (Ravenwood[Index] && StreamDampTrunk && RavenDampTrunkEligible(Mesh)) { Ravenwood[Index]->SetMaterial(0,StreamDampTrunk); }
+         StreamTrees.Add(Mesh);
+         if (Ravenwood[Index] && !UseReferenceBaseline()) { Ravenwood[Index]->SetCullDistances(5500, 7700); }
+         if (Ravenwood[Index])
+@@ -3745,6 +3774,9 @@
+     {
+         if (!Ravenwood[Index] || InitialSpecies[Index].IsEmpty()) { continue; }
+         Ravenwood[Index]->AddInstances(InitialSpecies[Index], false, false, false);
++#if !UE_BUILD_SHIPPING
++        RavenDampTrunkAudit(Ravenwood[Index],InitialSpecies[Index],0,0,Index,true,1,StreamDampTrunk);
++#endif
+         if (UHierarchicalInstancedStaticMeshComponent* Hierarchy = Cast<UHierarchicalInstancedStaticMeshComponent>(Ravenwood[Index]))
+         {
+             Hierarchy->bAutoRebuildTreeOnInstanceChanges = true;
+@@ -5772,7 +5804,7 @@
+     }
+ 
+     const double RootsMs=MarkStage();
+-    auto Install = [&](UStaticMesh* Mesh, const TArray<FTransform>& Instances, bool bProxy, bool bFern, bool bPhysical = false)
++    auto Install = [&](UStaticMesh* Mesh, const TArray<FTransform>& Instances, bool bProxy, bool bFern, bool bPhysical = false, bool bStandingTree = false)
+     {
+         if (!Mesh || Instances.IsEmpty()) { return; }
+         UInstancedStaticMeshComponent* Part = bProxy
+@@ -5781,6 +5813,7 @@
+         Part->SetupAttachment(RootComponent);
+         Part->SetRelativeLocation(FVector(Low.X,Low.Y,0));
+         Part->SetStaticMesh(Mesh);
++        if (bStandingTree && StreamDampTrunk && RavenDampTrunkEligible(Mesh)) { Part->SetMaterial(0,StreamDampTrunk); }
+         Part->SetCanEverAffectNavigation(false);
+         Part->SetGenerateOverlapEvents(false);
+         Part->SetCollisionEnabled((bProxy || bPhysical) ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+@@ -5804,7 +5837,14 @@
+             const int32 HookPartsBefore=Tile.Parts.Num();
+ #endif
+             UStaticMesh* Visual=bHook?StreamHookSnag.Get():bBroken?StreamBrokenSnag.Get():StreamTrees[I].Get();
+-            Install(Visual,Species[I],false,false);
++            Install(Visual,Species[I],false,false,false,true);
++#if !UE_BUILD_SHIPPING
++            if (FParse::Param(FCommandLine::Get(),TEXT("RavenDampTrunkCheck")) && !Species[I].IsEmpty())
++            {
++                UInstancedStaticMeshComponent* Actual=Tile.Parts.Num()==HookPartsBefore+1?Cast<UInstancedStaticMeshComponent>(Tile.Parts.Last().Get()):nullptr;
++                RavenDampTrunkAudit(Actual,Species[I],Key.X,Key.Y,I,false,Tile.Parts.Num()-HookPartsBefore,StreamDampTrunk);
++            }
++#endif
+ #if !UE_BUILD_SHIPPING
+             if(I==5 && !Species[I].IsEmpty() && FParse::Param(FCommandLine::Get(),TEXT("RavenHookSnagCheck")))
+             {

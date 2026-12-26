@@ -1,6 +1,9 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "ForestGenerator.h"
+#include "BearOrManCharacter.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Async/ParallelFor.h"
 
@@ -43,6 +46,9 @@
 #include "Flashlight.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Crc.h"
+#if !UE_BUILD_SHIPPING
+#include "EnemyCharacter.h"
+#endif
 #include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "UnrealClient.h"
@@ -78,6 +84,44 @@ namespace
         return true;
     }
 
+    // One possible old human trace per 144m cell, independent of all layout RNG.
+    constexpr int32 ColdCampCellTiles=6;
+    FIntPoint ColdCampCellForTile(FIntPoint T)
+    {
+        const auto Divide=[](int32 I){return I/ColdCampCellTiles-(I%ColdCampCellTiles<0?1:0);};
+        return FIntPoint(Divide(T.X),Divide(T.Y));
+    }
+    bool ColdCampOwnerForCell(FIntPoint Cell,int32 Seed,FIntPoint& Owner)
+    {
+        FRandomStream Choice(static_cast<int32>(HashCombineFast(static_cast<uint32>(Seed)^0x4ab35fc1u,GetTypeHash(Cell))));
+        if (Choice.FRand()>=.42f) { return false; }
+        Owner=Cell*ColdCampCellTiles+FIntPoint(Choice.RandRange(1,4),Choice.RandRange(1,4));
+        return true;
+    }
+    UStaticMesh* LoadEscapeProp(bool bRadio)
+    {
+        if (!RavenEscape::IsEnabled()) { return nullptr; }
+        const FString Name=bRadio?TEXT("SM_Escape_RadioStand"):TEXT("SM_Escape_NoteStake");
+        const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/Escape/")+Name;
+        if (!FPackageName::DoesPackageExist(Package)) { return nullptr; }
+        UStaticMesh* Mesh=LoadObject<UStaticMesh>(nullptr,*(Package+TEXT(".")+Name));
+        if (!Mesh || Mesh->GetPathName()!=Package+TEXT(".")+Name) { return nullptr; }
+        const FBoxSphereBounds Bounds=Mesh->GetBounds();
+        const FVector Min=Bounds.Origin-Bounds.BoxExtent,Max=Bounds.Origin+Bounds.BoxExtent;
+        const double Limit=bRadio?36.0:26.0;
+        if (Min.Z< -6.0 || Min.Z>2.0 || Max.Z<85.0 || Max.Z>125.0 ||
+            FMath::Abs(Min.X)>Limit || FMath::Abs(Max.X)>Limit ||
+            FMath::Abs(Min.Y)>Limit || FMath::Abs(Max.Y)>Limit) { return nullptr; }
+        return Mesh;
+    }
+
+    UStaticMesh* LoadColdCampTrace()
+    {
+        if (FParse::Param(FCommandLine::Get(),TEXT("RavenNoColdCampTrace"))||FParse::Param(FCommandLine::Get(),TEXT("RavenBaseline"))) { return nullptr; }
+        const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/ColdCampTrace/SM_Raven_ColdCampTrace");
+        return FPackageName::DoesPackageExist(Package)?LoadObject<UStaticMesh>(nullptr,*(Package+TEXT(".SM_Raven_ColdCampTrace"))):nullptr;
+    }
+
     // A mortality patch changes only the visual mesh of already chosen dead snags.
     // Tile-local deterministic hash, not the forest, root, brush or encounter RNG.
     bool RavenBrokenSnagPatch(const FVector2D& P, int32 Seed)
@@ -89,6 +133,56 @@ namespace
         FRandomStream Choice(static_cast<int32>(HashCombineFast(static_cast<uint32>(Seed)^0xb79f2a13u,GetTypeHash(Cell))));
         return Choice.FRand()<Chance;
     }
+
+    // BN only changes which mesh an existing AU broken-snag batch uses. No third batch.
+    uint32 RavenHookHash(uint32 X)
+    {
+        X ^= X >> 16; X *= 0x7feb352du; X ^= X >> 15; X *= 0x846ca68bu; X ^= X >> 16;
+        return X;
+    }
+    bool RavenHookNear(int32 Seed)
+    {
+        return RavenHookHash(static_cast<uint32>(Seed)^0x9d37be30u)%100u<25u;
+    }
+    bool RavenHookTile(int32 Seed, const FIntPoint& Key)
+    {
+        return RavenHookHash(static_cast<uint32>(Seed)^0xa67c31e5u^(static_cast<uint32>(Key.X)*0x9e3779b9u)^(static_cast<uint32>(Key.Y)*0x85ebca6bu))%100u<25u;
+    }
+#if !UE_BUILD_SHIPPING
+    uint32 RavenHookTransformCRC(const TArray<FTransform>& Instances)
+    {
+        uint32 CRC=0;
+        for (const FTransform& T:Instances)
+        {
+            const FVector L=T.GetLocation(), S=T.GetScale3D(); const FQuat Q=T.GetRotation();
+            const double Data[]={L.X,L.Y,L.Z,Q.X,Q.Y,Q.Z,Q.W,S.X,S.Y,S.Z};
+            CRC=FCrc::MemCrc32(Data,sizeof(Data),CRC);
+        }
+        return CRC;
+    }
+#endif
+
+    bool RavenDampTrunkEligible(UStaticMesh* Mesh)
+    {
+        if (!Mesh || Mesh->GetStaticMaterials().Num()!=2 || !Mesh->GetMaterial(0)) { return false; }
+        const FString Path=Mesh->GetPathName();
+        return (Path==TEXT("/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_01_Canopy.SM_Shade_Spruce_01_Canopy") ||
+                Path==TEXT("/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Fir_01_Canopy.SM_Shade_Fir_01_Canopy")) &&
+               Mesh->GetMaterial(0)->GetPathName()==TEXT("/Game/Ravenwood/Materials/M_Bark_Spruce.M_Bark_Spruce");
+    }
+#if !UE_BUILD_SHIPPING
+    void RavenDampTrunkAudit(UInstancedStaticMeshComponent* Batch, const TArray<FTransform>& Planned, int32 X, int32 Y, int32 Species, bool bNear, int32 PartsDelta, UMaterialInterface* Damp)
+    {
+        if (!Batch || !FParse::Param(FCommandLine::Get(),TEXT("RavenDampTrunkCheck"))) { return; }
+        UStaticMesh* Mesh=Batch->GetStaticMesh();
+        if (!Mesh) { return; }
+        TArray<FTransform> Actual;
+        for(int32 I=0;I<Batch->GetInstanceCount();++I){FTransform T;if(Batch->GetInstanceTransform(I,T,false)){Actual.Add(T);}}
+        const bool bEligible=RavenDampTrunkEligible(Mesh);
+        const bool bApplied=Damp && Batch->GetMaterial(0)==Damp;
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CB_TRUNK_BATCH near=%d tile=%d,%d species=%d asset=%s eligible=%d applied=%d material=%s needleExact=%d count=%d actual=%d sourceCRC=%08x actualCRC=%08x noCollision=%d partsDelta=%d"),bNear?1:0,X,Y,Species,*Mesh->GetPathName(),bEligible?1:0,bApplied?1:0,*GetNameSafe(Batch->GetMaterial(0)),Batch->GetMaterial(1)==Mesh->GetMaterial(1)?1:0,Planned.Num(),Actual.Num(),RavenHookTransformCRC(Planned),RavenHookTransformCRC(Actual),Batch->GetCollisionEnabled()==ECollisionEnabled::NoCollision?1:0,PartsDelta);
+    }
+#endif
 
     UStaticMesh* LoadForestLandmark(bool bLookout)
     {
@@ -765,6 +859,66 @@ namespace
             if (Score>BestScore) { BestScore=Score; Best=P; }
         }
         return Best;
+    }
+
+    // Visual only: rare naturally senescent fern patches, no layout RNG draws.
+    bool RavenSenescentFernNear(const FVector2D& P,int32 Seed)
+    {
+        if (HabitatAt(P,Seed)==ERavenwoodHabitat::WetHollow) { return false; }
+        const FIntPoint Cell(FMath::FloorToInt(P.X/400.0),FMath::FloorToInt(P.Y/400.0));
+        const uint32 H=HashCombineFast(static_cast<uint32>(Seed)^0x318dcb91u,GetTypeHash(Cell));
+        return H%100u<37u;
+    }
+
+#if !UE_BUILD_SHIPPING
+    // Capture-only ledger of placements that actually enter AddFern's dry
+    // decision. The later low-understory fallback also uses FernBatch[1] but
+    // intentionally never changes mesh; a position hash cannot identify it.
+    int32 RavenSenescentCaptureEnemyCount(UWorld* World)
+    {
+        int32 Count=0;
+        for (TActorIterator<AEnemyCharacter> It(World);It;++It) { if(IsValid(*It)) { ++Count; } }
+        return Count;
+    }
+
+    struct FRavenLimbRecord
+    {
+        FVector2D Start,End,Center;
+        int32 First=0,Count=0,FirstIndex=0,IndexCount=0;
+        uint32 GeometryCRC=0;
+    };
+    struct FRavenLimbCapture
+    {
+        TWeakObjectPtr<AForestGenerator> Owner;
+        TWeakObjectPtr<UProceduralMeshComponent> Mesh;
+        TArray<FRavenLimbRecord> Records;
+    };
+    FRavenLimbCapture& RavenLimbCapture(AForestGenerator* Owner)
+    {
+        static FRavenLimbCapture Capture;
+        if (Capture.Owner.Get()!=Owner) { Capture=FRavenLimbCapture(); Capture.Owner=Owner; }
+        return Capture;
+    }
+    uint32 RavenLimbPointCRC(const FVector& V,uint32 CRC)
+    {
+        const double Data[]={V.X,V.Y,V.Z};
+        return FCrc::MemCrc32(Data,sizeof(Data),CRC);
+    }
+    TArray<FTransform>& RavenSenescentCaptureRecords(AForestGenerator* Owner)
+    {
+        static TWeakObjectPtr<AForestGenerator> PreviousOwner;
+        static TArray<FTransform> Records;
+        if (PreviousOwner.Get()!=Owner) { Records.Reset();PreviousOwner=Owner; }
+        return Records;
+    }
+#endif
+
+    UStaticMesh* LoadSenescentFern()
+    {
+        if (FParse::Param(FCommandLine::Get(),TEXT("RavenNoSenescentFern"))||FParse::Param(FCommandLine::Get(),TEXT("RavenBaseline"))) { return nullptr; }
+        const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/SenescentFern/SM_Raven_SenescentFern_01");
+        if (!FPackageName::DoesPackageExist(Package)) { return nullptr; }
+        return LoadObject<UStaticMesh>(nullptr,*(Package+TEXT(".SM_Raven_SenescentFern_01")));
     }
 
     // Four renewable patches instead of the starting map's four radial wedges.
@@ -1554,16 +1708,16 @@ void AForestGenerator::Generate(const FVector& InCenter)
         }),4.0f,false);
     }
     int32 CaptureKind = INDEX_NONE;
-    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 11)
+    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 14)
     {
         FTimerHandle Setup;
         GetWorld()->GetTimerManager().SetTimer(Setup, FTimerDelegate::CreateWeakLambda(this, [this, UsedSeed, CaptureKind]()
         {
             APlayerController* PC = GetWorld()->GetFirstPlayerController();
             APawn* Player = PC ? PC->GetPawn() : nullptr;
-            if (!Player) { return; }
+            if (!Player) { if(CaptureKind==11){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SENESCENT_CAPTURE missing pawn"));if(PC){PC->ConsoleCommand(TEXT("quit"));}} return; }
             UInventoryComponent* Inventory = Player->FindComponentByClass<UInventoryComponent>();
-            if (!Inventory) { return; }
+            if (!Inventory) { if(CaptureKind==11){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SENESCENT_CAPTURE missing inventory"));PC->ConsoleCommand(TEXT("quit"));} return; }
             AFlashlight* Flashlight = nullptr;
             for (int32 I = 0; I < Inventory->GetSlots().Num(); ++I)
             {
@@ -1572,7 +1726,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
                     if (Inventory->SelectSlot(I)) { Flashlight = Item; break; }
                 }
             }
-            if (!Flashlight) { return; }
+            if (!Flashlight) { if(CaptureKind==11){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SENESCENT_CAPTURE missing flashlight"));PC->ConsoleCommand(TEXT("quit"));} return; }
             FVector2D Goal;
             FVector2D Best;
             double CrownAimLocalZ = 0.0;
@@ -1580,6 +1734,8 @@ void AForestGenerator::Generate(const FVector& InCenter)
             double MushroomFloorWorldZ = 0.0;
             double MushroomEyeOffset = 64.0;
             double WindthrowTargetZ=0.0, WindthrowGroundZ=0.0, WindthrowEyeOffset=64.0;
+            double ColdCampFloorZ=0.0,ColdCampAimZ=0.0;
+            double LimbFloorZ=0.0,LimbAimZ=0.0;
             if (CaptureKind == 4)
             {
                 // Capture an actually generated hazel, not a separately staged asset.
@@ -1822,13 +1978,20 @@ void AForestGenerator::Generate(const FVector& InCenter)
             }
             else if (CaptureKind == 8)
             {
+                const bool bHookCapture=FParse::Param(FCommandLine::Get(),TEXT("RavenHookSnagCheck"));
+                const bool bHookControl=FParse::Param(FCommandLine::Get(),TEXT("RavenNoHookSnag"));
+                if(bHookCapture && (!RavenHookNear(UsedSeed)||Rng.GetInitialSeed()!=UsedSeed||!StreamBrokenSnag||UseReferenceBaseline()||(!bHookControl&&!StreamHookSnag)||!FPackageName::DoesPackageExist(TEXT("/Game/Ravenwood/ReferenceArt/DeadSnags/SM_Dead_Snag_Hook_01"))))
+                { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_HOOK_SNAG_CAPTURE preflight failed"));PC->ConsoleCommand(TEXT("quit"));return; }
+                const FString HookExpected=bHookControl?TEXT("SM_Dead_Snag_Broken_01"):TEXT("SM_Dead_Snag_Hook_01");
+                UStaticMesh* HookExpectedMesh=bHookControl?StreamBrokenSnag.Get():StreamHookSnag.Get();
                 TInlineComponentArray<UInstancedStaticMeshComponent*> Batches(this);
                 TArray<FTransform> Snags;
                 for (UInstancedStaticMeshComponent* Batch:Batches)
                 {
                     if(!Batch||!Batch->GetStaticMesh()){continue;}
                     const FString Name=Batch->GetStaticMesh()->GetName();
-                    if(Name!=TEXT("SM_Dead_Snag_01")&&Name!=TEXT("SM_Dead_Snag_Broken_01")){continue;}
+                    if(Name!=TEXT("SM_Dead_Snag_01")&&Name!=TEXT("SM_Dead_Snag_Broken_01")&&Name!=TEXT("SM_Dead_Snag_Hook_01")){continue;}
+                    if(bHookCapture && (Name!=HookExpected||Batch->GetStaticMesh()!=HookExpectedMesh)){continue;}
                     for(int32 I=0;I<Batch->GetInstanceCount();++I)
                     {
                         FTransform T;
@@ -1848,6 +2011,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 });
                 double ScoreBest=-1.e20;
                 constexpr double EyeDistance=1380.0;
+                double HookChosenAspect=0.0;
                 for(const FTransform& T:Snags)
                 {
                     const FVector P=T.GetLocation()-GetActorLocation();
@@ -1856,6 +2020,9 @@ void AForestGenerator::Generate(const FVector& InCenter)
                     {
                         const double Angle=I*2.0*PI/24.0;
                         const FVector2D Dir(FMath::Cos(Angle),FMath::Sin(Angle));
+                        const FVector HookAxis=T.GetUnitAxis(EAxis::X);
+                        const double HookAspect=FMath::Abs(FVector2D::DotProduct(Dir,FVector2D(HookAxis.X,HookAxis.Y).GetSafeNormal()));
+                        if(bHookCapture && HookAspect>0.50){continue;}
                         const FVector2D Eye=Center+Dir*EyeDistance;
                         if(IsReliefTile(Eye)||TreeSpots.ContainsByPredicate([&](const FVector2D& V){return (V-Eye).SizeSquared()<FMath::Square(105.0);})){continue;}
                         double Clearance=500.0;
@@ -1868,11 +2035,24 @@ void AForestGenerator::Generate(const FVector& InCenter)
                             Clearance=FMath::Min(Clearance,(D+Dir*Along).Size());
                         }
                         const double Score=Clearance-0.045*Center.Size()-0.15*FMath::Abs(GroundHeightAt(Eye)-GroundHeightAt(Center));
-                        if(Score>ScoreBest){ScoreBest=Score;Goal=Center;Best=Eye;CrownAimLocalZ=P.Z+840.0*T.GetScale3D().Z;}
+                        if(Score>ScoreBest){ScoreBest=Score;Goal=Center;Best=Eye;CrownAimLocalZ=P.Z+840.0*T.GetScale3D().Z;HookChosenAspect=HookAspect;}
                     }
                 }
                 if(ScoreBest<=-1.e19){UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_SNAG_CAPTURE missing candidates=%d"),Snags.Num());PC->ConsoleCommand(TEXT("quit"));return;}
                 UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SNAG_CAPTURE candidates=%d target=%s eye=%s aimZ=%.2f score=%.2f"),Snags.Num(),*Goal.ToString(),*Best.ToString(),CrownAimLocalZ,ScoreBest);
+                if(bHookCapture)
+                {
+                    int32 Matches=0; FString ActualAsset; bool bExpectedPointer=false;
+                    for(UInstancedStaticMeshComponent* Batch:Batches)
+                    {
+                        if(!Batch||!Batch->IsRegistered()||!Batch->GetStaticMesh()||Batch->GetCollisionEnabled()!=ECollisionEnabled::NoCollision){continue;}
+                        const FString Name=Batch->GetStaticMesh()->GetName();
+                        if(Name!=TEXT("SM_Dead_Snag_01")&&Name!=TEXT("SM_Dead_Snag_Broken_01")&&Name!=TEXT("SM_Dead_Snag_Hook_01")){continue;}
+                        for(int32 I=0;I<Batch->GetInstanceCount();++I){FTransform T;if(!Batch->GetInstanceTransform(I,T,true)){continue;}const FVector P=T.GetLocation()-GetActorLocation();if(FVector2D(P.X,P.Y).Equals(Goal,0.5)){++Matches;ActualAsset=Name;bExpectedPointer=Batch->GetStaticMesh()==HookExpectedMesh;}}
+                    }
+                    if(Matches!=1||ActualAsset!=HookExpected||!bExpectedPointer){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_HOOK_SNAG_CAPTURE mismatch matches=%d asset=%s expected=%s"),Matches,*ActualAsset,*HookExpected);PC->ConsoleCommand(TEXT("quit"));return;}
+                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HOOK_SNAG_CAPTURE control=%d seed=%d asset=%s matches=%d pointerMatch=1 broadsideDot=%.4f target=%s eye=%s"),bHookControl?1:0,UsedSeed,*ActualAsset,Matches,HookChosenAspect,*Goal.ToString(),*Best.ToString());
+                }
             }
             else if (CaptureKind == 5)
             {
@@ -1926,6 +2106,210 @@ void AForestGenerator::Generate(const FVector& InCenter)
                     PC->ConsoleCommand(TEXT("quit")); return;
                 }
                 UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPRUCE02_CAPTURE candidates=%d target=%s eye=%s aimZ=%.3f score=%.2f"),Spruces.Num(),*Goal.ToString(),*Best.ToString(),CrownAimLocalZ,ScoreBest);
+            }
+            else if (CaptureKind==13)
+            {
+                const bool bControl=FParse::Param(FCommandLine::Get(),TEXT("RavenNoSplitLimb"));
+                const FRavenLimbCapture& Ledger=RavenLimbCapture(this);
+                UProceduralMeshComponent* Mesh=Ledger.Mesh.Get();
+                const FProcMeshSection* Section=Mesh?Mesh->GetProcMeshSection(0):nullptr;
+                if (UseReferenceBaseline()||Rng.GetInitialSeed()!=UsedSeed||RavenSenescentCaptureEnemyCount(GetWorld())!=0||
+                    !Mesh||!Section||!Mesh->IsRegistered()||!Mesh->IsVisible()||Mesh->GetCollisionEnabled()!=ECollisionEnabled::NoCollision||
+                    !Mesh->GetMaterial(0)||Mesh->GetMaterial(0)->GetName()!=(bControl?TEXT("M_Raven_DampRoots"):TEXT("M_BR_WeatheredLimbColor"))||Ledger.Records.IsEmpty())
+                { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE preflight failed"));PC->ConsoleCommand(TEXT("quit"));return; }
+                double ScoreBest=-1.e20; int32 BestI=INDEX_NONE; double AspectBest=1, FloorError=0;
+                for (int32 RI=0;RI<Ledger.Records.Num();++RI)
+                {
+                    const FRavenLimbRecord& Record=Ledger.Records[RI];
+                    const int32 VertCount=bControl?24:37,IndexCount=bControl?90:180;
+                    if (Record.Count!=VertCount||Record.IndexCount!=IndexCount||Record.First<0||Record.FirstIndex<0||
+                        Record.First+Record.Count>Section->ProcVertexBuffer.Num()||Record.FirstIndex+Record.IndexCount>Section->ProcIndexBuffer.Num())
+                    { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE range mismatch"));PC->ConsoleCommand(TEXT("quit"));return; }
+                    uint32 ActualCRC=0;
+                    for(int32 I=0;I<Record.Count;++I)
+                    {
+                        const FProcMeshVertex& V=Section->ProcVertexBuffer[Record.First+I];
+                        const bool bExpected=bControl?V.Color==FColor::White:(V.Color.R<128&&V.Color.G<128&&V.Color.B<128&&V.Color.A==255);
+                        if(!bExpected){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE actual color mismatch"));PC->ConsoleCommand(TEXT("quit"));return;}
+                        ActualCRC=RavenLimbPointCRC(V.Position,ActualCRC);
+                    }
+                    for(int32 I=0;I<Record.IndexCount;++I){const uint32 Index=Section->ProcIndexBuffer[Record.FirstIndex+I];if(Index<uint32(Record.First)||Index>=uint32(Record.First+Record.Count)){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE index mismatch"));PC->ConsoleCommand(TEXT("quit"));return;}ActualCRC=FCrc::MemCrc32(&Index,sizeof(Index),ActualCRC);}
+                    if(ActualCRC!=Record.GeometryCRC){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE actual geometry CRC mismatch"));PC->ConsoleCommand(TEXT("quit"));return;}
+                    const FVector2D P=Record.Center,Axis=(Record.End-Record.Start).GetSafeNormal();
+                    if (P.SizeSquared()>FMath::Square(4600.0)) { continue; }
+                    for(int32 I=0;I<16;++I)
+                    {
+                        const double A=I*PI/8.0;const FVector2D Dir(FMath::Cos(A),FMath::Sin(A));
+                        const double Aspect=FMath::Abs(FVector2D::DotProduct(Dir,Axis));if(Aspect>.45){continue;}
+                        const FVector2D Eye=P+Dir*210.0;
+                        if(IsReliefTile(Eye)||TreeSpots.ContainsByPredicate([&](const FVector2D& V){return (V-Eye).SizeSquared()<FMath::Square(95.0);})) { continue; }
+                        const FVector W=GetActorLocation()+FVector(Eye.X,Eye.Y,GroundHeightAt(Eye));FHitResult Floor;
+                        FCollisionQueryParams Q(SCENE_QUERY_STAT(RavenLimbView),true);Q.AddIgnoredActor(Player);
+                        if(!GetWorld()->LineTraceSingleByObjectType(Floor,W+FVector(0,0,130),W-FVector(0,0,130),FCollisionObjectQueryParams(ECC_WorldStatic),Q)||
+                            Floor.GetActor()!=this||Floor.ImpactNormal.Z<.82) { continue; }
+                        const UProceduralMeshComponent* FloorMesh=Cast<UProceduralMeshComponent>(Floor.GetComponent());
+                        if(!FloorMesh||!FloorMesh->IsRegistered()||FloorMesh->GetCollisionEnabled()==ECollisionEnabled::NoCollision||
+                            !StreamGround||FloorMesh->GetMaterial(0)!=StreamGround.Get()||FMath::Abs(Floor.ImpactPoint.Z-W.Z)>6.0) { continue; }
+                        const FVector PawnAt=Floor.ImpactPoint+FVector(0,0,Player->GetSimpleCollisionHalfHeight()+3.0);
+                        if(GetWorld()->OverlapBlockingTestByChannel(PawnAt,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(Player->GetSimpleCollisionRadius(),Player->GetSimpleCollisionHalfHeight()-1.0),Q)) { continue; }
+                        FHitResult Obstacle;const FVector Aim=GetActorLocation()+FVector(P.X,P.Y,GroundHeightAt(P)+9.0);
+                        if(GetWorld()->LineTraceSingleByChannel(Obstacle,PawnAt+FVector(0,0,60.0),Aim,ECC_Pawn,Q)){continue;}
+                        const double Score=Floor.ImpactNormal.Z*100.0-40.0*Aspect-0.01*P.Size()-0.35*FMath::Abs(Floor.ImpactPoint.Z-(Aim.Z-9.0));
+                        if(Score>ScoreBest){ScoreBest=Score;BestI=RI;Goal=P;Best=Eye;LimbFloorZ=Floor.ImpactPoint.Z;LimbAimZ=Aim.Z;AspectBest=Aspect;FloorError=FMath::Abs(Floor.ImpactPoint.Z-W.Z);}
+                    }
+                }
+                if(BestI==INDEX_NONE){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE no safe target records=%d"),Ledger.Records.Num());PC->ConsoleCommand(TEXT("quit"));return;}
+                const FRavenLimbRecord& Record=Ledger.Records[BestI];
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE control=%d seed=%d count=%d target=%s eye=%s aimZ=%.4f floorZ=%.4f broadside=%.3f verifiedCRC=%08x actualVerts=%d actualTris=%d noCollision=1 npc=0 colorVerified=1 floorMaterial=%s floorError=%.3f"),bControl,UsedSeed,Ledger.Records.Num(),*Goal.ToString(),*Best.ToString(),LimbAimZ,LimbFloorZ,AspectBest,Record.GeometryCRC,Record.Count,Record.IndexCount/3,*GetNameSafe(StreamGround.Get()),FloorError);
+            }
+            else if (CaptureKind==12)
+            {
+                const bool bControl=FParse::Param(FCommandLine::Get(),TEXT("RavenNoColdCampTrace"));
+                if (UseReferenceBaseline()||Rng.GetInitialSeed()!=UsedSeed||RavenSenescentCaptureEnemyCount(GetWorld())!=0||
+                    !FPackageName::DoesPackageExist(TEXT("/Game/Ravenwood/ReferenceArt/ColdCampTrace/SM_Raven_ColdCampTrace")))
+                { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_COLD_CAMP_CAPTURE preflight failed"));PC->ConsoleCommand(TEXT("quit"));return; }
+                TArray<FIntPoint> Sites;
+                for(int32 Y=-4;Y<=4;++Y) for(int32 X=-4;X<=4;++X)
+                { FIntPoint K;if(ColdCampOwnerForCell(FIntPoint(X,Y),UsedSeed,K)) { Sites.Add(K); } }
+                Sites.Sort([](const FIntPoint& A,const FIntPoint& B){const int64 DA=int64(A.X)*A.X+int64(A.Y)*A.Y,DB=int64(B.X)*B.X+int64(B.Y)*B.Y;return DA!=DB?DA<DB:A.X!=B.X?A.X<B.X:A.Y<B.Y;});
+                bool bFound=false;int32 Tried=0;
+                for(const FIntPoint& K:Sites)
+                {
+                    if (Tried>=20) { break; }
+                    const FVector2D Low(static_cast<double>(K.X)*StreamTileSize,static_cast<double>(K.Y)*StreamTileSize);
+                    const FVector2D High=Low+FVector2D(StreamTileSize,StreamTileSize);
+                    if (Low.X>=-LegacyTerrainHalfWidth&&High.X<=LegacyTerrainHalfWidth&&Low.Y>=-LegacyTerrainHalfWidth&&High.Y<=LegacyTerrainHalfWidth) { continue; }
+                    ++Tried;BuildStreamTile(K);
+                    const FStreamTile* T=StreamTiles.Find(K);if(!T||!T->ColdCampTracePlan.IsSet()) { continue; }
+                    const FTransform At=T->ColdCampTracePlan.GetValue();const FVector L=At.GetLocation();const FVector2D P(L.X,L.Y);
+                    const auto Confirm=[&](const FStreamTile* TileCheck)
+                    {
+                        if(!TileCheck||!TileCheck->ColdCampTracePlan.IsSet()||!TileCheck->ColdCampTracePlan.GetValue().Equals(At,0.01)){return false;}
+                        int32 Count=0;for(const TWeakObjectPtr<UActorComponent>& Weak:TileCheck->Parts)
+                        {
+                            const UStaticMeshComponent* C=Cast<UStaticMeshComponent>(Weak.Get());
+                            if(C&&C->GetStaticMesh()&&C->GetStaticMesh()->GetName()==TEXT("SM_Raven_ColdCampTrace"))
+                            {
+                                if(C->GetStaticMesh()->GetPathName()!=TEXT("/Game/Ravenwood/ReferenceArt/ColdCampTrace/SM_Raven_ColdCampTrace.SM_Raven_ColdCampTrace")||
+                                   !C->IsRegistered()||!C->IsVisible()||!C->GetRelativeTransform().Equals(At,0.01)||C->GetCollisionEnabled()!=ECollisionEnabled::NoCollision){return false;}
+                                ++Count;
+                            }
+                        }
+                        return Count==(bControl?0:1);
+                    };
+                    if(!Confirm(T)){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_COLD_CAMP_CAPTURE mesh/plan mismatch"));PC->ConsoleCommand(TEXT("quit"));return;}
+                    double BestScore=-1.e20;FVector2D Eye=P;double FloorZ=0;
+                    FCollisionQueryParams Q(SCENE_QUERY_STAT(RavenColdCampView),true);Q.AddIgnoredActor(Player);
+                    for(int32 I=0;I<16;++I)
+                    {
+                        const double A=I*PI/8.0;const FVector2D Pos=P+FVector2D(FMath::Cos(A),FMath::Sin(A))*275.0;
+                        const FVector W=GetActorLocation()+FVector(Pos.X,Pos.Y,GroundHeightAt(Pos));FHitResult Floor;
+                        if(!GetWorld()->LineTraceSingleByObjectType(Floor,W+FVector(0,0,160),W-FVector(0,0,160),FCollisionObjectQueryParams(ECC_WorldStatic),Q)||
+                            Floor.GetActor()!=this||!Cast<UProceduralMeshComponent>(Floor.GetComponent())||Floor.ImpactNormal.Z<.82) { continue; }
+                        const FVector PawnAt=Floor.ImpactPoint+FVector(0,0,Player->GetSimpleCollisionHalfHeight()+3.0);
+                        if(GetWorld()->OverlapBlockingTestByChannel(PawnAt,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(Player->GetSimpleCollisionRadius(),Player->GetSimpleCollisionHalfHeight()-1.0),Q)) { continue; }
+                        FHitResult Obstacle;const FVector Aim=GetActorLocation()+L+FVector(0,0,10.0);
+                        if(GetWorld()->LineTraceSingleByChannel(Obstacle,PawnAt+FVector(0,0,60.0),Aim,ECC_Pawn,Q)) { continue; }
+                        const double Score=Floor.ImpactNormal.Z*100.0-FMath::Abs(Floor.ImpactPoint.Z-(GetActorLocation().Z+L.Z));
+                        if(Score>BestScore){BestScore=Score;Eye=Pos;FloorZ=Floor.ImpactPoint.Z;}
+                    }
+                    if(BestScore<=-1.e19) { continue; }
+                    // Confirm unloading removes visual component and deterministic rebuild
+                    // reinstalls the exact eligible plan. No fixture or spawned substitute.
+                    TWeakObjectPtr<UStaticMeshComponent> BeforeTrace;
+                    for(const TWeakObjectPtr<UActorComponent>& Weak:T->Parts)
+                    {
+                        UStaticMeshComponent* C=Cast<UStaticMeshComponent>(Weak.Get());
+                        if(C&&C->GetStaticMesh()&&C->GetStaticMesh()->GetName()==TEXT("SM_Raven_ColdCampTrace")){BeforeTrace=C;}
+                    }
+                    RemoveStreamTile(K);
+                    if(StreamTiles.Contains(K)||(BeforeTrace.IsValid()&&BeforeTrace->IsRegistered())){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_COLD_CAMP_CAPTURE unload failed meshStillRegistered=1"));PC->ConsoleCommand(TEXT("quit"));return;}
+                    BuildStreamTile(K);const FStreamTile* Reload=StreamTiles.Find(K);
+                    if(!Confirm(Reload)){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_COLD_CAMP_CAPTURE reload mismatch"));PC->ConsoleCommand(TEXT("quit"));return;}
+                    Goal=P;Best=Eye;ColdCampFloorZ=FloorZ;ColdCampAimZ=GetActorLocation().Z+L.Z+10.0;bFound=true;
+                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_COLD_CAMP_CAPTURE control=%d tile=%d,%d tried=%d target=%s eye=%s aimZ=%.4f floorZ=%.4f residual=%.3f reloadStable=1 mesh=%d npc=0"),bControl,K.X,K.Y,Tried,*Goal.ToString(),*Best.ToString(),ColdCampAimZ,ColdCampFloorZ,Reload->ColdCampTraceResidual,bControl?0:1);break;
+                }
+                if(!bFound){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_COLD_CAMP_CAPTURE no safe generated trace tried=%d"),Tried);PC->ConsoleCommand(TEXT("quit"));return;}
+            }
+            else if (CaptureKind==11)
+            {
+                const bool bControl=FParse::Param(FCommandLine::Get(),TEXT("RavenNoSenescentFern"));
+                if (UseReferenceBaseline()||Rng.GetInitialSeed()!=UsedSeed||!FPackageName::DoesPackageExist(TEXT("/Game/Ravenwood/ReferenceArt/SenescentFern/SM_Raven_SenescentFern_01")))
+                { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SENESCENT_CAPTURE preflight failed seed=%d actual=%d assetMissingOrBaseline=1"),UsedSeed,Rng.GetInitialSeed());PC->ConsoleCommand(TEXT("quit"));return; }
+                // Use the exact source transforms recorded at the eligible placement
+                // decision, not a second hash over unrelated fern02 fallback instances.
+                // Validate physical actual batch membership before selecting an eye.
+                const int32 EnemyCount=RavenSenescentCaptureEnemyCount(GetWorld());
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SENESCENT_CAPTURE_NPC phase=setup count=%d"),EnemyCount);
+                if (EnemyCount!=0) { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SENESCENT_CAPTURE enemy isolation failed"));PC->ConsoleCommand(TEXT("quit"));return; }
+                const TCHAR* ExpectedBatch=bControl?TEXT("SM_Scan_Fern_02"):TEXT("RavenSenescentFern");
+                const TCHAR* ExpectedMesh=bControl?TEXT("SM_Scan_Fern_02"):TEXT("SM_Raven_SenescentFern_01");
+                TInlineComponentArray<UInstancedStaticMeshComponent*> Batches(this);
+                UInstancedStaticMeshComponent* ExpectedPart=nullptr;
+                int32 BatchMatches=0;
+                for (UInstancedStaticMeshComponent* Batch:Batches)
+                {
+                    if (Batch && Batch->GetStaticMesh() && Batch->GetFName()==FName(ExpectedBatch) && Batch->GetStaticMesh()->GetName()==ExpectedMesh)
+                    { ExpectedPart=Batch;++BatchMatches; }
+                }
+                const TArray<FTransform>& Records=RavenSenescentCaptureRecords(this);
+                if (BatchMatches!=1||!ExpectedPart||Records.IsEmpty())
+                { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SENESCENT_CAPTURE ledger/batch missing mode=%d records=%d batches=%d"),bControl?0:1,Records.Num(),BatchMatches);PC->ConsoleCommand(TEXT("quit"));return; }
+                TArray<FTransform> Actual;
+                for (int32 I=0;I<ExpectedPart->GetInstanceCount();++I)
+                { FTransform T;if (ExpectedPart->GetInstanceTransform(I,T,false)) { Actual.Add(T); } }
+                TArray<FTransform> Plants;int32 Confirmed=0;
+                for (const FTransform& Record:Records)
+                {
+                    const FVector L=Record.GetLocation();int32 Matches=0;
+                    for (const FTransform& T:Actual)
+                    {
+                        if (T.GetLocation().Equals(L,0.10)&&T.GetScale3D().Equals(Record.GetScale3D(),0.001)&&T.GetRotation().Equals(Record.GetRotation(),0.001)) { ++Matches; }
+                    }
+                    if (Matches!=1)
+                    { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SENESCENT_CAPTURE ledger mismatch mode=%d local=%s matches=%d"),bControl?0:1,*L.ToString(),Matches);PC->ConsoleCommand(TEXT("quit"));return; }
+                    ++Confirmed;
+                    const FVector2D P(L.X,L.Y);
+                    if (P.SizeSquared()>FMath::Square(500.0)&&P.SizeSquared()<FMath::Square(3500.0)) { Plants.Add(Record); }
+                }
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SENESCENT_CAPTURE_LEDGER mode=%d recorded=%d matched=%d near=%d actualBatch=%d seed=%d"),bControl?0:1,Records.Num(),Confirmed,Plants.Num(),Actual.Num(),UsedSeed);
+                Plants.Sort([](const FTransform& A,const FTransform& B){const FVector X=A.GetLocation(),Y=B.GetLocation();return X.X!=Y.X?X.X<Y.X:X.Y<Y.Y;});
+                double ScoreBest=-1.e20;
+                for (const FTransform& T:Plants)
+                {
+                    const FVector L=T.GetLocation();const FVector2D P(L.X,L.Y);
+                    for (int32 I=0;I<16;++I)
+                    {
+                        const double A=I*PI/8.0;const FVector2D Dir(FMath::Cos(A),FMath::Sin(A));
+                        const FVector2D Eye=P+Dir*240.0;
+                        if (IsReliefTile(Eye)||TreeSpots.ContainsByPredicate([&](const FVector2D& V){return (V-Eye).SizeSquared()<FMath::Square(100.0);})) { continue; }
+                        FCollisionQueryParams Sight;Sight.AddIgnoredActor(Player);FHitResult Hit;
+                        const FVector From=GetActorLocation()+FVector(Eye.X,Eye.Y,GroundHeightAt(Eye)+155.0);
+                        const FVector To=GetActorLocation()+FVector(P.X,P.Y,GroundHeightAt(P)+34.0);
+                        if (GetWorld()->LineTraceSingleByChannel(Hit,From,To,ECC_Pawn,Sight)) { continue; }
+                        double Clearance=300.0;
+                        for (const FVector2D& Tree:TreeSpots)
+                        {
+                            const FVector2D D=Tree-Eye;const double Ahead=FMath::Clamp(FVector2D::DotProduct(D,-Dir),0.0,240.0);
+                            if (D.SizeSquared()<FMath::Square(600.0)) { Clearance=FMath::Min(Clearance,(D+Dir*Ahead).Size()); }
+                        }
+                        const double Score=Clearance-0.045*P.Size()-0.20*FMath::Abs(GroundHeightAt(Eye)-GroundHeightAt(P))+50.0*T.GetScale3D().Z;
+                        if (Score>ScoreBest) { ScoreBest=Score;Goal=P;Best=Eye; }
+                    }
+                }
+                if (ScoreBest<=-1.e19) { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SENESCENT_CAPTURE no safe target candidates=%d"),Plants.Num());PC->ConsoleCommand(TEXT("quit"));return; }
+                FString SelectedAsset;int32 Matches=0;
+                for (UInstancedStaticMeshComponent* Batch:Batches)
+                {
+                    if (!Batch||!Batch->GetStaticMesh()||(Batch->GetFName()!=FName(TEXT("SM_Scan_Fern_02"))&&Batch->GetFName()!=FName(TEXT("RavenSenescentFern")))) { continue; }
+                    for (int32 I=0;I<Batch->GetInstanceCount();++I)
+                    {
+                        FTransform T;if (!Batch->GetInstanceTransform(I,T,false)) { continue; }
+                        const FVector L=T.GetLocation();if (FVector2D(L.X,L.Y).Equals(Goal,0.10)) { SelectedAsset=Batch->GetStaticMesh()->GetName();++Matches; }
+                    }
+                }
+                if (Matches!=1 || SelectedAsset!=(bControl?TEXT("SM_Scan_Fern_02"):TEXT("SM_Raven_SenescentFern_01"))) { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SENESCENT_CAPTURE wrong asset matched=%d mode=%d asset=%s"),Matches,bControl?0:1,*SelectedAsset);PC->ConsoleCommand(TEXT("quit"));return; }
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SENESCENT_CAPTURE candidates=%d goal=%s eye=%s score=%.2f asset=%s"),Plants.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest,*SelectedAsset);
             }
             else if (CaptureKind==10)
             {
@@ -1989,7 +2373,11 @@ void AForestGenerator::Generate(const FVector& InCenter)
             FCollisionQueryParams Query;
             Query.AddIgnoredActor(Player);
             FHitResult Hit;
-            if (CaptureKind==9)
+            if (CaptureKind==13)
+            { Place.Z=LimbFloorZ+Player->GetSimpleCollisionHalfHeight()+3.0; }
+            else if (CaptureKind==12)
+            { Place.Z=ColdCampFloorZ+Player->GetSimpleCollisionHalfHeight()+3.0; }
+            else if (CaptureKind==9)
             {
                 Place.Z=WindthrowGroundZ+Player->GetSimpleCollisionHalfHeight()+3.0;
             }
@@ -2020,6 +2408,15 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 const double DeltaZ=GetActorLocation().Z+MushroomAimLocalZ-(Place.Z+MushroomEyeOffset);
                 Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),-72.0,-25.0);
             }
+            if (CaptureKind==13)
+            { Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(LimbAimZ-(Place.Z+60.0),Facing.Size())),-55.0,-15.0); }
+            if (CaptureKind==12)
+            { Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(ColdCampAimZ-(Place.Z+60.0),Facing.Size())),-48.0,-12.0); }
+            if (CaptureKind==11)
+            {
+                const double DeltaZ=GetActorLocation().Z+GroundHeightAt(Goal)+34.0-(Place.Z+60.0);
+                Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),-48.0,-12.0);
+            }
             if (CaptureKind==6)
             {
                 const double DeltaZ=GetActorLocation().Z+GroundHeightAt(Goal)+20.0-(Place.Z+60.0);
@@ -2047,20 +2444,136 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 return;
             }
             FTimerHandle On, Dark, Off, Exit;
-            GetWorld()->GetTimerManager().SetTimer(On, FTimerDelegate::CreateWeakLambda(this, [BaseName]()
+            GetWorld()->GetTimerManager().SetTimer(On, FTimerDelegate::CreateWeakLambda(this, [this,BaseName,CaptureKind,PC,UsedSeed]()
             {
+                if (CaptureKind==11)
+                {
+                    const int32 Count=RavenSenescentCaptureEnemyCount(GetWorld());
+                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SENESCENT_CAPTURE_NPC phase=on count=%d"),Count);
+                    if(Count!=0) { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SENESCENT_CAPTURE enemy isolation failed on"));if(IsValid(PC)){PC->ConsoleCommand(TEXT("quit"));}return; }
+                }
+                else if (CaptureKind==12)
+                { const int32 Count=RavenSenescentCaptureEnemyCount(GetWorld());UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_COLD_CAMP_CAPTURE_NPC phase=on count=%d"),Count);if(Count!=0){if(IsValid(PC)){PC->ConsoleCommand(TEXT("quit"));}return;} }
+                // Opt-in nonshipping replay probe, immediately before the existing still.
+                // No placement, meshes, material changes, or extra work in ordinary gameplay.
+                if (CaptureKind==1 && FParse::Param(FCommandLine::Get(),TEXT("RavenDeadfallReplayCheck")))
+                {
+                    APawn* ReplayPawn=IsValid(PC)?PC->GetPawn():nullptr;
+                    const UCameraComponent* ReplayCamera=ReplayPawn?ReplayPawn->FindComponentByClass<UCameraComponent>():nullptr;
+                    int32 Width=0,Height=0;if(IsValid(PC)){PC->GetViewportSize(Width,Height);}
+                    const bool bReady=UsedSeed==271828 && ReplayCamera && Width>0 && Height>0;
+                    int32 Hits=0,Eligible=0,SameInstance=0;UInstancedStaticMeshComponent* First=nullptr;int32 FirstItem=INDEX_NONE;
+                    if(bReady)
+                    {
+                        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CD_REPLAY_VIEW seed=%d viewport=%dx%d pawn=%s camera=%s cameraRotation=%s control=%s"),UsedSeed,Width,Height,*ReplayPawn->GetActorLocation().ToString(),*ReplayCamera->GetComponentLocation().ToString(),*ReplayCamera->GetComponentRotation().ToString(),*PC->GetControlRotation().ToString());
+                        // Screen coordinates sampled from the actual accepted CB seed271828 ordinary kind1 PNG.
+                        // Probe broad log body and visible splinters; log every hit, including exclusions.
+                        const FIntPoint Pixels[]={FIntPoint(710,655),FIntPoint(760,660),FIntPoint(805,675),FIntPoint(865,680),FIntPoint(920,675),FIntPoint(975,675),FIntPoint(1040,680),FIntPoint(1110,685),FIntPoint(1180,690),FIntPoint(850,614),FIntPoint(905,620),FIntPoint(954,610)};
+                        FCollisionObjectQueryParams Objects(ECC_WorldStatic);
+                        FCollisionQueryParams Ray;Ray.AddIgnoredActor(ReplayPawn);Ray.bTraceComplex=true;Ray.bReturnFaceIndex=true;
+                        for(int32 I=0;I<UE_ARRAY_COUNT(Pixels);++I)
+                        {
+                            const FIntPoint P=Pixels[I];FVector Origin,Direction;
+                            if(!PC->DeprojectScreenPositionToWorld(P.X*Width/1920.f,P.Y*Height/1080.f,Origin,Direction))
+                            {UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CD_REPLAY_RAY probe=%d px=%d,%d deproject=0"),I,P.X,P.Y);continue;}
+                            FHitResult Hit;
+                            if(!GetWorld()->LineTraceSingleByObjectType(Hit,Origin,Origin+Direction*12000.f,Objects,Ray))
+                            {UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CD_REPLAY_RAY probe=%d px=%d,%d deproject=1 hit=0"),I,P.X,P.Y);continue;}
+                            ++Hits;
+                            UInstancedStaticMeshComponent* Part=Cast<UInstancedStaticMeshComponent>(Hit.GetComponent());
+                            UStaticMesh* Mesh=Part?Part->GetStaticMesh():nullptr;
+                            const FString Path=Mesh?Mesh->GetPathName():TEXT("none");
+                            const bool bDeadfall=Path==TEXT("/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Spruce_Rootplate.SM_Fallen_Spruce_Rootplate") ||
+                                Path==TEXT("/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Pine_Splintered.SM_Fallen_Pine_Splintered") ||
+                                Path==TEXT("/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Deadwood_Forks.SM_Fallen_Deadwood_Forks") ||
+                                Path==TEXT("/Game/Ravenwood/ScanProps/Meshes/SM_Scan_Fallen_01.SM_Scan_Fallen_01");
+                            const UBodySetup* Body=Mesh?Mesh->GetBodySetup():nullptr;
+                            const bool bComplex=Body && Body->CollisionTraceFlag==CTF_UseComplexAsSimple;
+                            int32 Section=INDEX_NONE,Slot=INDEX_NONE,Matches=0;
+                            UMaterialInterface* Material=nullptr;
+                            FTransform Actual;
+                            const bool bInstance=Part && Hit.Item>=0 && Part->GetInstanceTransform(Hit.Item,Actual,true);
+                            if(Part && Hit.FaceIndex>=0 && bComplex)
+                            {
+                                Material=Part->GetMaterialFromCollisionFaceIndex(Hit.FaceIndex,Section);
+                                if(Material){for(int32 S=0;S<Part->GetNumMaterials();++S){if(Part->GetMaterial(S)==Material){Slot=S;++Matches;}}}
+                            }
+                            const bool bProof=bDeadfall && bComplex && bInstance && Hit.FaceIndex>=0 && Section>=0 && Matches==1 && Material;
+                            if(bProof){++Eligible;if(!First){First=Part;FirstItem=Hit.Item;}if(First==Part && FirstItem==Hit.Item){++SameInstance;}}
+                            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CD_REPLAY_RAY probe=%d px=%d,%d deproject=1 hit=1 mesh=%s component=%s actor=%s item=%d face=%d section=%d slot=%d slotMatches=%d mat=%s complex=%d instance=%d eligible=%d hitPoint=%s instanceLocation=%s"),
+                                I,P.X,P.Y,*Path,*GetNameSafe(Hit.GetComponent()),*GetNameSafe(Hit.GetActor()),Hit.Item,Hit.FaceIndex,Section,Slot,Matches,Material?*Material->GetPathName():TEXT("none"),bComplex?1:0,bInstance?1:0,bProof?1:0,*Hit.ImpactPoint.ToString(),bInstance?*Actual.GetLocation().ToString():TEXT("none"));
+                        }
+                    }
+                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CD_REPLAY_RESULT seed=%d ready=%d hits=%d eligible=%d sameInstance=%d pass=%d"),UsedSeed,bReady?1:0,Hits,Eligible,SameInstance,bReady&&Eligible>=3&&SameInstance>=3?1:0);
+                }
+                if(CaptureKind==13)
+                {const int32 Count=RavenSenescentCaptureEnemyCount(GetWorld());UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE_NPC phase=on count=%d"),Count);if(Count!=0){if(IsValid(PC)){PC->ConsoleCommand(TEXT("quit"));}return;}}
+                if(FParse::Param(FCommandLine::Get(),TEXT("RavenNearBeamCheck")) && IsValid(PC) &&
+                    (CaptureKind==13||CaptureKind==1||CaptureKind==3||CaptureKind==10))
+                {
+                    APawn* ProbePawn=PC->GetPawn();
+                    const UCameraComponent* Camera=ProbePawn?ProbePawn->FindComponentByClass<UCameraComponent>():nullptr;
+                    int32 W=0,H=0;PC->GetViewportSize(W,H);
+                    if(Camera&&W>0&&H>0)
+                    {
+                        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CE_DEPTH_VIEW kind=%d seed=%d viewport=%dx%d camera=%s rotation=%s"),CaptureKind,UsedSeed,W,H,*Camera->GetComponentLocation().ToString(),*Camera->GetComponentRotation().ToString());
+                        const FIntPoint Pixels[]={FIntPoint(800,340),FIntPoint(960,340),FIntPoint(1120,340),FIntPoint(800,500),FIntPoint(960,500),FIntPoint(1120,500),
+                            FIntPoint(800,680),FIntPoint(960,680),FIntPoint(1120,680),FIntPoint(800,850),FIntPoint(960,850),FIntPoint(1120,850)};
+                        FCollisionQueryParams Ray;Ray.AddIgnoredActor(ProbePawn);Ray.bTraceComplex=true;Ray.bReturnFaceIndex=true;
+                        FCollisionObjectQueryParams Objects(ECC_WorldStatic);
+                        for(int32 I=0;I<UE_ARRAY_COUNT(Pixels);++I)
+                        {
+                            const FIntPoint P=Pixels[I];FVector Origin,Direction;FHitResult Hit;
+                            if(!PC->DeprojectScreenPositionToWorld(P.X*W/1920.f,P.Y*H/1080.f,Origin,Direction)||
+                                !GetWorld()->LineTraceSingleByObjectType(Hit,Origin,Origin+Direction*5000.f,Objects,Ray))
+                            {UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CE_DEPTH kind=%d probe=%d px=%d,%d hit=0"),CaptureKind,I,P.X,P.Y);continue;}
+                            const double D=FVector::Dist(Camera->GetComponentLocation(),Hit.ImpactPoint);
+                            const UPrimitiveComponent* Primitive=Hit.GetComponent();
+                            const UInstancedStaticMeshComponent* Inst=Cast<UInstancedStaticMeshComponent>(Primitive);
+                            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CE_DEPTH kind=%d probe=%d px=%d,%d hit=1 cm=%.3f band=%s component=%s mesh=%s item=%d face=%d point=%s"),CaptureKind,I,P.X,P.Y,D,
+                                D<=280?TEXT("near"):D<350?TEXT("transition"):D>=450?TEXT("far"):TEXT("boundary"),*GetNameSafe(Primitive),
+                                Inst?*GetNameSafe(Inst->GetStaticMesh()):TEXT("none"),Hit.Item,Hit.FaceIndex,*Hit.ImpactPoint.ToString());
+                        }
+                    }
+                }
                 FScreenshotRequest::RequestScreenshot(BaseName + TEXT("_On.png"), false, false);
             }), 3.0f, false);
             GetWorld()->GetTimerManager().SetTimer(Dark, FTimerDelegate::CreateWeakLambda(Flashlight, [Flashlight]()
             {
                 Flashlight->SetOn(false);
             }), 5.0f, false);
-            GetWorld()->GetTimerManager().SetTimer(Off, FTimerDelegate::CreateWeakLambda(this, [BaseName]()
+            GetWorld()->GetTimerManager().SetTimer(Off, FTimerDelegate::CreateWeakLambda(this, [this,BaseName,CaptureKind,PC]()
             {
+                if (CaptureKind==11)
+                {
+                    const int32 Count=RavenSenescentCaptureEnemyCount(GetWorld());
+                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SENESCENT_CAPTURE_NPC phase=off count=%d"),Count);
+                    if(Count!=0) { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SENESCENT_CAPTURE enemy isolation failed off"));if(IsValid(PC)){PC->ConsoleCommand(TEXT("quit"));}return; }
+                }
+                else if (CaptureKind==12)
+                { const int32 Count=RavenSenescentCaptureEnemyCount(GetWorld());UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_COLD_CAMP_CAPTURE_NPC phase=off count=%d"),Count);if(Count!=0){if(IsValid(PC)){PC->ConsoleCommand(TEXT("quit"));}return;} }
+                if(CaptureKind==13)
+                {const int32 Count=RavenSenescentCaptureEnemyCount(GetWorld());UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE_NPC phase=off count=%d"),Count);if(Count!=0){if(IsValid(PC)){PC->ConsoleCommand(TEXT("quit"));}return;}}
                 FScreenshotRequest::RequestScreenshot(BaseName + TEXT("_Off.png"), false, false);
             }), 8.0f, false);
-            GetWorld()->GetTimerManager().SetTimer(Exit, FTimerDelegate::CreateWeakLambda(PC, [PC]()
+            GetWorld()->GetTimerManager().SetTimer(Exit, FTimerDelegate::CreateWeakLambda(PC, [PC,Inventory,Flashlight]()
             {
+                if(FParse::Param(FCommandLine::Get(),TEXT("RavenNearBeamLifecycleCheck")) && IsValid(Inventory)&&IsValid(Flashlight))
+                {
+                    int32 LightSlot=INDEX_NONE,EmptySlot=INDEX_NONE;
+                    for(int32 I=0;I<Inventory->GetSlots().Num();++I)
+                    {
+                        if(Inventory->GetSlots()[I].Item==Flashlight){LightSlot=I;}
+                        else if(!Inventory->GetSlots()[I].Item&&EmptySlot==INDEX_NONE){EmptySlot=I;}
+                    }
+                    const bool bStowed=LightSlot!=INDEX_NONE&&EmptySlot!=INDEX_NONE&&Inventory->SelectSlot(EmptySlot)&&!Flashlight->IsHeld()&&!Flashlight->HasWorkingHeldBeam();
+                    const bool bEquipped=bStowed&&Inventory->SelectSlot(LightSlot)&&Flashlight->IsHeld();
+                    if(bEquipped){Flashlight->SetOn(true);}
+                    const bool bWorking=bEquipped&&Flashlight->HasWorkingHeldBeam();
+                    if(bEquipped){Flashlight->SetOn(false);}
+                    const bool bOff=bEquipped&&!Flashlight->HasWorkingHeldBeam();
+                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CE_LIFECYCLE emptySlot=%d lightSlot=%d stowed=%d equipped=%d working=%d off=%d pass=%d"),EmptySlot,LightSlot,bStowed?1:0,bEquipped?1:0,bWorking?1:0,bOff?1:0,bStowed&&bEquipped&&bWorking&&bOff?1:0);
+                }
                 PC->ConsoleCommand(TEXT("quit"));
             }), 11.0f, false);
         }), 2.0f, false);
@@ -2580,6 +3093,8 @@ void AForestGenerator::BuildContouredSurface()
             TEXT("/Game/Ravenwood/ForestFloor/Materials/M_Floor_Humus.M_Floor_Humus"));
     }
 
+    if (RavenEscape::IsEnabled()) { EscapeNearGround.Reset(); EscapeNearGroundMaterial=Material; }
+
     constexpr int32 Half = 15;
     constexpr int32 BlockWidth = 4;
     constexpr int32 Subdivisions = 12;
@@ -2699,6 +3214,7 @@ void AForestGenerator::BuildContouredSurface()
             Patch->SetMaterial(0, Material);
             Patch->RegisterComponent();
             Patch->CreateMeshSection_LinearColor(0, Vertices, Indices, Normals, UVs, Colors, Tangents, true);
+            if (RavenEscape::IsEnabled()) { EscapeNearGround.Add(Patch); }
             if (bTiming) { TotalMeshMs+=(FPlatformTime::Seconds()-MeshStart)*1000.0; }
             ++ChunkCount;
         }
@@ -3149,6 +3665,12 @@ void AForestGenerator::BuildForest()
     UInstancedStaticMeshComponent* Ravenwood[UE_ARRAY_COUNT(Specs)] = {};
     TArray<FTransform> InitialSpecies[UE_ARRAY_COUNT(Specs)];
     TArray<FTransform> InitialTrunks;
+    StreamDampTrunk=nullptr;
+    if (!UseReferenceBaseline() && !FParse::Param(FCommandLine::Get(),TEXT("RavenNoDampTrunk")))
+    {
+        const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/DampTrunk_CB/M_CB_DampTrunk");
+        if(FPackageName::DoesPackageExist(Package)){StreamDampTrunk=LoadObject<UMaterialInterface>(nullptr,*(Package+TEXT(".M_CB_DampTrunk")));}
+    }
     int32 RavenwoodAssets = 0;
     int32 RavenwoodInstances = 0;
     int32 HabitatTrees[HabitatCount] = {};
@@ -3165,6 +3687,7 @@ void AForestGenerator::BuildForest()
         }
         if (!Mesh) { Mesh = LoadObject<UStaticMesh>(nullptr, *Asset); }
         Ravenwood[Index] = CreateBatch(Spec.Name, Mesh, nullptr, false, false, !UseReferenceBaseline());
+        if (Ravenwood[Index] && StreamDampTrunk && RavenDampTrunkEligible(Mesh)) { Ravenwood[Index]->SetMaterial(0,StreamDampTrunk); }
         StreamTrees.Add(Mesh);
         if (Ravenwood[Index] && !UseReferenceBaseline()) { Ravenwood[Index]->SetCullDistances(5500, 7700); }
         if (Ravenwood[Index])
@@ -3189,6 +3712,13 @@ void AForestGenerator::BuildForest()
         {
             StreamBrokenSnag=LoadObject<UStaticMesh>(nullptr,*(Package+TEXT(".SM_Dead_Snag_Broken_01")));
         }
+    }
+    StreamHookSnag=nullptr;
+    if (StreamBrokenSnag && !FParse::Param(FCommandLine::Get(),TEXT("RavenNoHookSnag")))
+    {
+        const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/DeadSnags/SM_Dead_Snag_Hook_01");
+        if (FPackageName::DoesPackageExist(Package))
+        { StreamHookSnag=LoadObject<UStaticMesh>(nullptr,*(Package+TEXT(".SM_Dead_Snag_Hook_01"))); }
     }
     FRandomStream RootRng(Rng.GetInitialSeed() ^ 0x34728a13);
     TArray<FVector> RootVerts, RootNormals;
@@ -3376,6 +3906,13 @@ void AForestGenerator::BuildForest()
     int32 BrokenCount=0;
     constexpr int32 DeadSpec=UE_ARRAY_COUNT(Specs)-1;
     const int32 SnagTotal=InitialSpecies[DeadSpec].Num();
+    const bool bHookNear=StreamHookSnag && RavenHookNear(Rng.GetInitialSeed());
+#if !UE_BUILD_SHIPPING
+    const bool bHookQA=FParse::Param(FCommandLine::Get(),TEXT("RavenHookSnagCheck"));
+    const uint32 HookBeforeCRC=bHookQA?RavenHookTransformCRC(InitialSpecies[DeadSpec]):0;
+    const uint32 HookProxyCRC=bHookQA?RavenHookTransformCRC(InitialTrunks):0;
+    int32 HookActualCount=0; FString HookActualMesh; uint32 HookBatchCRC=0; bool bHookActualNoCollision=false;
+#endif
     if (StreamBrokenSnag && Ravenwood[DeadSpec] && SnagTotal>0)
     {
         TArray<FTransform> OldSnags, BrokenSnags;
@@ -3386,7 +3923,8 @@ void AForestGenerator::BuildForest()
         }
         if (!BrokenSnags.IsEmpty())
         {
-            if (UInstancedStaticMeshComponent* Broken=CreateBatch(TEXT("SM_Dead_Snag_Broken_01"),StreamBrokenSnag,nullptr,false,false,true))
+            UStaticMesh* BrokenVisual=bHookNear?StreamHookSnag.Get():StreamBrokenSnag.Get();
+            if (UInstancedStaticMeshComponent* Broken=CreateBatch(bHookNear?TEXT("SM_Dead_Snag_Hook_01"):TEXT("SM_Dead_Snag_Broken_01"),BrokenVisual,nullptr,false,false,true))
             {
                 Broken->SetCullDistances(5500,7700);
                 Broken->SetCanEverAffectNavigation(false);
@@ -3396,6 +3934,15 @@ void AForestGenerator::BuildForest()
                     Hierarchy->bAutoRebuildTreeOnInstanceChanges=true;
                     Hierarchy->BuildTreeIfOutdated(true,true);
                 }
+#if !UE_BUILD_SHIPPING
+                if (bHookQA)
+                {
+                    HookActualCount=Broken->GetInstanceCount(); HookActualMesh=GetNameSafe(Broken->GetStaticMesh());
+                    TArray<FTransform> Actual; for(int32 I=0;I<HookActualCount;++I){FTransform T;if(Broken->GetInstanceTransform(I,T,false)){Actual.Add(T);}}
+                    HookBatchCRC=RavenHookTransformCRC(Actual);
+                    bHookActualNoCollision=Broken->GetCollisionEnabled()==ECollisionEnabled::NoCollision;
+                }
+#endif
                 BrokenCount=BrokenSnags.Num();
                 InitialSpecies[DeadSpec]=MoveTemp(OldSnags);
             }
@@ -3404,11 +3951,15 @@ void AForestGenerator::BuildForest()
 #if !UE_BUILD_SHIPPING
     if(FParse::Param(FCommandLine::Get(),TEXT("RavenBrokenSnagCheck")))
         UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_BROKEN_SNAG_NEAR old=%d broken=%d total=%d variant=%d"),SnagTotal-BrokenCount,BrokenCount,SnagTotal,StreamBrokenSnag?1:0);
+    if(bHookQA) UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HOOK_SNAG_NEAR seed=%d eligible=%d old=%d broken=%d hook=%d total=%d actual=%d asset=%s noCollision=%d sourceCRC=%08x proxyCRC=%08x actualBatchCRC=%08x"),Rng.GetInitialSeed(),RavenHookNear(Rng.GetInitialSeed())?1:0,SnagTotal-BrokenCount,bHookNear?0:BrokenCount,bHookNear?BrokenCount:0,SnagTotal,HookActualCount,*HookActualMesh,bHookActualNoCollision?1:0,HookBeforeCRC,HookProxyCRC,HookBatchCRC);
 #endif
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(Specs); ++Index)
     {
         if (!Ravenwood[Index] || InitialSpecies[Index].IsEmpty()) { continue; }
         Ravenwood[Index]->AddInstances(InitialSpecies[Index], false, false, false);
+#if !UE_BUILD_SHIPPING
+        RavenDampTrunkAudit(Ravenwood[Index],InitialSpecies[Index],0,0,Index,true,1,StreamDampTrunk);
+#endif
         if (UHierarchicalInstancedStaticMeshComponent* Hierarchy = Cast<UHierarchicalInstancedStaticMeshComponent>(Ravenwood[Index]))
         {
             Hierarchy->bAutoRebuildTreeOnInstanceChanges = true;
@@ -3440,6 +3991,11 @@ void AForestGenerator::StartForestStreaming()
 {
     StreamCollision = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     StreamFern = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Ravenwood/ScanProps/Meshes/SM_Scan_Fern_02.SM_Scan_Fern_02"));
+    StreamSenescentFern = LoadSenescentFern();
+    StreamColdCampTrace = LoadColdCampTrace();
+    StreamEscapeNote=nullptr;StreamEscapeRadio=nullptr;
+    if (RavenEscape::IsEnabled())
+    { StreamEscapeNote=LoadEscapeProp(false);StreamEscapeRadio=LoadEscapeProp(true); }
     StreamRock = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Ravenwood/ScanProps/Meshes/SM_Scan_MossRock_02.SM_Scan_MossRock_02"));
     static const TCHAR* ShrubAssets[] = { TEXT("SM_Understory_Hazel"), TEXT("SM_Understory_Bramble"), TEXT("SM_Understory_Broadleaf") };
     for (const TCHAR* Name : ShrubAssets)
@@ -4243,6 +4799,376 @@ bool AForestGenerator::FindLandmark(FIntPoint Key, FTransform& Placement, FVecto
     return false;
 }
 
+void AForestGenerator::CollectEscapeSites(const FVector& Origin,TArray<RavenEscape::FSite>& Out) const
+{
+    // Bounded read-only existing landmark owner cells, no world generation.
+    const auto Add=[&](const FIntPoint& Key,const FTransform& At,bool bLookout)
+    {
+        RavenEscape::FSite S;
+        S.bValid=true;S.Tile=Key;S.Role=bLookout?RavenEscape::ERole::Radio:RavenEscape::ERole::Note;
+        S.World=GetActorLocation()+At.GetLocation();
+        if (!IsEscapeSiteUnavailable(S) &&
+            !Out.ContainsByPredicate([&](const RavenEscape::FSite& V){return V.Tile==Key && V.Role==S.Role;}))
+        { Out.Add(S); }
+    };
+    for (int32 I=0;I<2;++I)
+    {
+        if (NearLandmarks[I].bFound) { Add(NearLandmarks[I].Tile,NearLandmarks[I].Placement,I==1); }
+    }
+    const FVector Local=Origin-GetActorLocation();
+    const FIntPoint Cell=LandmarkCellForTile(ForestTile(FVector2D(Local.X,Local.Y)));
+    for (int32 Y=-2;Y<=2;++Y) for (int32 X=-2;X<=2;++X)
+    {
+        FRandomStream LocalRandom;FIntPoint Key;
+        if (!LandmarkTileForCell(Cell+FIntPoint(X,Y),Rng.GetInitialSeed(),LocalRandom,Key)) { continue; }
+        FTransform At;FVector2D Footprint;bool bLookout=false;
+        if (FindLandmark(Key,At,Footprint,bLookout)) { Add(Key,At,bLookout); }
+    }
+}
+
+bool AForestGenerator::GetEscapePlan(const FVector& Origin,RavenEscape::FSite& Note,RavenEscape::FSite& Radio) const
+{
+    Note=RavenEscape::FSite{};Radio=RavenEscape::FSite{};
+    if (!RavenEscape::IsEnabled() || !StreamEscapeNote || !StreamEscapeRadio || !LoadForestLandmark(false) || !LoadForestLandmark(true)) { return false; }
+    // Fast path: existing introductory pair without any bounded fallback scan.
+    if (NearLandmarks[0].bFound && NearLandmarks[1].bFound)
+    {
+        RavenEscape::FSite A,B;
+        A.bValid=B.bValid=true;A.Role=RavenEscape::ERole::Note;B.Role=RavenEscape::ERole::Radio;
+        A.Tile=NearLandmarks[0].Tile;B.Tile=NearLandmarks[1].Tile;
+        A.World=GetActorLocation()+NearLandmarks[0].Placement.GetLocation();
+        B.World=GetActorLocation()+NearLandmarks[1].Placement.GetLocation();
+        const double Length=FVector::Dist2D(Origin,A.World)+FVector::Dist2D(A.World,B.World);
+        if (!IsEscapeSiteUnavailable(A) && !IsEscapeSiteUnavailable(B) && Length<=45000.0)
+        { Note=A;Radio=B;return true; }
+    }
+    TArray<RavenEscape::FSite> Sites;CollectEscapeSites(Origin,Sites);
+    // Fallback only existing sites inside the modest straight-line budget.
+    double Best=45000.0;bool bFound=false;
+    for (const RavenEscape::FSite& A:Sites) for (const RavenEscape::FSite& B:Sites)
+    {
+        if (A.Role!=RavenEscape::ERole::Note || B.Role!=RavenEscape::ERole::Radio || A.Tile==B.Tile) { continue; }
+        const double Length=FVector::Dist2D(Origin,A.World)+FVector::Dist2D(A.World,B.World);
+        if (Length>45000.0) { continue; }
+        const bool bIntro=NearLandmarks[0].bFound && NearLandmarks[1].bFound &&
+            A.Tile==NearLandmarks[0].Tile && B.Tile==NearLandmarks[1].Tile;
+        if (bIntro) { Note=A;Radio=B;return true; }
+        if (!bFound || Length<Best) { bFound=true;Best=Length;Note=A;Radio=B; }
+    }
+    return bFound;
+}
+
+bool AForestGenerator::FindEscapeSite(RavenEscape::ERole RequestedRole,const FVector& From,const FIntPoint& Exclude,RavenEscape::FSite& Out) const
+{
+    Out=RavenEscape::FSite{};
+    if (!RavenEscape::IsEnabled() || !StreamEscapeNote || !StreamEscapeRadio) { return false; }
+    TArray<RavenEscape::FSite> Sites;CollectEscapeSites(From,Sites);
+    double Best=35000.0;
+    for (const RavenEscape::FSite& S:Sites)
+    {
+        const double D=FVector::Dist2D(From,S.World);
+        if (S.Role==RequestedRole && S.Tile!=Exclude && D<Best) { Best=D;Out=S; }
+    }
+    return Out.bValid;
+}
+
+bool AForestGenerator::IsEscapeSiteUnavailable(const RavenEscape::FSite& Site) const
+{
+    if (!Site.bValid) { return true; }
+    const FStreamTile* T=StreamTiles.Find(Site.Tile);
+    return T && T->bEscapeAnchorTried && (!T->EscapeTarget.Prop.IsValid() || T->EscapeTarget.Site.Role!=Site.Role);
+}
+
+bool AForestGenerator::IsEscapeTargetCurrent(const RavenEscape::FTarget& Target) const
+{
+    if (!RavenEscape::IsEnabled() || !Target.Site.bValid || Target.Seed!=Rng.GetInitialSeed()) { return false; }
+    const FStreamTile* T=StreamTiles.Find(Target.Site.Tile);
+    UStaticMeshComponent* Prop=Target.Prop.Get();
+    const UStaticMesh* Expected=Target.Site.Role==RavenEscape::ERole::Note?StreamEscapeNote.Get():StreamEscapeRadio.Get();
+    const FVector LocalPoint=Target.Site.Role==RavenEscape::ERole::Note?FVector(9,0,100):FVector(20,0,85);
+    return T && IsValid(Prop) && Expected && T->EscapeTarget.Prop.Get()==Prop &&
+        T->EscapeTarget.Site.Role==Target.Site.Role && Prop->GetOwner()==this && Prop->IsRegistered() &&
+        Prop->IsVisible() && Prop->GetStaticMesh()==Expected && Prop->GetCollisionEnabled()==ECollisionEnabled::NoCollision &&
+        Prop->GetComponentTransform().GetScale3D().Equals(FVector::OneVector,.001) &&
+        Prop->GetComponentTransform().TransformPositionNoScale(LocalPoint).Equals(Target.Point,.5);
+}
+
+bool AForestGenerator::GetEscapeTargetForSite(const RavenEscape::FSite& Site,RavenEscape::FTarget& Out) const
+{
+    Out=RavenEscape::FTarget{};
+    if (!Site.bValid) { return false; }
+    const FStreamTile* T=StreamTiles.Find(Site.Tile);
+    if (!T || T->EscapeTarget.Site.Role!=Site.Role || !IsEscapeTargetCurrent(T->EscapeTarget)) { return false; }
+    Out=T->EscapeTarget;return true;
+}
+
+bool AForestGenerator::FindEscapeTargetInReach(const ABearOrManCharacter* Player,float Range,RavenEscape::FTarget& Out) const
+{
+    Out=RavenEscape::FTarget{};
+    if (!RavenEscape::IsEnabled() || !IsValid(Player) || Player->GetHealth()<=0.f || !Player->GetFirstPersonCamera()) { return false; }
+    const UCameraComponent* Camera=Player->GetFirstPersonCamera();
+    const FVector Eye=Camera->GetComponentLocation(),Forward=Camera->GetForwardVector();
+    const FVector Local=Eye-GetActorLocation();
+    const FIntPoint Cell=ForestTile(FVector2D(Local.X,Local.Y));
+    double Closest=Range+1.0;
+    // At most nine tiles, one candidate LOS trace after cheap cone/range checks.
+    for (int32 Y=-1;Y<=1;++Y) for (int32 X=-1;X<=1;++X)
+    {
+        const FStreamTile* T=StreamTiles.Find(Cell+FIntPoint(X,Y));
+        if (!T || !IsEscapeTargetCurrent(T->EscapeTarget)) { continue; }
+        const RavenEscape::FTarget& A=T->EscapeTarget;
+        // The visual prop has no collider. Do not allow interacting through
+        // its own rear surface: the eye must lie on the actual +X front side.
+        const FTransform PropWorld=A.Prop->GetComponentTransform();
+        const FVector LocalEye=PropWorld.InverseTransformPositionNoScale(Eye);
+        const FVector LocalPoint=PropWorld.InverseTransformPositionNoScale(A.Point);
+        if (LocalEye.X<=LocalPoint.X+3.0) { continue; }
+        const FVector Delta=A.Point-Eye;
+        const double Along=FVector::DotProduct(Delta,Forward);
+        if (Along<=0.0 || Along>Range || Delta.SizeSquared()>FMath::Square(static_cast<double>(Range)) ||
+            (Delta-Forward*Along).SizeSquared()>FMath::Square(22.0) || Along>=Closest) { continue; }
+        Closest=Along;Out=A;
+    }
+    if (!Out.Prop.IsValid()) { return false; }
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(RavenEscapeUse),false,Player);
+    FHitResult Hit;
+    if (GetWorld()->LineTraceSingleByChannel(Hit,Eye,Out.Point,ECC_Visibility,Query))
+    { Out=RavenEscape::FTarget{};return false; }
+    return true;
+}
+
+bool AForestGenerator::IsEscapeTerrain(const FStreamTile& Tile,const UPrimitiveComponent* Component) const
+{
+    const UProceduralMeshComponent* Ground=Cast<UProceduralMeshComponent>(Component);
+    if (!IsValid(Ground) || !Ground->IsRegistered() || Ground->GetOwner()!=this ||
+        Ground->GetCollisionObjectType()!=ECC_WorldStatic ||
+        Ground->GetCollisionEnabled()==ECollisionEnabled::NoCollision) { return false; }
+    if (Tile.EscapeGround.Get()==Ground) { return StreamGround && Ground->GetMaterial(0)==StreamGround.Get(); }
+    return EscapeNearGroundMaterial.IsValid() && Ground->GetMaterial(0)==EscapeNearGroundMaterial.Get() &&
+        EscapeNearGround.ContainsByPredicate([Ground](const TWeakObjectPtr<UProceduralMeshComponent>& W){return W.Get()==Ground;});
+}
+
+void AForestGenerator::TryInstallEscapeProp(FStreamTile& Tile,const FIntPoint& Key,const FTransform& Landmark,
+    const FVector2D& Footprint,bool bLookout,UStaticMeshComponent* Model)
+{
+    if (!RavenEscape::IsEnabled() || !IsValid(Model) || !Model->IsRegistered() || !Model->IsVisible()) { return; }
+    Tile.bEscapeAnchorTried=true;
+    UStaticMesh* Mesh=bLookout?StreamEscapeRadio.Get():StreamEscapeNote.Get();
+    if (!Mesh) { return; }
+    ABearOrManCharacter* Player=nullptr;
+    if (APlayerController* PC=GetWorld()->GetFirstPlayerController()) { Player=Cast<ABearOrManCharacter>(PC->GetPawn()); }
+    if (!Player) { for (TActorIterator<ABearOrManCharacter> It(GetWorld());It;++It) { Player=*It;break; } }
+    if (!Player || !Player->GetCapsuleComponent() || !Player->GetFirstPersonCamera()) { return; }
+    const float Radius=Player->GetCapsuleComponent()->GetScaledCapsuleRadius();
+    const float Half=Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    const float EyeOffset=FMath::Clamp(static_cast<float>(Player->GetFirstPersonCamera()->GetRelativeLocation().Z),40.f,80.f);
+    const FCollisionShape Capsule=FCollisionShape::MakeCapsule(Radius+1.f,Half-2.f);
+    // Seat selection must not depend on transient living NPCs, player or
+    // dropped dynamic items. Query actual static geometry only; interaction
+    // itself still uses ordinary dynamic-aware ECC_Visibility.
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(RavenEscapeAnchor),true,Player);
+    const FCollisionObjectQueryParams StaticObjects(ECC_WorldStatic);
+    const auto FloorAt=[&](const FVector2D& XY,FVector& Floor)->bool
+    {
+        if (ForestTile(XY)!=Key) { return false; }
+        const FVector Expected=GetActorLocation()+FVector(XY.X,XY.Y,GroundHeightAt(XY));
+        FHitResult Hit;
+        if (!GetWorld()->LineTraceSingleByObjectType(Hit,Expected+FVector(0,0,180),Expected-FVector(0,0,180),StaticObjects,Query) ||
+            !IsEscapeTerrain(Tile,Hit.GetComponent()) ||
+            Hit.ImpactNormal.Z<.76f || FMath::Abs(Hit.ImpactPoint.Z-Expected.Z)>12.0) { return false; }
+        if (SampleForestAudio(Hit.ImpactPoint).WaterDepthCm>1.5f) { return false; }
+        Floor=Hit.ImpactPoint;return true;
+    };
+    const FVector Front=bLookout?FVector(0,-340,0):
+        (IsOpenCabinMesh(Model->GetStaticMesh())?RavenCabinToMesh(FVector(-76.5,-360,0)):FVector(0,-394,0));
+    const FVector Offsets[]={Front,
+        FVector(Footprint.X+85,0,0),FVector(-Footprint.X-85,0,0),
+        FVector(0,Footprint.Y+85,0),FVector(0,-Footprint.Y-85,0),
+        FVector(Footprint.X+55,Footprint.Y+55,0),FVector(-Footprint.X-55,Footprint.Y+55,0),
+        FVector(Footprint.X+55,-Footprint.Y-55,0),
+        // Bounded alternatives nearer the already existing landmark clearing.
+        // Original eight retain priority; the same physical checks still apply.
+        FVector(Footprint.X+30,0,0),FVector(-Footprint.X-30,0,0),
+        FVector(0,Footprint.Y+30,0),FVector(0,-Footprint.Y-30,0)};
+    const float HalfFoot=bLookout?22.f:6.f;
+    const FVector Interaction=bLookout?FVector(20,0,85):FVector(9,0,100);
+    int32 Trials=0,VisualRejected=0;
+    int32 CheckedInstances=0,CheckedGrassTriangles=0;
+    // The existing landmark vegetation filter tests pivots, not wide rendered
+    // leaves. Select another seat instead of modifying any foliage. Only the
+    // owning tile participates, so streaming/reload order cannot choose a new
+    // offset. Inputs are already registered actual instance/section data.
+    const auto VisualClear=[&](const FTransform& WorldAt,const FBoxSphereBounds& Bounds,FString& Reason)->bool
+    {
+        const FVector Min=Bounds.Origin-Bounds.BoxExtent,Max=Bounds.Origin+Bounds.BoxExtent;
+        // Conservative authored bounds + local movement margin. Full shrub/fern
+        // clearance protects stand and housing; only upper grass is excluded,
+        // since natural low grass around the feet is intentional.
+        const FBox LeafBox(FVector(Min.X-18,Min.Y-18,4),FVector(Max.X+35,Max.Y+18,Max.Z+18));
+        const FBox GrassBox(FVector(Min.X-14,Min.Y-14,bLookout?67.0:82.0),FVector(Max.X+30,Max.Y+14,Max.Z+14));
+        for (const TWeakObjectPtr<UActorComponent>& Weak:Tile.Parts)
+        {
+            UPrimitiveComponent* Part=Cast<UPrimitiveComponent>(Weak.Get());
+            if (!Part || !Part->IsRegistered() || !Part->IsVisible() || Part->GetCollisionEnabled()!=ECollisionEnabled::NoCollision) { continue; }
+            if (UInstancedStaticMeshComponent* Instances=Cast<UInstancedStaticMeshComponent>(Part))
+            {
+                UStaticMesh* FoliageMesh=Instances->GetStaticMesh();
+                if (!FoliageMesh) { continue; }
+                bool bFoliage=FoliageMesh==StreamFern.Get() || FoliageMesh==StreamSenescentFern.Get();
+                for (const auto& Shrub:StreamShrubs) { bFoliage|=FoliageMesh==Shrub.Get(); }
+                if (!bFoliage) { continue; }
+                const FBox MeshBox=FoliageMesh->GetBounds().GetBox();
+                for (int32 Index=0;Index<Instances->GetInstanceCount();++Index)
+                {
+                    FTransform InstanceWorld;
+                    if (!Instances->GetInstanceTransform(Index,InstanceWorld,true))
+                    { Reason=TEXT("instance_read_failed");return false; }
+                    ++CheckedInstances;
+                    // AABB in actual prop-local axes; may conservatively reject
+                    // empty space between leaves but cannot hide/remove plants.
+                    if (MeshBox.TransformBy(InstanceWorld.GetRelativeTransform(WorldAt)).Intersect(LeafBox))
+                    { Reason=FoliageMesh->GetName();return false; }
+                }
+            }
+            else if (UProceduralMeshComponent* Grass=Cast<UProceduralMeshComponent>(Part))
+            {
+                if (!StreamGrass || Grass->GetMaterial(0)!=StreamGrass.Get()) { continue; }
+                const FBox QueryBox=GrassBox.TransformBy(WorldAt.GetRelativeTransform(Grass->GetComponentTransform()));
+                for (int32 SectionIndex=0;SectionIndex<Grass->GetNumSections();++SectionIndex)
+                {
+                    const FProcMeshSection* Section=Grass->GetProcMeshSection(SectionIndex);
+                    if (!Section || !Section->bSectionVisible || !Section->SectionLocalBox.Intersect(QueryBox)) { continue; }
+                    const auto& V=Section->ProcVertexBuffer;const auto& I=Section->ProcIndexBuffer;
+                    for (int32 T=0;T+2<I.Num();T+=3)
+                    {
+                        if (!V.IsValidIndex(I[T]) || !V.IsValidIndex(I[T+1]) || !V.IsValidIndex(I[T+2]))
+                        { Reason=TEXT("grass_index_read_failed");return false; }
+                        ++CheckedGrassTriangles;
+                        FBox Tri(ForceInit);Tri+=V[I[T]].Position;Tri+=V[I[T+1]].Position;Tri+=V[I[T+2]].Position;
+                        if (Tri.Intersect(QueryBox)) { Reason=TEXT("grass_upper_triangle_bounds");return false; }
+                    }
+                }
+            }
+        }
+        return true;
+    };
+    for (const FVector& Offset:Offsets)
+    {
+        ++Trials;
+        const FVector Rel=Landmark.TransformPositionNoScale(Offset);
+        const FVector Dir=Landmark.TransformVectorNoScale(Offset.GetSafeNormal2D()).GetSafeNormal2D();
+        const FVector2D A(Rel.X,Rel.Y),D(Dir.X,Dir.Y);
+        FVector Seat,Approach,Outer;
+        if (!FloorAt(A,Seat) || !FloorAt(A+D*105.0,Approach) || !FloorAt(A+D*185.0,Outer)) { continue; }
+        bool bSeat=true;const FVector2D Cross(-D.Y,D.X);
+        for (const FVector2D& P:{A+D*HalfFoot+Cross*HalfFoot,A+D*HalfFoot-Cross*HalfFoot,
+                               A-D*HalfFoot+Cross*HalfFoot,A-D*HalfFoot-Cross*HalfFoot})
+        {
+            FVector Corner;
+            if (!FloorAt(P,Corner) || FMath::Abs(Corner.Z-Seat.Z)>7.0) { bSeat=false;break; }
+        }
+        if (!bSeat || FMath::Abs(Approach.Z-Outer.Z)>35.f) { continue; }
+        const FVector Stand=Approach+FVector(0,0,Half+12),Outside=Outer+FVector(0,0,Half+12);
+        FHitResult Obstacle;
+        if (GetWorld()->OverlapAnyTestByObjectType(Stand,FQuat::Identity,StaticObjects,Capsule,Query) ||
+            GetWorld()->SweepSingleByObjectType(Obstacle,Outside,Stand,FQuat::Identity,StaticObjects,Capsule,Query)) { continue; }
+        // Full actual imported bounds, oriented with the real prop yaw.
+        // Clip only the terrain seating lip; extend the actual top by 2cm.
+        const FRotator Yaw(0,Dir.Rotation().Yaw,0);
+        const FTransform WorldAt(Yaw,Seat);
+        const FBoxSphereBounds Bounds=Mesh->GetBounds();
+        const double Bottom=4.0,Top=Bounds.Origin.Z+Bounds.BoxExtent.Z+2.0;
+        if (Top<=Bottom) { continue; }
+        const FVector BoxLocal(Bounds.Origin.X,Bounds.Origin.Y,(Bottom+Top)*.5);
+        const FCollisionShape PropBox=FCollisionShape::MakeBox(FVector(Bounds.BoxExtent.X+3.0,Bounds.BoxExtent.Y+3.0,(Top-Bottom)*.5));
+        if (GetWorld()->OverlapAnyTestByObjectType(WorldAt.TransformPositionNoScale(BoxLocal),Yaw.Quaternion(),StaticObjects,PropBox,Query)) { continue; }
+        const FVector Point=WorldAt.TransformPositionNoScale(Interaction);
+        FHitResult Occlusion;
+        if (GetWorld()->LineTraceSingleByObjectType(Occlusion,Stand+FVector(0,0,EyeOffset),Point,StaticObjects,Query)) { continue; }
+        FString VisualReason;
+        if (!VisualClear(WorldAt,Bounds,VisualReason))
+        {
+            ++VisualRejected;
+            if (RavenEscape::IsCheck())
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_ESCAPE_VISUAL_REJECT role=%s tile=%d,%d trial=%d blocker=%s seat=%s"),
+                    bLookout?TEXT("radio"):TEXT("note"),Key.X,Key.Y,Trials,*VisualReason,*Seat.ToString());
+            continue;
+        }
+        UStaticMeshComponent* Prop=NewObject<UStaticMeshComponent>(this);
+        Prop->SetupAttachment(RootComponent);
+        Prop->SetRelativeTransform(WorldAt.GetRelativeTransform(RootComponent->GetComponentTransform()));
+        Prop->SetStaticMesh(Mesh);Prop->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Prop->SetCollisionResponseToAllChannels(ECR_Ignore);Prop->SetGenerateOverlapEvents(false);
+        Prop->SetCanEverAffectNavigation(false);Prop->SetCullDistance(3200.f);Prop->RegisterComponent();
+        if (!Prop->IsRegistered()) { Prop->DestroyComponent();continue; }
+        Tile.Parts.Add(Prop);
+        auto& Target=Tile.EscapeTarget;Target.Prop=Prop;Target.Seed=Rng.GetInitialSeed();
+        Target.Site.bValid=true;Target.Site.Tile=Key;
+        Target.Site.Role=bLookout?RavenEscape::ERole::Radio:RavenEscape::ERole::Note;
+        Target.Site.World=Seat;Target.Point=Point;Target.Approach=Stand;
+        if (RavenEscape::IsCheck())
+        {
+            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_ESCAPE_VISUAL_CLEAR role=%s tile=%d,%d trial=%d previousRejected=%d instanceBounds=%d grassTriangleBounds=%d ownerTile=1 foliageRemoved=0"),
+                bLookout?TEXT("radio"):TEXT("note"),Key.X,Key.Y,Trials,VisualRejected,CheckedInstances,CheckedGrassTriangles);
+            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_ESCAPE_ANCHOR role=%s tile=%d,%d trials=%d mesh=%s floor=1 capsule=1 los=1 noCollision=%d point=%s approach=%s"),
+                bLookout?TEXT("radio"):TEXT("note"),Key.X,Key.Y,Trials,*Mesh->GetPathName(),
+                Prop->GetCollisionEnabled()==ECollisionEnabled::NoCollision,*Point.ToString(),*Stand.ToString());
+        }
+        return;
+    }
+    if (RavenEscape::IsCheck())
+    {
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_ESCAPE_ANCHOR_FAILED role=%s tile=%d,%d trials=%d visualRejected=%d instanceBounds=%d grassTriangleBounds=%d"),
+            bLookout?TEXT("radio"):TEXT("note"),Key.X,Key.Y,Trials,VisualRejected,CheckedInstances,CheckedGrassTriangles);
+    }
+}
+
+
+#if !UE_BUILD_SHIPPING
+bool AForestGenerator::PrepareEscapeSiteForQA(const RavenEscape::FSite& Site,RavenEscape::FTarget& Out,bool bReload)
+{
+    Out=RavenEscape::FTarget{};
+    if (!RavenEscape::IsEnabled() || !FParse::Param(FCommandLine::Get(),TEXT("RavenEscapeStateCheck")) || !Site.bValid)
+    { return false; }
+    // Explicit isolated state/anchor fixture only, NOT functional traversal.
+    if (bReload && StreamTiles.Contains(Site.Tile)) { RemoveStreamTile(Site.Tile); }
+    if (!StreamTiles.Contains(Site.Tile)) { BuildStreamTile(Site.Tile); }
+    return GetEscapeTargetForSite(Site,Out);
+}
+
+bool AForestGenerator::FindEscapeBacksideForQA(const ABearOrManCharacter* Player,const RavenEscape::FTarget& Target,FVector& Out) const
+{
+    if (!FParse::Param(FCommandLine::Get(),TEXT("RavenEscapeStateCheck")) || !IsEscapeTargetCurrent(Target) ||
+        !Player || !Player->GetCapsuleComponent() || !Player->GetFirstPersonCamera()) { return false; }
+    const FStreamTile* Tile=StreamTiles.Find(Target.Site.Tile);
+    if (!Tile) { return false; }
+    const FTransform WorldAt=Target.Prop->GetComponentTransform();
+    const float Half=Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    const float Radius=Player->GetCapsuleComponent()->GetScaledCapsuleRadius();
+    const float EyeOffset=FMath::Clamp(static_cast<float>(Player->GetFirstPersonCamera()->GetRelativeLocation().Z),40.f,80.f);
+    const FCollisionShape Shape=FCollisionShape::MakeCapsule(Radius+1.f,Half-2.f);
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(RavenEscapeBacksideQA),true,Player);
+    const FCollisionObjectQueryParams StaticObjects(ECC_WorldStatic);
+    for (const float X : {-50.f,-75.f,-100.f}) for (const float Y : {0.f,-30.f,30.f})
+    {
+        const FVector L=WorldAt.TransformPositionNoScale(FVector(X,Y,0))-GetActorLocation();
+        const FVector2D XY(L.X,L.Y);
+        if (ForestTile(XY)!=Target.Site.Tile) { continue; }
+        const FVector Expected=GetActorLocation()+FVector(XY.X,XY.Y,GroundHeightAt(XY));
+        FHitResult Floor;
+        if (!GetWorld()->LineTraceSingleByObjectType(Floor,Expected+FVector(0,0,180),Expected-FVector(0,0,180),StaticObjects,Query) ||
+            !IsEscapeTerrain(*Tile,Floor.GetComponent()) || Floor.ImpactNormal.Z<.76f ||
+            FMath::Abs(Floor.ImpactPoint.Z-Expected.Z)>12.0 || SampleForestAudio(Floor.ImpactPoint).WaterDepthCm>1.5f) { continue; }
+        const FVector BacksideCapsuleCenter=Floor.ImpactPoint+FVector(0,0,Half+12);
+        if (GetWorld()->OverlapAnyTestByObjectType(BacksideCapsuleCenter,FQuat::Identity,StaticObjects,Shape,Query)) { continue; }
+        FHitResult Block;
+        if (GetWorld()->LineTraceSingleByObjectType(Block,BacksideCapsuleCenter+FVector(0,0,EyeOffset),Target.Point,StaticObjects,Query)) { continue; }
+        Out=BacksideCapsuleCenter;return true;
+    }
+    return false;
+}
+#endif
+
 void AForestGenerator::PrintLandmarkCheck() const
 {
 #if !UE_BUILD_SHIPPING
@@ -4387,6 +5313,7 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         Floor->RegisterComponent();
         Floor->CreateMeshSection_LinearColor(0,Vertices,Indices,Normals,UVs,Colors,Tangents,true);
         Tile.Parts.Add(Floor);
+        if (RavenEscape::IsEnabled()) { Tile.EscapeGround=Floor; }
         if (bTiming)
         {
             UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_TERRAIN_TIMING tile=%d,%d serial=%d samplesMs=%.3f meshMs=%.3f crc=%08x"),
@@ -4705,8 +5632,10 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
     FVector2D Footprint;
     bool bLookout = false;
     bool bLandmark = false;
+    UStaticMeshComponent* LandmarkModel=nullptr;
     if (FindLandmark(Key, Landmark, Footprint, bLookout))
     {
+        Tile.bEscapeAnchorTried=RavenEscape::IsEnabled();
         if (UStaticMesh* Mesh = bLookout ? LoadForestLandmark(true) :
             ResolveCabinMesh(Landmark,[this](const FVector2D& XY){return GroundHeightAt(XY);}))
         {
@@ -4717,7 +5646,7 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
             Model->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Model->SetCanEverAffectNavigation(false);
             Model->RegisterComponent();
-            bLandmark = true;
+            bLandmark = true;LandmarkModel=Model;
 
             const auto PlaceCollision = [&](const FVector& LocalCenter, const FVector& Extent)
             {
@@ -5058,7 +5987,7 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
     }
 
     const double RootsMs=MarkStage();
-    auto Install = [&](UStaticMesh* Mesh, const TArray<FTransform>& Instances, bool bProxy, bool bFern, bool bPhysical = false)
+    auto Install = [&](UStaticMesh* Mesh, const TArray<FTransform>& Instances, bool bProxy, bool bFern, bool bPhysical = false, bool bStandingTree = false)
     {
         if (!Mesh || Instances.IsEmpty()) { return; }
         UInstancedStaticMeshComponent* Part = bProxy
@@ -5067,6 +5996,7 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
         Part->SetupAttachment(RootComponent);
         Part->SetRelativeLocation(FVector(Low.X,Low.Y,0));
         Part->SetStaticMesh(Mesh);
+        if (bStandingTree && StreamDampTrunk && RavenDampTrunkEligible(Mesh)) { Part->SetMaterial(0,StreamDampTrunk); }
         Part->SetCanEverAffectNavigation(false);
         Part->SetGenerateOverlapEvents(false);
         Part->SetCollisionEnabled((bProxy || bPhysical) ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
@@ -5085,15 +6015,41 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
             // Use one existing draw batch per tree species per stream tile; select
             // alternative only AFTER landmark filters, so no additional trees.
             const bool bBroken=I==5 && StreamBrokenSnag && RavenBrokenSnagPatch((Low+High)*0.5,MapSeed);
-            Install(bBroken?StreamBrokenSnag.Get():StreamTrees[I].Get(),Species[I],false,false);
+            const bool bHook=bBroken && StreamHookSnag && RavenHookTile(MapSeed,Key);
 #if !UE_BUILD_SHIPPING
+            const int32 HookPartsBefore=Tile.Parts.Num();
+#endif
+            UStaticMesh* Visual=bHook?StreamHookSnag.Get():bBroken?StreamBrokenSnag.Get():StreamTrees[I].Get();
+            Install(Visual,Species[I],false,false,false,true);
+#if !UE_BUILD_SHIPPING
+            if (FParse::Param(FCommandLine::Get(),TEXT("RavenDampTrunkCheck")) && !Species[I].IsEmpty())
+            {
+                UInstancedStaticMeshComponent* Actual=Tile.Parts.Num()==HookPartsBefore+1?Cast<UInstancedStaticMeshComponent>(Tile.Parts.Last().Get()):nullptr;
+                RavenDampTrunkAudit(Actual,Species[I],Key.X,Key.Y,I,false,Tile.Parts.Num()-HookPartsBefore,StreamDampTrunk);
+            }
+#endif
+#if !UE_BUILD_SHIPPING
+            if(I==5 && !Species[I].IsEmpty() && FParse::Param(FCommandLine::Get(),TEXT("RavenHookSnagCheck")))
+            {
+                UInstancedStaticMeshComponent* Actual=Tile.Parts.Num()==HookPartsBefore+1?Cast<UInstancedStaticMeshComponent>(Tile.Parts.Last().Get()):nullptr;
+                TArray<FTransform> ActualTransforms;
+                if(Actual){for(int32 Instance=0;Instance<Actual->GetInstanceCount();++Instance){FTransform T;if(Actual->GetInstanceTransform(Instance,T,false)){ActualTransforms.Add(T);}}}
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HOOK_SNAG_TILE tile=%d,%d eligible=%d old=%d broken=%d hook=%d total=%d actual=%d asset=%s noCollision=%d partsDelta=%d sourceCRC=%08x proxyCRC=%08x actualRead=%d actualBatchCRC=%08x pointerMatch=%d"),Key.X,Key.Y,bBroken&&RavenHookTile(MapSeed,Key)?1:0,bBroken?0:Species[I].Num(),bBroken&&!bHook?Species[I].Num():0,bHook?Species[I].Num():0,Species[I].Num(),Actual?Actual->GetInstanceCount():0,Actual?*GetNameSafe(Actual->GetStaticMesh()):TEXT("none"),Actual&&Actual->GetCollisionEnabled()==ECollisionEnabled::NoCollision?1:0,Tile.Parts.Num()-HookPartsBefore,RavenHookTransformCRC(Species[I]),RavenHookTransformCRC(Trunks),ActualTransforms.Num(),RavenHookTransformCRC(ActualTransforms),Actual&&Actual->GetStaticMesh()==Visual?1:0);
+            }
             if (I==5 && !Species[I].IsEmpty() && FParse::Param(FCommandLine::Get(),TEXT("RavenBrokenSnagCheck")))
                 UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_BROKEN_SNAG_TILE tile=%d,%d old=%d broken=%d total=%d"),Key.X,Key.Y,bBroken?0:Species[I].Num(),bBroken?Species[I].Num():0,Species[I].Num());
 #endif
         }
     }
     Install(StreamCollision, Trunks, true, false);
-    Install(StreamFern, Ferns, false, true);
+    // Whole rare dry tile uses a single existing batch; no added stream component.
+    const bool bDryFern=StreamSenescentFern && BrushZone!=ERavenwoodHabitat::WetHollow && !Bank.bPresent &&
+        HashCombineFast(static_cast<uint32>(MapSeed)^0x77fed0cdu,GetTypeHash(Key))%100u<19u;
+    Install(bDryFern?StreamSenescentFern.Get():StreamFern.Get(), Ferns, false, true);
+#if !UE_BUILD_SHIPPING
+    if (!Ferns.IsEmpty()&&FParse::Param(FCommandLine::Get(),TEXT("RavenSenescentFernCheck")))
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SENESCENT_TILE tile=%d,%d original=%d dry=%d total=%d"),Key.X,Key.Y,bDryFern?0:Ferns.Num(),bDryFern?Ferns.Num():0,Ferns.Num());
+#endif
     Install(StreamRock, Rocks, false, false);
     for (int32 Kind = 0; Kind < UE_ARRAY_COUNT(Shrubs); ++Kind)
     {
@@ -5102,6 +6058,107 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
     const UBodySetup* Body = StreamDeadfall ? StreamDeadfall->GetBodySetup() : nullptr;
     Install(StreamDeadfall, Deadfall, false, false, Body &&
         (Body->CollisionTraceFlag == CTF_UseComplexAsSimple || Body->AggGeom.GetElementCount() > 0));
+
+    // A single rare cold camp trace after all physical props are already registered.
+    // Never changes their placement, vegetation count, pathing or RNG. Only the
+    // actual streamed terrain collider is accepted as the seating surface.
+    bool bColdCampPlan=StreamColdCampTrace!=nullptr;
+#if !UE_BUILD_SHIPPING
+    int32 ColdCampCapture=INDEX_NONE;
+    const bool bColdCampQA=FParse::Param(FCommandLine::Get(),TEXT("RavenColdCampCheck"))||
+        (FParse::Value(FCommandLine::Get(),TEXT("RavenCapture="),ColdCampCapture)&&ColdCampCapture==12);
+    bColdCampPlan|=bColdCampQA;
+#endif
+    FIntPoint ColdOwner;
+    if (bColdCampPlan && bOutsideTerrain && !UseReferenceBaseline() && !bLandmark && !Bank.bPresent && BrushZone!=ERavenwoodHabitat::WetHollow &&
+        ColdCampOwnerForCell(ColdCampCellForTile(Key),MapSeed,ColdOwner)&&ColdOwner==Key)
+    {
+        UProceduralMeshComponent* Ground=nullptr;int32 Grounds=0;
+        for (const TWeakObjectPtr<UActorComponent>& Weak:Tile.Parts)
+        {
+            UProceduralMeshComponent* Candidate=Cast<UProceduralMeshComponent>(Weak.Get());
+            if (Candidate&&Candidate->GetMaterial(0)==StreamGround&&Candidate->GetCollisionEnabled()!=ECollisionEnabled::NoCollision&&
+                Candidate->GetRelativeLocation().Equals(FVector(Low.X,Low.Y,0),0.1)) { Ground=Candidate;++Grounds; }
+        }
+        if (Grounds==1)
+        {
+            TArray<TPair<FTransform,FVector2D>> NearbyLandmarks;
+            for (int32 DY=-1;DY<=1;++DY) for(int32 DX=-1;DX<=1;++DX)
+            {
+                FTransform At;FVector2D FP;bool bNearbyLookout=false;
+                if (FindLandmark(Key+FIntPoint(DX,DY),At,FP,bNearbyLookout)) { NearbyLandmarks.Emplace(At,FP); }
+            }
+            const FVector Origin=GetActorLocation();
+            auto GroundAt=[&](const FVector2D& P,double& Z)
+            {
+                FHitResult Hit;const FVector W=Origin+FVector(P.X,P.Y,GroundHeightAt(P));
+                FCollisionQueryParams Q(SCENE_QUERY_STAT(RavenColdCampSeat),true);
+                if (!GetWorld()->LineTraceSingleByObjectType(Hit,W+FVector(0,0,85),W-FVector(0,0,85),FCollisionObjectQueryParams(ECC_WorldStatic),Q)||
+                    Hit.GetComponent()!=Ground||Hit.ImpactNormal.Z<.97||FMath::Abs(Hit.ImpactPoint.Z-W.Z)>12.0) { return false; }
+                Z=Hit.ImpactPoint.Z-Origin.Z;return true;
+            };
+            FRandomStream Camp(static_cast<int32>(HashCombineFast(static_cast<uint32>(MapSeed)^0x9815ef47u,GetTypeHash(Key))));
+            for (int32 Trial=0;Trial<16;++Trial)
+            {
+                const FVector2D P=Low+FVector2D(Camp.FRandRange(350.0f,2050.0f),Camp.FRandRange(350.0f,2050.0f));
+                const double Yaw=Camp.FRandRange(0.0f,360.0f);
+                if (P.SizeSquared()<FMath::Square(static_cast<double>(ForestRadius)+1500.0)||IsReliefTile(P)||DistantHabitatAt(P,MapSeed)==ERavenwoodHabitat::WetHollow||MeadowOpenness(P,MapSeed)>.18f) { continue; }
+                bool bLandmarkNear=false;
+                for (const auto& Nearby:NearbyLandmarks)
+                {
+                    const FVector L=Nearby.Key.GetLocation();const FVector C=Nearby.Key.InverseTransformPositionNoScale(FVector(P.X,P.Y,L.Z));
+                    if (FVector2D::DistSquared(P,FVector2D(L.X,L.Y))<FMath::Square(1500.0)||
+                        (FMath::Abs(C.X)<Nearby.Value.X+180.0&&FMath::Abs(C.Y)<Nearby.Value.Y+180.0)) { bLandmarkNear=true;break; }
+                }
+                if (bLandmarkNear) { continue; }
+                const FVector2D Loc=P-Low;
+                const auto Clear=[&](const TArray<FTransform>& Instances,double Radius)
+                {
+                    return !Instances.ContainsByPredicate([&](const FTransform& T){const FVector L=T.GetLocation();return FVector2D::DistSquared(Loc,FVector2D(L.X,L.Y))<FMath::Square(Radius);});
+                };
+                if (!Clear(Trunks,175.0)||!Clear(Rocks,190.0)||!Clear(Deadfall,430.0)||!Clear(Ferns,145.0)) { continue; }
+                bool bShrubNear=false;for (const auto& Group:Shrubs) { if (!Clear(Group,200.0)) { bShrubNear=true;break; } }
+                if (bShrubNear) { continue; }
+                double Z=0,E=0,W=0,N=0,S=0;
+                if(!GroundAt(P,Z)||!GroundAt(P+FVector2D(80,0),E)||!GroundAt(P-FVector2D(80,0),W)||
+                    !GroundAt(P+FVector2D(0,80),N)||!GroundAt(P-FVector2D(0,80),S)) { continue; }
+                const double SX=(E-W)/160.0,SY=(N-S)/160.0;
+                const FVector Normal=FVector(-SX,-SY,1).GetSafeNormal();if (Normal.Z<.992) { continue; }
+                double MaxResidual=FMath::Max(FMath::Max(FMath::Abs(E-Z-80*SX),FMath::Abs(W-Z+80*SX)),FMath::Max(FMath::Abs(N-Z-80*SY),FMath::Abs(S-Z+80*SY)));
+                bool bFit=true;
+                for(int32 K=0;K<8;++K)
+                {
+                    const double A=K*PI/4.0;const FVector2D D(FMath::Cos(A)*85.0,FMath::Sin(A)*85.0);
+                    double H=0;if (IsReliefTile(P+D)||!GroundAt(P+D,H)) { bFit=false;break; }
+                    MaxResidual=FMath::Max(MaxResidual,FMath::Abs(H-(Z+SX*D.X+SY*D.Y)));
+                }
+                if(!bFit||MaxResidual>2.5) { continue; }
+                const FVector Heading(FMath::Cos(FMath::DegreesToRadians(Yaw)),FMath::Sin(FMath::DegreesToRadians(Yaw)),0);
+                const FTransform Placement(FRotationMatrix::MakeFromZX(Normal,Heading).Rotator(),FVector(P.X,P.Y,Z-.5));
+#if !UE_BUILD_SHIPPING
+                bool bInstalled=false;
+#endif
+                if (StreamColdCampTrace)
+                {
+                    UStaticMeshComponent* Trace=NewObject<UStaticMeshComponent>(this);
+                    Trace->SetupAttachment(RootComponent);Trace->SetRelativeTransform(Placement);Trace->SetStaticMesh(StreamColdCampTrace);
+                    Trace->SetCollisionEnabled(ECollisionEnabled::NoCollision);Trace->SetGenerateOverlapEvents(false);Trace->SetCanEverAffectNavigation(false);
+                    Trace->SetCullDistance(3900.0f);Trace->RegisterComponent();Tile.Parts.Add(Trace);
+#if !UE_BUILD_SHIPPING
+                    bInstalled=Trace->IsRegistered();
+#endif
+                }
+#if !UE_BUILD_SHIPPING
+                if(bColdCampQA)
+                {
+                    Tile.ColdCampTracePlan=Placement;Tile.ColdCampTraceResidual=MaxResidual;
+                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_COLD_CAMP_SITE tile=%d,%d trial=%d rel=%s rot=%s residual=%.3f installed=%d terrainSamples=13 collision=0"),Key.X,Key.Y,Trial,*Placement.GetLocation().ToString(),*Placement.Rotator().ToString(),MaxResidual,bInstalled);
+                }
+#endif
+                break;
+            }
+        }
+    }
 
     // Sparse independent fungi after all terrain/vegetation placement; no legacy RNG mutation.
     if(MushroomMeshes.Num()==4)
@@ -5153,6 +6210,8 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
             UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_MUSHROOM_TILE tile=%d,%d count=%d"),Key.X,Key.Y,Added);
 #endif
     }
+    if (bLandmark && RavenEscape::IsEnabled())
+    { TryInstallEscapeProp(Tile,Key,Landmark,Footprint,bLookout,LandmarkModel); }
     const double InstanceMs=MarkStage();
 #if !UE_BUILD_SHIPPING
     if (bStageTiming)
@@ -5436,6 +6495,25 @@ void AForestGenerator::BuildDetails()
         FernBatch[I] = CreateBatch(*Name, LoadScan(*Name), nullptr, false, false, !UseReferenceBaseline());
         if (FernBatch[I]) { FernBatch[I]->SetCullDistances(2800, 4400); }
     }
+    UInstancedStaticMeshComponent* DryFernBatch=CreateBatch(TEXT("RavenSenescentFern"),LoadSenescentFern(),nullptr,false,false,!UseReferenceBaseline());
+    if (DryFernBatch) { DryFernBatch->SetCullDistances(2800,4400); }
+    int32 SenescentCount=0;
+#if !UE_BUILD_SHIPPING
+    int32 FernCaptureMode=INDEX_NONE;
+    const bool bFernCapture=FParse::Value(FCommandLine::Get(),TEXT("RavenCapture="),FernCaptureMode)&&FernCaptureMode==11;
+    if (bFernCapture) { RavenSenescentCaptureRecords(this).Reset(); }
+#endif
+    const auto AddFern=[&](int32 Index,const FTransform& T)
+    {
+        const FVector L=T.GetLocation();
+#if !UE_BUILD_SHIPPING
+        if (bFernCapture && Index==1 && FernBatch[Index] && RavenSenescentFernNear(FVector2D(L.X,L.Y),Rng.GetInitialSeed()))
+        { RavenSenescentCaptureRecords(this).Add(T); }
+#endif
+        if (Index==1 && DryFernBatch && RavenSenescentFernNear(FVector2D(L.X,L.Y),Rng.GetInitialSeed()))
+        { DryFernBatch->AddInstance(T); ++SenescentCount; }
+        else if (FernBatch[Index]) { FernBatch[Index]->AddInstance(T); }
+    };
     for (int32 I = 0; I < UE_ARRAY_COUNT(MossStone); ++I)
     {
         const FString Name = FString::Printf(TEXT("SM_Scan_MossRock_%02d"), I + 1);
@@ -5464,6 +6542,22 @@ void AForestGenerator::BuildDetails()
         const UBodySetup* FallenBody = FallenMesh ? FallenMesh->GetBodySetup() : nullptr;
         Deadfall[Index] = CreateBatch(Scanned ? TEXT("RavenwoodScannedDeadfall") : FallenNames[Index], FallenMesh, nullptr,
             FallenBody && FallenBody->CollisionTraceFlag == CTF_UseComplexAsSimple, false);
+        // Exact proven near splintered deadfall bark slot only, never streamed
+        // scans, roots, living bark, splitwood or moss. No collision/layout change.
+        if (Index==1 && Deadfall[Index] && FallenMesh && FallenBody &&
+            FallenBody->CollisionTraceFlag==CTF_UseComplexAsSimple &&
+            FallenMesh->GetPathName()==TEXT("/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Pine_Splintered.SM_Fallen_Pine_Splintered") &&
+            FallenMesh->GetStaticMaterials().Num()==4 && Deadfall[Index]->GetMaterial(0) &&
+            Deadfall[Index]->GetMaterial(0)->GetPathName()==TEXT("/Game/Ravenwood/Materials/M_Bark_Spruce.M_Bark_Spruce") &&
+            !UseReferenceBaseline() && !FParse::Param(FCommandLine::Get(),TEXT("RavenNoDarkDeadfall")))
+        {
+            const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/DarkDeadfall_CD/M_CD_WeatheredSplinteredBark");
+            if(FPackageName::DoesPackageExist(Package))
+            {
+                if(UMaterialInterface* Material=LoadObject<UMaterialInterface>(nullptr,*(Package+TEXT(".M_CD_WeatheredSplinteredBark"))))
+                { Deadfall[Index]->SetMaterial(0,Material); }
+            }
+        }
         // Only the existing rare raised-rootplate batch receives an optional
         // surface override. No new instance, collision object, trace or mesh.
         if (Index==0 && Deadfall[Index] && FallenMesh && FallenBody &&
@@ -5524,7 +6618,7 @@ void AForestGenerator::BuildDetails()
             const int32 Fern = Rng.RandRange(0, UE_ARRAY_COUNT(FernBatch) - 1);
             if (FernBatch[Fern] && bDamp && Rng.FRand() < 0.73f)
             {
-                FernBatch[Fern]->AddInstance(T);
+                AddFern(Fern,T);
                 ++ScanFernCount;
             }
             else
@@ -5533,7 +6627,7 @@ void AForestGenerator::BuildDetails()
                 {
                     FTransform Low = T;
                     Low.SetScale3D(T.GetScale3D() * FVector(1.28, 1.05, 0.69));
-                    FernBatch[Fern]->AddInstance(Low);
+                    AddFern(Fern,Low);
                     ++ScanReplacements;
                     ++ScanFernCount;
                 }
@@ -5598,7 +6692,7 @@ void AForestGenerator::BuildDetails()
             if (Q.SizeSquared() < FMath::Square(455.0) || IsReliefTile(Q) || MeadowOpenness(Q, BrushLayoutSeed) > 0.31f) { continue; }
             const int32 Fern = TallBrush.RandRange(0, UE_ARRAY_COUNT(FernBatch) - 1);
             if (!FernBatch[Fern]) { continue; }
-            FernBatch[Fern]->AddInstance(FTransform(FRotator(0.0f, TallBrush.FRandRange(0, 360), 0.0f),
+            AddFern(Fern,FTransform(FRotator(0.0f, TallBrush.FRandRange(0, 360), 0.0f),
                 FVector(Q.X, Q.Y, GroundHeightAt(Q) - 1.5), FVector(TallBrush.FRandRange(0.54f, 1.12f))));
             ++BrushFronds;
         }
@@ -5613,10 +6707,14 @@ void AForestGenerator::BuildDetails()
         const FVector2D Pos = Moist + FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Rng.FRandRange(300, 1800);
         const int32 Pick = Rng.RandRange(0, UE_ARRAY_COUNT(FernBatch) - 1);
         if (!FernBatch[Pick] || IsReliefTile(Pos)) { continue; }
-        FernBatch[Pick]->AddInstance(FTransform(FRotator(0, Rng.FRandRange(0, 360), 0),
+        AddFern(Pick,FTransform(FRotator(0, Rng.FRandRange(0, 360), 0),
             FVector(Pos.X, Pos.Y, GroundHeightAt(Pos) - 1.0f), FVector(Rng.FRandRange(0.64f, 1.19f))));
         ++ScanFernCount;
     }
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(),TEXT("RavenSenescentFernCheck")))
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SENESCENT_NEAR dry=%d healthy02=%d total02=%d loaded=%d seed=%d"),SenescentCount,FernBatch[1]?FernBatch[1]->GetInstanceCount():0,SenescentCount+(FernBatch[1]?FernBatch[1]->GetInstanceCount():0),DryFernBatch?1:0,Rng.GetInitialSeed());
+#endif
     int32 DeadfallCount = 0;
     TArray<FVector2D> LogCenters;
     for (int32 I = 0; I < 92; ++I)
@@ -5650,6 +6748,20 @@ void AForestGenerator::BuildDetails()
         if (Deadfall[Kind]->GetFName() == TEXT("RavenwoodScannedDeadfall")) { ++ScanLogCount; }
     }
 #if !UE_BUILD_SHIPPING
+    if(FParse::Param(FCommandLine::Get(),TEXT("RavenDarkDeadfallCheck")))
+    {
+        for(int32 I=0;I<UE_ARRAY_COUNT(Deadfall);++I)
+        {
+            UInstancedStaticMeshComponent* Part=Deadfall[I];if(!Part||!Part->GetStaticMesh()){continue;}
+            UStaticMesh* Mesh=Part->GetStaticMesh();TArray<FTransform> Actual;
+            for(int32 J=0;J<Part->GetInstanceCount();++J){FTransform T;if(Part->GetInstanceTransform(J,T,false)){Actual.Add(T);}}
+            FString Slots;
+            for(int32 K=0;K<Part->GetNumMaterials();++K){if(K>0){Slots+=TEXT(",");}Slots+=GetNameSafe(Part->GetMaterial(K));}
+            const UBodySetup* Body=Mesh->GetBodySetup();
+            const bool bApplied=Part->GetMaterial(0)&&Part->GetMaterial(0)->GetPathName()==TEXT("/Game/Ravenwood/ReferenceArt/DarkDeadfall_CD/M_CD_WeatheredSplinteredBark.M_CD_WeatheredSplinteredBark");
+            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CD_BATCH index=%d mesh=%s count=%d read=%d actualCRC=%08x collision=%d complex=%d applied=%d slots=%s"),I,*Mesh->GetPathName(),Part->GetInstanceCount(),Actual.Num(),RavenHookTransformCRC(Actual),static_cast<int32>(Part->GetCollisionEnabled()),Body&&Body->CollisionTraceFlag==CTF_UseComplexAsSimple?1:0,bApplied?1:0,*Slots);
+        }
+    }
     if(FParse::Param(FCommandLine::Get(),TEXT("RavenWindthrowCheck")))
         UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_WINDTHROW_COUNTS rootplates=%d deadfall=%d scanned=%d"),
             Deadfall[0]?Deadfall[0]->GetInstanceCount():0,DeadfallCount,ScanLogCount);
@@ -5664,8 +6776,24 @@ void AForestGenerator::BuildDetails()
         TArray<FVector2D> BarkUV;
         TArray<int32> BarkFaces;
         TArray<FProcMeshTangent> BarkTangents;
-        int32 Sticks = 0;
-        auto AddStick = [&](const FVector2D& Start, const FVector2D& End, float Radius, float Bend)
+        int32 Sticks = 0, LimbEligible=0,LimbApplied=0;
+        const bool bLimbOptOut=FParse::Param(FCommandLine::Get(),TEXT("RavenNoSplitLimb"));
+        UMaterialInterface* LimbColorMaterial=nullptr;
+        if(!bLimbOptOut)
+        {
+            const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/SplitLimb_BR/M_BR_WeatheredLimbColor");
+            if(FPackageName::DoesPackageExist(Package)){LimbColorMaterial=LoadObject<UMaterialInterface>(nullptr,*(Package+TEXT(".M_BR_WeatheredLimbColor")));}
+        }
+        // Never ship the pale V1 geometry when its isolated color-aware material is missing.
+        const bool bLimbControl=bLimbOptOut||!LimbColorMaterial;
+#if !UE_BUILD_SHIPPING
+        int32 LimbCaptureKind=INDEX_NONE;
+        const bool bLimbCapture=FParse::Value(FCommandLine::Get(),TEXT("RavenCapture="),LimbCaptureKind)&&LimbCaptureKind==13;
+        const bool bLimbQA=bLimbCapture||FParse::Param(FCommandLine::Get(),TEXT("RavenSplitLimbCheck"));
+        uint32 LitterPlacementCRC=0;
+        if(bLimbCapture){RavenLimbCapture(this).Records.Reset();RavenLimbCapture(this).Mesh.Reset();}
+#endif
+        auto AddStick = [&](const FVector2D& Start, const FVector2D& End, float Radius, float Bend,int32 Group,bool bMain)
         {
             constexpr int32 Rings = 4, Faces = 5;
             const FVector2D Delta = End - Start;
@@ -5678,6 +6806,75 @@ void AForestGenerator::BuildDetails()
             if (FMath::Abs(EndZ - StartZ) > Len * 0.53) { return; }
             const float Spin = LitterRng.FRandRange(0.0f, 4.0f);
             const int32 FirstVert = BarkVerts.Num();
+#if !UE_BUILD_SHIPPING
+            const int32 FirstIndex=BarkFaces.Num();
+            if(bLimbQA){const double Data[]={Start.X,Start.Y,End.X,End.Y,Radius,Bend,Spin,double(Group),bMain?1.0:0.0};LitterPlacementCRC=FCrc::MemCrc32(Data,sizeof(Data),LitterPlacementCRC);}
+#endif
+            const FVector2D Center=(Start+End)*0.5+Across*Bend;
+            const uint32 LimbHash=RavenHookHash(uint32(Rng.GetInitialSeed())^0x8c1f3a79u^(uint32(Group)*0x9e3779b9u));
+            bool bEligible=bMain&&Len>=90.0&&LimbEligible<12&&LimbHash%100u<66u&&
+                HabitatAt(Center,Rng.GetInitialSeed())!=ERavenwoodHabitat::WetHollow&&MeadowOpenness(Center,Rng.GetInitialSeed())<.39f;
+            // Keep selection independent of the opt-out. Require every ring to lie on modest contiguous dry terrain.
+            if(bEligible)
+            {
+                float Low=StartZ,High=StartZ;
+                for(int32 K=0;K<=4;++K)
+                {
+                    const double T=K*.25;const FVector2D XY=FMath::Lerp(Start,End,T)+Across*Bend*FMath::Sin(T*PI);
+                    const float G=GroundHeightAt(XY);Low=FMath::Min(Low,G);High=FMath::Max(High,G);
+                    if(IsReliefTile(XY)||IsReliefTile(XY+Across*9.0)||IsReliefTile(XY-Across*9.0)){bEligible=false;break;}
+                }
+                bEligible=bEligible&&High-Low<Len*.26;
+            }
+            if(bEligible){++LimbEligible;}
+            if(bEligible&&!bLimbControl)
+            {
+                // A rare thick weathered limb in the existing no-collision section. No new location,
+                // material, draw batch or RNG. Both cut/fractured ends closed with irregular dark bark.
+                constexpr int32 BRings=5,BSides=6;
+                const float Base=FMath::Clamp(Radius*2.7f,4.7f,6.6f);
+                const double Phase0=double((LimbHash>>8)&255u)/255.0*2.0*PI;
+                FVector Centers[BRings];
+                for(int32 K=0;K<BRings;++K)
+                {
+                    const double T=double(K)/(BRings-1);
+                    const FVector2D XY=FMath::Lerp(Start,End,T)+Across*Bend*FMath::Sin(T*PI);
+                    const double R=Base*(1.0-.54*T)*(1.0+.11*FMath::Sin(T*2.0*PI+Phase0));
+                    const double Ground=GroundHeightAt(XY);
+                    Centers[K]=FVector(XY.X,XY.Y,Ground+R*.33);
+                    for(int32 J=0;J<=BSides;++J)
+                    {
+                        const int32 Side=J%BSides;
+                        const double U=double(J)/BSides;
+                        const double A=2.0*PI*double(Side)/BSides-.5*PI;
+                        const FVector N(Across.X*FMath::Cos(A),Across.Y*FMath::Cos(A),FMath::Sin(A));
+                        const double Rib=1.0+.17*FMath::Sin(3.0*A+Phase0)+.09*FMath::Cos(2.0*A+T*4.0+Phase0);
+                        const double Axial=K==0?R*.18*FMath::Sin(2.0*A+Phase0):K==BRings-1?R*.72*FMath::Sin(2.0*A+Phase0)+R*.32*FMath::Cos(A+1.6*Phase0):0.0;
+                        BarkVerts.Add(Centers[K]+N*(R*Rib)+FVector(Along.X,Along.Y,0)*Axial);
+                        BarkNormals.Add(N.GetSafeNormal());BarkUV.Add(FVector2D(T*Len/105.0+Spin,U));
+                        const float Pigment=float(.92+.14*FMath::Sin(2.0*A+Phase0+T*3.0)+.07*FMath::Cos(3.0*A-T*2.0+Phase0));
+                        BarkColors.Add(FLinearColor(.25f*Pigment,.22f*Pigment,.19f*Pigment,1));
+                        BarkTangents.Add(FProcMeshTangent(FVector(Along.X,Along.Y,(EndZ-StartZ)/Len),false));
+                        if(K>0&&J<BSides)
+                        {
+                            const int32 V=FirstVert+(K-1)*(BSides+1)+J,Far=V+BSides+1;
+                            BarkFaces.Append({V,Far,V+1,V+1,Far,Far+1});
+                        }
+                    }
+                }
+                for(int32 Cap=0;Cap<2;++Cap)
+                {
+                    const int32 Ring=Cap==0?0:BRings-1,BaseV=FirstVert+Ring*(BSides+1),Mid=BarkVerts.Num();
+                    BarkVerts.Add(Centers[Ring]);BarkNormals.Add(FVector(Along.X,Along.Y,0)*(Cap==0?-1.0:1.0));
+                    BarkUV.Add(FVector2D(Spin+double(Ring)*Len/((BRings-1)*105.0),.5));BarkColors.Add(FLinearColor(.22f,.19f,.16f,1));
+                    BarkTangents.Add(FProcMeshTangent(FVector(Across.X,Across.Y,0),false));
+                    for(int32 J=0;J<BSides;++J)
+                    { if(Cap==0){BarkFaces.Append({Mid,BaseV+J,BaseV+J+1});}else{BarkFaces.Append({Mid,BaseV+J+1,BaseV+J});} }
+                }
+                ++LimbApplied;
+            }
+            else
+            {
             for (int32 K = 0; K < Rings; ++K)
             {
                 const float T = static_cast<float>(K) / (Rings - 1);
@@ -5705,6 +6902,17 @@ void AForestGenerator::BuildDetails()
                     }
                 }
             }
+            }
+#if !UE_BUILD_SHIPPING
+            if(bLimbCapture&&bEligible)
+            {
+                FRavenLimbRecord Record;Record.Start=Start;Record.End=End;Record.Center=Center;
+                Record.First=FirstVert;Record.Count=BarkVerts.Num()-FirstVert;Record.FirstIndex=FirstIndex;Record.IndexCount=BarkFaces.Num()-FirstIndex;
+                for(int32 I=FirstVert;I<BarkVerts.Num();++I){Record.GeometryCRC=RavenLimbPointCRC(BarkVerts[I],Record.GeometryCRC);}
+                for(int32 I=FirstIndex;I<BarkFaces.Num();++I){const uint32 Index=uint32(BarkFaces[I]);Record.GeometryCRC=FCrc::MemCrc32(&Index,sizeof(Index),Record.GeometryCRC);}
+                RavenLimbCapture(this).Records.Add(Record);
+            }
+#endif
             ++Sticks;
         };
         for (int32 Group = 0; Group < 63; ++Group)
@@ -5718,7 +6926,7 @@ void AForestGenerator::BuildDetails()
             const float Length = LitterRng.FRandRange(38.0f, 121.0f);
             const float Thickness = LitterRng.FRandRange(0.85f, 2.65f);
             const float Bend = LitterRng.FRandRange(-6.0f, 6.0f);
-            AddStick(Spot, Spot + Heading2D * Length, Thickness, Bend);
+            AddStick(Spot, Spot + Heading2D * Length, Thickness, Bend,Group,true);
             if (Length > 60.0f && LitterRng.FRand() < 0.64f)
             {
                 const float Frac = LitterRng.FRandRange(0.29f, 0.57f);
@@ -5727,7 +6935,7 @@ void AForestGenerator::BuildDetails()
                 const float BranchAngle = Yaw + LitterRng.FRandRange(0.32f, 0.82f) * (Bend > 0 ? 1.0f : -1.0f);
                 const FVector2D Fork(FMath::Cos(BranchAngle), FMath::Sin(BranchAngle));
                 const float ForkLength = Length * LitterRng.FRandRange(0.36f, 0.69f);
-                AddStick(Here, Here + Fork * ForkLength, Thickness * 0.61f, -Bend * 0.56f);
+                AddStick(Here, Here + Fork * ForkLength, Thickness * 0.61f, -Bend * 0.56f,Group,false);
             }
         }
         if (!BarkFaces.IsEmpty())
@@ -5741,10 +6949,36 @@ void AForestGenerator::BuildDetails()
                 Litter->SetCollisionEnabled(ECollisionEnabled::NoCollision);
                 Litter->SetCanEverAffectNavigation(false);
                 Litter->SetCastShadow(false);
-                Litter->SetMaterial(0, DampBark);
+                Litter->SetMaterial(0, LimbApplied>0&&LimbColorMaterial?LimbColorMaterial:DampBark);
                 Litter->RegisterComponent();
                 Litter->CreateMeshSection_LinearColor(0, BarkVerts, BarkFaces, BarkNormals, BarkUV, BarkColors, BarkTangents, false);
                 UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_WOOD_LITTER pieces=%d tris=%d"), Sticks, BarkFaces.Num() / 3);
+#if !UE_BUILD_SHIPPING
+                if(bLimbCapture){RavenLimbCapture(this).Mesh=Litter;}
+                if(bLimbQA)
+                {
+                    const FProcMeshSection* Actual=Litter->GetProcMeshSection(0);
+                    const int32 Count=Actual?Actual->ProcVertexBuffer.Num():0;
+                    int32 White=0,Dark=0,Match=0,OldWhite=0,CandidateDark=0;uint32 ColorCRC=0;
+                    for(int32 I=0;I<Count;++I)
+                    {
+                        const FColor ActualColor=Actual->ProcVertexBuffer[I].Color;
+                        const bool bWhite=ActualColor==FColor::White;
+                        const bool bDark=ActualColor.R<128&&ActualColor.G<128&&ActualColor.B<128&&ActualColor.A==255;
+                        White+=bWhite?1:0;Dark+=bDark?1:0;
+                        if(BarkColors.IsValidIndex(I))
+                        {
+                            const bool bSourceWhite=BarkColors[I]==FLinearColor::White;
+                            Match+=ActualColor==BarkColors[I].ToFColor(false)?1:0;
+                            OldWhite+=bSourceWhite&&bWhite?1:0;CandidateDark+=!bSourceWhite&&bDark?1:0;
+                        }
+                        ColorCRC=FCrc::MemCrc32(&ActualColor,sizeof(ActualColor),ColorCRC);
+                    }
+                    const bool bPass=Count==BarkColors.Num()&&Match==Count&&Dark==37*LimbApplied&&CandidateDark==Dark&&White+Dark==Count&&OldWhite==White&&Litter->GetNumSections()==1;
+                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_BR_COLOR_LEDGER pass=%d control=%d vertices=%d white=%d dark=%d sourceMatch=%d oldWhite=%d candidateDark=%d sections=%d colorCRC=%08x material=%s"),bPass?1:0,bLimbControl?1:0,Count,White,Dark,Match,OldWhite,CandidateDark,Litter->GetNumSections(),ColorCRC,*GetNameSafe(Litter->GetMaterial(0)));
+                }
+                if(bLimbQA){UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPLIT_LIMB pieces=%d eligible=%d applied=%d control=%d tris=%d placementCRC=%08x litterFinalSeed=%d noCollision=%d"),Sticks,LimbEligible,LimbApplied,bLimbControl,BarkFaces.Num()/3,LitterPlacementCRC,LitterRng.GetCurrentSeed(),Litter->GetCollisionEnabled()==ECollisionEnabled::NoCollision);}
+#endif
             }
         }
     }

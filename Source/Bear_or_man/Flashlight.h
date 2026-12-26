@@ -10,6 +10,7 @@ class UStaticMeshComponent;
 class USpotLightComponent;
 class UPointLightComponent;
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
 
 /**
  * Фонарик — предмет инвентаря.
@@ -40,6 +41,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Flashlight")
 	bool IsOn() const { return bIsOn; }
 
+    // Read-only actual held beam state, not a photometric exposure estimate.
+    bool HasWorkingHeldBeam() const;
+
 protected:
 	/** Голова фонаря */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Flashlight")
@@ -61,6 +65,13 @@ protected:
 	UMaterialInstanceDynamic* LensMaterial;
 
 private:
+    void ApplyNearBeamSoft(ABearOrManCharacter* Holder);
+    void RestoreNearBeamSoft();
+    void LogNearBeamState(const TCHAR* Phase) const;
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> NearBeamAppliedMaterial;
+    float OriginalNearBeamFade=100000.f;
+    float OriginalNearBeamDisabled=.5f;
 	bool bIsOn;
     float HeldTime = 0.0f;
     float StepPhase = 0.0f;
