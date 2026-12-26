@@ -1,0 +1,102 @@
+[
+  {
+    "file": "Apply_BZ_GraphiteMicro_UE.py",
+    "sha256": "3266ec675504b66b733614114473a972f3e0de714a35fbb99823ca0ec229ede9",
+    "bytes": 12694
+  },
+  {
+    "file": "Apply_BZ_GraphiteMicro_V2_UE.py",
+    "sha256": "00ff4b20cefe36bde23f32ab2627c9fd93974b2f166d9d1609f8e91c7088fe21",
+    "bytes": 9731
+  },
+  {
+    "file": "Build_BZ_GenericMatteMicro.py",
+    "sha256": "a9d6577edc78a6055c5e8cadd25871f3cb74301dcfe0fc5eefe4db5f1b8221a2",
+    "bytes": 4116
+  },
+  {
+    "file": "BZ_MATTE_SURFACE_FINAL_QA.md",
+    "sha256": "8c2a015b15c135638a644ba2915c1795b79b0bfa37f249c55452e293b9930ae1",
+    "bytes": 1274
+  },
+  {
+    "file": "BZ_MicroManifest.json",
+    "sha256": "0a86b204f3bbd8e70d5034033b35d840d5738426ed265aae314ac8de465d1384",
+    "bytes": 7457
+  },
+  {
+    "file": "BZ_MicroSourceReceipt.json",
+    "sha256": "597fc56b7ce9930fb8c1b32e2f914f5be87479aeca489e7512ef10875c231f08",
+    "bytes": 893
+  },
+  {
+    "file": "BZ_PlannedMicroAudit.json",
+    "sha256": "4c5b122a860824d326b0999a2324bad3d1ab65537298062a9bc1bf3ce57b56c0",
+    "bytes": 808
+  },
+  {
+    "file": "BZ_V2_Actual_Compare_Slot0.jpg",
+    "sha256": "71a3ccb4fc8e633cada71570b98e9a8be714073f6680ae42dd2bfc0a4e398fd9",
+    "bytes": 52633
+  },
+  {
+    "file": "BZ_V2_Actual_Compare_Slot1.jpg",
+    "sha256": "743e3286a6135544172f67028c4e2d9eddfaf3e0b1010b390c6218d788e1db20",
+    "bytes": 64094
+  },
+  {
+    "file": "BZ_V2_Actual_Compare_Slot3.jpg",
+    "sha256": "a629db0d41fee43fafad2f3e0f4eaca9d4dc7d0f55b65f6bafae8c26b7848869",
+    "bytes": 64851
+  },
+  {
+    "file": "BZ_V2_Manifest.json",
+    "sha256": "954e2dd52864f7174c24173cd651db51706a74e16aadc5793a352a54dacee7d3",
+    "bytes": 6126
+  },
+  {
+    "file": "Ravenwood_BZ_Micro_Apply_20261226_markers.txt",
+    "sha256": "8f9b25f0e2827b0d0224f0e6cb46ac4fcf082f01409609afbcfcba57899b2ea0",
+    "bytes": 1027
+  },
+  {
+    "file": "Ravenwood_BZ_MicroV2_Apply_20261226_markers.txt",
+    "sha256": "4fa34dd1e83e2cf6255cb703158b0d02298d2bf55a7e38f7e241ccc8ab0faa55",
+    "bytes": 640
+  },
+  {
+    "file": "Ravenwood_BZ_MicroV2_Final_20261226_markers.txt",
+    "sha256": "3c3f885070255c000b166eae86fd417b4cb2e0d3f884817d05ba056d85376db1",
+    "bytes": 3589
+  },
+  {
+    "file": "Ravenwood_BZ_MicroV2_Natural_20261226_markers.txt",
+    "sha256": "d34c7ad66bc86d2b6c3c3bf9ecf2284d1405f703ebe766f43fcfd8426fa5961c",
+    "bytes": 2293
+  },
+  {
+    "file": "T_BZ_GenericMatteMicro_NormalDX.png",
+    "sha256": "68b92c9170887f164fe8a99fba608b98db55f7fc6c4c87e6d30bc5413ef92255",
+    "bytes": 391914
+  },
+  {
+    "file": "UE_BZ_Micro_Preflight.json",
+    "sha256": "0215172d32417619221b5b9d4074a225999bbb873a90658512f5241315e39673",
+    "bytes": 5395
+  },
+  {
+    "file": "UE_BZ_Micro_Receipt.json",
+    "sha256": "e3625bbd510c9064a5b9f709f4d3d3ee338cf1f94732dca8e13e9143d5814266",
+    "bytes": 5870
+  },
+  {
+    "file": "UE_BZ_V2_Preflight.json",
+    "sha256": "74ed73aa67c65f84427c644f4f4209ee5ce1a25f533760b8048baf60227d1788",
+    "bytes": 5159
+  },
+  {
+    "file": "UE_BZ_V2_Receipt.json",
+    "sha256": "ac25de99c55b84e328125cd0c530c58948808a2a090f4f39199399fbfe5fe359",
+    "bytes": 5468
+  }
+]

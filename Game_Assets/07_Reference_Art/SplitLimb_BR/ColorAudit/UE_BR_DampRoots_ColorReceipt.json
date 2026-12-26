@@ -1,0 +1,208 @@
+{
+  "version": "BR_DAMPROOTS_COLOR_READONLY_V1",
+  "material": "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots",
+  "material_sha256": "4f712c7c4b4decc887d35ff136e2071241182a8bcf4a0f56c29f782cc5da8c45",
+  "source_sha256": "4d2c4df8593571fb02b56a42ce5d2bd8c87a881c220ef107b33d7a84b71bb4cd",
+  "props": {
+    "MP_BASE_COLOR": "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionMultiply_0",
+    "MP_NORMAL": "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionTextureSample_3",
+    "MP_ROUGHNESS": "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionClamp_0",
+    "MP_SPECULAR": "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant_3",
+    "MP_METALLIC": null,
+    "MP_WORLD_POSITION_OFFSET": null,
+    "MP_EMISSIVE_COLOR": null,
+    "MP_PIXEL_DEPTH_OFFSET": null,
+    "MP_OPACITY_MASK": null
+  },
+  "nodes": {
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionMultiply_0": {
+      "class_name": "MaterialExpressionMultiply",
+      "desc": "RW_SurfaceResponse_01",
+      "inputs": [
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionMultiply_1",
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionLinearInterpolate_0"
+      ]
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionMultiply_1": {
+      "class_name": "MaterialExpressionMultiply",
+      "desc": "",
+      "inputs": [
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionTextureSample_2",
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant3Vector_1"
+      ]
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionTextureSample_2": {
+      "class_name": "MaterialExpressionTextureSample",
+      "desc": "",
+      "texture": "/Game/Ravenwood/PhotoscanTextures/T_Scan_pine_bark_diffuse",
+      "inputs": [
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionTextureCoordinate_0",
+        null,
+        null
+      ]
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionTextureCoordinate_0": {
+      "class_name": "MaterialExpressionTextureCoordinate",
+      "desc": "",
+      "inputs": []
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant3Vector_1": {
+      "class_name": "MaterialExpressionConstant3Vector",
+      "desc": "",
+      "color": [
+        0.46000000834465027,
+        0.5099999904632568,
+        0.49000000953674316
+      ],
+      "inputs": []
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionLinearInterpolate_0": {
+      "class_name": "MaterialExpressionLinearInterpolate",
+      "desc": "",
+      "inputs": [
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant3Vector_0",
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant3Vector_2",
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionCustom_0"
+      ]
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant3Vector_0": {
+      "class_name": "MaterialExpressionConstant3Vector",
+      "desc": "",
+      "color": [
+        0.7799999713897705,
+        0.7900000214576721,
+        0.7200000286102295
+      ],
+      "inputs": []
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant3Vector_2": {
+      "class_name": "MaterialExpressionConstant3Vector",
+      "desc": "",
+      "color": [
+        1.1399999856948853,
+        1.0800000429153442,
+        0.9399999976158142
+      ],
+      "inputs": []
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionCustom_0": {
+      "class_name": "MaterialExpressionCustom",
+      "desc": "",
+      "code": "float3 p=Place/max(Span,1); float u=sin(p.x*1.71+p.y*.63+p.z*.92); float v=sin(p.y*2.13-p.x*.69+p.z*1.54+u*.44); float w=sin(dot(p,float3(3.21,-1.34,.83))+(u-v)*.73); return smoothstep(.16,.84,saturate(.51+.24*u+.17*v+.09*w));",
+      "description": "Broad broken substrate variation",
+      "inputs": [
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionWorldPosition_0",
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant_0"
+      ]
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionWorldPosition_0": {
+      "class_name": "MaterialExpressionWorldPosition",
+      "desc": "",
+      "inputs": []
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant_0": {
+      "class_name": "MaterialExpressionConstant",
+      "desc": "",
+      "value": 140.0,
+      "inputs": []
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionTextureSample_3": {
+      "class_name": "MaterialExpressionTextureSample",
+      "desc": "",
+      "texture": "/Game/Ravenwood/PhotoscanTextures/T_Scan_pine_bark_nor_dx",
+      "inputs": [
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionTextureCoordinate_0",
+        null,
+        null
+      ]
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionClamp_0": {
+      "class_name": "MaterialExpressionClamp",
+      "desc": "",
+      "inputs": [
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionAdd_0",
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant_4",
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant_5"
+      ]
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionAdd_0": {
+      "class_name": "MaterialExpressionAdd",
+      "desc": "",
+      "inputs": [
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionMultiply_2",
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant_2"
+      ]
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionMultiply_2": {
+      "class_name": "MaterialExpressionMultiply",
+      "desc": "",
+      "inputs": [
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionTextureSample_4",
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant_1"
+      ]
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionTextureSample_4": {
+      "class_name": "MaterialExpressionTextureSample",
+      "desc": "",
+      "texture": "/Game/Ravenwood/PhotoscanTextures/T_Scan_pine_bark_rough",
+      "inputs": [
+        "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionTextureCoordinate_0",
+        null,
+        null
+      ]
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant_1": {
+      "class_name": "MaterialExpressionConstant",
+      "desc": "",
+      "value": 0.4099999964237213,
+      "inputs": []
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant_2": {
+      "class_name": "MaterialExpressionConstant",
+      "desc": "",
+      "value": 0.5600000023841858,
+      "inputs": []
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant_4": {
+      "class_name": "MaterialExpressionConstant",
+      "desc": "",
+      "value": 0.7200000286102295,
+      "inputs": []
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant_5": {
+      "class_name": "MaterialExpressionConstant",
+      "desc": "",
+      "value": 0.9700000286102295,
+      "inputs": []
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots.M_Raven_DampRoots:MaterialExpressionConstant_3": {
+      "class_name": "MaterialExpressionConstant",
+      "desc": "",
+      "value": 0.20999999344348907,
+      "inputs": []
+    }
+  },
+  "reachable_vertex_color": [],
+  "reachable_function_calls": [],
+  "textures_sha256": {
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_pine_bark_nor_dx": "b8a1f49a643c0daab68166034926e4b21e8298c38119214c04373b774710297c",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_pine_bark_diffuse": "eb8150c112841dcc2fad189adace9a4ccb9644c678572e14ef7960365e4d31e8",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_pine_bark_rough": "208a6012e643d5724ba6e48c142c43cdceac3c902b73b7d5bcc24d9a64c4f983"
+  },
+  "shared_refs": [
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Ditch_ErodedCurve",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Ditch_Washout",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Pit_RootHollow",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Pit_SlumpedBank"
+  ],
+  "shared_ref_hashes": {
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Ditch_ErodedCurve": "0e1926867c8f8eca8ee67061b4bf7af32cb36a35a856e2fecd26b2f1441b0bd6",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Ditch_Washout": "4db2837cdcd52bf17efc36b9262652ec151171c647d9f4a2d41c998c17151b11",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Pit_RootHollow": "ae72fbd3e20c5ec3cd0f0c8af26f6a6ce79af9ef8f7b204fe28a21f7ad435f2a",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Pit_SlumpedBank": "1fc5a4ad806a9bc36e5e9a9296b9fb8e2bf802d4c45ef27bd715421e990af23d"
+  },
+  "tangent_space_normal": true,
+  "used_with_instanced_static_meshes": true,
+  "two_sided": false,
+  "no_packages_dirty_or_saved": true
+}

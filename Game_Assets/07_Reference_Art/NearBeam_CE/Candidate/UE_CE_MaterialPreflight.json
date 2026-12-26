@@ -1,0 +1,18 @@
+{
+  "manifest_sha256": "abf4230cc7aae12c3880fbec124e18a11c1ddc65b0bdbaa39c33893e2a7f4b45",
+  "old_source": {
+    "Flashlight.cpp": "c3131b94c309640b686a7feb414915ca4ad4a1958724f6e04ecb0176fedb183d",
+    "Flashlight.h": "086e691a97a468dd743f40568d35b767a9732a5ab1def26bd18f0d28e2776910",
+    "ForestGenerator.cpp": "0bfb2418a68b55522ba692059bda20f5e9305073026283ab4115d49e7203cb87"
+  },
+  "candidate_source": {
+    "Flashlight.cpp": "6d7c84a69a141758cf10fe68547e45f60f2443a218639c77c14e72bb4fc7cc06",
+    "Flashlight.h": "0b1cea0a8c4e5d82ac2288b14413ace9c7bfd054f89a18e5d8596700c193150b",
+    "ForestGenerator.cpp": "210ab775b23d349d772170ff04d79ef1dce53c225d44c7e830dacb6ecc5683c3"
+  },
+  "target": "/Game/Ravenwood/ReferenceArt/NearBeam_CE/M_CE_NearBeamSoft",
+  "domain": "MD_LIGHT_FUNCTION",
+  "constant": 0.65,
+  "dirty": 0,
+  "saved": 0
+}

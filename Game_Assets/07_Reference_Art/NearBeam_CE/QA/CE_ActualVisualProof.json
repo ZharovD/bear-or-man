@@ -1,0 +1,90 @@
+{
+  "status": "visual gate passed, pending perf, default off",
+  "run": "CE_V1",
+  "pairs": [
+    {
+      "seed": 314159,
+      "kind": 13,
+      "pose": "13 pose=X=-536.588 Y=-380.951 Z=86.380 rotation=P=-34.061419 Y=157.500001 R=0.000000",
+      "view": "kind=13 seed=314159 viewport=1920x1080 camera=X=-536.588 Y=-380.951 Z=149.534 rotation=P=-34.061419 Y=157.500001 R=-0.000000",
+      "sha": {
+        "control_On": "604c47f2e59b93a59691fdf3a377347626df82f698f57ab5c56ab650ffe71d32",
+        "control_Off": "c6dd6f234693dea834abca39a413d983156f9427f948910163fd0ffbc3d95950",
+        "candidate_On": "fff79631a57eb7c1ef948ec84d99365c30f61983d0cf5768fe889a79cfad67d3",
+        "candidate_Off": "15a73a24e9b15230ee28477381dabce5c91a8e3c0772cd5bd027ab2803df3977"
+      }
+    },
+    {
+      "seed": 314159,
+      "kind": 1,
+      "pose": "1 pose=X=3025.006 Y=-863.255 Z=322.005 rotation=P=-5.000000 Y=-123.749998 R=0.000000",
+      "view": "kind=1 seed=314159 viewport=1920x1080 camera=X=3025.006 Y=-863.255 Z=385.556 rotation=P=-5.000000 Y=-123.749998 R=0.000000",
+      "sha": {
+        "control_On": "ac75571e56d3f2e617eda5d6bf73266d4487e4efe5f429f388412a977ac56124",
+        "control_Off": "1e0a1b0a8f5798e961fbbe67f3ca0bd521c47102f3b9c07e2ff0570ebe6621d0",
+        "candidate_On": "e8e4b7085601a843f360f363b3c2d7038ef87a92ad4fa7cb9a08f1036b356505",
+        "candidate_Off": "21e054e1684de6487502db2b9743a61bc72b1b5fdfe9d6e7637afbc567498b56"
+      }
+    },
+    {
+      "seed": 314159,
+      "kind": 3,
+      "pose": "3 pose=X=-3694.619 Y=-75.681 Z=-181.142 rotation=P=-9.000000 Y=78.750007 R=0.000000",
+      "view": "kind=3 seed=314159 viewport=1920x1080 camera=X=-3694.624 Y=-75.549 Z=-114.831 rotation=P=-9.000000 Y=78.750007 R=-0.000000",
+      "sha": {
+        "control_On": "32d43921ed9746d1fc24773c7dcacfd9a4e95b4be57d5fae75170aaf4a8fb6ab",
+        "control_Off": "bc85947bd523e433335d32cd604d67ba49d5692ef8797c6f54320c4b34aa64ea",
+        "candidate_On": "951f6b1e82c3c0b9226cc551c573d3c7458973773d74d67193a686d4b6708439",
+        "candidate_Off": "80adc61e7ec14d7bf10f473fad0aa78de40c311210639a271eb735691b2aba12"
+      }
+    },
+    {
+      "seed": 314159,
+      "kind": 10,
+      "pose": "10 pose=X=-4392.778 Y=70.582 Z=-186.957 rotation=P=-5.000000 Y=22.500001 R=0.000000",
+      "view": "kind=10 seed=314159 viewport=1920x1080 camera=X=-4392.778 Y=70.582 Z=-123.357 rotation=P=-5.000000 Y=22.500001 R=-0.000000",
+      "sha": {
+        "control_On": "022ceb898b448f0fa009016fb78949085e6d06fc34264966b3a1429542b28623",
+        "control_Off": "68f85a04c95c130f6a75856edf46bd1c0c439b8c1824d89b486e4105e8fbb340",
+        "candidate_On": "9e1f3050564553b7c0283d7f27d66d426792f3e861ca6909c889d814b8e0cd29",
+        "candidate_Off": "666586a88daaf82a1847935998d9ed526d70b53a7fddd2744e7e8a916cd6ac26"
+      }
+    },
+    {
+      "seed": 271828,
+      "kind": 13,
+      "pose": "13 pose=X=375.673 Y=1766.445 Z=-11.801 rotation=P=-33.639318 Y=157.500001 R=0.000000",
+      "view": "kind=13 seed=271828 viewport=1920x1080 camera=X=375.673 Y=1766.445 Z=52.199 rotation=P=-33.639318 Y=157.500001 R=-0.000000",
+      "sha": {
+        "control_On": "ed0be723ca93ec24bb231fa0b5a949be3e110b0b7104fabe6cac4ffb2f733698",
+        "control_Off": "d5d13440a10fc1c6c63a4df2f23126be1799e9df444d167558d9c427a19d9fb5",
+        "candidate_On": "030e6f21aa2b1286d673a0e2ad2bbba2150e525b18b3566cd2e342bd72b739f6",
+        "candidate_Off": "ac38ba3767f8b1d5b3c16141b70f0a981191e50d09ad3200e37bca45dc896eed"
+      }
+    },
+    {
+      "seed": 271828,
+      "kind": 1,
+      "pose": "1 pose=X=-3600.000 Y=-805.000 Z=108.459 rotation=P=-5.000000 Y=90.000008 R=0.000000",
+      "view": "kind=1 seed=271828 viewport=1920x1080 camera=X=-3600.000 Y=-805.000 Z=172.122 rotation=P=-5.000000 Y=90.000008 R=-0.000000",
+      "sha": {
+        "control_On": "6583c7f1af5f4841945f95d5ffdfbbeb0903976d2876d4954ebf997e7a4a17b6",
+        "control_Off": "2345d8bf1577e1338741a754dec53ce1e650fc3145ecd3ee10335f64ab965a62",
+        "candidate_On": "827148c8907e86a1fbbf6f3178770ab87fa4b5a7eae962bb75c45c67a297bcd9",
+        "candidate_Off": "14eb643ce779ecefa9e01c9bcbffce9ae4f6564d74ddb7247a998bfc184e4192"
+      }
+    },
+    {
+      "seed": 271828,
+      "kind": 3,
+      "pose": "3 pose=X=4085.000 Y=-400.000 Z=-219.560 rotation=P=-9.000000 Y=180.000000 R=0.000000",
+      "view": "kind=3 seed=271828 viewport=1920x1080 camera=X=4085.000 Y=-400.000 Z=-154.730 rotation=P=-9.000000 Y=180.000000 R=-0.000000",
+      "sha": {
+        "control_On": "25e0738cd564a713defec96ed1f05d01f73922e1b4cec74f5ed043fe66a1892d",
+        "control_Off": "5324afa51d31d32f3480f34b02edfaa7b819b3cd1ed9a1c821c7172b8a4f3e2c",
+        "candidate_On": "c8c003661820948dc13b762e99f61e7132b74df55b748e8a6e681e8e86a8fbe4",
+        "candidate_Off": "45de5073a10d575cd7b1a95ab6ff93f2a3f68822d037622b76068afcfe1eaaa6"
+      }
+    }
+  ]
+}

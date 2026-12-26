@@ -1,0 +1,47 @@
+{
+  "actual_source_and_asset_sha256": {
+    "Source/Bear_or_man/BearOrManCharacter.cpp": "30431710bb8afc5386e4160cf589d8fc0fd3c5ccd971c5fa41b4cc9aafbe45ea",
+    "Source/Bear_or_man/BearOrManCharacter.h": "b063bbb5838a82d0b2c0946de6233a4c30287a0057a351f1e41d608bee6c142a",
+    "Source/Bear_or_man/BearOrManHUD.cpp": "722f6544b8f5a04c1137b129c1db9247dd507603291b876fd4983000e3f61183",
+    "Source/Bear_or_man/ForestGenerator.cpp": "a5c44e1bc6512c8189d7312c6e274d1bc12a2dc14d201685db884a9cdc4e78fe",
+    "Source/Bear_or_man/ForestGenerator.h": "ac84a3d03a039aeafb2ee713d824b785217411457b41994be8a9927e24ad50a7",
+    "Source/Bear_or_man/RavenEscapeObjective.cpp": "a685f3c430a3a3d6ddf7b5950cd49e650f3c0608c6f475929dc6549baec8986c",
+    "Source/Bear_or_man/RavenEscapeObjective.h": "375ed3b9aa8c3072c128c8c1cd70a2fe0f9232550349565c77c8c248818778a2",
+    "Content/Ravenwood/ReferenceArt/Escape/M_Escape_WeatheredSurface.uasset": "6e2a931312139c496ed663ced352d2abb05ec4bf30b0d0fedd7992ba69997510",
+    "Content/Ravenwood/ReferenceArt/Escape/M_Escape_WeatheredWood.uasset": "08082000190752c71d5df2d4882514efd03513f61a2fca1355d3195047cf3e13",
+    "Content/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake.uasset": "fb2664a678e9e16b357a2e52ee7933832bfb9a7d65d1914a83bf01d15265d629",
+    "Content/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand.uasset": "e303b992b14b4906a8dfd2b6de0396165c347d2850d81e16ebf08202e9aa98c2"
+  },
+  "protected_old_audio_flashlight_sha256": {
+    "Source/Bear_or_man/RavenForestAudio.cpp": "df86d2537bfde0557ee4b3b1350d4ed3ba45f2c6d46fcfb2f0accfbbceb1e174",
+    "Source/Bear_or_man/RavenForestAudio.h": "dcfa7e743289d22d92cc742d01cb082579314b1e4b7e6c916bc26ad0cdb1c133",
+    "Source/Bear_or_man/Flashlight.cpp": "c3131b94c309640b686a7feb414915ca4ad4a1958724f6e04ecb0176fedb183d",
+    "Source/Bear_or_man/Flashlight.h": "086e691a97a468dd743f40568d35b767a9732a5ab1def26bd18f0d28e2776910"
+  },
+  "proof_source_sha256": {
+    "BP_EMERGENCY_CONTACT_FINAL_QA.md": "d7c1a85463a1fca24168f4437055bd3abf24e1a37874ab71c6ea47ffd2e4c5b4",
+    "BP_PortableModel_QA.json": "36ae404d136f57a78f5e39e7e46ec87ae6ef16a2e37927691aad4b5e3bd69874",
+    "BP_StateModel.py": "33dc4dd156c9edfa98f99517fcceb10e64ba83f3b75cc3775d1ddf132a560f40",
+    "FoliageClearance_Manifest.json": "f3ce4548356df61331c7a7b9e4d66ad32251a348485d2ae6d695abf56c9e9d68",
+    "Proof/BP_271828_Note_Actual.jpg": "79a3a10773ede18508cca01bce0fafb4ec79f915b9e79a7f15796e57b2e5aaa5",
+    "Proof/BP_271828_Radio_Actual.jpg": "71b5265817a2190b0a667a94129cd6a77ad46a09fb22fe3c66d392eb66a27890",
+    "Proof/BP_314159_Win_Actual.jpg": "744a801c45d7664c9f7aac3a96487bccabf24fa7cf288defa295e3fc18fd3165",
+    "Proof/BP_ACTUAL_LOG_MARKERS.txt": "116f56083503914e565c39a795848ba2425591542a8be0e755609a90f63737ee",
+    "Proof/BP_Cover_CRC.json": "780ab0c7847f0fc87fec0d7f3febaa8fc2a498d4a5a9761c1a3c0288f6f690f4",
+    "Proof/BP_Note_Before_After_Actual.jpg": "c669d0067dc2d8053b4dbda0410f047bff8b3267cf1fb7823ab0109b8f6ad34b",
+    "Proof/BP_Radio_Before_After_Actual.jpg": "f66a8214a62ce0a1ebbac7233dc1c5bcbee7efd84b18c24a3a76ae90f64f524a",
+    "Props_Source/BP_Props_PortableAudit.json": "6968ea68e652e2f962ccee37e9aa7ea23f66dc1078d4b6388e7bf53128e9e481",
+    "Props_Source/Build_BP_Escape_Props.py": "6c22ae26721a2f2858fa0f95fa66d7511663b81f162d5f837fed1b01292ef266",
+    "Props_Source/Candidate/BP_Escape_Props_Manifest.json": "49c0454abfcbc52a3c0736fa4aa6ad9124be0afa1d4aa64d5c6ad0490d09726d",
+    "Props_Source/Candidate/Ravenwood_BP_Escape_Props.blend": "3fe2fad0dec1fb1f4dccbe9ed61474c11de96209bdea0a259e9a2bdcc10d82e2",
+    "Props_Source/Candidate/SM_Escape_NoteStake.fbx": "b2fbf64005931334ebb2f881a87eb5fbd647cc59a41cb0405dd162f672b323cb",
+    "Props_Source/Candidate/SM_Escape_RadioStand.fbx": "3d8500ad5c70294331475cc3f53da38225003f605cec865322b7567a996295f4",
+    "Props_Source/Import_BP_Escape_Props_UE.py": "89600d9b9e05e0bf19674bcf5a9fc8ebe2bd630001461f03112b2a7721482ec2",
+    "Props_Source/UE_BP_Prop_Receipt.json": "32129ee3a26ffb0615e78ff83c0f6dcc6a719f3fa75c2dd84beb8cb3a45a66bc",
+    "QACombined_Manifest.json": "6b0e922c19f1db50d104737331faed59730440624c9e3696575fdc9a72fc9cb6",
+    "StageV6_Manifest.json": "45e301b1bf89eb67a411d0f139f48392141b4aee2fa1195641708644b419abf5",
+    "VisualPolish_Audit/AppliedReceipt.json": "27f5d3528b2b5c3687c3de6a71a214328999bd87ed244d7da7134152d026f5bc",
+    "VisualPolish_Audit/HUDManifest.json": "5e899ae87031b7046864e8096d7797bd09c19e6324fb6b390ccaf9d37e6cb52a",
+    "VisualPolish_Audit/Retune_BP_Prop_Pigment_UE.py": "d7cf400efd05418f89e84f8bd72a28841ca4c0c6bfe775a787c9bc785d56c256"
+  }
+}

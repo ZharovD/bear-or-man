@@ -1,0 +1,21 @@
+{
+  "version": "RAVEN_BM_FEAR_LIGHT_V1",
+  "base_commit": "7aed5be202fdd2a699e83b273cf04f97faed04c2",
+  "base_tree": "34c2aeeeabd1c8c8d9fa5d7987a39f61c313759c",
+  "baseline_sha256": {
+    "BearOrManCharacter.cpp": "30ddfc4da808a51b9567e864d1f404ff7808045e7796e8f3be97f0f46e95837f",
+    "BearOrManCharacter.h": "e37269de9e0b4c0e21effc9d0da9ce2d8f61d13beca0c26717be1c5f8dc29096",
+    "Flashlight.cpp": "a3fa2b76bec0116c3e521605d86c435ced7e0fe4b9eba130a5cec6fa5753b6bd",
+    "Flashlight.h": "cd7f8d3485e0ea35c86788cf322b321bfbbf53c2e2e498b64ace8f79da898f98"
+  },
+  "candidate_sha256": {
+    "BearOrManCharacter.cpp": "c49cd13aaa3302d47ce3195e4c9a7f326d013b37594b6bd8a364938d00a03c37",
+    "BearOrManCharacter.h": "5feacdbc3eff83ab4f161b669760fbdf3587b9ac10de19371719e5e5880f4f4b",
+    "Flashlight.cpp": "c3131b94c309640b686a7feb414915ca4ad4a1958724f6e04ecb0176fedb183d",
+    "Flashlight.h": "086e691a97a468dd743f40568d35b767a9732a5ab1def26bd18f0d28e2776910"
+  },
+  "protected_BK_audio_not_modified": {
+    "RavenForestAudio.cpp": "df86d2537bfde0557ee4b3b1350d4ed3ba45f2c6d46fcfb2f0accfbbceb1e174",
+    "RavenForestAudio.h": "dcfa7e743289d22d92cc742d01cb082579314b1e4b7e6c916bc26ad0cdb1c133"
+  }
+}

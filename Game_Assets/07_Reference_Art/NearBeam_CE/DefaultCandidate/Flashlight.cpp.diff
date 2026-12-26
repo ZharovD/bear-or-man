@@ -1,0 +1,28 @@
+--- old/Flashlight.cpp
++++ new/Flashlight.cpp
+@@ -234,9 +234,9 @@
+ 
+ void AFlashlight::ApplyNearBeamSoft(ABearOrManCharacter* Holder)
+ {
+-    // Bounded optional experiment; no work or mutation in ordinary default play.
+-    if(!FParse::Param(FCommandLine::Get(),TEXT("RavenNearBeamSoft")) ||
+-        FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyNearBeam")) ||
++    // CE accepted for ordinary local held play; historical opt-in remains compatible.
++    // Explicit legacy or baseline always wins, including over the historical flag.
++    if(FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyNearBeam")) ||
+         FParse::Param(FCommandLine::Get(),TEXT("RavenBaseline")) ||
+         !Holder || !Holder->IsLocallyControlled() || Holder->GetNetMode()==NM_DedicatedServer ||
+         !IsHeld() || GetOwningCharacter()!=Holder || !IsValid(BeamLight) || !BeamLight->IsRegistered() ||
+@@ -288,8 +288,10 @@
+ #if !UE_BUILD_SHIPPING
+     if(!FParse::Param(FCommandLine::Get(),TEXT("RavenNearBeamCheck"))||!IsValid(BeamLight)){return;}
+     const ABearOrManCharacter* Holder=GetOwningCharacter();
+-    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CE_BEAM phase=%s requested=%d applied=%d held=%d local=%d registered=%d on=%d visible=%d working=%d material=%s fade=%.1f disabled=%.3f intensity=%.1f units=%d radius=%.1f inner=%.2f outer=%.2f volumetric=%.3f shadows=%d spillIntensity=%.2f spillRadius=%.1f"),
+-        Phase,FParse::Param(FCommandLine::Get(),TEXT("RavenNearBeamSoft"))?1:0,NearBeamAppliedMaterial?1:0,IsHeld()?1:0,Holder&&Holder->IsLocallyControlled()?1:0,
++    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CE_BEAM phase=%s requested=%d optIn=%d legacy=%d applied=%d held=%d local=%d registered=%d on=%d visible=%d working=%d material=%s fade=%.1f disabled=%.3f intensity=%.1f units=%d radius=%.1f inner=%.2f outer=%.2f volumetric=%.3f shadows=%d spillIntensity=%.2f spillRadius=%.1f"),
++        Phase,(!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyNearBeam"))&&!FParse::Param(FCommandLine::Get(),TEXT("RavenBaseline")))?1:0,
++        FParse::Param(FCommandLine::Get(),TEXT("RavenNearBeamSoft"))?1:0,
++        (FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyNearBeam"))||FParse::Param(FCommandLine::Get(),TEXT("RavenBaseline")))?1:0,NearBeamAppliedMaterial?1:0,IsHeld()?1:0,Holder&&Holder->IsLocallyControlled()?1:0,
+         BeamLight->IsRegistered()?1:0,bIsOn?1:0,BeamLight->IsVisible()?1:0,HasWorkingHeldBeam()?1:0,*GetNameSafe(BeamLight->LightFunctionMaterial.Get()),
+         BeamLight->LightFunctionFadeDistance,BeamLight->DisabledBrightness,BeamLight->Intensity,static_cast<int32>(BeamLight->GetLightUnits()),BeamLight->AttenuationRadius,
+         BeamLight->InnerConeAngle,BeamLight->OuterConeAngle,BeamLight->VolumetricScatteringIntensity,BeamLight->CastShadows?1:0,

@@ -1,0 +1,136 @@
+
+=== Ravenwood_BQ_Build_20261226.log SHA256 c312e74016d505180fe7629e8feac7dfeddb46fb5077c67ba5df28f77d37b818 ===
+Result: Succeeded
+
+=== Ravenwood_BQ_State314159_20261226.log SHA256 a8fa95b558ae19c340326c46f257ecc842b920226af2b417305e5604c5868219 ===
+[2026.12.26-10.30.28:712][  3]LogTemp: Display: RAVENWOOD_ESCAPE_STATE backsideRejected=1 clearLOS=1 frontDelta=-68.86
+[2026.12.26-10.30.29:077][ 23]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT rejected=wrong_order phase=1 role=1
+[2026.12.26-10.30.29:077][ 23]LogTemp: Display: RAVENWOOD_ESCAPE_STATE wrongOrderRejected=1
+[2026.12.26-10.30.29:434][ 28]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT note=1 tile=-4,-4 phase=radio
+[2026.12.26-10.30.29:793][ 59]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=call voice=1 playing=1 spatial=1 at=X=6617.029 Y=12888.773 Z=-193.469 actualAt=X=6617.029 Y=12888.773 Z=-193.469 errorCm=0.000 falloffCm=400 samples=92400 peak=4122 rms=356.35 crc=f5cbd3ac
+[2026.12.26-10.30.29:793][ 59]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=2,5 wait=4
+[2026.12.26-10.30.29:809][ 59]LogTemp: Display: RAVENWOOD_ESCAPE_STATE reloadStable=1 oldInvalid=1
+[2026.12.26-10.30.29:819][ 60]LogTemp: Display: RAVENWOOD_RADIO_AUDIO stop reason=unregistered wasPlaying=1 playingAfter=0
+[2026.12.26-10.30.29:819][ 60]LogTemp: Display: RAVENWOOD_ESCAPE_CALL canceled=1 alive=1 near=1 registered=0
+[2026.12.26-10.30.29:819][ 60]LogTemp: Display: RAVENWOOD_ESCAPE_STATE reloadCanceled=1
+[2026.12.26-10.30.30:180][ 92]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=call voice=1 playing=1 spatial=1 at=X=6617.029 Y=12888.773 Z=-193.469 actualAt=X=6617.029 Y=12888.773 Z=-193.469 errorCm=0.000 falloffCm=400 samples=92400 peak=4122 rms=356.35 crc=f5cbd3ac
+[2026.12.26-10.30.30:180][ 92]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=2,5 wait=4
+[2026.12.26-10.30.34:183][419]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=confirmed voice=1 playing=1 spatial=1 at=X=6617.029 Y=12888.773 Z=-193.469 actualAt=X=6617.029 Y=12888.773 Z=-193.469 errorCm=0.000 falloffCm=400 samples=6480 peak=3139 rms=288.03 crc=52c66d9f
+[2026.12.26-10.30.34:183][419]LogTemp: Display: RAVENWOOD_ESCAPE_WIN seed=314159 contact=1
+[2026.12.26-10.30.34:183][419]LogTemp: Display: RAVENWOOD_ESCAPE_STATE complete pass=1 phase=4 setupTeleport=1 traversalProof=0 reason=actual_order_reload_cancel_call
+[2026.12.26-10.30.34:215][420]LogTemp: Display: RAVENWOOD_RADIO_AUDIO stop reason=owner_end wasPlaying=1 playingAfter=0
+
+=== Ravenwood_BQ_State271828_20261226.log SHA256 b95c3b20b981073209f40597d51ce3d5cb240e7a1f88f3147034551426b215ef ===
+[2026.12.26-10.30.57:969][  5]LogTemp: Display: RAVENWOOD_ESCAPE_STATE backsideRejected=1 clearLOS=1 frontDelta=-70.74
+[2026.12.26-10.30.58:319][ 24]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT rejected=wrong_order phase=1 role=1
+[2026.12.26-10.30.58:319][ 24]LogTemp: Display: RAVENWOOD_ESCAPE_STATE wrongOrderRejected=1
+[2026.12.26-10.30.58:686][ 39]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT note=1 tile=-2,-6 phase=radio
+[2026.12.26-10.30.59:055][ 61]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=call voice=1 playing=1 spatial=1 at=X=8638.272 Y=13742.962 Z=92.530 actualAt=X=8638.272 Y=13742.962 Z=92.530 errorCm=0.000 falloffCm=400 samples=92400 peak=4122 rms=356.35 crc=f5cbd3ac
+[2026.12.26-10.30.59:055][ 61]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=3,5 wait=4
+[2026.12.26-10.30.59:068][ 61]LogTemp: Display: RAVENWOOD_ESCAPE_STATE reloadStable=1 oldInvalid=1
+[2026.12.26-10.30.59:077][ 62]LogTemp: Display: RAVENWOOD_RADIO_AUDIO stop reason=unregistered wasPlaying=1 playingAfter=0
+[2026.12.26-10.30.59:077][ 62]LogTemp: Display: RAVENWOOD_ESCAPE_CALL canceled=1 alive=1 near=1 registered=0
+[2026.12.26-10.30.59:077][ 62]LogTemp: Display: RAVENWOOD_ESCAPE_STATE reloadCanceled=1
+[2026.12.26-10.30.59:439][ 94]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=call voice=1 playing=1 spatial=1 at=X=8638.272 Y=13742.962 Z=92.530 actualAt=X=8638.272 Y=13742.962 Z=92.530 errorCm=0.000 falloffCm=400 samples=92400 peak=4122 rms=356.35 crc=f5cbd3ac
+[2026.12.26-10.30.59:439][ 94]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=3,5 wait=4
+[2026.12.26-10.31.03:439][438]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=confirmed voice=1 playing=1 spatial=1 at=X=8638.272 Y=13742.962 Z=92.530 actualAt=X=8638.272 Y=13742.962 Z=92.530 errorCm=0.000 falloffCm=400 samples=6480 peak=3139 rms=288.03 crc=52c66d9f
+[2026.12.26-10.31.03:439][438]LogTemp: Display: RAVENWOOD_ESCAPE_WIN seed=271828 contact=1
+[2026.12.26-10.31.03:439][438]LogTemp: Display: RAVENWOOD_ESCAPE_STATE complete pass=1 phase=4 setupTeleport=1 traversalProof=0 reason=actual_order_reload_cancel_call
+[2026.12.26-10.31.03:469][439]LogTemp: Display: RAVENWOOD_RADIO_AUDIO stop reason=owner_end wasPlaying=1 playingAfter=0
+
+=== Ravenwood_BQ_SilentState_20261226.log SHA256 9ba5bf15f30d3b3ce86105a61638e46f81b9f1da852d0162ab3105870e7ae0e7 ===
+[2026.12.26-10.31.23:405][  4]LogTemp: Display: RAVENWOOD_ESCAPE_STATE backsideRejected=1 clearLOS=1 frontDelta=-69.31
+[2026.12.26-10.31.23:758][ 25]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT rejected=wrong_order phase=1 role=1
+[2026.12.26-10.31.23:758][ 25]LogTemp: Display: RAVENWOOD_ESCAPE_STATE wrongOrderRejected=1
+[2026.12.26-10.31.24:111][ 49]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT note=1 tile=-4,-4 phase=radio
+[2026.12.26-10.31.24:471][ 79]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=call voice=0 enabled=0 local=1
+[2026.12.26-10.31.24:472][ 79]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=2,5 wait=4
+[2026.12.26-10.31.24:485][ 79]LogTemp: Display: RAVENWOOD_ESCAPE_STATE reloadStable=1 oldInvalid=1
+[2026.12.26-10.31.24:494][ 80]LogTemp: Display: RAVENWOOD_ESCAPE_CALL canceled=1 alive=1 near=1 registered=0
+[2026.12.26-10.31.24:494][ 80]LogTemp: Display: RAVENWOOD_ESCAPE_STATE reloadCanceled=1
+[2026.12.26-10.31.24:846][110]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=call voice=0 enabled=0 local=1
+[2026.12.26-10.31.24:846][110]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=2,5 wait=4
+[2026.12.26-10.31.28:849][440]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=confirmed voice=0 enabled=0 local=1
+[2026.12.26-10.31.28:849][440]LogTemp: Display: RAVENWOOD_ESCAPE_WIN seed=314159 contact=1
+[2026.12.26-10.31.28:849][440]LogTemp: Display: RAVENWOOD_ESCAPE_STATE complete pass=1 phase=4 setupTeleport=1 traversalProof=0 reason=actual_order_reload_cancel_call
+
+=== Ravenwood_BQ_LegacyState_20261226.log SHA256 ae8a7089b6243d568dcd0a3e3e3ea3825c9e4140604262f6ee08f9dff121efcd ===
+[2026.12.26-10.36.10:712][  4]LogTemp: Display: RAVENWOOD_ESCAPE_STATE backsideRejected=1 clearLOS=1 frontDelta=-69.31
+[2026.12.26-10.36.11:065][ 25]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT rejected=wrong_order phase=1 role=1
+[2026.12.26-10.36.11:065][ 25]LogTemp: Display: RAVENWOOD_ESCAPE_STATE wrongOrderRejected=1
+[2026.12.26-10.36.11:423][ 44]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT note=1 tile=-4,-4 phase=radio
+[2026.12.26-10.36.11:774][ 74]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=call voice=0 enabled=0 local=1
+[2026.12.26-10.36.11:774][ 74]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=2,5 wait=4
+[2026.12.26-10.36.11:788][ 74]LogTemp: Display: RAVENWOOD_ESCAPE_STATE reloadStable=1 oldInvalid=1
+[2026.12.26-10.36.11:797][ 75]LogTemp: Display: RAVENWOOD_ESCAPE_CALL canceled=1 alive=1 near=1 registered=0
+[2026.12.26-10.36.11:797][ 75]LogTemp: Display: RAVENWOOD_ESCAPE_STATE reloadCanceled=1
+[2026.12.26-10.36.12:160][106]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=call voice=0 enabled=0 local=1
+[2026.12.26-10.36.12:161][106]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=2,5 wait=4
+[2026.12.26-10.36.16:173][436]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=confirmed voice=0 enabled=0 local=1
+[2026.12.26-10.36.16:173][436]LogTemp: Display: RAVENWOOD_ESCAPE_WIN seed=314159 contact=1
+[2026.12.26-10.36.16:173][436]LogTemp: Display: RAVENWOOD_ESCAPE_STATE complete pass=1 phase=4 setupTeleport=1 traversalProof=0 reason=actual_order_reload_cancel_call
+
+=== Ravenwood_BQ_Route314159_20261226.log SHA256 c1f4acfe438edf429d016a8aacdf402e982ae1dccb53f6ebd1cae6f9bbb6039b ===
+[2026.12.26-10.32.13:344][  1]LogTemp: Display: RAVENWOOD_ESCAPE_ROUTE start realMovement=1 teleport=0 seed=314159
+[2026.12.26-10.32.38:942][615]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT note=1 tile=-4,-4 phase=radio
+[2026.12.26-10.33.32:438][160]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=call voice=1 playing=1 spatial=1 at=X=6617.029 Y=12888.773 Z=-193.469 actualAt=X=6617.029 Y=12888.773 Z=-193.469 errorCm=0.000 falloffCm=400 samples=92400 peak=4122 rms=356.35 crc=f5cbd3ac
+[2026.12.26-10.33.32:438][160]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=2,5 wait=4
+[2026.12.26-10.33.36:435][478]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=confirmed voice=1 playing=1 spatial=1 at=X=6617.029 Y=12888.773 Z=-193.469 actualAt=X=6617.029 Y=12888.773 Z=-193.469 errorCm=0.000 falloffCm=400 samples=6480 peak=3139 rms=288.03 crc=52c66d9f
+[2026.12.26-10.33.36:435][478]LogTemp: Display: RAVENWOOD_ESCAPE_WIN seed=314159 contact=1
+[2026.12.26-10.33.36:435][478]LogTemp: Display: RAVENWOOD_ESCAPE_ROUTE complete pass=1 phase=4 elapsed=83.09 travelM=390.14 tiles=18 reason=actual_interactions_and_call
+[2026.12.26-10.33.36:595][479]LogTemp: Display: RAVENWOOD_RADIO_AUDIO stop reason=owner_end wasPlaying=1 playingAfter=0
+
+=== Ravenwood_BQ_Route271828_20261226.log SHA256 ae72ffbeaa8ff20041f12d4f6a8c0fd0ad4d5a74bffae60ebb97a90fa2ad32b7 ===
+[2026.12.26-10.37.41:640][  2]LogTemp: Display: RAVENWOOD_ESCAPE_ROUTE start realMovement=1 teleport=0 seed=271828
+[2026.12.26-10.38.10:487][810]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT note=1 tile=-2,-6 phase=radio
+[2026.12.26-10.39.12:944][887]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=call voice=1 playing=1 spatial=1 at=X=8638.272 Y=13742.962 Z=92.530 actualAt=X=8638.272 Y=13742.962 Z=92.530 errorCm=0.000 falloffCm=400 samples=92400 peak=4122 rms=356.35 crc=f5cbd3ac
+[2026.12.26-10.39.12:944][887]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=3,5 wait=4
+[2026.12.26-10.39.16:941][212]LogTemp: Display: RAVENWOOD_RADIO_AUDIO cue=confirmed voice=1 playing=1 spatial=1 at=X=8638.272 Y=13742.962 Z=92.530 actualAt=X=8638.272 Y=13742.962 Z=92.530 errorCm=0.000 falloffCm=400 samples=6480 peak=3139 rms=288.03 crc=52c66d9f
+[2026.12.26-10.39.16:941][212]LogTemp: Display: RAVENWOOD_ESCAPE_WIN seed=271828 contact=1
+[2026.12.26-10.39.16:941][212]LogTemp: Display: RAVENWOOD_ESCAPE_ROUTE complete pass=1 phase=4 elapsed=95.30 travelM=450.46 tiles=19 reason=actual_interactions_and_call
+[2026.12.26-10.39.16:973][213]LogTemp: Display: RAVENWOOD_RADIO_AUDIO stop reason=owner_end wasPlaying=1 playingAfter=0
+
+=== Ravenwood_BQ_WetOld_20261226.log SHA256 3d5074c25a9019734523c91ae808dcd2538561b194710cbe6a5e89405ac8a96a ===
+[2026.12.26-10.34.34:353][  1]LogTemp: Display: RAVENWOOD_AUDIO_QA ready seed=314159 wind=1 firstEventAt=0.91
+[2026.12.26-10.34.34:990][  7]LogTemp: Display: RAVENWOOD_WET_DRIP_QA event=0 emitted=0 playerDepthCm=0.00 reason=dry_ground
+[2026.12.26-10.34.36:102][ 87]LogTemp: Display: RAVENWOOD_WET_DRIP_QA event=1 emitted=0 playerDepthCm=0.00 reason=dry_ground
+[2026.12.26-10.34.37:212][137]LogTemp: Display: RAVENWOOD_WET_DRIP_QA event=2 emitted=0 playerDepthCm=0.00 reason=dry_ground
+[2026.12.26-10.34.37:730][171]LogTemp: Display: RAVENWOOD_AUDIO_QA step=1 surface=dry depthCm=0.00 foliage=0.298 gait=0.00 samples=5040 voice=1
+[2026.12.26-10.34.38:260][205]LogTemp: Display: RAVENWOOD_AUDIO_QA step=2 surface=dry depthCm=0.00 foliage=0.261 gait=0.00 samples=5040 voice=1
+[2026.12.26-10.34.38:322][209]LogTemp: Display: RAVENWOOD_WET_DRIP_QA event=3 emitted=0 playerDepthCm=0.00 reason=dry_ground
+[2026.12.26-10.34.38:791][240]LogTemp: Display: RAVENWOOD_AUDIO_QA step=3 surface=dry depthCm=0.00 foliage=0.000 gait=0.00 samples=5040 voice=1
+[2026.12.26-10.34.39:313][273]LogTemp: Display: RAVENWOOD_AUDIO_QA step=4 surface=water depthCm=34.18 foliage=0.000 gait=0.00 samples=6480 voice=1
+[2026.12.26-10.34.39:427][280]LogTemp: Display: RAVENWOOD_WET_DRIP_QA site event=4 found=1 probes=3 hits=3 forestHits=3 upwardHits=3 dryHits=2 maxDepthCm=19.30 ring=0 lastComponent=ProceduralMeshComponent_251
+[2026.12.26-10.34.39:429][280]LogTemp: Display: RAVENWOOD_WET_DRIP_QA event=4 emitted=1 playerDepthCm=37.39 sourceDepthCm=19.30 distanceM=4.29 source=X=-3721.526 Y=-17931.687 Z=207.506 cooldown=125.12 samples=13920 voice=1
+[2026.12.26-10.34.39:847][306]LogTemp: Display: RAVENWOOD_AUDIO_QA step=5 surface=water depthCm=41.64 foliage=0.000 gait=0.00 samples=6480 voice=1
+[2026.12.26-10.34.40:375][339]LogTemp: Display: RAVENWOOD_AUDIO_QA step=6 surface=water depthCm=37.74 foliage=0.000 gait=0.00 samples=6480 voice=1
+[2026.12.26-10.34.40:898][371]LogTemp: Display: RAVENWOOD_AUDIO_QA step=7 surface=water depthCm=4.34 foliage=0.000 gait=0.00 samples=6480 voice=1
+[2026.12.26-10.34.41:432][404]LogTemp: Display: RAVENWOOD_AUDIO_QA step=8 surface=damp depthCm=0.00 foliage=0.718 gait=0.00 samples=5040 voice=1
+[2026.12.26-10.34.41:969][436]LogTemp: Display: RAVENWOOD_AUDIO_QA step=9 surface=damp depthCm=0.00 foliage=0.348 gait=0.00 samples=5040 voice=1
+
+=== Ravenwood_BQ_FearOld_20261226.log SHA256 974f7c8c13890d22192e10fa8e22b06dc25cbac27853e0e5313019233332eef9 ===
+[2026.12.26-10.35.01:944][  0]LogTemp: Display: RAVENWOOD_FEAR_BREATH_QA npcSuppressed=1 fixtureOnly=1
+[2026.12.26-10.35.03:295][  2]LogTemp: Display: RAVENWOOD_FEAR_BREATH_QA phase=low actualFear=0.450 target=0.450 emitted=0
+[2026.12.26-10.35.03:555][ 10]LogTemp: Display: RAVENWOOD_FEAR_BREATH_QA phase=rise actualFear=0.680 target=0.680 emitted=0
+[2026.12.26-10.35.03:657][ 15]LogTemp: Display: RAVENWOOD_FEAR_BREATH_QA emitted=1 count=1 fear=0.681 samples=28800 voice=1 cooldown=35.0
+[2026.12.26-10.35.05:006][ 94]LogTemp: Display: RAVENWOOD_FEAR_BREATH_QA phase=recover actualFear=0.400 target=0.400 emitted=1
+[2026.12.26-10.35.05:213][108]LogTemp: Display: RAVENWOOD_FEAR_BREATH_QA rearmed=1 fear=0.401
+[2026.12.26-10.35.05:552][131]LogTemp: Display: RAVENWOOD_FEAR_BREATH_QA phase=fast_recross actualFear=0.680 target=0.680 emitted=1
+[2026.12.26-10.35.05:726][143]LogTemp: Display: RAVENWOOD_FEAR_BREATH_QA suppressed=cooldown fear=0.681 remaining=32.93
+[2026.12.26-10.35.06:303][182]LogTemp: Display: RAVENWOOD_FEAR_BREATH_QA complete pass=1 legacy=0 emitted=1 rearmed=1 cooldownSkips=1 fear=0.684 hpBefore=100.00 hpAfter=100.00 reason=actual_state_and_voice_gate
+
+=== Ravenwood_BQ_GameplayOff_20261226.log SHA256 5d48760fdb3a333c2440308e362a778b0d0c939a378b9756d9057c516bacfe29 ===
+[2026.12.26-10.35.31:001][371]LogTemp: Display: RAVENWOOD_GAMEPLAY_SMOKE PASS
+
+=== Ravenwood_BQ_OldAmbientPerf_20261226.log SHA256 a03d454a10cfd74120a7c2656d64bd84cd48201b5c422e425d8e4f07a55aaf4c ===
+[2026.12.26-10.36.37:366][  1]LogTemp: Display: RAVENWOOD_AUDIO_QA ready seed=314159 wind=1 firstEventAt=2.71
+[2026.12.26-10.36.39:869][114]LogTemp: Display: RAVENWOOD_AUDIO_QA event=0 type=branch distanceM=27.21 source=X=2621.741 Y=692.230 Z=314.767 nextIn=6.00 samples=18000 voice=1
+[2026.12.26-10.36.45:878][531]LogTemp: Display: RAVENWOOD_AUDIO_QA event=1 type=leaves distanceM=24.25 source=X=-1432.506 Y=1955.600 Z=34.466 nextIn=6.00 samples=31200 voice=1
+[2026.12.26-10.36.47:278][622]LogTemp: Display: RAVENWOOD_AUDIO_QA gust strength=0.614 dir=(-0.994,-0.105) source=X=616.567 Y=65.154 Z=282.150 samples=76800 voice=1
+[2026.12.26-10.36.51:890][926]LogTemp: Display: RAVENWOOD_AUDIO_QA event=2 type=wood distanceM=30.98 source=X=2271.225 Y=-2103.420 Z=204.191 nextIn=6.00 samples=37200 voice=1
+[2026.12.26-10.36.57:904][325]LogTemp: Display: RAVENWOOD_AUDIO_QA event=3 type=branch distanceM=28.35 source=X=383.387 Y=-2804.795 Z=-60.263 nextIn=6.00 samples=18000 voice=1
+[2026.12.26-10.37.03:913][723]LogTemp: Display: RAVENWOOD_AUDIO_QA event=4 type=leaves distanceM=22.33 source=X=1771.492 Y=1342.939 Z=361.137 nextIn=6.00 samples=31200 voice=1
+[2026.12.26-10.37.09:920][120]LogTemp: Display: RAVENWOOD_AUDIO_QA event=5 type=wood distanceM=28.16 source=X=2796.352 Y=-262.619 Z=288.447 nextIn=6.00 samples=37200 voice=1
+[2026.12.26-10.37.15:922][519]LogTemp: Display: RAVENWOOD_AUDIO_QA event=6 type=branch distanceM=35.01 source=X=419.124 Y=-3469.509 Z=-115.523 nextIn=6.00 samples=18000 voice=1
+[2026.12.26-10.37.17:648][633]LogTemp: Display: RAVENWOOD_AUDIO_QA gust strength=0.728 dir=(-0.980,-0.197) source=X=607.834 Y=122.218 Z=282.150 samples=76800 voice=1
+[2026.12.26-10.37.19:351][746]LogTemp: Display: RAVENWOOD_FRAME_CAPTURE n=1988 avgFPS=66.26 p50ms=15.082 p95ms=16.318 p99ms=16.883 over33=0 over50=0

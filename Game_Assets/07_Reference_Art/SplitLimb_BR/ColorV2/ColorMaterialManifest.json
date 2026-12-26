@@ -1,0 +1,27 @@
+{
+  "version": "BR_COLOR_V2_ACTUAL_GRAPH_PINNED",
+  "v1_source_sha256": "4d2c4df8593571fb02b56a42ce5d2bd8c87a881c220ef107b33d7a84b71bb4cd",
+  "v2_candidate_sha256": "0bfb2418a68b55522ba692059bda20f5e9305073026283ab4115d49e7203cb87",
+  "v1_character_sha256": "062fefe3273bc4ce7694b5fbaf263efe145f654da1d93a8335541bf189816e3a",
+  "old_damproots_sha256": "4f712c7c4b4decc887d35ff136e2071241182a8bcf4a0f56c29f782cc5da8c45",
+  "new_material": "/Game/Ravenwood/ReferenceArt/SplitLimb_BR/M_BR_WeatheredLimbColor",
+  "no_extra_section": true,
+  "rare_color_only": true,
+  "source_manifest_sha256": "3394a789665888ff58fbc3784b41ebfdfc9c8caefcf71e2849a9d5ba18606eea",
+  "actual_audit_receipt_sha256": "d8260cc12c73a4e8d163b08da43286ce2694cfb9fbe356ecbe376c77741f0224",
+  "protected_assets_sha256": {
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots": "4f712c7c4b4decc887d35ff136e2071241182a8bcf4a0f56c29f782cc5da8c45",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_pine_bark_nor_dx": "b8a1f49a643c0daab68166034926e4b21e8298c38119214c04373b774710297c",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_pine_bark_diffuse": "eb8150c112841dcc2fad189adace9a4ccb9644c678572e14ef7960365e4d31e8",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_pine_bark_rough": "208a6012e643d5724ba6e48c142c43cdceac3c902b73b7d5bcc24d9a64c4f983",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Ditch_ErodedCurve": "0e1926867c8f8eca8ee67061b4bf7af32cb36a35a856e2fecd26b2f1441b0bd6",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Ditch_Washout": "4db2837cdcd52bf17efc36b9262652ec151171c647d9f4a2d41c998c17151b11",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Pit_RootHollow": "ae72fbd3e20c5ec3cd0f0c8af26f6a6ce79af9ef8f7b204fe28a21f7ad435f2a",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Pit_SlumpedBank": "1fc5a4ad806a9bc36e5e9a9296b9fb8e2bf802d4c45ef27bd715421e990af23d",
+    "/Game/Ravenwood/Materials/M_Bark_Spruce": "33e0f6afdd2b4d36176ae77658c496c81ca5ed6b8d3d0d969f03f95b26b324a3",
+    "/Game/Ravenwood/ReferenceArt/DampTrunk_CB/M_CB_DampTrunk": "5f1f18511d623da5df5760e0546fa1feda0ef5b493d547383abc82b727ad1654",
+    "/Game/Ravenwood/ReferenceArt/DarkDeadfall_CD/M_CD_WeatheredSplinteredBark": "62979b2d76c6b257b29c5bf1fe588f809cba904c82d463e41403bdb952208bb0",
+    "/Game/Ravenwood/ReferenceArt/DeadSnags/M_Raven_Windthrow_RootSoil": "8fd64f9ea55a77b1be44b81bc2904bd612d42b10777fa8e06ef9159fa21a5976"
+  },
+  "importer_sha256": "a7406642b29fcb3537ecebe25b095de1cdbcd364ce11cfc1ed6e542acf2433f8"
+}

@@ -1,0 +1,21 @@
+{
+  "version": "CE_OPT_IN_SOURCE_PENDING_ACTUAL_CDO",
+  "audit_manifest_sha256": "36a4a4c5f7675466d9a61d15b7c772b25ee78f2082914bc9db5f7c252706bcfd",
+  "old_source_sha256": {
+    "Flashlight.cpp": "c3131b94c309640b686a7feb414915ca4ad4a1958724f6e04ecb0176fedb183d",
+    "Flashlight.h": "086e691a97a468dd743f40568d35b767a9732a5ab1def26bd18f0d28e2776910",
+    "ForestGenerator.cpp": "0bfb2418a68b55522ba692059bda20f5e9305073026283ab4115d49e7203cb87"
+  },
+  "candidate_source_sha256": {
+    "Flashlight.cpp": "6d7c84a69a141758cf10fe68547e45f60f2443a218639c77c14e72bb4fc7cc06",
+    "Flashlight.h": "0b1cea0a8c4e5d82ac2288b14413ace9c7bfd054f89a18e5d8596700c193150b",
+    "ForestGenerator.cpp": "210ab775b23d349d772170ff04d79ef1dce53c225d44c7e830dacb6ecc5683c3"
+  },
+  "default_off": true,
+  "flag": "RavenNearBeamSoft",
+  "legacy": "RavenLegacyNearBeam",
+  "new_material": "/Game/Ravenwood/ReferenceArt/NearBeam_CE/M_CE_NearBeamSoft",
+  "fade_cm": 350,
+  "disabled_brightness": 1,
+  "constant": 0.65
+}

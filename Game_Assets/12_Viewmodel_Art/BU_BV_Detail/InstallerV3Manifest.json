@@ -1,0 +1,19 @@
+{
+  "version": "RAVENWOOD_BU_DETAIL_INSTALLER_V3",
+  "installer_sha256": "0c07015b3a83a864502537066d7267e2bb46b0b3da58e578b9f2061a74560025",
+  "source_builder_sha256": "9cdcffb5ad39664ded6aca8253f0daf5b162fb39fde19933902b8b8a45037f5a",
+  "source_manifest_sha256": "eb66bd1997655d7f56f6a401b144ddf69dd641a926a5a42c090e2d564760b383",
+  "source_files": {
+    "T_BU_HandSkin_Surface.png": "ebed802f00ea5fe35eff91b21813e8252096e6888eabe9f08aa96949ca3122e7",
+    "T_BU_HandSkin_NormalDX.png": "488f99e3737ae1d2f2c8ec2441b4f27455e746efd47c12feb67b112974815850"
+  },
+  "prior_BS_applied_receipt_sha256": "ad3176b5b737754262e4525f2ef2ec22e5f580de2986e4ada22b634ef152bea2",
+  "prior_BS_actual_graph_sha256": "026f93324a67a423334e984bceb01b8cf282cb3e991917d52e554c844ad9d6c8",
+  "prior_BS_applied_hashes": {
+    "/Game/Ravenwood/ReferenceArt/HandsBS/M_BS_HandSkin": "4bb83be7691ba905e0e0fdb92c1c510b1a9d0bfdeff20e0426bc29da778112a4",
+    "/Game/Ravenwood/ReferenceArt/HandsBS/M_BS_HandNail": "e55ae86e168f0959ae2f52d473edef334932db8657c2fe170410b3fabc1c6c7a"
+  },
+  "exact_source_only": true,
+  "exact_backup_preserved_sha256": "4bb83be7691ba905e0e0fdb92c1c510b1a9d0bfdeff20e0426bc29da778112a4",
+  "texture_validation": "fresh UObject AssetRegistry source Dimensions, independent sRGB/compression/normal flip; platform diagnostics only"
+}

@@ -1,0 +1,97 @@
+[
+  {
+    "file": "Audit_BW_Flashlight_Visual_Fit_UE.py",
+    "sha256": "a749f9880f17b86b58d771ab32f50fa2fbfb05cfc3cd4ce012646ee100ec3854",
+    "bytes": 6029
+  },
+  {
+    "file": "Build_BW_FlashlightHand.py",
+    "sha256": "5c11502a82902528bafda399ecb659fba90cd75dab4b62eb0e652557cd60c2f8",
+    "bytes": 18310
+  },
+  {
+    "file": "BW_Actual_Compare_Close.jpg",
+    "sha256": "4cac66387c1a0707c81b9d8ac8533fe8bb4617eb2fef053d43b3ec6bb7b7b84b",
+    "bytes": 67584
+  },
+  {
+    "file": "BW_Flashlight_Visual_Fit.json",
+    "sha256": "7b8304228caa74110b94b4f7ae4659ebed425db5da12ea079f8580481fdf5de0",
+    "bytes": 1054
+  },
+  {
+    "file": "BW_FlashlightHand_Manifest.json",
+    "sha256": "1a6cf3a5e8e4a96d23e366fb0bb10bea340e28333fd503f2b958aa859ef118b5",
+    "bytes": 9618
+  },
+  {
+    "file": "BW_Natural_Flashlight.jpg",
+    "sha256": "a53784709eca0738c3ba9e26a022de5dcf06100b1becb992c9ae19a6a96168ed",
+    "bytes": 68536
+  },
+  {
+    "file": "BW_ORGANIC_HAND_FINAL_QA.md",
+    "sha256": "c519cff80742dd060010ab1682504fd59058eb5c505d11e310e8da5fd3bd854f",
+    "bytes": 1730
+  },
+  {
+    "file": "Import_BW_FlashlightHand_UE_Actual.py",
+    "sha256": "ade8fdb54476221510f2e9b052ce2f69210974f9f5ce63c49f9572e34f05e9ad",
+    "bytes": 10114
+  },
+  {
+    "file": "Prepare_BW_Runtime.py",
+    "sha256": "25fabcffb1b288227a7cb22aaa0fd8e5ffce10e2b32747e19c116b16be51179b",
+    "bytes": 3329
+  },
+  {
+    "file": "RavenHands.cpp.diff",
+    "sha256": "0977073908b09633558ab2c90570590499e4a3624caf51c9161e8b4477f2b2ef",
+    "bytes": 1974
+  },
+  {
+    "file": "Ravenwood_BW_Hand_Apply_20261226_markers.txt",
+    "sha256": "b8fa8c2a6a19f39d8411fffc6b9f979cea08a426034249345d2dbc7acf27bae8",
+    "bytes": 779
+  },
+  {
+    "file": "Ravenwood_BW_Hand_FinalRetry_20261226_markers.txt",
+    "sha256": "980ad4216d0ee932c1a3fcae307a967673f788d773445ddd7b49375e8e255846",
+    "bytes": 3547
+  },
+  {
+    "file": "Ravenwood_BW_Hand_Legacy_20261226_markers.txt",
+    "sha256": "fb5c6e4cd5e62ba0bf44340afacce93854cdd1162d3f6cfa5f077fd4fc245596",
+    "bytes": 2237
+  },
+  {
+    "file": "Ravenwood_BW_Hand_NaturalRetry_20261226_markers.txt",
+    "sha256": "c8288eac9401fd10080fd9adb39662fbefff84bdf18d913fe91ff87c1647f203",
+    "bytes": 2251
+  },
+  {
+    "file": "Ravenwood_BW_Hand_VisualFit_20261226_markers.txt",
+    "sha256": "f1b292d9ecf15b0251a623b4cf367586aea16c0c9785784571ff706dbfac3a93",
+    "bytes": 997
+  },
+  {
+    "file": "Ravenwood_BW_OrganicFlashlightHand.blend",
+    "sha256": "0a8b55b8e3489282871f3d06bcbc298fce957e6f09213eea33e2ffccddfa2749",
+    "bytes": 375536
+  },
+  {
+    "file": "RuntimeManifest.json",
+    "sha256": "1a67f3bb07447e84abbbc5d95a922ab920680cbbd18ba0d5652243e9fb4b965a",
+    "bytes": 1150
+  },
+  {
+    "file": "SM_BW_Hands_FlashlightOrganic.fbx",
+    "sha256": "d4e33bf918f8d1a132e3a6da9483e12f5edb1fececac46c27318e934585378fb",
+    "bytes": 304764
+  },
+  {
+    "file": "UE_BW_FlashlightHand_Receipt.json",
+    "sha256": "7befbe28c05c1d36c6c51566361d921bbb2330f7e372ac23dc7cd39160f43370",
+    "bytes": 2893
+  }
+]

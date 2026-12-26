@@ -1,0 +1,11 @@
+[2026.12.26-13.10.20:033][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Pistol authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BY_Hands_PistolOrganic.SM_BY_Hands_PistolOrganic sections=3 tris=14256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-13.10.20:040][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Long authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BX_Hands_LongOrganic.SM_BX_Hands_LongOrganic sections=3 tris=14256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-13.10.20:067][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Heavy authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BZ_Hands_HeavyOrganic.SM_BZ_Hands_HeavyOrganic sections=3 tris=14256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-13.10.20:069][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Long authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BX_Hands_LongOrganic.SM_BX_Hands_LongOrganic sections=3 tris=14256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-13.10.21:443][  0]LogTemp: Display: RAVENWOOD_VIEW_ART npcSuppressed=1 fixtureOnly=1
+[2026.12.26-13.10.22:708][  1]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Flashlight authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BW_Hands_FlashlightOrganic.SM_BW_Hands_FlashlightOrganic sections=3 tris=9228 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=14.286 Y=14.286 Z=14.286
+[2026.12.26-13.10.24:677][107]LogTemp: Display: RAVENWOOD_VIEW_ART start label=Natural items=1 neutralReviewLight=0 actualCamera=1 noFire=1
+[2026.12.26-13.10.26:302][212]LogTemp: Display: RAVENWOOD_VIEW_ART naturalFlashlight=1 actualHeldBeam=1 neutralReviewLight=0
+[2026.12.26-13.10.26:302][212]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=5 class=Flashlight staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-13.10.26:995][213]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=5 bytes=1840578 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_Natural_Slot5.png
+[2026.12.26-13.10.27:006][214]LogTemp: Display: RAVENWOOD_VIEW_ART complete pass=1 shots=1 label=Natural reason=all_actual_visual_items fixtureOnly=1 noFire=1

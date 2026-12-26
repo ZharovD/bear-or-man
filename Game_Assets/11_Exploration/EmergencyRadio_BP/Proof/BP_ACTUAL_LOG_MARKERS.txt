@@ -1,0 +1,166 @@
+
+=== Ravenwood_BP_BuildV6_20261226.log SHA256 4e772df2e10913faa31c033d991d85dd6419be0b46195bbc9d8c6983e037f221 ===
+Result: Succeeded
+
+=== Ravenwood_BP_BuildQACombined_20261226.log SHA256 3cd5f77987218e001e57efecd9a0108cef9bbfec344a460e3c5f0e469f882cea ===
+Result: Succeeded
+
+=== Ravenwood_BP_PigmentReadOnly_20261226.log SHA256 fa75662290ca8dd38cf5dccae6c6ef07dd7add5f47e8079e3189e0987c839d77 ===
+[2026.12.26-09.57.39:253][  2]LogPython: RAVENWOOD_BP_PIGMENT_DIRTY phase=preflight content=[] maps=[]
+[2026.12.26-09.57.40:504][  2]LogPython: RAVENWOOD_BP_PIGMENT_DIRTY phase=read_only_complete content=[] maps=[]
+[2026.12.26-09.57.40:521][  2]LogPython: RAVENWOOD_BP_PIGMENT_PREFLIGHT materials=2 props=2 originalWoodTint=(0.3, 0.36, 0.45, 1.0) surfaceClamp=.018..24 graphExact=1
+[2026.12.26-09.57.40:521][  2]LogPython: RAVENWOOD_BP_PIGMENT_READONLY_PASS no package saved; explicitly set RAVENWOOD_BP_PIGMENT_APPLY=1
+
+=== Ravenwood_BP_PigmentApply_20261226.log SHA256 fbf308f2a97dee44e4d805dc149e7de7699dbc55e55d666751e3b82874292634 ===
+[2026.12.26-09.58.48:498][  2]LogPython: RAVENWOOD_BP_PIGMENT_DIRTY phase=preflight content=[] maps=[]
+[2026.12.26-09.58.48:559][  2]LogPython: RAVENWOOD_BP_PIGMENT_DIRTY phase=read_only_complete content=[] maps=[]
+[2026.12.26-09.58.48:559][  2]LogPython: RAVENWOOD_BP_PIGMENT_PREFLIGHT materials=2 props=2 originalWoodTint=(0.3, 0.36, 0.45, 1.0) surfaceClamp=.018..24 graphExact=1
+[2026.12.26-09.58.55:460][  2]LogPython: RAVENWOOD_BP_PIGMENT_DIRTY phase=presave content=['/Game/Ravenwood/ReferenceArt/Escape/M_Escape_WeatheredSurface', '/Game/Ravenwood/ReferenceArt/Escape/M_Escape_WeatheredWood', '/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake', '/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand'] maps=[]
+[2026.12.26-09.58.56:824][  2]LogPython: RAVENWOOD_BP_PIGMENT_DIRTY phase=postsave content=[] maps=[]
+[2026.12.26-09.58.56:867][  2]LogPython: RAVENWOOD_BP_PIGMENT_READY meshes=2 materials=2 slotsUnchanged=1 geometryUnchanged=1 collisionUnchanged=1 existingCabinUnchanged=1 texturesUnchanged=1 protected=7
+
+=== Ravenwood_BP_BuildVisualPolish_20261226.log SHA256 2d8cf29fec70af2d686f0158216e04914a2b3167f9f35f75f87bf1219a705eb2 ===
+Result: Succeeded
+
+=== Ravenwood_BP_PolishVisual314159_20261226.log SHA256 9a25d894b81962c81b6ba7d1c686645d45995626286395f6478832dd6b20b6c6 ===
+[2026.12.26-10.05.22:874][  0]LogTemp: Display: RAVENWOOD_ESCAPE_QA npcSuppressed=1 fixtureOnly=1
+[2026.12.26-10.05.32:124][  1]LogTemp: Display: RAVENWOOD_ESCAPE_PLAN ready=1 seed=314159 note=X=-8428.532 Y=-8430.344 Z=-83.153 radio=X=6308.542 Y=12952.499 Z=-291.411
+[2026.12.26-10.05.32:952][  2]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=radio tile=2,5 trial=1 blocker=SM_Scan_Fern_02 seat=X=6377.325 Y=13285.469 Z=-258.383
+[2026.12.26-10.05.32:954][  2]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=radio tile=2,5 trial=3 previousRejected=1 instanceBounds=60 grassTriangleBounds=41874 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.05.32:954][  2]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=radio tile=2,5 trials=3 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand.SM_Escape_RadioStand floor=1 capsule=1 los=1 noCollision=1 point=X=6617.029 Y=12888.773 Z=-193.469 approach=X=6700.271 Y=12871.577 Z=-164.520
+[2026.12.26-10.05.33:258][ 14]LogTemp: Display: RAVENWOOD_ESCAPE_STATE backsideRejected=1 clearLOS=1 frontDelta=-70.00
+[2026.12.26-10.05.33:789][ 19]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT rejected=wrong_order phase=1 role=1
+[2026.12.26-10.05.33:789][ 19]LogTemp: Display: RAVENWOOD_ESCAPE_STATE wrongOrderRejected=1
+[2026.12.26-10.05.34:105][ 19]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=note tile=-4,-4 trial=2 previousRejected=0 instanceBounds=38 grassTriangleBounds=11168 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.05.34:105][ 19]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=note tile=-4,-4 trials=2 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake.SM_Escape_NoteStake floor=1 capsule=1 los=1 noCollision=1 point=X=-8732.532 Y=-8095.847 Z=18.596 approach=X=-8797.099 Y=-8024.804 Z=16.664
+[2026.12.26-10.05.36:314][172]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REQUEST shot=Note phase=1 tile=-4,-4 asset=SM_Escape_NoteStake point=X=-8732.532 Y=-8095.847 Z=18.596 camera=X=-8797.099 Y=-8024.804 Z=70.828 journalLines=4 beam=1 npc=0 hud=1 setupTeleport=1 traversalProof=0
+[2026.12.26-10.05.37:817][173]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_SAVED shot=Note file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_BP_Visual_314159_Note.png bytes=1726649 setupTeleport=1 traversalProof=0
+[2026.12.26-10.05.37:817][173]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT note=1 tile=-4,-4 phase=radio
+[2026.12.26-10.05.37:827][173]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=radio tile=2,5 trial=1 blocker=SM_Scan_Fern_02 seat=X=6377.325 Y=13285.469 Z=-258.383
+[2026.12.26-10.05.37:828][173]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=radio tile=2,5 trial=3 previousRejected=1 instanceBounds=60 grassTriangleBounds=41874 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.05.37:828][173]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=radio tile=2,5 trials=3 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand.SM_Escape_RadioStand floor=1 capsule=1 los=1 noCollision=1 point=X=6617.029 Y=12888.773 Z=-193.469 approach=X=6700.271 Y=12871.577 Z=-164.520
+[2026.12.26-10.05.40:319][391]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REQUEST shot=Radio phase=2 tile=2,5 asset=SM_Escape_RadioStand point=X=6617.029 Y=12888.773 Z=-193.469 camera=X=6700.271 Y=12871.577 Z=-109.958 journalLines=5 beam=1 npc=0 hud=1 setupTeleport=1 traversalProof=0
+[2026.12.26-10.05.40:496][392]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_SAVED shot=Radio file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_BP_Visual_314159_Radio.png bytes=1407182 setupTeleport=1 traversalProof=0
+[2026.12.26-10.05.40:496][392]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=2,5 wait=4
+[2026.12.26-10.05.40:512][392]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=radio tile=2,5 trial=1 blocker=SM_Scan_Fern_02 seat=X=6377.325 Y=13285.469 Z=-258.383
+[2026.12.26-10.05.40:513][392]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=radio tile=2,5 trial=3 previousRejected=1 instanceBounds=60 grassTriangleBounds=41874 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.05.40:513][392]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=radio tile=2,5 trials=3 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand.SM_Escape_RadioStand floor=1 capsule=1 los=1 noCollision=1 point=X=6617.029 Y=12888.773 Z=-193.469 approach=X=6700.271 Y=12871.577 Z=-164.520
+[2026.12.26-10.05.40:513][392]LogTemp: Display: RAVENWOOD_ESCAPE_STATE reloadStable=1 oldInvalid=1
+[2026.12.26-10.05.40:523][393]LogTemp: Display: RAVENWOOD_ESCAPE_CALL canceled=1 alive=1 near=1 registered=0
+[2026.12.26-10.05.40:523][393]LogTemp: Display: RAVENWOOD_ESCAPE_STATE reloadCanceled=1
+[2026.12.26-10.05.40:875][423]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=2,5 wait=4
+[2026.12.26-10.05.44:897][735]LogTemp: Display: RAVENWOOD_ESCAPE_WIN seed=314159 contact=1
+[2026.12.26-10.05.45:197][759]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REQUEST shot=Win phase=4 tile=2,5 asset=SM_Escape_RadioStand point=X=6617.029 Y=12888.773 Z=-193.469 camera=X=6700.271 Y=12871.577 Z=-109.958 journalLines=3 beam=1 npc=0 hud=1 setupTeleport=1 traversalProof=0
+[2026.12.26-10.05.45:374][760]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_SAVED shot=Win file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_BP_Visual_314159_Win.png bytes=1396480 setupTeleport=1 traversalProof=0
+[2026.12.26-10.05.45:374][760]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_COMPLETE stills=3 journal=1 realWin=1 setupTeleport=1 traversalProof=0
+[2026.12.26-10.05.45:374][760]LogTemp: Display: RAVENWOOD_ESCAPE_STATE complete pass=1 phase=4 setupTeleport=1 traversalProof=0 reason=actual_order_reload_cancel_call
+
+=== Ravenwood_BP_PolishVisual271828_20261226.log SHA256 c98472ba41164c40d4bb23a9b34d66533ca2756f2ea9e8ba3a94a7bc909c0344 ===
+[2026.12.26-10.06.24:573][  0]LogTemp: Display: RAVENWOOD_ESCAPE_QA npcSuppressed=1 fixtureOnly=1
+[2026.12.26-10.06.25:832][  1]LogTemp: Display: RAVENWOOD_ESCAPE_PLAN ready=1 seed=271828 note=X=-3851.854 Y=-13130.572 Z=-71.544 radio=X=8455.043 Y=13486.735 Z=-8.423
+[2026.12.26-10.06.26:133][  2]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=radio tile=3,5 trial=1 blocker=SM_Scan_Fern_02 seat=X=8731.605 Y=13288.964 Z=22.915
+[2026.12.26-10.06.26:169][  2]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=radio tile=3,5 trial=2 previousRejected=1 instanceBounds=44 grassTriangleBounds=22806 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.06.26:169][  2]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=radio tile=3,5 trials=2 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand.SM_Escape_RadioStand floor=1 capsule=1 los=1 noCollision=1 point=X=8638.272 Y=13742.962 Z=92.530 approach=X=8687.715 Y=13812.102 Z=115.396
+[2026.12.26-10.06.26:485][ 19]LogTemp: Display: RAVENWOOD_ESCAPE_STATE backsideRejected=1 clearLOS=1 frontDelta=-70.00
+[2026.12.26-10.06.26:851][ 41]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT rejected=wrong_order phase=1 role=1
+[2026.12.26-10.06.26:851][ 41]LogTemp: Display: RAVENWOOD_ESCAPE_STATE wrongOrderRejected=1
+[2026.12.26-10.06.26:889][ 41]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=note tile=-2,-6 trial=1 blocker=SM_Scan_Fern_02 seat=X=-3483.977 Y=-13119.666 Z=-61.393
+[2026.12.26-10.06.26:891][ 41]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=note tile=-2,-6 trial=2 blocker=SM_Scan_Fern_02 seat=X=-3931.054 Y=-13566.435 Z=-48.185
+[2026.12.26-10.06.26:892][ 41]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=note tile=-2,-6 trial=3 blocker=SM_Scan_Fern_02 seat=X=-3772.654 Y=-12694.709 Z=-45.085
+[2026.12.26-10.06.26:893][ 41]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=note tile=-2,-6 trial=4 blocker=SM_Scan_Fern_02 seat=X=-3469.121 Y=-13200.118 Z=-62.109
+[2026.12.26-10.06.26:895][ 41]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=note tile=-2,-6 trial=5 previousRejected=4 instanceBounds=100 grassTriangleBounds=111880 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.06.26:895][ 41]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=note tile=-2,-6 trials=5 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake.SM_Escape_NoteStake floor=1 capsule=1 los=1 noCollision=1 point=X=-4243.442 Y=-13059.417 Z=34.969 approach=X=-4337.895 Y=-13042.254 Z=33.233
+[2026.12.26-10.06.29:358][247]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REQUEST shot=Note phase=1 tile=-2,-6 asset=SM_Escape_NoteStake point=X=-4243.442 Y=-13059.417 Z=34.969 camera=X=-4337.895 Y=-13042.254 Z=88.021 journalLines=4 beam=1 npc=0 hud=1 setupTeleport=1 traversalProof=0
+[2026.12.26-10.06.30:030][248]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_SAVED shot=Note file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_BP_Visual_271828_Note.png bytes=1309253 setupTeleport=1 traversalProof=0
+[2026.12.26-10.06.30:031][248]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT note=1 tile=-2,-6 phase=radio
+[2026.12.26-10.06.30:040][248]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=radio tile=3,5 trial=1 blocker=SM_Scan_Fern_02 seat=X=8731.605 Y=13288.964 Z=22.915
+[2026.12.26-10.06.30:040][248]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=radio tile=3,5 trial=2 previousRejected=1 instanceBounds=44 grassTriangleBounds=22806 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.06.30:040][248]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=radio tile=3,5 trials=2 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand.SM_Escape_RadioStand floor=1 capsule=1 los=1 noCollision=1 point=X=8638.272 Y=13742.962 Z=92.530 approach=X=8687.715 Y=13812.102 Z=115.396
+[2026.12.26-10.06.32:532][470]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REQUEST shot=Radio phase=2 tile=3,5 asset=SM_Escape_RadioStand point=X=8638.272 Y=13742.962 Z=92.530 camera=X=8687.715 Y=13812.102 Z=169.916 journalLines=5 beam=1 npc=0 hud=1 setupTeleport=1 traversalProof=0
+[2026.12.26-10.06.32:692][471]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_SAVED shot=Radio file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_BP_Visual_271828_Radio.png bytes=1455328 setupTeleport=1 traversalProof=0
+[2026.12.26-10.06.32:692][471]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=3,5 wait=4
+[2026.12.26-10.06.32:700][471]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=radio tile=3,5 trial=1 blocker=SM_Scan_Fern_02 seat=X=8731.605 Y=13288.964 Z=22.915
+[2026.12.26-10.06.32:701][471]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=radio tile=3,5 trial=2 previousRejected=1 instanceBounds=44 grassTriangleBounds=22806 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.06.32:701][471]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=radio tile=3,5 trials=2 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand.SM_Escape_RadioStand floor=1 capsule=1 los=1 noCollision=1 point=X=8638.272 Y=13742.962 Z=92.530 approach=X=8687.715 Y=13812.102 Z=115.396
+[2026.12.26-10.06.32:701][471]LogTemp: Display: RAVENWOOD_ESCAPE_STATE reloadStable=1 oldInvalid=1
+[2026.12.26-10.06.32:716][472]LogTemp: Display: RAVENWOOD_ESCAPE_CALL canceled=1 alive=1 near=1 registered=0
+[2026.12.26-10.06.32:716][472]LogTemp: Display: RAVENWOOD_ESCAPE_STATE reloadCanceled=1
+[2026.12.26-10.06.33:072][503]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=3,5 wait=4
+[2026.12.26-10.06.37:079][833]LogTemp: Display: RAVENWOOD_ESCAPE_WIN seed=271828 contact=1
+[2026.12.26-10.06.37:387][858]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REQUEST shot=Win phase=4 tile=3,5 asset=SM_Escape_RadioStand point=X=8638.272 Y=13742.962 Z=92.530 camera=X=8687.715 Y=13812.102 Z=169.916 journalLines=3 beam=1 npc=0 hud=1 setupTeleport=1 traversalProof=0
+[2026.12.26-10.06.37:561][859]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_SAVED shot=Win file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_BP_Visual_271828_Win.png bytes=1454532 setupTeleport=1 traversalProof=0
+[2026.12.26-10.06.37:561][859]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_COMPLETE stills=3 journal=1 realWin=1 setupTeleport=1 traversalProof=0
+[2026.12.26-10.06.37:561][859]LogTemp: Display: RAVENWOOD_ESCAPE_STATE complete pass=1 phase=4 setupTeleport=1 traversalProof=0 reason=actual_order_reload_cancel_call
+
+=== Ravenwood_BP_PolishRoute314159_20261226.log SHA256 f41f30a154b036fb29f774653a27d9a9e4f21912e2cf8da2a1bab1e18364c3e3 ===
+[2026.12.26-10.07.21:058][  0]LogTemp: Display: RAVENWOOD_ESCAPE_QA npcSuppressed=1 fixtureOnly=1
+[2026.12.26-10.07.22:526][  1]LogTemp: Display: RAVENWOOD_ESCAPE_PLAN ready=1 seed=314159 note=X=-8428.532 Y=-8430.344 Z=-83.153 radio=X=6308.542 Y=12952.499 Z=-291.411
+[2026.12.26-10.07.22:527][  1]LogTemp: Display: RAVENWOOD_ESCAPE_ROUTE start realMovement=1 teleport=0 seed=314159
+[2026.12.26-10.07.29:552][476]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=note tile=-4,-4 trial=2 previousRejected=0 instanceBounds=38 grassTriangleBounds=11168 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.07.29:552][476]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=note tile=-4,-4 trials=2 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake.SM_Escape_NoteStake floor=1 capsule=1 los=1 noCollision=1 point=X=-8732.532 Y=-8095.847 Z=18.596 approach=X=-8797.099 Y=-8024.804 Z=16.664
+[2026.12.26-10.07.50:412][774]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT note=1 tile=-4,-4 phase=radio
+[2026.12.26-10.08.19:349][739]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=radio tile=2,5 trial=1 blocker=SM_Scan_Fern_02 seat=X=6377.325 Y=13285.469 Z=-258.383
+[2026.12.26-10.08.19:350][739]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=radio tile=2,5 trial=3 previousRejected=1 instanceBounds=60 grassTriangleBounds=41874 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.08.19:350][739]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=radio tile=2,5 trials=3 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand.SM_Escape_RadioStand floor=1 capsule=1 los=1 noCollision=1 point=X=6617.029 Y=12888.773 Z=-193.469 approach=X=6700.271 Y=12871.577 Z=-164.520
+[2026.12.26-10.08.44:315][370]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=2,5 wait=4
+[2026.12.26-10.08.48:316][691]LogTemp: Display: RAVENWOOD_ESCAPE_WIN seed=314159 contact=1
+[2026.12.26-10.08.48:316][691]LogTemp: Display: RAVENWOOD_ESCAPE_ROUTE complete pass=1 phase=4 elapsed=85.79 travelM=398.66 tiles=19 reason=actual_interactions_and_call
+
+=== Ravenwood_BP_PolishRoute271828_20261226.log SHA256 dcb8abbaa7e1b8952a661677ba9b0890c1df264c64728271c1433689339de093 ===
+[2026.12.26-10.10.15:616][  0]LogTemp: Display: RAVENWOOD_ESCAPE_QA npcSuppressed=1 fixtureOnly=1
+[2026.12.26-10.10.16:864][  1]LogTemp: Display: RAVENWOOD_ESCAPE_PLAN ready=1 seed=271828 note=X=-3851.854 Y=-13130.572 Z=-71.544 radio=X=8455.043 Y=13486.735 Z=-8.423
+[2026.12.26-10.10.16:864][  1]LogTemp: Display: RAVENWOOD_ESCAPE_ROUTE start realMovement=1 teleport=0 seed=271828
+[2026.12.26-10.10.23:628][470]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=note tile=-2,-6 trial=1 blocker=SM_Scan_Fern_02 seat=X=-3483.977 Y=-13119.666 Z=-61.393
+[2026.12.26-10.10.23:629][470]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=note tile=-2,-6 trial=2 blocker=SM_Scan_Fern_02 seat=X=-3931.054 Y=-13566.435 Z=-48.185
+[2026.12.26-10.10.23:629][470]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=note tile=-2,-6 trial=3 blocker=SM_Scan_Fern_02 seat=X=-3772.654 Y=-12694.709 Z=-45.085
+[2026.12.26-10.10.23:630][470]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=note tile=-2,-6 trial=4 blocker=SM_Scan_Fern_02 seat=X=-3469.121 Y=-13200.118 Z=-62.109
+[2026.12.26-10.10.23:630][470]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=note tile=-2,-6 trial=5 previousRejected=4 instanceBounds=100 grassTriangleBounds=111880 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.10.23:631][470]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=note tile=-2,-6 trials=5 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake.SM_Escape_NoteStake floor=1 capsule=1 los=1 noCollision=1 point=X=-4243.442 Y=-13059.417 Z=34.969 approach=X=-4337.895 Y=-13042.254 Z=33.233
+[2026.12.26-10.10.45:514][840]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT note=1 tile=-2,-6 phase=radio
+[2026.12.26-10.11.23:160][330]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_REJECT role=radio tile=3,5 trial=1 blocker=SM_Scan_Fern_02 seat=X=8731.605 Y=13288.964 Z=22.915
+[2026.12.26-10.11.23:160][330]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=radio tile=3,5 trial=2 previousRejected=1 instanceBounds=44 grassTriangleBounds=22806 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.11.23:161][330]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=radio tile=3,5 trials=2 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand.SM_Escape_RadioStand floor=1 capsule=1 los=1 noCollision=1 point=X=8638.272 Y=13742.962 Z=92.530 approach=X=8687.715 Y=13812.102 Z=115.396
+[2026.12.26-10.11.47:816][955]LogTemp: Display: RAVENWOOD_ESCAPE_INTERACT radio=1 tile=3,5 wait=4
+[2026.12.26-10.11.51:825][289]LogTemp: Display: RAVENWOOD_ESCAPE_WIN seed=271828 contact=1
+[2026.12.26-10.11.51:825][289]LogTemp: Display: RAVENWOOD_ESCAPE_ROUTE complete pass=1 phase=4 elapsed=94.96 travelM=449.33 tiles=21 reason=actual_interactions_and_call
+
+=== Ravenwood_BP_PolishFreeSmoke_20261226.log SHA256 2f6f57c015b423cb03d2a9feeb11229bfd92e1a44d6cbf1e42ffaca4f455d224 ===
+[2026.12.26-10.12.17:324][375]LogTemp: Display: RAVENWOOD_GAMEPLAY_SMOKE PASS
+
+=== Ravenwood_BP_OptionalGameSmoke_20261226.log SHA256 a574fa771934a125e77468036d9866816910837ef2979e42659f79a447899e48 ===
+[2026.12.26-09.51.04:727][  1]LogTemp: Display: RAVENWOOD_ESCAPE_PLAN ready=1 seed=314159 note=X=-8428.532 Y=-8430.344 Z=-83.153 radio=X=6308.542 Y=12952.499 Z=-291.411
+[2026.12.26-09.51.08:677][389]LogTemp: Display: RAVENWOOD_GAMEPLAY_SMOKE PASS
+
+=== Ravenwood_BP_PolishPerfOff_20261226.log SHA256 d7643d83523d6f2491cfaecfa13bd82a7a336e47096f49a5f4a149b703896d9b ===
+[2026.12.26-10.12.50:547][  3]LogTemp: Display: RAVENWOOD_PERF_TORCH armed elapsed=0.665 pawn=BearOrManCharacter_0
+[2026.12.26-10.13.31:897][565]LogTemp: Display: RAVENWOOD_FRAME_CAPTURE n=1834 avgFPS=61.11 p50ms=16.435 p95ms=18.424 p99ms=25.961 over33=1 over50=0
+[2026.12.26-10.13.31:897][565]LogTemp: Display: RAVENWOOD_ROUTE_CAPTURE travelM=143.75 tiles=7 resets=0
+[2026.12.26-10.13.31:897][565]LogTemp: Display: RAVENWOOD_PERF_TORCH samples=1834 unlit=0 activations=1
+
+=== Ravenwood_BP_PolishPerfOn_20261226.log SHA256 24e46b369f941c50c4af2d449050b2ee020cbdd5df1accd548debbec38a413a3 ===
+[2026.12.26-10.13.52:839][  1]LogTemp: Display: RAVENWOOD_ESCAPE_PLAN ready=1 seed=314159 note=X=-8428.532 Y=-8430.344 Z=-83.153 radio=X=6308.542 Y=12952.499 Z=-291.411
+[2026.12.26-10.13.53:488][  4]LogTemp: Display: RAVENWOOD_PERF_TORCH armed elapsed=0.658 pawn=BearOrManCharacter_0
+[2026.12.26-10.14.00:076][440]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=note tile=-4,-4 trial=2 previousRejected=0 instanceBounds=38 grassTriangleBounds=11168 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.14.00:076][440]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=note tile=-4,-4 trials=2 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake.SM_Escape_NoteStake floor=1 capsule=1 los=1 noCollision=1 point=X=-8732.532 Y=-8095.847 Z=18.596 approach=X=-8797.099 Y=-8024.804 Z=16.664
+[2026.12.26-10.14.01:208][514]LogTemp: Display: RAVENWOOD_ESCAPE_DEATH phase=1
+[2026.12.26-10.14.13:332][227]LogTemp: Display: RAVENWOOD_ESCAPE_DEATH phase=1
+[2026.12.26-10.14.34:843][469]LogTemp: Display: RAVENWOOD_FRAME_CAPTURE n=1730 avgFPS=57.66 p50ms=17.321 p95ms=19.140 p99ms=23.021 over33=0 over50=0
+[2026.12.26-10.14.34:843][469]LogTemp: Display: RAVENWOOD_ROUTE_CAPTURE travelM=143.83 tiles=6 resets=1
+[2026.12.26-10.14.34:843][469]LogTemp: Display: RAVENWOOD_PERF_TORCH samples=1730 unlit=0 activations=1
+
+=== Ravenwood_BP_PolishPerfOnRepeat_20261226.log SHA256 ce64f77c753db1cae5043fd7270286dc4aa35e310211b9019519ef3406d69bd1 ===
+[2026.12.26-10.15.27:537][  1]LogTemp: Display: RAVENWOOD_ESCAPE_PLAN ready=1 seed=314159 note=X=-8428.532 Y=-8430.344 Z=-83.153 radio=X=6308.542 Y=12952.499 Z=-291.411
+[2026.12.26-10.15.28:199][  3]LogTemp: Display: RAVENWOOD_PERF_TORCH armed elapsed=0.669 pawn=BearOrManCharacter_0
+[2026.12.26-10.15.34:785][448]LogTemp: Display: RAVENWOOD_ESCAPE_VISUAL_CLEAR role=note tile=-4,-4 trial=2 previousRejected=0 instanceBounds=38 grassTriangleBounds=11168 ownerTile=1 foliageRemoved=0
+[2026.12.26-10.15.34:786][448]LogTemp: Display: RAVENWOOD_ESCAPE_ANCHOR role=note tile=-4,-4 trials=2 mesh=/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake.SM_Escape_NoteStake floor=1 capsule=1 los=1 noCollision=1 point=X=-8732.532 Y=-8095.847 Z=18.596 approach=X=-8797.099 Y=-8024.804 Z=16.664
+[2026.12.26-10.15.36:150][538]LogTemp: Display: RAVENWOOD_ESCAPE_DEATH phase=1
+[2026.12.26-10.15.42:105][915]LogTemp: Display: RAVENWOOD_ESCAPE_DEATH phase=1
+[2026.12.26-10.16.09:536][578]LogTemp: Display: RAVENWOOD_FRAME_CAPTURE n=1825 avgFPS=60.84 p50ms=16.389 p95ms=18.533 p99ms=23.601 over33=0 over50=0
+[2026.12.26-10.16.09:537][578]LogTemp: Display: RAVENWOOD_ROUTE_CAPTURE travelM=142.13 tiles=7 resets=1
+[2026.12.26-10.16.09:537][578]LogTemp: Display: RAVENWOOD_PERF_TORCH samples=1825 unlit=0 activations=1
+
+=== Ravenwood_BP_PolishPerfOffRepeat_20261226.log SHA256 f674d7ad7a39462ce45d816ab8fd12f3c1e416ab942bb362404b403097c8c0da ===
+[2026.12.26-10.16.54:831][  4]LogTemp: Display: RAVENWOOD_PERF_TORCH armed elapsed=0.688 pawn=BearOrManCharacter_0
+[2026.12.26-10.17.36:161][405]LogTemp: Display: RAVENWOOD_FRAME_CAPTURE n=1693 avgFPS=56.42 p50ms=17.696 p95ms=19.821 p99ms=26.516 over33=0 over50=0
+[2026.12.26-10.17.36:161][405]LogTemp: Display: RAVENWOOD_ROUTE_CAPTURE travelM=145.27 tiles=6 resets=1
+[2026.12.26-10.17.36:161][405]LogTemp: Display: RAVENWOOD_PERF_TORCH samples=1693 unlit=0 activations=1

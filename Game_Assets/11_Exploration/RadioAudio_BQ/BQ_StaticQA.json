@@ -1,0 +1,29 @@
+{
+  "static_PASS": true,
+  "manifest_sha256": "ea55ab50297d891aa74a08f2a83cad5794817d75f991016544787b5985f20f85",
+  "protected_assets_and_sources_unchanged": true,
+  "existing_audio_generators_and_scheduler_exact": true,
+  "existing_BP_QA_and_interactions_exact": true,
+  "actual_transition_only_start_and_confirm": true,
+  "portable_PCM_reference": {
+    "call": {
+      "samples": 92400,
+      "duration_sec": 3.85,
+      "peak_i16": 4122,
+      "rms_i16": 356.3524631870538,
+      "max_block_rms": 1011.314083259993,
+      "silent_end": true,
+      "deterministic": true
+    },
+    "confirmed": {
+      "samples": 6480,
+      "duration_sec": 0.27,
+      "peak_i16": 3139,
+      "rms_i16": 288.0333231000354,
+      "max_block_rms": 441.86142294087335,
+      "silent_end": true,
+      "deterministic": true
+    }
+  },
+  "qualification": "reference is double precision not actual UE float playback; CRC logged at runtime; no audio files generated"
+}

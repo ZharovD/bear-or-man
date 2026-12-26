@@ -1,0 +1,14 @@
+{
+  "PolishPerfOff vs PolishPerfOn": {
+    "off": 203,
+    "on": 185,
+    "common": 185,
+    "exact": 185
+  },
+  "PolishPerfOffRepeat vs PolishPerfOnRepeat": {
+    "off": 175,
+    "on": 195,
+    "common": 174,
+    "exact": 174
+  }
+}

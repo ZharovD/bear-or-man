@@ -1,0 +1,17 @@
+{
+  "version": "BT_HEAVY_GENERIC_WOOD_WEAR_V1",
+  "texture": "T_BT_HeavyWoodWear_RGBA.png",
+  "size": [
+    512,
+    512
+  ],
+  "sha256": "d0c18f15a0a60c1fac2901bc3189298701b62486713f6b630f76a80b70425d56",
+  "builder_sha256": "ee49566720a38ba13b5767adf4f69ee50925766a4718f3f4b14770ca29b0f647",
+  "original_procedural_generic_surface_only": true,
+  "channels": [
+    "roughness variation",
+    "base color modulation",
+    "grain/wear accent",
+    "opaque"
+  ]
+}

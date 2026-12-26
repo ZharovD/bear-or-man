@@ -1,0 +1,64 @@
+--- old/ForestGenerator.cpp
++++ new/ForestGenerator.cpp
+@@ -2508,6 +2508,34 @@
+                 }
+                 if(CaptureKind==13)
+                 {const int32 Count=RavenSenescentCaptureEnemyCount(GetWorld());UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE_NPC phase=on count=%d"),Count);if(Count!=0){if(IsValid(PC)){PC->ConsoleCommand(TEXT("quit"));}return;}}
++                if(FParse::Param(FCommandLine::Get(),TEXT("RavenNearBeamCheck")) && IsValid(PC) &&
++                    (CaptureKind==13||CaptureKind==1||CaptureKind==3||CaptureKind==10))
++                {
++                    APawn* ProbePawn=PC->GetPawn();
++                    const UCameraComponent* Camera=ProbePawn?ProbePawn->FindComponentByClass<UCameraComponent>():nullptr;
++                    int32 W=0,H=0;PC->GetViewportSize(W,H);
++                    if(Camera&&W>0&&H>0)
++                    {
++                        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CE_DEPTH_VIEW kind=%d seed=%d viewport=%dx%d camera=%s rotation=%s"),CaptureKind,UsedSeed,W,H,*Camera->GetComponentLocation().ToString(),*Camera->GetComponentRotation().ToString());
++                        const FIntPoint Pixels[]={FIntPoint(800,340),FIntPoint(960,340),FIntPoint(1120,340),FIntPoint(800,500),FIntPoint(960,500),FIntPoint(1120,500),
++                            FIntPoint(800,680),FIntPoint(960,680),FIntPoint(1120,680),FIntPoint(800,850),FIntPoint(960,850),FIntPoint(1120,850)};
++                        FCollisionQueryParams Ray;Ray.AddIgnoredActor(ProbePawn);Ray.bTraceComplex=true;Ray.bReturnFaceIndex=true;
++                        FCollisionObjectQueryParams Objects(ECC_WorldStatic);
++                        for(int32 I=0;I<UE_ARRAY_COUNT(Pixels);++I)
++                        {
++                            const FIntPoint P=Pixels[I];FVector Origin,Direction;FHitResult Hit;
++                            if(!PC->DeprojectScreenPositionToWorld(P.X*W/1920.f,P.Y*H/1080.f,Origin,Direction)||
++                                !GetWorld()->LineTraceSingleByObjectType(Hit,Origin,Origin+Direction*5000.f,Objects,Ray))
++                            {UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CE_DEPTH kind=%d probe=%d px=%d,%d hit=0"),CaptureKind,I,P.X,P.Y);continue;}
++                            const double D=FVector::Dist(Camera->GetComponentLocation(),Hit.ImpactPoint);
++                            const UPrimitiveComponent* Primitive=Hit.GetComponent();
++                            const UInstancedStaticMeshComponent* Inst=Cast<UInstancedStaticMeshComponent>(Primitive);
++                            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CE_DEPTH kind=%d probe=%d px=%d,%d hit=1 cm=%.3f band=%s component=%s mesh=%s item=%d face=%d point=%s"),CaptureKind,I,P.X,P.Y,D,
++                                D<=280?TEXT("near"):D<350?TEXT("transition"):D>=450?TEXT("far"):TEXT("boundary"),*GetNameSafe(Primitive),
++                                Inst?*GetNameSafe(Inst->GetStaticMesh()):TEXT("none"),Hit.Item,Hit.FaceIndex,*Hit.ImpactPoint.ToString());
++                        }
++                    }
++                }
+                 FScreenshotRequest::RequestScreenshot(BaseName + TEXT("_On.png"), false, false);
+             }), 3.0f, false);
+             GetWorld()->GetTimerManager().SetTimer(Dark, FTimerDelegate::CreateWeakLambda(Flashlight, [Flashlight]()
+@@ -2528,8 +2556,24 @@
+                 {const int32 Count=RavenSenescentCaptureEnemyCount(GetWorld());UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE_NPC phase=off count=%d"),Count);if(Count!=0){if(IsValid(PC)){PC->ConsoleCommand(TEXT("quit"));}return;}}
+                 FScreenshotRequest::RequestScreenshot(BaseName + TEXT("_Off.png"), false, false);
+             }), 8.0f, false);
+-            GetWorld()->GetTimerManager().SetTimer(Exit, FTimerDelegate::CreateWeakLambda(PC, [PC]()
+-            {
++            GetWorld()->GetTimerManager().SetTimer(Exit, FTimerDelegate::CreateWeakLambda(PC, [PC,Inventory,Flashlight]()
++            {
++                if(FParse::Param(FCommandLine::Get(),TEXT("RavenNearBeamLifecycleCheck")) && IsValid(Inventory)&&IsValid(Flashlight))
++                {
++                    int32 LightSlot=INDEX_NONE,EmptySlot=INDEX_NONE;
++                    for(int32 I=0;I<Inventory->GetSlots().Num();++I)
++                    {
++                        if(Inventory->GetSlots()[I].Item==Flashlight){LightSlot=I;}
++                        else if(!Inventory->GetSlots()[I].Item&&EmptySlot==INDEX_NONE){EmptySlot=I;}
++                    }
++                    const bool bStowed=LightSlot!=INDEX_NONE&&EmptySlot!=INDEX_NONE&&Inventory->SelectSlot(EmptySlot)&&!Flashlight->IsHeld()&&!Flashlight->HasWorkingHeldBeam();
++                    const bool bEquipped=bStowed&&Inventory->SelectSlot(LightSlot)&&Flashlight->IsHeld();
++                    if(bEquipped){Flashlight->SetOn(true);}
++                    const bool bWorking=bEquipped&&Flashlight->HasWorkingHeldBeam();
++                    if(bEquipped){Flashlight->SetOn(false);}
++                    const bool bOff=bEquipped&&!Flashlight->HasWorkingHeldBeam();
++                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CE_LIFECYCLE emptySlot=%d lightSlot=%d stowed=%d equipped=%d working=%d off=%d pass=%d"),EmptySlot,LightSlot,bStowed?1:0,bEquipped?1:0,bWorking?1:0,bOff?1:0,bStowed&&bEquipped&&bWorking&&bOff?1:0);
++                }
+                 PC->ConsoleCommand(TEXT("quit"));
+             }), 11.0f, false);
+         }), 2.0f, false);

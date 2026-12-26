@@ -1,0 +1,13 @@
+{
+  "version": "RAVEN_BI_DIRECTIONAL_SPRINT_V1",
+  "base_commit": "e0cee7c8ae99e9a67a5dfc614e17c7cc2ff9d64f",
+  "base_tree": "16a2910c0f0cfd2d5aa846a50d1da2cc2c49909a",
+  "baseline_sha256": {
+    "BearOrManCharacter.cpp": "c2310322111de0a90d5b69db015616ce15bf0aec1ea21bd15d3bfc2f9ad53efe",
+    "BearOrManCharacter.h": "b8167e266802a27b7262a4f627da76c06eba61425809a95124c86733e9497660"
+  },
+  "candidate_sha256": {
+    "BearOrManCharacter.cpp": "30ddfc4da808a51b9567e864d1f404ff7808045e7796e8f3be97f0f46e95837f",
+    "BearOrManCharacter.h": "e37269de9e0b4c0e21effc9d0da9ce2d8f61d13beca0c26717be1c5f8dc29096"
+  }
+}

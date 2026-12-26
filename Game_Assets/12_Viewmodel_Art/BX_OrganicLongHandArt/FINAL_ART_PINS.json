@@ -1,0 +1,87 @@
+[
+  {
+    "file": "Build_BX_LongHandArt.py",
+    "sha256": "fde8f4a596840e35e28accd96af2c28892d3b3235b3be3b26dd7286aa9823dcd",
+    "bytes": 19206
+  },
+  {
+    "file": "BX_Actual_Compare_Slot1.jpg",
+    "sha256": "89a0759a068c3806476b684af7fec9de992ba6c4ed47b764a446b828c3a4e7fb",
+    "bytes": 54294
+  },
+  {
+    "file": "BX_Actual_Compare_Slot3.jpg",
+    "sha256": "0f8f8d814fc20bd997a50f497063c2c0148b191384aa025da9a33d2c7560f27d",
+    "bytes": 54738
+  },
+  {
+    "file": "BX_LongHandArt_Manifest.json",
+    "sha256": "f596be1b2d6aa0f48bdb4bbd337748d83f514dd6a2767ac90f32a4754a431db2",
+    "bytes": 18468
+  },
+  {
+    "file": "BX_ORGANIC_HAND_FINAL_QA.md",
+    "sha256": "ae1e25c582dd2d5bf0be00b208031e67b91b7cf6d7f670a99d94c67e72673e11",
+    "bytes": 1485
+  },
+  {
+    "file": "Import_BX_LongHandArt_UE_Actual.py",
+    "sha256": "aadd3e75b7b8633b82182f70f1747b586401469efbb79bc8a84b9a29f551327b",
+    "bytes": 12973
+  },
+  {
+    "file": "PortableGeometryAudit.json",
+    "sha256": "eb50049b4ab99cc394354242ab16cd048bc64641bd7c609a237250799ce3b67b",
+    "bytes": 7123
+  },
+  {
+    "file": "Prepare_BX_Runtime.py",
+    "sha256": "bbc0e8fad271bb7b1af1eafb2199efd2613d863bf288014e495586849df5d13c",
+    "bytes": 2790
+  },
+  {
+    "file": "RavenHands.cpp.diff",
+    "sha256": "f6d597f99dac006f26f76f6e68ac6b468f8dc39ed11f6bbd5d2b629e98b61162",
+    "bytes": 855
+  },
+  {
+    "file": "Ravenwood_BX_Hand_Apply_20261226_markers.txt",
+    "sha256": "595853e8cadfcbe0ae23d59a515940e6a8b0742e9ec68e959973b181ad71a770",
+    "bytes": 816
+  },
+  {
+    "file": "Ravenwood_BX_Hand_Final_20261226_markers.txt",
+    "sha256": "25e48f8684619a551c735af8896f636aa9b6f435b6c87bdd65b026219a330a10",
+    "bytes": 3575
+  },
+  {
+    "file": "Ravenwood_BX_Hand_Legacy_20261226_markers.txt",
+    "sha256": "f4b7db299d6b5d1654441d8854a95f8a2448f147ce786d98d554b3b74eb55a38",
+    "bytes": 3582
+  },
+  {
+    "file": "Ravenwood_BX_Hand_Natural_20261226_markers.txt",
+    "sha256": "0eb5ed79563d85e5bab031ff63e2d6067a64d52cbcd63258ae59c98ef4c5e31a",
+    "bytes": 2279
+  },
+  {
+    "file": "Ravenwood_BX_LongOrganicHands.blend",
+    "sha256": "9f110625100e33f0f32cc921eb27e0bef349341acc8f9677144f07ef51a18449",
+    "bytes": 521238
+  },
+  {
+    "file": "RuntimeManifest.json",
+    "sha256": "71b5a8dbeffb22493805af947b0dde8b4b3f9351cc91f9ad33b9f3c23205df42",
+    "bytes": 1214
+  },
+  {
+    "file": "SM_BX_Hands_LongOrganic.fbx",
+    "sha256": "65276506ea8001a79a909cf8a8ef7e6ddad0419dfec9b725b36ceb0c00bc0243",
+    "bytes": 463164
+  },
+  {
+    "file": "UE_BX_LongHandArt_Receipt.json",
+    "sha256": "66dda6b173b7df5541c9b0d4571032aef665f7603c4be96a5035aab57d1af4e5",
+    "bytes": 3610
+  }
+]

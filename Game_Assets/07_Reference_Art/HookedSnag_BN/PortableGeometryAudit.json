@@ -1,0 +1,29 @@
+{
+  "portableGeometryOnly": true,
+  "oldScriptSHA256": "2357d3ecaa5a24f4c06d80b888b49b9d205cf8cc32ae7724ac640198f4b762c7",
+  "newScriptSHA256": "8eee9684b17af269ffc2c359385eea5902a677b28f78586c50359edea6a67760",
+  "oldTriangles": 1620,
+  "newTriangles": 1032,
+  "newVertices": 530,
+  "newFaces": 583,
+  "lowerVerticesExactlyIdentical": 127,
+  "lowerMaxRadius": 0.31400000000000006,
+  "bounds_m": [
+    [
+      -1.2485838566379863,
+      -0.7463449896973999,
+      -0.1
+    ],
+    [
+      1.7963231673965392,
+      0.35822534898267494,
+      13.07112229589681
+    ]
+  ],
+  "maxRadius_m": 1.8276077962844757,
+  "section_triangles": {
+    "0": 965,
+    "1": 67
+  },
+  "closedDirectedEdges": 1099
+}

@@ -1,0 +1,16 @@
+{
+  "base": {
+    "Source/Bear_or_man/RavenHands.cpp": "e1c1fde7193456fbbfcb1cbfd1feea355eebc715e249400d36e2189326a88325",
+    "Source/Bear_or_man/RavenHands.h": "b1f31dc79f7050dbacd68f645d4b76217e426e8cad50af260f00a171a7274471",
+    "Source/Bear_or_man/Flashlight.cpp": "c3131b94c309640b686a7feb414915ca4ad4a1958724f6e04ecb0176fedb183d",
+    "Game_Assets/02_R18_Flashlight/SM_R18_Flashlight.fbx": "fd947fa03434ed64e4d0556b95004e52f705f1985fa0f4ebd6a9b502c7042b9a",
+    "Game_Assets/02_R18_Flashlight/R18_Flashlight.blend": "a3e3e88aea313a58a16b7ec89ad23e0f960948fa9dd99f54b3b89a0b94894f46",
+    "Content/Ravenwood/Props/SM_R18_Flashlight.uasset": "be538043b19eb624dec8a65737416c4ec5df43b3887d777ff5f0510160301b34"
+  },
+  "Stage/RavenHands.cpp": "e624a52a60689cd8dd433c946303f584987a0c780a41dd7152a7fcd9da3a680a",
+  "builder_sha256": "6d5a2add31e19aef623907fdfee9bb4249d78faa94fc6ff502f2cec6302dd62b",
+  "importer_sha256": "8fa5461b0dc5b3c49f6db6353794b6c41b48d23ec2b5db4cd941c5273f8411cc",
+  "runtime_stage_script_sha256": "efb526ff964282ae98887d0b31627b187a566aa1a8b5ff74aade0228271ef7ac",
+  "source_only": true,
+  "actual_pending": true
+}

@@ -1,0 +1,122 @@
+{
+  "static_unchanged_functions": [
+    "void ABearOrManCharacter::ApplyMovementSettings()",
+    "void ABearOrManCharacter::CalcCamera(",
+    "void ABearOrManCharacter::UpdateStepFeedback(",
+    "void ABearOrManCharacter::Landed(",
+    "void ABearOrManCharacter::UpdateArms(",
+    "void ABearOrManCharacter::UpdateFear(",
+    "void ABearOrManCharacter::MoveForward(",
+    "void ABearOrManCharacter::MoveRight(",
+    "void ABearOrManCharacter::StartSprint()",
+    "void ABearOrManCharacter::StopSprint()",
+    "void ABearOrManCharacter::Respawn()",
+    "void ABearOrManCharacter::SetupPlayerInputComponent("
+  ],
+  "old_normal_route_preserved": true,
+  "curve_monotonic_and_smooth": true,
+  "speed_by_view_angle_cm_s": {
+    "0": 900.0,
+    "15": 899.1558019611459,
+    "30": 887.8385497921888,
+    "45": 848.6375182657363,
+    "60": 776.0,
+    "90": 652.0,
+    "120": 576.0,
+    "135": 531.4802307403553,
+    "150": 507.453792062852,
+    "180": 500.0
+  },
+  "flat_numeric_reference_not_runtime": {
+    "30": {
+      "walk_back": {
+        "cap_target": 500,
+        "steady_min": 500,
+        "steady_max": 500,
+        "release_speed": 0.0,
+        "stop_cm": 25.928501406761256
+      },
+      "sprint_forward": {
+        "cap_target": 900,
+        "steady_min": 900,
+        "steady_max": 900,
+        "release_speed": 0.0,
+        "stop_cm": 69.82535142217921
+      },
+      "sprint_side": {
+        "cap_target": 652,
+        "steady_min": 652,
+        "steady_max": 652,
+        "release_speed": 0.0,
+        "stop_cm": 41.20618047180358
+      },
+      "sprint_back": {
+        "cap_target": 500,
+        "steady_min": 500,
+        "steady_max": 500,
+        "release_speed": 0.0,
+        "stop_cm": 25.928501406761256
+      }
+    },
+    "60": {
+      "walk_back": {
+        "cap_target": 500,
+        "steady_min": 500,
+        "steady_max": 500,
+        "release_speed": 0.0,
+        "stop_cm": 29.562239451780215
+      },
+      "sprint_forward": {
+        "cap_target": 900,
+        "steady_min": 900,
+        "steady_max": 900,
+        "release_speed": 0.0,
+        "stop_cm": 76.901345188292
+      },
+      "sprint_side": {
+        "cap_target": 652,
+        "steady_min": 652,
+        "steady_max": 652,
+        "release_speed": 0.0,
+        "stop_cm": 46.10492952996981
+      },
+      "sprint_back": {
+        "cap_target": 500,
+        "steady_min": 500,
+        "steady_max": 500,
+        "release_speed": 0.0,
+        "stop_cm": 29.562239451780215
+      }
+    },
+    "120": {
+      "walk_back": {
+        "cap_target": 500,
+        "steady_min": 500,
+        "steady_max": 500,
+        "release_speed": 0.0,
+        "stop_cm": 32.359707395949954
+      },
+      "sprint_forward": {
+        "cap_target": 900,
+        "steady_min": 900,
+        "steady_max": 900,
+        "release_speed": 0.0,
+        "stop_cm": 82.19183384606856
+      },
+      "sprint_side": {
+        "cap_target": 652,
+        "steady_min": 652,
+        "steady_max": 652,
+        "release_speed": 0.0,
+        "stop_cm": 49.743707787593166
+      },
+      "sprint_back": {
+        "cap_target": 500,
+        "steady_min": 500,
+        "steady_max": 500,
+        "release_speed": 0.0,
+        "stop_cm": 32.359707395949954
+      }
+    }
+  }
+}

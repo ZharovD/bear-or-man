@@ -1,0 +1,97 @@
+{
+  "version": "RAVENWOOD_BU_HAND_SKIN_V1",
+  "seed": 17284061,
+  "size": 512,
+  "builder_sha256": "9cdcffb5ad39664ded6aca8253f0daf5b162fb39fde19933902b8b8a45037f5a",
+  "source_layout": {
+    "Surface": "R tone; G roughness; B warm/cool mask",
+    "NormalDX": "RGB tangent normal DirectX"
+  },
+  "files": {
+    "T_BU_HandSkin_Surface.png": "ebed802f00ea5fe35eff91b21813e8252096e6888eabe9f08aa96949ca3122e7",
+    "T_BU_HandSkin_NormalDX.png": "488f99e3737ae1d2f2c8ec2441b4f27455e746efd47c12feb67b112974815850"
+  },
+  "audit": {
+    "surface": {
+      "R": {
+        "min": 76,
+        "max": 186,
+        "mean": 131.14977,
+        "sd": 20.00058
+      },
+      "G": {
+        "min": 140,
+        "max": 191,
+        "mean": 165.49029,
+        "sd": 9.00486
+      },
+      "B": {
+        "min": 68,
+        "max": 187,
+        "mean": 127.4995,
+        "sd": 23.00012
+      }
+    },
+    "normal": {
+      "R": {
+        "min": 94,
+        "max": 161,
+        "mean": 127.50001,
+        "sd": 10.34162
+      },
+      "G": {
+        "min": 94,
+        "max": 161,
+        "mean": 127.49791,
+        "sd": 10.50308
+      },
+      "B": {
+        "min": 247,
+        "max": 255,
+        "mean": 254.20044,
+        "sd": 1.1462
+      }
+    },
+    "normal_mip_sd": {
+      "2": [
+        9.93607,
+        10.1053
+      ],
+      "4": [
+        8.78718,
+        8.94294
+      ],
+      "8": [
+        6.57664,
+        6.75205
+      ]
+    },
+    "seams": {
+      "pigment": {
+        "edge_rms": 0.3029799910885206,
+        "inner_rms": 0.844303607248783,
+        "ratio": 0.35885194435660434
+      },
+      "roughness": {
+        "edge_rms": 0.3140586131600278,
+        "inner_rms": 0.7435548963785871,
+        "ratio": 0.42237448060609945
+      },
+      "hue": {
+        "edge_rms": 0.25194555463432966,
+        "inner_rms": 0.9402956929035435,
+        "ratio": 0.2679428998088312
+      },
+      "normal_x": {
+        "edge_rms": 4.5337277708305335,
+        "inner_rms": 4.108956953336671,
+        "ratio": 1.1033767991044365
+      },
+      "normal_y": {
+        "edge_rms": 4.086348270461048,
+        "inner_rms": 4.11667480513079,
+        "ratio": 0.9926332450083392
+      }
+    }
+  }
+}

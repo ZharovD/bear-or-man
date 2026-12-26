@@ -1,0 +1,65 @@
+{
+  "version": "BV_COMPACT_EXTERNAL_SCULPT_SOURCE_ONLY_V1",
+  "script_sha256": "95aefa4354ac334c934575d8da3437d819ebc033da7ac46e9a0c8d7fd11660fd",
+  "portable_audit_sha256": "ab231ac1d7e472e37905b7231c6276eab3975f874cc5484c7967cd8caf531123",
+  "original_builder_sha256": "3ffe5ed02a57a79e0a529fdc4d65b269bd658c2d48341890315a92fd4d8187c8",
+  "original_actual_source_receipt_sha256": "2a06a9b8eb0caaec6108074ed4eafeed7ff999bd2cd2a273aa030d2fea5d76e8",
+  "original_editable_blend_sha256": "f234e0f77c547fcb375fc5cf8c1e034228ed613f911cfba69796eb2225fa1dc9",
+  "actual_final_slot0_sha256": "d35b4e427b69a58cae853de84f9161ec404475a59a3694b6eed2b333dafc676e",
+  "accepted_pigment_receipt_sha256": "d6ca483357a808e3780c278864621759954a25466d164f2aae8757cbff09211a",
+  "protected_art_packages": {
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DarkComposite": "e756e21012497a33100f50124786081dc21467eb0929dc376c92ef14d4b21e5e",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DullBadge": "adb0b1b36b43d8da5ffc90305a136477c6c66546d9e13c41ac9e2450f6a25af8",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_Graphite": "01b0bf8f0b6cc9afa1119a12e3ac12047b801e36ffc0748fe902ef576c7335c0",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_SatinEdge": "b25141bec7e45f39faadf9211c69dc88665f090d02f04e48b233c195c29fa852",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_CompactProp_Solid": "14656d9f17e3cebf75d24bef90b26e10f351808b60f27a0a88691aad6df459e6",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/T_BT_PropWear_RGBA": "7377b4b8ca2265e714517d2e33c69f9aff985b76ddb64943d82f7f449a369abb",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongColdProp_Solid": "04fdf46b73d4ef8587abe7a84fc7150fdb6523e30b327e54eeffc72bbefe5d03",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongOliveProp_Solid": "6b77658bb679d87429f8c19691935ea3d5c6fa65c75f4f7ce10aa5242d18c700",
+    "/Game/Models/Shotgun/SM_Bearclaw_Prop": "de8a6ab58c060dc99fef37a01f7575a37a1615c722264faa156a6bdee64e5089",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_DarkSteel": "93eeb7033cfb76ad5aee2f0d3dee174ad43868700e2df50754f8e24c3bee6d82",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_DarkWood": "bb0969eb0b023f844c90fb8ebcd45377be2bb224243938adb8c05b7413b47598",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_MutedGreen": "700bea88e42049a4ac81a601b32ef055fad0ee1e72ff35899ce49d44b5920aa0",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_OxidizedBronze": "ad0b57bda848869bae9d1b74afca137cd88415e242ce06b95b58259656fb93b3",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_SatinGrey": "9167bf36067d5d0ec73971eeb1c796122fde2b4ea25cb6000345a05359e08c91",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_WarmWood": "42414792f8e40763ac99452bd0a069a2b29f3201529a0f0bd018f84e3361e637",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/T_BT_HeavyWoodWear_RGBA": "5a0dd742f971714aed95d7cd4c1fac4097024d28902a1e00930bd87ee6b06b0e"
+  },
+  "source_at_stage_sha256": {
+    "WeaponTypes.cpp": "aa0acedf1b1223b681b9e678e3e681d2630df2587ccc5d213ad185427f79bbca",
+    "WeaponTypes.h": "6903549f281df245812eeef9e2963f0c7b54b0ac0035dcad70de75aa8e1967ec",
+    "Firearm.cpp": "55147495ea182ef015c38c582530427ae946c82dfb4c233222a0a2d004bfc875",
+    "Firearm.h": "7a5a6e2477418bae70dd78206476ad14ffa8d70d1923c87cb304a4c76003af00",
+    "RavenHands.cpp": "e624a52a60689cd8dd433c946303f584987a0c780a41dd7152a7fcd9da3a680a",
+    "RavenHands.h": "b1f31dc79f7050dbacd68f645d4b76217e426e8cad50af260f00a171a7274471"
+  },
+  "new_planned_package": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BV_CompactProp_Solid",
+  "planned_new_loft_triangle_quality": {
+    "BV_Sculpted_closed_main_shell": {
+      "planned_fan_triangles": 220,
+      "minimum_cross_sq_cm4": 0.0011218245269451648
+    },
+    "BV_Rounded_upper_crown": {
+      "planned_fan_triangles": 188,
+      "minimum_cross_sq_cm4": 1.4991345010398068e-05
+    },
+    "BV_Contoured_lower_facet": {
+      "planned_fan_triangles": 156,
+      "minimum_cross_sq_cm4": 5.0229199591177925e-05
+    },
+    "BV_Rear_soft_surround": {
+      "planned_fan_triangles": 92,
+      "minimum_cross_sq_cm4": 0.001312376025664761
+    },
+    "BV_Rear_subdued_inset": {
+      "planned_fan_triangles": 60,
+      "minimum_cross_sq_cm4": 0.0008036671934588492
+    },
+    "BV_Quiet_asymmetric_inlay": {
+      "planned_fan_triangles": 60,
+      "minimum_cross_sq_cm4": 1.139845516146013e-05
+    }
+  },
+  "portable_PASS": true,
+  "qualification": "Editable source code and planned silhouette only, original 21 component recipes preserved. Actual Blender and UE still A/B needed, no live changes or runtime proof."
+}

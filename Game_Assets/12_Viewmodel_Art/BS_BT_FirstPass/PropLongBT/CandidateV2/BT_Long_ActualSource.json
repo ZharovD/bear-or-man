@@ -1,0 +1,171 @@
+{
+  "version": "BT_LONG_COSMETIC_ART_V2",
+  "assets": {
+    "SM_BT_LongOliveProp_Solid": {
+      "slot": 1,
+      "planned_art_bounds": [
+        [
+          -14.059999999999999,
+          -2.74,
+          -13.411971982926012
+        ],
+        [
+          27.8,
+          2.74,
+          3.4650000000000003
+        ]
+      ],
+      "part_count": 25,
+      "pre_bevel_triangles": 460,
+      "solid_closed_parts": true,
+      "vertex_color_palette": [
+        [
+          0.085,
+          0.102,
+          0.069,
+          1
+        ],
+        [
+          0.038,
+          0.044,
+          0.035,
+          1
+        ],
+        [
+          0.115,
+          0.126,
+          0.094,
+          1
+        ],
+        [
+          0.15,
+          0.128,
+          0.071,
+          1
+        ]
+      ],
+      "existing_grip_envelope": true,
+      "collision": false,
+      "functional_components": false,
+      "material_slots": [
+        "LM_BT_Graphite",
+        "LM_BT_DarkComposite",
+        "LM_BT_SatinEdge",
+        "LM_BT_DullBadge"
+      ],
+      "min_triangle_cross_sq_cm4": 2.007801008645632e-08,
+      "all_triangles_above_ue_threshold": true,
+      "actual_source_vertices": 2872,
+      "actual_source_triangles": 5644,
+      "all_edges_manifold": true,
+      "uv_layers": 1,
+      "vertex_color_attribute": "Color",
+      "actual_material_slots": [
+        "LM_BT_Graphite",
+        "LM_BT_DarkComposite",
+        "LM_BT_SatinEdge",
+        "LM_BT_DullBadge"
+      ],
+      "actual_source_bounds_cm": [
+        [
+          -14.059999585151672,
+          -2.7400000020861626,
+          -13.313695788383484
+        ],
+        [
+          27.799999713897705,
+          2.7400000020861626,
+          3.465000167489052
+        ]
+      ],
+      "files": {
+        "SM_BT_LongOliveProp_Solid.blend": "bf12d306788c2eff017aaa2706e4623e53d13f269d7dba9c1284d1da3fc100b2",
+        "SM_BT_LongOliveProp_Solid.fbx": "46b8a912c7734a04e6d5945341255e27f71a31335d51e86d95751dde95c9ff3e"
+      }
+    },
+    "SM_BT_LongColdProp_Solid": {
+      "slot": 3,
+      "planned_art_bounds": [
+        [
+          -18.06,
+          -2.44,
+          -13.411971982926012
+        ],
+        [
+          33.75,
+          2.44,
+          3.0300000000000002
+        ]
+      ],
+      "part_count": 21,
+      "pre_bevel_triangles": 412,
+      "solid_closed_parts": true,
+      "vertex_color_palette": [
+        [
+          0.066,
+          0.071,
+          0.077,
+          1
+        ],
+        [
+          0.029,
+          0.033,
+          0.039,
+          1
+        ],
+        [
+          0.115,
+          0.122,
+          0.133,
+          1
+        ],
+        [
+          0.085,
+          0.102,
+          0.107,
+          1
+        ]
+      ],
+      "existing_grip_envelope": true,
+      "collision": false,
+      "functional_components": false,
+      "material_slots": [
+        "LM_BT_Graphite",
+        "LM_BT_DarkComposite",
+        "LM_BT_SatinEdge",
+        "LM_BT_DullBadge"
+      ],
+      "min_triangle_cross_sq_cm4": 2.007801008645632e-08,
+      "all_triangles_above_ue_threshold": true,
+      "actual_source_vertices": 2488,
+      "actual_source_triangles": 4892,
+      "all_edges_manifold": true,
+      "uv_layers": 1,
+      "vertex_color_attribute": "Color",
+      "actual_material_slots": [
+        "LM_BT_Graphite",
+        "LM_BT_DarkComposite",
+        "LM_BT_SatinEdge",
+        "LM_BT_DullBadge"
+      ],
+      "actual_source_bounds_cm": [
+        [
+          -18.060000240802765,
+          -2.4399999529123306,
+          -13.313695788383484
+        ],
+        [
+          33.75000059604645,
+          2.4399999529123306,
+          3.0300000682473183
+        ]
+      ],
+      "files": {
+        "SM_BT_LongColdProp_Solid.blend": "46222c887609f392bce63a987d30290a1b6b1540351a2f53e53befcd0792acab",
+        "SM_BT_LongColdProp_Solid.fbx": "6c26850dfac7471bff4e52c2e2d18d71a70ae01b1cd4d1534210c3997b058e02"
+      }
+    }
+  },
+  "note": "Virtual source geometry only; actual source and Unreal held visual proof required.",
+  "builder_sha256": "e3550ece5ec37797e386e230a9d98da4fb453b16a11f2127af5de5da8b1b95ca"
+}

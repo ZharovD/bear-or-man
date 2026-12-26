@@ -1,0 +1,7 @@
+[2026.12.26-12.53.29:153][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=preflight content=[] maps=[]
+[2026.12.26-12.53.29:154][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=verified_read_only content=[] maps=[]
+[2026.12.26-12.53.29:884][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=texture_imported content=['/Game/Ravenwood/ReferenceArt/ViewmodelArt/SurfaceBZ/T_BZ_GenericMatteMicro_NormalDX'] maps=[]
+[2026.12.26-12.53.29:898][  2]LogPython: RAVENWOOD_BZ_TEXTURE_ACTUAL sourceDimensions=512x512 sizeOK=1 srgbOK=1 normalMapOK=1 greenFlipOff=1
+[2026.12.26-12.53.34:360][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=presave content=['/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_Graphite', '/Game/Ravenwood/ReferenceArt/ViewmodelArt/SurfaceBZ/T_BZ_GenericMatteMicro_NormalDX'] maps=[]
+[2026.12.26-12.53.35:096][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=postsave content=[] maps=[]
+[2026.12.26-12.53.35:123][  2]LogPython: RAVENWOOD_BZ_MICRO_APPLIED texture=1 material=1 oldPigmentWearUnchanged=1 meshChanged=0 globalLightChanged=0 savedOnly=2

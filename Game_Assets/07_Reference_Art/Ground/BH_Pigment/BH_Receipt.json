@@ -1,0 +1,24 @@
+{
+  "material": "/Game/Ravenwood/ReferenceArt/Ground/M_Raven_WetForestSoil",
+  "oldSHA256": "c080f5a06409d07e071e6bcdeb41945ae7b21b65916f858764874f4725486965",
+  "newSHA256": "ec7a4b2fabd89204ba308737d800588bbd8bbc2a5f9e5b8d38b23f1b851532f9",
+  "backup": "Saved/BH_ForestFloor_Audit/OriginalPackage/M_Raven_WetForestSoil.uasset",
+  "oldCode": "\n        float3 B=max(ScannedColor,0.0);\n        // Green-red contrast is normalized by luminance, so dark needles do\n        // not become neon green and orange/brown dead leaves retain their hue.\n        float Greenness=(B.g-B.r)/max(B.g+B.r,0.035);\n        float Moss=smoothstep(-0.025,0.16,Greenness);\n        // Broad neutral dampening controls pale dry-looking substrate; moss\n        // remains a muted, deeper green, not a flat or uniform green overlay.\n        float3 LitterTone=float3(0.86,0.85,0.82);\n        float3 MossTone=float3(0.67,0.91,0.75);\n        return B*lerp(LitterTone,MossTone,Moss);\n    ",
+  "newCode": "\n        float3 B=max(ScannedColor,0.0);\n        // Green-red contrast is normalized by luminance, so dark needles do\n        // not become neon green and orange/brown dead leaves retain their hue.\n        float Greenness=(B.g-B.r)/max(B.g+B.r,0.035);\n        float Moss=smoothstep(-0.025,0.16,Greenness);\n        // Broad neutral dampening controls pale dry-looking substrate; moss\n        // remains a muted, deeper green, not a flat or uniform green overlay.\n        float3 LitterTone=float3(0.56,0.52,0.56);\n        float3 MossTone=float3(0.64,0.52,0.60);\n        return B*lerp(LitterTone,MossTone,Moss);\n    ",
+  "protected": {
+    "G:\\Bear_or_man_UE59\\Source\\Bear_or_man\\ForestGenerator.cpp": "f102bb4756e9b3d96076c60286ace5921db784499b3c6124802bbcec4ad4609e",
+    "G:\\Bear_or_man_UE59\\Source\\Bear_or_man\\ForestGenerator.h": "78597690344b07c495250cabebbbd417bfbb53e7cdd0853930d010a6e140f631",
+    "G:\\Bear_or_man_UE59\\Source\\Bear_or_man\\Flashlight.cpp": "a3fa2b76bec0116c3e521605d86c435ced7e0fe4b9eba130a5cec6fa5753b6bd",
+    "G:\\Bear_or_man_UE59\\Source\\Bear_or_man\\BearOrManCharacter.cpp": "c2310322111de0a90d5b69db015616ce15bf0aec1ea21bd15d3bfc2f9ad53efe",
+    "G:\\Bear_or_man_UE59\\Content\\Ravenwood\\ForestFloor\\Materials\\M_Raven_ShallowWater.uasset": "322e0d6c8b1dc6c31b511d0e2d3b044a75858bd8d22470751852ef751dc2ec4b"
+  },
+  "textureHashes": {
+    "/Game/Ravenwood/ReferenceArt/Ground/T_Ref_brown_mud_leaves_01_diffuse": "923ad6d4e9627f403c55e6969a9ef6274afda4146ff9a639bc1de2cea539cc31",
+    "/Game/Ravenwood/ReferenceArt/Ground/T_Ref_brown_mud_leaves_01_nor_dx": "e962b4f40d8a055bd1e06b5e57e31a95cacb55f7ede48431959001486be2b7e2",
+    "/Game/Ravenwood/ReferenceArt/Ground/T_Ref_brown_mud_leaves_01_rough": "2d948470156d5403ca4e1f886ddbcb5763a8bdb9bd38153dac8f8039ce9eeea8",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_forest_leaves_02_diffuse": "19c77f733100502154552171453900670fb194e46eb0ed21d9ff072ab1c6dff9",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_forest_leaves_02_nor_dx": "918255d23908d90d428fb0dedc7f6101aeaa1bc345d90f68712d3fa2b3153f1e",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_forest_leaves_02_rough": "4f857126c3bf3f904cef60d799d914ca09caa33d28631291b90f88e600c17852"
+  },
+  "graphUnchanged": true
+}

@@ -1,0 +1,17 @@
+{
+  "base_commit": "5989356a402b43f0ae06b7b2c03641f83d8e8dfe",
+  "base_tree": "8b100beb4797c3970973a9d90f6304673bb79d52",
+  "source": {
+    "ForestGenerator.cpp": {
+      "base_sha256": "77a13e0994ddc6f4d6d4808bdf045963b337b5d627840eb4086a15d815900f97",
+      "candidate_sha256": "ab85b9ff241038b1d1f186ce80e215623323a981d4cd54d0c7795588c7f9b056"
+    },
+    "ForestGenerator.h": {
+      "base_sha256": "3fe393c400a8324ca021e54c040a5028e6826d994834deb60ebc69d94bf87337",
+      "candidate_sha256": "545d3ea999af3f84774181b9c714fcf3b0d26b481e8b8fd2c2edb556721d8a08"
+    }
+  },
+  "opt_out": "-RavenNoSenescentFern",
+  "capture": "-RavenCapture=11",
+  "check": "-RavenSenescentFernCheck"
+}
