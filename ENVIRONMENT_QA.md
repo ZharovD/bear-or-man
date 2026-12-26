@@ -364,3 +364,6 @@ Original broken snag variant replaces existing render instances only; 23 of 85 n
 
 ## AW - Uprooted rootplate soil (2026-12-26 04:50 MSK)
 One new triplanar photo material, explicit world-space high-quality normal function graph verified. Only soil slot4 on existing 8 rootplates, exact original mesh unchanged. Actual Capture9 physical face5244/section4 same pose; darker damp tint retains texture and reduces initial hotspot clip60% to0.05%. 13 actual runs passed, final static62.95/route59.40 FPS, baseline63.83/58.78, collision/fungi/landmarks preserved. Detailed data in `HORROR_VISUAL_QA.md`.
+
+### AX — local low-mist A/B, accepted
+Actual UE5.9 14 runs, exact pose Capture10/3/1. Low mist densifies wet hollow under torch without global EHF/torch/exposure changes, neighboring spruce preserved. Stream signatures, wet water120tri/depth48.3/ground1 unchanged. RTX4060 FHD static63.66→62.72 FPS, route58.14→60.08 FPS (different travel, no gain claim), all0>33/50 and torch unlit0. Full evidence and reproduction `Game_Assets/07_Reference_Art/LowMist/LOW_MIST_QA.md`. `-RavenNoLowMist` control.
