@@ -1,0 +1,5 @@
+[2026.12.26-12.58.01:336][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=v2_preflight content=[] maps=[]
+[2026.12.26-12.58.01:336][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=v2_verified_readonly content=[] maps=[]
+[2026.12.26-12.58.03:059][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=v2_presave content=['/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_Graphite'] maps=[]
+[2026.12.26-12.58.03:255][  2]LogPython: RAVENWOOD_BZ_DIRTY phase=v2_postsave content=[] maps=[]
+[2026.12.26-12.58.03:281][  2]LogPython: RAVENWOOD_BZ_V2_APPLIED material=1 normalStrength=.30 normalized=1 roughnessUnchanged=1 pigmentWearUnchanged=1 textureChanged=0 savedOnly=1

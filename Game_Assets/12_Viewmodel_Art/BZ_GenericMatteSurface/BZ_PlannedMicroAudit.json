@@ -1,0 +1,23 @@
+{
+  "version": "BZ_GENERIC_MATTE_MICRO_V1",
+  "texture": "T_BZ_GenericMatteMicro_NormalDX.png",
+  "size": [
+    512,
+    512
+  ],
+  "tangent_convention": "DirectX, no green flip",
+  "normal_xy_rms": 0.08435184082823789,
+  "normal_xy_max": 0.21486178267511982,
+  "normal_mean": [
+    2.8619576713351592e-06,
+    7.386782893432413e-07,
+    0.9964296704822208
+  ],
+  "normal_length_max_error": 3.3306690738754696e-16,
+  "roughness_delta_mean": 0.002846093220444953,
+  "roughness_delta_max": 0.01846623426173217,
+  "periodic_wrapped_gradients": true,
+  "original_generic_surface_only": true,
+  "qualification": "portable numeric surface quality only; actual UE material and held visual proof pending",
+  "builder_sha256": "a9d6577edc78a6055c5e8cadd25871f3cb74301dcfe0fc5eefe4db5f1b8221a2"
+}
