@@ -1,0 +1,31 @@
+{
+  "version": "BW_FLASHLIGHT_VISUAL_PROFILE_V1",
+  "actual_flashlight_yaw": 0,
+  "triangles": 169984,
+  "radii_minmax_cm": [
+    1.7662493281066778,
+    2.2821286315354836
+  ],
+  "original_control": {
+    "skin_vertex_count": 2502,
+    "contact_near_surface": 978,
+    "contact_fraction": 0.3908872901678657,
+    "inside_outer_envelope": 112,
+    "inside_gt_0p5cm": 0,
+    "inside_gt_0p8cm": 0,
+    "max_depth_cm": 0.43917264184107796,
+    "p95_depth_cm": 0.3527078081161983
+  },
+  "organic_candidate": {
+    "skin_vertex_count": 3802,
+    "contact_near_surface": 1330,
+    "contact_fraction": 0.3498158863755918,
+    "inside_outer_envelope": 157,
+    "inside_gt_0p5cm": 0,
+    "inside_gt_0p8cm": 0,
+    "max_depth_cm": 0.4549938848947752,
+    "p95_depth_cm": 0.3384688713027326
+  },
+  "approximate_envelope_pass": true,
+  "note": "Same actual flashlight outer art envelope, approximate visual surface sampling. No collision/physics or gameplay conclusion. Judge final actual stills for any visible clipping or floating."
+}

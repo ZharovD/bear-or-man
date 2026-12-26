@@ -1,0 +1,32 @@
+--- a/RavenHands.cpp
++++ b/RavenHands.cpp
+@@ -79,10 +79,10 @@
+ };
+ // Source mesh is original editable Blender view art. Copy into the existing PMC
+ // once on equip; never create a second runtime component, collision or input state.
+-bool InstallAuthoredHands(UProceduralMeshComponent* M,const TCHAR* Pose)
++bool InstallAuthoredHands(UProceduralMeshComponent* M,const TCHAR* Pose,const TCHAR* FlashlightArtwork=nullptr)
+ {
+     const FString Root=TEXT("/Game/Ravenwood/ReferenceArt/HandsBS/");
+-    const FString Name=FString::Printf(TEXT("SM_BS_Hands_%s"),Pose);
++    const FString Name=FlashlightArtwork?FString(FlashlightArtwork):FString::Printf(TEXT("SM_BS_Hands_%s"),Pose);
+     const FString Package=Root+Name;
+     if(!FPackageName::DoesPackageExist(Package)){return false;}
+     UStaticMesh* Mesh=LoadObject<UStaticMesh>(nullptr,*(Package+TEXT(".")+Name));
+@@ -192,7 +192,15 @@
+     M->SetOnlyOwnerSee(true);
+     M->RegisterComponent();
+     const TCHAR* Pose=bFlashlight?TEXT("Flashlight"):bHeavy?TEXT("Heavy"):bPistol?TEXT("Pistol"):TEXT("Long");
+-    if(!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyHands"))&&InstallAuthoredHands(M,Pose)){return M;}
++    if(!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyHands")))
++    {
++        // Flashlight visual only. Keep the four accepted BS meshes unmodified.
++        // Missing/invalid organic art falls back to the exact accepted BS
++        // flashlight hand, then the original procedural fallback if needed.
++        if(bFlashlight&&!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyFlashlightHandOrganic"))&&
++            InstallAuthoredHands(M,Pose,TEXT("SM_BW_Hands_FlashlightOrganic"))){return M;}
++        if(InstallAuthoredHands(M,Pose)){return M;}
++    }
+ #if !UE_BUILD_SHIPPING
+     if(FParse::Param(FCommandLine::Get(),TEXT("RavenHandsCheck")))
+     {UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HANDS_SOURCE pose=%s authored=0 legacy=1 relScale=%s"),Pose,*M->GetRelativeScale3D().ToString());}
