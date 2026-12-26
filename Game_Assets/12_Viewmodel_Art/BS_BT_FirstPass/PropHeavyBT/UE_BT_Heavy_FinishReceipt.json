@@ -1,0 +1,102 @@
+{
+  "version": "BT_HEAVY_SIX_SLOT_VISUAL_FINISH_V1",
+  "source_manifest_sha256": "2b977b1b18aea802f79be9434b9b51e6b37cb27aec74694be70144a583385055",
+  "actual_audit_receipt_sha256": "5d04cbe787d419950e6202b2a1255f12169414e1dde44a32ca016f4cb2ef2a8c",
+  "old_mesh_sha256": "de8a6ab58c060dc99fef37a01f7575a37a1615c722264faa156a6bdee64e5089",
+  "protected_old_package_hashes": {
+    "/Game/Models/Shotgun/SM_Bearclaw_Prop": "de8a6ab58c060dc99fef37a01f7575a37a1615c722264faa156a6bdee64e5089",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/T_BT_PropWear_RGBA": "7377b4b8ca2265e714517d2e33c69f9aff985b76ddb64943d82f7f449a369abb",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_CompactProp_Solid": "14656d9f17e3cebf75d24bef90b26e10f351808b60f27a0a88691aad6df459e6",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_Graphite": "088edcf4232e7ccf3a5479d40effac4de7337e0863a9fd1880dbf2e11dc8ec19",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DarkComposite": "c5cc2592b2fc9c839cde766d48199767ada596d392073cfa31c214a9bfc800ff",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_SatinEdge": "3d45d360f092a3b10e4ec59dbe514d0cbd430cce29a4e0192ad5eb2799ca5e29",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DullBadge": "9c250ee7abe0e3e4a338fd18469e00b7f8e8cc08ca6d66872adbf41f6aa8739b",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongColdProp_Solid": "04fdf46b73d4ef8587abe7a84fc7150fdb6523e30b327e54eeffc72bbefe5d03",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongOliveProp_Solid": "6b77658bb679d87429f8c19691935ea3d5c6fa65c75f4f7ce10aa5242d18c700"
+  },
+  "new_hashes": {
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_DarkSteel": "93eeb7033cfb76ad5aee2f0d3dee174ad43868700e2df50754f8e24c3bee6d82",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_DarkWood": "bb0969eb0b023f844c90fb8ebcd45377be2bb224243938adb8c05b7413b47598",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_MutedGreen": "700bea88e42049a4ac81a601b32ef055fad0ee1e72ff35899ce49d44b5920aa0",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_OxidizedBronze": "ad0b57bda848869bae9d1b74afca137cd88415e242ce06b95b58259656fb93b3",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_SatinGrey": "9167bf36067d5d0ec73971eeb1c796122fde2b4ea25cb6000345a05359e08c91",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_WarmWood": "42414792f8e40763ac99452bd0a069a2b29f3201529a0f0bd018f84e3361e637",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/T_BT_HeavyWoodWear_RGBA": "5a0dd742f971714aed95d7cd4c1fac4097024d28902a1e00930bd87ee6b06b0e"
+  },
+  "material_mapping": {
+    "M_CinnamonWood": {
+      "path": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_WarmWood",
+      "texture": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/T_BT_HeavyWoodWear_RGBA",
+      "color": [
+        0.028,
+        0.012,
+        0.006
+      ],
+      "metal": 0.0,
+      "rough": 0.78,
+      "spec": 0.13
+    },
+    "M_RoastedUmber": {
+      "path": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_DarkWood",
+      "texture": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/T_BT_HeavyWoodWear_RGBA",
+      "color": [
+        0.014,
+        0.007,
+        0.004
+      ],
+      "metal": 0.0,
+      "rough": 0.85,
+      "spec": 0.11
+    },
+    "M_InkSteel": {
+      "path": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_DarkSteel",
+      "texture": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/T_BT_PropWear_RGBA",
+      "color": [
+        0.012,
+        0.016,
+        0.019
+      ],
+      "metal": 0.16,
+      "rough": 0.74,
+      "spec": 0.15
+    },
+    "M_HoneyBronze": {
+      "path": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_OxidizedBronze",
+      "texture": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/T_BT_PropWear_RGBA",
+      "color": [
+        0.025,
+        0.016,
+        0.007
+      ],
+      "metal": 0.19,
+      "rough": 0.76,
+      "spec": 0.14
+    },
+    "M_JadeEnamel": {
+      "path": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_MutedGreen",
+      "texture": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/T_BT_PropWear_RGBA",
+      "color": [
+        0.008,
+        0.016,
+        0.013
+      ],
+      "metal": 0.02,
+      "rough": 0.82,
+      "spec": 0.12
+    },
+    "M_SatinSteel": {
+      "path": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/HeavyFinish/M_BT_Heavy_SatinGrey",
+      "texture": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/T_BT_PropWear_RGBA",
+      "color": [
+        0.02,
+        0.024,
+        0.027
+      ],
+      "metal": 0.2,
+      "rough": 0.69,
+      "spec": 0.16
+    }
+  },
+  "meshChanged": false,
+  "saved_new_only": true
+}
