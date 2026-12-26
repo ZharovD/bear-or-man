@@ -693,6 +693,36 @@ namespace
         }
         return static_cast<ERavenwoodHabitat>(Best);
     }
+    // A small bounded, deterministic search around each existing wet-habitat pocket.
+    // Ground-relative mist is visual only, does not consume any layout RNG draws.
+    FVector2D RavenLowMistSite(int32 J, int32 Seed, TFunctionRef<float(const FVector2D&)> Height)
+    {
+        const FVector2D Hollow = HabitatCenter(3, Seed);
+        const double Phase = J * 2.0 * PI / 3.0;
+        const FVector2D Anchor = Hollow + FVector2D(FMath::Cos(Phase), FMath::Sin(Phase)) * 840.0;
+        FVector2D Best = Anchor;
+        double BestScore = -1.e20;
+        for (int32 X=-2; X<=2; ++X)
+        for (int32 Y=-2; Y<=2; ++Y)
+        {
+            const FVector2D P = Anchor + FVector2D(X*130.0,Y*130.0);
+            if (HabitatAt(P,Seed) != ERavenwoodHabitat::WetHollow) { continue; }
+            const double Z = Height(P);
+            double Rim=0.0, High=-1.e20, Low=1.e20;
+            for (int32 I=0; I<8; ++I)
+            {
+                const double A=I*PI/4.0;
+                const double H=Height(P+FVector2D(FMath::Cos(A),FMath::Sin(A))*310.0);
+                Rim+=H; High=FMath::Max(High,H); Low=FMath::Min(Low,H);
+            }
+            // Prefer a broad low pocket, not a sharp bank or one-cell deep pit.
+            const double Score=FMath::Clamp(Rim/8.0-Z,-150.0,150.0)
+                -0.18*(High-Low)-0.055*FVector2D::Distance(P,Anchor);
+            if (Score>BestScore) { BestScore=Score; Best=P; }
+        }
+        return Best;
+    }
+
     // Four renewable patches instead of the starting map's four radial wedges.
     ERavenwoodHabitat DistantHabitatAt(const FVector2D& P, int32 UsedSeed)
     {
@@ -1307,7 +1337,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
         }), 18.0f, false);
     }
     int32 CaptureKind = INDEX_NONE;
-    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 10)
+    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 11)
     {
         FTimerHandle Setup;
         GetWorld()->GetTimerManager().SetTimer(Setup, FTimerDelegate::CreateWeakLambda(this, [this, UsedSeed, CaptureKind]()
@@ -1680,6 +1710,34 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 }
                 UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPRUCE02_CAPTURE candidates=%d target=%s eye=%s aimZ=%.3f score=%.2f"),Spruces.Num(),*Goal.ToString(),*Best.ToString(),CrownAimLocalZ,ScoreBest);
             }
+            else if (CaptureKind==10)
+            {
+                // Same actual candidate basin and camera on both A/B settings.
+                Goal=RavenLowMistSite(0,UsedSeed,[this](const FVector2D& XY){return GroundHeightAt(XY);});
+                Best=Goal;
+                double BestScore=-1.e20;
+                for (int32 I=0; I<32; ++I)
+                {
+                    const double A=I*PI/16.0;
+                    const FVector2D Dir(FMath::Cos(A),FMath::Sin(A));
+                    const FVector2D P=Goal+Dir*1350.0;
+                    if (IsReliefTile(P)) { continue; }
+                    double Clearance=300.0;
+                    for (const FVector2D& Tree:TreeSpots)
+                    {
+                        const FVector2D V=Tree-P;
+                        const double Ahead=FVector2D::DotProduct(V,-Dir);
+                        if (Ahead>-80.0 && Ahead<1000.0)
+                        {
+                            Clearance=FMath::Min(Clearance,(V+Dir*Ahead).Size()+FMath::Max(0.0,Ahead)*0.13);
+                        }
+                    }
+                    const double Score=Clearance-0.18*FMath::Abs(GroundHeightAt(P)-GroundHeightAt(Goal));
+                    if (Score>BestScore) { BestScore=Score; Best=P; }
+                }
+                if (Best.Equals(Goal)) { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_LOW_MIST_CAPTURE no safe viewpoint")); return; }
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_LOW_MIST_CAPTURE goal=%s eye=%s distance=%.1f score=%.1f"),*Goal.ToString(),*Best.ToString(),FVector2D::Distance(Goal,Best),BestScore);
+            }
             else
             {
                 const FVector2D Region = HabitatCenter(CaptureKind, UsedSeed);
@@ -1963,24 +2021,48 @@ void AForestGenerator::ApplyNightAtmosphere()
             UseReferenceBaseline() ? 5100.0f : 6450.0f, NightFogDensity);
     }
 
-    // Pools of cold mist stay in the low ground; they do not illuminate the whole forest.
-    const FVector2D Hollow = HabitatCenter(3, Rng.GetInitialSeed());
+    // The local fog renderer has a spherical maximum-axis scale, not ellipsoids.
+    // Preserve the same three actors and global height fog; reshape only their low layers.
+    const int32 MistSeed=Rng.GetInitialSeed();
+    const bool bLowMist=!UseReferenceBaseline() && !FParse::Param(FCommandLine::Get(),TEXT("RavenNoLowMist"));
+    const FVector2D Hollow = HabitatCenter(3, MistSeed);
+    IConsoleVariable* StartCVar=IConsoleManager::Get().FindConsoleVariable(TEXT("r.LocalFogVolume.GlobalStartDistance"));
+    const IConsoleVariable* VoxelCVar=IConsoleManager::Get().FindConsoleVariable(TEXT("r.LocalFogVolume.RenderIntoVolumetricFog"));
+    const float PreviousMistStart=StartCVar?StartCVar->GetFloat():-1.0f;
+    bool bOtherLocalFog=false;
+    for (TActorIterator<ALocalFogVolume> It(World); It; ++It) { bOtherLocalFog=true; break; }
+    // Respect explicit different settings and authored fog; shorten the stock 10m
+    // cutoff to 4.5m only for this empty generated forest. No global EHF changes.
+    if (bLowMist && World->WorldType == EWorldType::Game && StartCVar && !bOtherLocalFog && FMath::IsNearlyEqual(PreviousMistStart,1000.0f))
+    {
+        StartCVar->Set(450.0f, ECVF_SetByGameSetting);
+    }
+    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_LOW_MIST mode=%d localStart=%.1f previous=%.1f voxel=%d otherLocal=%d"),
+        bLowMist,StartCVar?StartCVar->GetFloat():-1.0f,PreviousMistStart,VoxelCVar?VoxelCVar->GetInt():-1,bOtherLocalFog);
     int32 FogPockets = 0;
     for (int32 J = 0; J < 3; ++J)
     {
         const float Phase = J * 2.0f * PI / 3.0f;
-        const FVector2D P = Hollow + FVector2D(FMath::Cos(Phase), FMath::Sin(Phase)) * 840.0;
-        const FVector At = GetActorLocation() + FVector(P.X, P.Y, GroundHeightAt(P) + 70.0f);
+        const FVector2D P = bLowMist ? RavenLowMistSite(J,MistSeed,[this](const FVector2D& XY){return GroundHeightAt(XY);})
+            : Hollow + FVector2D(FMath::Cos(Phase), FMath::Sin(Phase)) * 840.0;
+        const double MistGroundZ=GroundHeightAt(P);
+        const FVector At = GetActorLocation() + FVector(P.X, P.Y, MistGroundZ + (bLowMist?20.0:70.0));
         if (ALocalFogVolume* Mist = World->SpawnActor<ALocalFogVolume>(At, FRotator::ZeroRotator))
         {
-            Mist->SetActorScale3D(FVector(2.4f, 2.4f, 0.76f));
+            static constexpr float RadiusScale[]={1.90f,2.10f,1.70f};
+            static constexpr float Radial[]={0.40f,0.46f,0.35f};
+            static constexpr float HeightDensity[]={0.25f,0.31f,0.23f};
+            Mist->SetActorScale3D(bLowMist?FVector(RadiusScale[J]):FVector(2.4f,2.4f,0.76f));
             ULocalFogVolumeComponent* Comp = Mist->GetComponent();
-            Comp->SetRadialFogExtinction(UseReferenceBaseline() ? 0.205f : 0.268f);
-            Comp->SetHeightFogExtinction(UseReferenceBaseline() ? 0.145f : 0.171f);
-            Comp->SetHeightFogFalloff(2300.0f);
-            Comp->SetFogStartDistance(115.0f);
-            Comp->SetFogAlbedo(FLinearColor(0.25f, 0.34f, 0.51f));
-            Comp->SetFogEmissive(FLinearColor(0.00050f, 0.00095f, 0.00205f));
+            Comp->SetRadialFogExtinction(bLowMist?Radial[J]:UseReferenceBaseline()?0.205f:0.268f);
+            Comp->SetHeightFogExtinction(bLowMist?HeightDensity[J]:UseReferenceBaseline()?0.145f:0.171f);
+            // Falloff UI*0.01 in unit-sphere space; at radius 9.5m, 1000 = e-fold 95cm.
+            Comp->SetHeightFogFalloff(bLowMist?1000.0f:2300.0f);
+            Comp->SetFogStartDistance(bLowMist?450.0f:115.0f);
+            Comp->SetFogAlbedo(bLowMist?FLinearColor(0.34f,0.41f,0.49f):FLinearColor(0.25f,0.34f,0.51f));
+            Comp->SetFogEmissive(bLowMist?FLinearColor(0.00025f,0.00043f,0.00070f):FLinearColor(0.00050f,0.00095f,0.00205f));
+            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_LOW_MIST_POCKET mode=%d index=%d xy=%s ground=%.2f centerZ=%.2f radius=%.1f"),
+                bLowMist,J,*P.ToString(),MistGroundZ,At.Z,bLowMist?RadiusScale[J]*500.0f:1200.0f);
             ++FogPockets;
         }
     }
