@@ -112,6 +112,8 @@ protected:
     UPROPERTY(Transient)
     TObjectPtr<UStaticMesh> StreamCollision;
     UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> StreamBrokenSnag;
+    UPROPERTY(Transient)
     TObjectPtr<UStaticMesh> StreamFern;
     UPROPERTY(Transient)
     TObjectPtr<UStaticMesh> StreamRock;
