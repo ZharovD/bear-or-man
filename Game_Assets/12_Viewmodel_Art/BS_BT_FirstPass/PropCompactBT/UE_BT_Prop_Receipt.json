@@ -1,0 +1,63 @@
+{
+  "version": "BT_COMPACT_PROP_SOURCE_ONLY_V3",
+  "source_manifest_sha256": "fb2a9b1a33a3b34145d86287a6844eceaa2d1752cad3293d0a2fb9e5605379db",
+  "source_receipt_sha256": "2a06a9b8eb0caaec6108074ed4eafeed7ff999bd2cd2a273aa030d2fea5d76e8",
+  "new_hashes": {
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DarkComposite": "c5cc2592b2fc9c839cde766d48199767ada596d392073cfa31c214a9bfc800ff",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DullBadge": "9c250ee7abe0e3e4a338fd18469e00b7f8e8cc08ca6d66872adbf41f6aa8739b",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_Graphite": "088edcf4232e7ccf3a5479d40effac4de7337e0863a9fd1880dbf2e11dc8ec19",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_SatinEdge": "3d45d360f092a3b10e4ec59dbe514d0cbd430cce29a4e0192ad5eb2799ca5e29",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_CompactProp_Solid": "14656d9f17e3cebf75d24bef90b26e10f351808b60f27a0a88691aad6df459e6",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/T_BT_PropWear_RGBA": "7377b4b8ca2265e714517d2e33c69f9aff985b76ddb64943d82f7f449a369abb"
+  },
+  "old_heavy_prop_sha256": "de8a6ab58c060dc99fef37a01f7575a37a1615c722264faa156a6bdee64e5089",
+  "asset": {
+    "path": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_CompactProp_Solid",
+    "triangles": 4512,
+    "sections": 4,
+    "actual_bounds": [
+      [
+        -9.36915111541748,
+        16.940000534057617
+      ],
+      [
+        -2.5550005435943604,
+        2.554999828338623
+      ],
+      [
+        -13.313695907592773,
+        2.919999837875366
+      ]
+    ],
+    "render_bounds": [
+      [
+        -9.36915111541748,
+        16.940000534057617
+      ],
+      [
+        -2.5550005435943604,
+        2.554999828338623
+      ],
+      [
+        -13.313695907592773,
+        2.919999837875366
+      ]
+    ],
+    "material_slots": [
+      "LM_BT_Graphite",
+      "LM_BT_DarkComposite",
+      "LM_BT_SatinEdge",
+      "LM_BT_DullBadge"
+    ],
+    "section_triangles": {
+      "LM_BT_Graphite": 940,
+      "LM_BT_DarkComposite": 2256,
+      "LM_BT_SatinEdge": 940,
+      "LM_BT_DullBadge": 376
+    },
+    "collision": 0,
+    "vertex_colors": 1,
+    "axis_verified_by_asymmetric_bounds": 1
+  },
+  "saved_new_only": true
+}
