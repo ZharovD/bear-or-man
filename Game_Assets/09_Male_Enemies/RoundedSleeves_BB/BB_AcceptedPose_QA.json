@@ -1,0 +1,608 @@
+{
+  "idle_source": "Game_Assets\\09_Male_Enemies\\QuietIdle_AY\\Pinewatch_Male_Enemies_QuietIdle_AY.blend",
+  "idle_sha256": "7f2ebef50416e21d8cf4aae38c9008dfaad17f231e4d9e6af4b1c58a1fd04e68",
+  "gait_source": "Game_Assets\\09_Male_Enemies\\Pinewatch_Male_Enemies_PlantedGait.blend",
+  "gait_sha256": "2a41be73df6139dbfa379840a5c100a6160a77849aab00ba4e4c7edb242b54db",
+  "variants": {
+    "CH_Tall_Ranger": {
+      "Idle": {
+        "duration_sec": 6.0,
+        "frame_span": [
+          1.0,
+          145.0
+        ],
+        "max_signed_cap_cm": -3.2190869678743184,
+        "min_edge_ratio": 0.9786548259699894,
+        "max_edge_ratio": 1.0396705394042145,
+        "samples": [
+          {
+            "phase": 0.0,
+            "max_signed_cap_cm": -3.219098807312548,
+            "min_edge_ratio": 0.9789657934506264,
+            "max_edge_ratio": 1.0207769368326232
+          },
+          {
+            "phase": 0.125,
+            "max_signed_cap_cm": -3.2190914964303374,
+            "min_edge_ratio": 0.9786548259699894,
+            "max_edge_ratio": 1.017773549688865
+          },
+          {
+            "phase": 0.25,
+            "max_signed_cap_cm": -3.2190869678743184,
+            "min_edge_ratio": 0.9805305425774908,
+            "max_edge_ratio": 1.017016182504744
+          },
+          {
+            "phase": 0.375,
+            "max_signed_cap_cm": -3.2190870493650436,
+            "min_edge_ratio": 0.9815789449102489,
+            "max_edge_ratio": 1.0167890239965978
+          },
+          {
+            "phase": 0.5,
+            "max_signed_cap_cm": -3.219106700271368,
+            "min_edge_ratio": 0.9789840484563131,
+            "max_edge_ratio": 1.024413495790751
+          },
+          {
+            "phase": 0.625,
+            "max_signed_cap_cm": -3.2191054429858923,
+            "min_edge_ratio": 0.9789468811478432,
+            "max_edge_ratio": 1.0338993732093678
+          },
+          {
+            "phase": 0.75,
+            "max_signed_cap_cm": -3.219093952793628,
+            "min_edge_ratio": 0.9803143844986172,
+            "max_edge_ratio": 1.0396705394042145
+          },
+          {
+            "phase": 0.875,
+            "max_signed_cap_cm": -3.219093626830727,
+            "min_edge_ratio": 0.9811513058525376,
+            "max_edge_ratio": 1.0359721953637853
+          },
+          {
+            "phase": 1.0,
+            "max_signed_cap_cm": -3.219098807312548,
+            "min_edge_ratio": 0.9789657934506264,
+            "max_edge_ratio": 1.0207769368326232
+          }
+        ]
+      },
+      "Walk": {
+        "duration_sec": 0.9583333333333334,
+        "frame_span": [
+          1.0,
+          24.0
+        ],
+        "max_signed_cap_cm": -3.219089098274708,
+        "min_edge_ratio": 0.9084816612764236,
+        "max_edge_ratio": 1.4496440452766384,
+        "samples": [
+          {
+            "phase": 0.0,
+            "max_signed_cap_cm": -3.2190901692956686,
+            "min_edge_ratio": 0.9084816612764236,
+            "max_edge_ratio": 1.4317025407686557
+          },
+          {
+            "phase": 0.125,
+            "max_signed_cap_cm": -3.2191022532060742,
+            "min_edge_ratio": 0.9151394780641288,
+            "max_edge_ratio": 1.2747219706941795
+          },
+          {
+            "phase": 0.25,
+            "max_signed_cap_cm": -3.219095105305314,
+            "min_edge_ratio": 0.9312545834417884,
+            "max_edge_ratio": 1.0674622507841194
+          },
+          {
+            "phase": 0.375,
+            "max_signed_cap_cm": -3.2190999714657664,
+            "min_edge_ratio": 0.9151599875463747,
+            "max_edge_ratio": 1.2899332419642704
+          },
+          {
+            "phase": 0.5,
+            "max_signed_cap_cm": -3.2191091682761908,
+            "min_edge_ratio": 0.9087303862379007,
+            "max_edge_ratio": 1.4496440452766384
+          },
+          {
+            "phase": 0.625,
+            "max_signed_cap_cm": -3.219102951698005,
+            "min_edge_ratio": 0.9151616314685713,
+            "max_edge_ratio": 1.2899396869844046
+          },
+          {
+            "phase": 0.75,
+            "max_signed_cap_cm": -3.219089098274708,
+            "min_edge_ratio": 0.9312541555808814,
+            "max_edge_ratio": 1.067458050733373
+          },
+          {
+            "phase": 0.875,
+            "max_signed_cap_cm": -3.2191054429858923,
+            "min_edge_ratio": 0.9151374671896367,
+            "max_edge_ratio": 1.2747266099947185
+          },
+          {
+            "phase": 1.0,
+            "max_signed_cap_cm": -3.2190901692956686,
+            "min_edge_ratio": 0.9084816612764236,
+            "max_edge_ratio": 1.4317025407686557
+          }
+        ]
+      },
+      "Run": {
+        "duration_sec": 0.625,
+        "frame_span": [
+          1.0,
+          16.0
+        ],
+        "max_signed_cap_cm": -3.2190939877182245,
+        "min_edge_ratio": 0.7238304044402053,
+        "max_edge_ratio": 1.979397239721719,
+        "samples": [
+          {
+            "phase": 0.0,
+            "max_signed_cap_cm": -3.2191024627536535,
+            "min_edge_ratio": 0.7238304044402053,
+            "max_edge_ratio": 1.9668943830010786
+          },
+          {
+            "phase": 0.125,
+            "max_signed_cap_cm": -3.219095151871443,
+            "min_edge_ratio": 0.7354487179847555,
+            "max_edge_ratio": 1.6098373922812603
+          },
+          {
+            "phase": 0.25,
+            "max_signed_cap_cm": -3.2191064674407244,
+            "min_edge_ratio": 0.7608074271199445,
+            "max_edge_ratio": 1.247461627764304
+          },
+          {
+            "phase": 0.375,
+            "max_signed_cap_cm": -3.219102695584297,
+            "min_edge_ratio": 0.7360720518059394,
+            "max_edge_ratio": 1.6379335780531998
+          },
+          {
+            "phase": 0.5,
+            "max_signed_cap_cm": -3.2191013917326927,
+            "min_edge_ratio": 0.7266294874771341,
+            "max_edge_ratio": 1.979397239721719
+          },
+          {
+            "phase": 0.625,
+            "max_signed_cap_cm": -3.219101345166564,
+            "min_edge_ratio": 0.7360717404627865,
+            "max_edge_ratio": 1.6379275203589525
+          },
+          {
+            "phase": 0.75,
+            "max_signed_cap_cm": -3.2190939877182245,
+            "min_edge_ratio": 0.760807516066173,
+            "max_edge_ratio": 1.2474607800836535
+          },
+          {
+            "phase": 0.875,
+            "max_signed_cap_cm": -3.2191034872084856,
+            "min_edge_ratio": 0.735439824599583,
+            "max_edge_ratio": 1.6098432376879515
+          },
+          {
+            "phase": 1.0,
+            "max_signed_cap_cm": -3.2191024627536535,
+            "min_edge_ratio": 0.7238304044402053,
+            "max_edge_ratio": 1.9668943830010786
+          }
+        ]
+      }
+    },
+    "CH_Broad_Craftsman": {
+      "Idle": {
+        "duration_sec": 7.0,
+        "frame_span": [
+          1.0,
+          169.0
+        ],
+        "max_signed_cap_cm": -1.8586351186968386,
+        "min_edge_ratio": 0.9757438736658041,
+        "max_edge_ratio": 1.0257689606280107,
+        "samples": [
+          {
+            "phase": 0.0,
+            "max_signed_cap_cm": -1.8586351186968386,
+            "min_edge_ratio": 0.979094433015759,
+            "max_edge_ratio": 1.0202863699275666
+          },
+          {
+            "phase": 0.125,
+            "max_signed_cap_cm": -1.8586493388283998,
+            "min_edge_ratio": 0.9757438736658041,
+            "max_edge_ratio": 1.022348250997647
+          },
+          {
+            "phase": 0.25,
+            "max_signed_cap_cm": -1.8586501479148865,
+            "min_edge_ratio": 0.9760440401318797,
+            "max_edge_ratio": 1.0257689606280107
+          },
+          {
+            "phase": 0.375,
+            "max_signed_cap_cm": -1.8586663325550035,
+            "min_edge_ratio": 0.9823137646176033,
+            "max_edge_ratio": 1.0196261993383022
+          },
+          {
+            "phase": 0.5,
+            "max_signed_cap_cm": -1.8586357589811087,
+            "min_edge_ratio": 0.979095120470061,
+            "max_edge_ratio": 1.0202873793089686
+          },
+          {
+            "phase": 0.625,
+            "max_signed_cap_cm": -1.858642604202032,
+            "min_edge_ratio": 0.9779762885598999,
+            "max_edge_ratio": 1.021535464357183
+          },
+          {
+            "phase": 0.75,
+            "max_signed_cap_cm": -1.858640363207087,
+            "min_edge_ratio": 0.9799568271366177,
+            "max_edge_ratio": 1.019605715271209
+          },
+          {
+            "phase": 0.875,
+            "max_signed_cap_cm": -1.8586431251605973,
+            "min_edge_ratio": 0.9824990746930314,
+            "max_edge_ratio": 1.0171212813591768
+          },
+          {
+            "phase": 1.0,
+            "max_signed_cap_cm": -1.8586351186968386,
+            "min_edge_ratio": 0.979094433015759,
+            "max_edge_ratio": 1.0202863699275666
+          }
+        ]
+      },
+      "Walk": {
+        "duration_sec": 0.9166666666666666,
+        "frame_span": [
+          1.0,
+          23.0
+        ],
+        "max_signed_cap_cm": -1.8586320918984711,
+        "min_edge_ratio": 0.887251804224215,
+        "max_edge_ratio": 1.3663138559225139,
+        "samples": [
+          {
+            "phase": 0.0,
+            "max_signed_cap_cm": -1.8586337158922106,
+            "min_edge_ratio": 0.887251804224215,
+            "max_edge_ratio": 1.3488502477506668
+          },
+          {
+            "phase": 0.125,
+            "max_signed_cap_cm": -1.8586401885841042,
+            "min_edge_ratio": 0.8954598843103796,
+            "max_edge_ratio": 1.2193200148985428
+          },
+          {
+            "phase": 0.25,
+            "max_signed_cap_cm": -1.8586562015116215,
+            "min_edge_ratio": 0.9153249262513773,
+            "max_edge_ratio": 1.082821513959277
+          },
+          {
+            "phase": 0.375,
+            "max_signed_cap_cm": -1.8586328311357647,
+            "min_edge_ratio": 0.8954977216991293,
+            "max_edge_ratio": 1.2299984380923614
+          },
+          {
+            "phase": 0.5,
+            "max_signed_cap_cm": -1.8586435355246067,
+            "min_edge_ratio": 0.8872943464252919,
+            "max_edge_ratio": 1.3663138559225139
+          },
+          {
+            "phase": 0.625,
+            "max_signed_cap_cm": -1.8586320918984711,
+            "min_edge_ratio": 0.8954975973524409,
+            "max_edge_ratio": 1.229997850274492
+          },
+          {
+            "phase": 0.75,
+            "max_signed_cap_cm": -1.8586376041639596,
+            "min_edge_ratio": 0.9153274387051228,
+            "max_edge_ratio": 1.0828230282834679
+          },
+          {
+            "phase": 0.875,
+            "max_signed_cap_cm": -1.8586347519885749,
+            "min_edge_ratio": 0.8954590247187173,
+            "max_edge_ratio": 1.2193251365992854
+          },
+          {
+            "phase": 1.0,
+            "max_signed_cap_cm": -1.8586337158922106,
+            "min_edge_ratio": 0.887251804224215,
+            "max_edge_ratio": 1.3488502477506668
+          }
+        ]
+      },
+      "Run": {
+        "duration_sec": 0.7083333333333334,
+        "frame_span": [
+          1.0,
+          18.0
+        ],
+        "max_signed_cap_cm": -1.8586249789223075,
+        "min_edge_ratio": 0.6582232621580538,
+        "max_edge_ratio": 1.8337773728645785,
+        "samples": [
+          {
+            "phase": 0.0,
+            "max_signed_cap_cm": -1.8586339661851525,
+            "min_edge_ratio": 0.6582232621580538,
+            "max_edge_ratio": 1.813693206657491
+          },
+          {
+            "phase": 0.125,
+            "max_signed_cap_cm": -1.858637877739966,
+            "min_edge_ratio": 0.6723467044916949,
+            "max_edge_ratio": 1.504866056294172
+          },
+          {
+            "phase": 0.25,
+            "max_signed_cap_cm": -1.858632208313793,
+            "min_edge_ratio": 0.7048008257860541,
+            "max_edge_ratio": 1.2996932442447995
+          },
+          {
+            "phase": 0.375,
+            "max_signed_cap_cm": -1.8586249789223075,
+            "min_edge_ratio": 0.6742211386292003,
+            "max_edge_ratio": 1.5276317183276742
+          },
+          {
+            "phase": 0.5,
+            "max_signed_cap_cm": -1.8586449092254043,
+            "min_edge_ratio": 0.6624752966695181,
+            "max_edge_ratio": 1.8337773728645785
+          },
+          {
+            "phase": 0.625,
+            "max_signed_cap_cm": -1.858644001185894,
+            "min_edge_ratio": 0.6742184802558423,
+            "max_edge_ratio": 1.5276215201533052
+          },
+          {
+            "phase": 0.75,
+            "max_signed_cap_cm": -1.8586380989290774,
+            "min_edge_ratio": 0.7048006351836099,
+            "max_edge_ratio": 1.2996922113490552
+          },
+          {
+            "phase": 0.875,
+            "max_signed_cap_cm": -1.8586259451694787,
+            "min_edge_ratio": 0.6723450809242435,
+            "max_edge_ratio": 1.5048671718748536
+          },
+          {
+            "phase": 1.0,
+            "max_signed_cap_cm": -1.8586339661851525,
+            "min_edge_ratio": 0.6582232621580538,
+            "max_edge_ratio": 1.813693206657491
+          }
+        ]
+      }
+    },
+    "CH_Average_Traveler": {
+      "Idle": {
+        "duration_sec": 6.5,
+        "frame_span": [
+          1.0,
+          157.0
+        ],
+        "max_signed_cap_cm": -3.024893323890865,
+        "min_edge_ratio": 0.9813171106141996,
+        "max_edge_ratio": 1.0260984438060463,
+        "samples": [
+          {
+            "phase": 0.0,
+            "max_signed_cap_cm": -3.024910984095186,
+            "min_edge_ratio": 0.9813171106141996,
+            "max_edge_ratio": 1.0182068572544347
+          },
+          {
+            "phase": 0.125,
+            "max_signed_cap_cm": -3.024893323890865,
+            "min_edge_ratio": 0.9822664305941183,
+            "max_edge_ratio": 1.017436835284586
+          },
+          {
+            "phase": 0.25,
+            "max_signed_cap_cm": -3.024909319356084,
+            "min_edge_ratio": 0.9839454083322019,
+            "max_edge_ratio": 1.0157900973181646
+          },
+          {
+            "phase": 0.375,
+            "max_signed_cap_cm": -3.0249117873609066,
+            "min_edge_ratio": 0.9851010603854455,
+            "max_edge_ratio": 1.0146496734679393
+          },
+          {
+            "phase": 0.5,
+            "max_signed_cap_cm": -3.0249156756326556,
+            "min_edge_ratio": 0.9813226564211204,
+            "max_edge_ratio": 1.0195477681037795
+          },
+          {
+            "phase": 0.625,
+            "max_signed_cap_cm": -3.0249106464907527,
+            "min_edge_ratio": 0.9822698436907199,
+            "max_edge_ratio": 1.0260984438060463
+          },
+          {
+            "phase": 0.75,
+            "max_signed_cap_cm": -3.0249052331782877,
+            "min_edge_ratio": 0.9839488902285388,
+            "max_edge_ratio": 1.0247488858421938
+          },
+          {
+            "phase": 0.875,
+            "max_signed_cap_cm": -3.0249025323428214,
+            "min_edge_ratio": 0.9851025478897483,
+            "max_edge_ratio": 1.0146507043268298
+          },
+          {
+            "phase": 1.0,
+            "max_signed_cap_cm": -3.024910984095186,
+            "min_edge_ratio": 0.9813171106141996,
+            "max_edge_ratio": 1.0182068572544347
+          }
+        ]
+      },
+      "Walk": {
+        "duration_sec": 0.8333333333333334,
+        "frame_span": [
+          1.0,
+          21.0
+        ],
+        "max_signed_cap_cm": -3.0248898547142744,
+        "min_edge_ratio": 0.9051147598534909,
+        "max_edge_ratio": 1.45503678575505,
+        "samples": [
+          {
+            "phase": 0.0,
+            "max_signed_cap_cm": -3.024890925735235,
+            "min_edge_ratio": 0.9051147598534909,
+            "max_edge_ratio": 1.430518077122138
+          },
+          {
+            "phase": 0.125,
+            "max_signed_cap_cm": -3.0249131843447685,
+            "min_edge_ratio": 0.9120286071488282,
+            "max_edge_ratio": 1.2739480198484794
+          },
+          {
+            "phase": 0.25,
+            "max_signed_cap_cm": -3.024893905967474,
+            "min_edge_ratio": 0.9287635210856474,
+            "max_edge_ratio": 1.0700728851171364
+          },
+          {
+            "phase": 0.375,
+            "max_signed_cap_cm": -3.0249001691117883,
+            "min_edge_ratio": 0.9120697911220919,
+            "max_edge_ratio": 1.289642655499878
+          },
+          {
+            "phase": 0.5,
+            "max_signed_cap_cm": -3.0248898547142744,
+            "min_edge_ratio": 0.9051521678074312,
+            "max_edge_ratio": 1.45503678575505
+          },
+          {
+            "phase": 0.625,
+            "max_signed_cap_cm": -3.0249031027778983,
+            "min_edge_ratio": 0.9120635830473971,
+            "max_edge_ratio": 1.2896405385159506
+          },
+          {
+            "phase": 0.75,
+            "max_signed_cap_cm": -3.024902264587581,
+            "min_edge_ratio": 0.9287645691936551,
+            "max_edge_ratio": 1.0700739352274635
+          },
+          {
+            "phase": 0.875,
+            "max_signed_cap_cm": -3.0249220319092274,
+            "min_edge_ratio": 0.912034038609459,
+            "max_edge_ratio": 1.2739477957016718
+          },
+          {
+            "phase": 1.0,
+            "max_signed_cap_cm": -3.024890925735235,
+            "min_edge_ratio": 0.9051147598534909,
+            "max_edge_ratio": 1.430518077122138
+          }
+        ]
+      },
+      "Run": {
+        "duration_sec": 0.625,
+        "frame_span": [
+          1.0,
+          16.0
+        ],
+        "max_signed_cap_cm": -3.024903405457735,
+        "min_edge_ratio": 0.7119334835786076,
+        "max_edge_ratio": 1.9894436449166324,
+        "samples": [
+          {
+            "phase": 0.0,
+            "max_signed_cap_cm": -3.0249038245528936,
+            "min_edge_ratio": 0.7119334835786076,
+            "max_edge_ratio": 1.965828627422978
+          },
+          {
+            "phase": 0.125,
+            "max_signed_cap_cm": -3.024913417175412,
+            "min_edge_ratio": 0.7228350207171393,
+            "max_edge_ratio": 1.6082279060007554
+          },
+          {
+            "phase": 0.25,
+            "max_signed_cap_cm": -3.024904802441597,
+            "min_edge_ratio": 0.7498498463562945,
+            "max_edge_ratio": 1.2556829419453337
+          },
+          {
+            "phase": 0.375,
+            "max_signed_cap_cm": -3.024913929402828,
+            "min_edge_ratio": 0.7232597138418854,
+            "max_edge_ratio": 1.63768128537511
+          },
+          {
+            "phase": 0.5,
+            "max_signed_cap_cm": -3.024903405457735,
+            "min_edge_ratio": 0.7130339550852657,
+            "max_edge_ratio": 1.9894436449166324
+          },
+          {
+            "phase": 0.625,
+            "max_signed_cap_cm": -3.0249047093093395,
+            "min_edge_ratio": 0.7232581090725789,
+            "max_edge_ratio": 1.637678285765886
+          },
+          {
+            "phase": 0.75,
+            "max_signed_cap_cm": -3.024904429912567,
+            "min_edge_ratio": 0.7498549887697564,
+            "max_edge_ratio": 1.2556771667728142
+          },
+          {
+            "phase": 0.875,
+            "max_signed_cap_cm": -3.024912136606872,
+            "min_edge_ratio": 0.7228328176326908,
+            "max_edge_ratio": 1.608227949657831
+          },
+          {
+            "phase": 1.0,
+            "max_signed_cap_cm": -3.0249038245528936,
+            "min_edge_ratio": 0.7119334835786076,
+            "max_edge_ratio": 1.965828627422978
+          }
+        ]
+      }
+    }
+  }
+}
