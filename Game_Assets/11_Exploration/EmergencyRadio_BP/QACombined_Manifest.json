@@ -1,0 +1,35 @@
+{
+  "base_sha256": "07ce59afd834697d6046259d52c5d0232d0c32b1f263fd9b188550817b726f79",
+  "diag_sha256": "d040bc96ed169ae32aedf312ad411a5968be41be5994c625560390b82cd6bb93",
+  "visual_sha256": "25b32dbfd54563462c5dc37396b09362fd38549cf2bb38deeb8fa9a69b9dbd1c",
+  "candidate_sha256": "30431710bb8afc5386e4160cf589d8fc0fd3c5ccd971c5fa41b4cc9aafbe45ea",
+  "exact_reconstruction": true,
+  "nonoverlap": true,
+  "ranges": [
+    [
+      42,
+      42,
+      "visual"
+    ],
+    [
+      1228,
+      1228,
+      "visual"
+    ],
+    [
+      1269,
+      1270,
+      "visual"
+    ],
+    [
+      1292,
+      1297,
+      "diag"
+    ],
+    [
+      1306,
+      1306,
+      "visual"
+    ]
+  ]
+}

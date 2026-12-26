@@ -1,0 +1,96 @@
+{
+  "reference_only_not_UE": true,
+  "state_gate_tests": "PASS",
+  "static_bearing_tests": "PASS",
+  "seed_evidence": [
+    {
+      "seed": 314159,
+      "actual_source_log": "Ravenwood_AZ_FinalLandmark_20261226.log",
+      "log_sha256": "2d1ce4865a2298aada9c66c35bcd4aca173f331c6c45a9a65483bae2485202ea",
+      "landmarks": {
+        "cabin": {
+          "tile": [
+            -4,
+            -4
+          ],
+          "radius_m": 119.2,
+          "seated": true
+        },
+        "lookout": {
+          "tile": [
+            2,
+            5
+          ],
+          "radius_m": 144.1,
+          "seated": false
+        }
+      },
+      "pair_distance_bound_m_from_tile_rectangles_and_radial_sum": [
+        226.4155471693585,
+        263.5
+      ],
+      "total_straight_distance_bound_m": [
+        345.6155471693585,
+        382.7
+      ],
+      "nominal_walk_time_bound_s": [
+        69.12310943387169,
+        76.53999999999999
+      ],
+      "detour_1_6x_reference_s": [
+        114.5969750941947,
+        126.464
+      ],
+      "actual_capsule_path_proven": false,
+      "actual_landmark_reload_geometry_proven": true
+    },
+    {
+      "seed": 271828,
+      "actual_source_log": "Ravenwood_AZ_FinalLandmarkSeed2_20261226.log",
+      "log_sha256": "cffc2545da8b5012f28a4002f11ad909233ad6616fe58a5c23f69deae172738f",
+      "landmarks": {
+        "cabin": {
+          "tile": [
+            -2,
+            -6
+          ],
+          "radius_m": 136.8,
+          "seated": false
+        },
+        "lookout": {
+          "tile": [
+            3,
+            5
+          ],
+          "radius_m": 159.2,
+          "seated": false
+        }
+      },
+      "pair_distance_bound_m_from_tile_rectangles_and_radial_sum": [
+        258.48791074245617,
+        296.2
+      ],
+      "total_straight_distance_bound_m": [
+        395.2879107424562,
+        433.0
+      ],
+      "nominal_walk_time_bound_s": [
+        79.05758214849124,
+        86.6
+      ],
+      "detour_1_6x_reference_s": [
+        130.49213143758598,
+        142.56
+      ],
+      "actual_capsule_path_proven": false,
+      "actual_landmark_reload_geometry_proven": true
+    }
+  ],
+  "budget_reference": {
+    "nominal_walk_m_s": 5,
+    "proposed_max_straight_m": 450,
+    "radio_wait_sec": 4,
+    "default_panic_time_dark_sec": 145.45454545454544,
+    "default_panic_time_working_light_sec": 177.77777777777777
+  }
+}

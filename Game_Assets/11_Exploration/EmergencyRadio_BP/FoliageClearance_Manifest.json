@@ -1,0 +1,15 @@
+{
+  "version": "BP_OPTIONAL_VISUAL_CLEARANCE_V6",
+  "base_stage_sha256": "45e301b1bf89eb67a411d0f139f48392141b4aee2fa1195641708644b419abf5",
+  "baseline_sha256": "7c19e9a11f984ac2e2e8e825f6536895eb65ccdfe3912cbd30358eec75f46b1f",
+  "candidate_sha256": "a5c44e1bc6512c8189d7312c6e274d1bc12a2dc14d201685db884a9cdc4e78fe",
+  "live_character_sha256_unchanged": "30431710bb8afc5386e4160cf589d8fc0fd3c5ccd971c5fa41b4cc9aafbe45ea",
+  "live_hud_sha256_unchanged": "0ba6e28cc1dd632b0ee355dbd712481fe8dd973c66b3e4c2216e418f633e413b",
+  "static_PASS": true,
+  "exact_reverse_bytes": true,
+  "only_TryInstallEscapeProp_changed": true,
+  "original_8_offsets_priority_4_new_bounded": true,
+  "no_foliage_removed_no_rng_no_collision_changes": true,
+  "actual_registered_owner_tile_hism_and_grass_pmc_geometry": true,
+  "qualification": "Conservative authored bounds with margin, not exact WPO/GPU proof or neighboring tile guarantee. Actual screenshots, state reload and both routes required."
+}
