@@ -1,0 +1,3 @@
+## CD weathered deadfall bark (append after actual final acceptance)
+- Only near existing SM_Fallen_Pine_Splintered slot0 uses isolated M_CD_WeatheredSplinteredBark; source exact actual complex replay hit 10 physical rays. Keep -RavenNoDarkDeadfall fallback and no stream overrides. AL shared living bark, AW rootsoil, CB standing material, all other slots/meshes/collision and mushroom attachments unchanged.
+- Never rerun historical material installer on accepted uassets. Rebase future changes from current HEAD and inspect actual proof; no general darkening/lighting or reshaping without new visual/physics QA. Refer to Game_Assets/07_Reference_Art/DarkDeadfall_CD/CD_DARK_DEADFALL_FINAL_QA.md when accepted.
