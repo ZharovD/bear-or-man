@@ -361,3 +361,6 @@ RTX 4060, DeepForest, 1920×1080, seed314159, прогрев 12 с, замер 3
 
 ## AU - Horror forest visual pass (2026-12-26 03:28 MSK)
 Original broken snag variant replaces existing render instances only; 23 of 85 near snags at seed314159, old/new count preserved. Actual 70 shared stream tiles have equal totals. New 1620 triangles vs old4574, same collision. Default neutral highlight roll-off reduces close hotspot clip-any 39.87% -> 23.41%, distant luma unchanged. FullHD combined route 60.05 FPS vs 58.77 control; route variation, no claimed universal FPS increase. Build + 11 live runs passed. See `HORROR_VISUAL_QA.md` for exact reproducible controls and measurements.
+
+## AW - Uprooted rootplate soil (2026-12-26 04:50 MSK)
+One new triplanar photo material, explicit world-space high-quality normal function graph verified. Only soil slot4 on existing 8 rootplates, exact original mesh unchanged. Actual Capture9 physical face5244/section4 same pose; darker damp tint retains texture and reduces initial hotspot clip60% to0.05%. 13 actual runs passed, final static62.95/route59.40 FPS, baseline63.83/58.78, collision/fungi/landmarks preserved. Detailed data in `HORROR_VISUAL_QA.md`.

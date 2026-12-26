@@ -1307,7 +1307,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
         }), 18.0f, false);
     }
     int32 CaptureKind = INDEX_NONE;
-    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 9)
+    if (FParse::Value(FCommandLine::Get(), TEXT("RavenCapture="), CaptureKind) && CaptureKind >= 0 && CaptureKind < 10)
     {
         FTimerHandle Setup;
         GetWorld()->GetTimerManager().SetTimer(Setup, FTimerDelegate::CreateWeakLambda(this, [this, UsedSeed, CaptureKind]()
@@ -1332,6 +1332,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
             double MushroomAimLocalZ = 0.0;
             double MushroomFloorWorldZ = 0.0;
             double MushroomEyeOffset = 64.0;
+            double WindthrowTargetZ=0.0, WindthrowGroundZ=0.0, WindthrowEyeOffset=64.0;
             if (CaptureKind == 4)
             {
                 // Capture an actually generated hazel, not a separately staged asset.
@@ -1508,6 +1509,70 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_ROOT_CAPTURE candidates=%d target=%s eye=%s score=%.2f"),
                     RootCaptureTargets.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest);
             }
+            else if (CaptureKind == 9)
+            {
+                // Capture an actually generated, physically traced soil face on the
+                // original rootplate. Probe both long-axis ends (no FBX sign guess).
+                TInlineComponentArray<UInstancedStaticMeshComponent*> Parts(this);
+                if (const UCameraComponent* Camera=Player->FindComponentByClass<UCameraComponent>())
+                    WindthrowEyeOffset=Camera->GetComponentLocation().Z-Player->GetActorLocation().Z;
+                const FCollisionObjectQueryParams GroundObjects(ECC_WorldStatic);
+                FCollisionQueryParams FloorQuery;FloorQuery.AddIgnoredActor(Player);
+                FCollisionQueryParams Sight;Sight.AddIgnoredActor(Player);Sight.bTraceComplex=true;Sight.bReturnFaceIndex=true;
+                double ScoreBest=-1.e20;
+                int32 RootIndex=INDEX_NONE,FaceIndex=INDEX_NONE,SectionIndex=INDEX_NONE,CandidateCount=0;
+                FString SoilName;
+                for(UInstancedStaticMeshComponent* Part:Parts)
+                {
+                    if(!Part||!Part->GetStaticMesh()||Part->GetStaticMesh()->GetName()!=TEXT("SM_Fallen_Spruce_Rootplate")||
+                        Part->GetCollisionEnabled()==ECollisionEnabled::NoCollision){continue;}
+                    const FBoxSphereBounds Bounds=Part->GetStaticMesh()->GetBounds();
+                    const bool bLongX=Bounds.BoxExtent.X>=Bounds.BoxExtent.Y;
+                    const FVector Along=bLongX?FVector(1,0,0):FVector(0,1,0);
+                    const double Extent=bLongX?Bounds.BoxExtent.X:Bounds.BoxExtent.Y;
+                    for(int32 I=0;I<Part->GetInstanceCount();++I)
+                    {
+                        FTransform T;if(!Part->GetInstanceTransform(I,T,true)){continue;}
+                        if((T.GetLocation()-GetActorLocation()).SizeSquared2D()>FMath::Square(4400.0)){continue;}
+                        for(double Sign:{-1.0,1.0})
+                        {
+                            const FVector Target=T.TransformPosition(FVector(Bounds.Origin.X,Bounds.Origin.Y,110)+Along*(Sign*Extent*.86));
+                            for(int32 K=0;K<24;++K)
+                            {
+                                const double A=K*2.0*PI/24.0;
+                                const FVector2D Dir(FMath::Cos(A),FMath::Sin(A));
+                                const FVector2D TargetLocal(Target.X-GetActorLocation().X,Target.Y-GetActorLocation().Y);
+                                const FVector2D Eye=TargetLocal+Dir*215.0;
+                                if(IsReliefTile(Eye)||TreeSpots.ContainsByPredicate([&](const FVector2D& V){return (V-Eye).SizeSquared()<FMath::Square(100.0);})){continue;}
+                                const FVector Ground=GetActorLocation()+FVector(Eye.X,Eye.Y,GroundHeightAt(Eye));
+                                FHitResult Floor;
+                                if(!GetWorld()->LineTraceSingleByObjectType(Floor,Ground+FVector(0,0,45),Ground-FVector(0,0,35),GroundObjects,FloorQuery)||
+                                    FMath::Abs(Floor.ImpactPoint.Z-Ground.Z)>5.0||Floor.ImpactNormal.Z<.87){continue;}
+                                const FVector Camera=FVector(Ground.X,Ground.Y,Floor.ImpactPoint.Z+Player->GetSimpleCollisionHalfHeight()+3.0+WindthrowEyeOffset);
+                                FHitResult Hit;
+                                if(!GetWorld()->LineTraceSingleByObjectType(Hit,Camera,Target,GroundObjects,Sight)||Hit.GetComponent()!=Part||
+                                   Hit.Item!=I||Hit.FaceIndex<0){continue;}
+                                int32 Section=INDEX_NONE;
+                                UMaterialInterface* Material=Part->GetMaterialFromCollisionFaceIndex(Hit.FaceIndex,Section);
+                                const FString MatName=GetNameSafe(Material);
+                                if(MatName!=TEXT("M_Floor_DampSoil")&&MatName!=TEXT("M_Raven_Windthrow_RootSoil")){continue;}
+                                ++CandidateCount;
+                                const double Incidence=FVector::DotProduct(Hit.ImpactNormal,(Camera-Hit.ImpactPoint).GetSafeNormal());
+                                const double Score=350.0*Incidence-.025*TargetLocal.Size();
+                                if(Score>ScoreBest)
+                                {
+                                    ScoreBest=Score;Best=Eye;Goal=FVector2D(Hit.ImpactPoint.X-GetActorLocation().X,Hit.ImpactPoint.Y-GetActorLocation().Y);
+                                    WindthrowTargetZ=Hit.ImpactPoint.Z;WindthrowGroundZ=Floor.ImpactPoint.Z;
+                                    RootIndex=I;FaceIndex=Hit.FaceIndex;SectionIndex=Section;SoilName=MatName;
+                                }
+                            }
+                        }
+                    }
+                }
+                if(ScoreBest<=-1.e19){UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_WINDTHROW_CAPTURE no verified soil face candidates=%d"),CandidateCount);PC->ConsoleCommand(TEXT("quit"));return;}
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_WINDTHROW_CAPTURE candidates=%d instance=%d face=%d section=%d material=%s goal=%s eye=%s hitZ=%.3f floorZ=%.3f"),
+                    CandidateCount,RootIndex,FaceIndex,SectionIndex,*SoilName,*Goal.ToString(),*Best.ToString(),WindthrowTargetZ,WindthrowGroundZ);
+            }
             else if (CaptureKind == 8)
             {
                 TInlineComponentArray<UInstancedStaticMeshComponent*> Batches(this);
@@ -1649,7 +1714,11 @@ void AForestGenerator::Generate(const FVector& InCenter)
             FCollisionQueryParams Query;
             Query.AddIgnoredActor(Player);
             FHitResult Hit;
-            if (CaptureKind==7)
+            if (CaptureKind==9)
+            {
+                Place.Z=WindthrowGroundZ+Player->GetSimpleCollisionHalfHeight()+3.0;
+            }
+            else if (CaptureKind==7)
             {
                 // Reuse the same physical floor that passed the visibility test.
                 Place.Z = MushroomFloorWorldZ + Player->GetSimpleCollisionHalfHeight() + 3.0;
@@ -1665,6 +1734,11 @@ void AForestGenerator::Generate(const FVector& InCenter)
             {
                 const double DeltaZ=GetActorLocation().Z+CrownAimLocalZ-(Place.Z+60.0);
                 Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),CaptureKind==8?15.0:25.0,60.0);
+            }
+            if (CaptureKind==9)
+            {
+                const double DeltaZ=WindthrowTargetZ-(Place.Z+WindthrowEyeOffset);
+                Rotation.Pitch=FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(DeltaZ,Facing.Size())),-55.0,30.0);
             }
             if (CaptureKind==7)
             {
@@ -5074,6 +5148,40 @@ void AForestGenerator::BuildDetails()
         const UBodySetup* FallenBody = FallenMesh ? FallenMesh->GetBodySetup() : nullptr;
         Deadfall[Index] = CreateBatch(Scanned ? TEXT("RavenwoodScannedDeadfall") : FallenNames[Index], FallenMesh, nullptr,
             FallenBody && FallenBody->CollisionTraceFlag == CTF_UseComplexAsSimple, false);
+        // Only the existing rare raised-rootplate batch receives an optional
+        // surface override. No new instance, collision object, trace or mesh.
+        if (Index==0 && Deadfall[Index] && FallenMesh && FallenBody &&
+            FallenBody->CollisionTraceFlag==CTF_UseComplexAsSimple &&
+            FallenMesh->GetName()==TEXT("SM_Fallen_Spruce_Rootplate"))
+        {
+            int32 SoilSlot=INDEX_NONE; int32 Matches=0;
+            for (int32 Slot=0;Slot<Deadfall[Index]->GetNumMaterials();++Slot)
+            {
+                UMaterialInterface* Original=Deadfall[Index]->GetMaterial(Slot);
+                if (Original && Original->GetName()==TEXT("M_Floor_DampSoil")) {SoilSlot=Slot;++Matches;}
+            }
+            // Test default-on with an explicit legacy fallback, before any publication.
+            const bool bRequested=!UseReferenceBaseline()&&!FParse::Param(FCommandLine::Get(),TEXT("RavenNoWindthrowSurface"));
+            bool bApplied=false;
+            if (bRequested && SoilSlot!=INDEX_NONE && Matches==1)
+            {
+                const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/DeadSnags/M_Raven_Windthrow_RootSoil");
+                if(FPackageName::DoesPackageExist(Package))
+                {
+                    if(UMaterialInterface* Material=LoadObject<UMaterialInterface>(nullptr,*(Package+TEXT(".M_Raven_Windthrow_RootSoil"))))
+                    {
+                        Deadfall[Index]->SetMaterial(SoilSlot,Material);
+                        bApplied=Deadfall[Index]->GetMaterial(SoilSlot)==Material;
+                    }
+                }
+            }
+#if !UE_BUILD_SHIPPING
+            if (FParse::Param(FCommandLine::Get(),TEXT("RavenWindthrowCheck")))
+                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_WINDTHROW_SURFACE requested=%d applied=%d soilSlot=%d matches=%d mesh=%s material=%s sameCollision=1"),
+                    bRequested?1:0,bApplied?1:0,SoilSlot,Matches,*FallenMesh->GetName(),
+                    *GetNameSafe(SoilSlot==INDEX_NONE?nullptr:Deadfall[Index]->GetMaterial(SoilSlot)));
+#endif
+        }
     }
     const bool bReferenceLook = !UseReferenceBaseline();
     FRandomStream Undergrowth(Rng.GetInitialSeed() ^ 0x1265ab72);
@@ -5225,6 +5333,11 @@ void AForestGenerator::BuildDetails()
         ++DeadfallCount;
         if (Deadfall[Kind]->GetFName() == TEXT("RavenwoodScannedDeadfall")) { ++ScanLogCount; }
     }
+#if !UE_BUILD_SHIPPING
+    if(FParse::Param(FCommandLine::Get(),TEXT("RavenWindthrowCheck")))
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_WINDTHROW_COUNTS rootplates=%d deadfall=%d scanned=%d"),
+            Deadfall[0]?Deadfall[0]->GetInstanceCount():0,DeadfallCount,ScanLogCount);
+#endif
     if (bReferenceLook)
     {
         // Needle litter is in the ground scans; add only silhouette-sized pieces of branch,
