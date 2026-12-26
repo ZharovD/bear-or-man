@@ -1,0 +1,28 @@
+[
+  {
+    "total": 113,
+    "loaded": 0,
+    "dry": 0,
+    "matched": 28,
+    "pose": "pose=X=-250.796 Y=1532.939 Z=78.718 rotation=P=-25.639960 Y=135.000019 R=0.000000",
+    "mode": "Control",
+    "healthy": 113,
+    "nearCount": 16,
+    "recorded": 28,
+    "target": "candidates=16 goal=X=-420.502 Y=1702.644 eye=X=-250.796 Y=1532.939 score=274.56",
+    "line": "[2026.12.26-04.15.55:014][ 43]LogTemp: Display: RAVENWOOD_SENESCENT_CAPTURE candidates=16 goal=X=-420.502 Y=1702.644 eye=X=-250.796 Y=1532.939 score=274.56 asset=SM_Scan_Fern_02"
+  },
+  {
+    "total": 113,
+    "loaded": 1,
+    "dry": 28,
+    "matched": 28,
+    "pose": "pose=X=-250.796 Y=1532.939 Z=78.718 rotation=P=-25.639960 Y=135.000019 R=0.000000",
+    "mode": "Candidate",
+    "healthy": 85,
+    "nearCount": 16,
+    "recorded": 28,
+    "target": "candidates=16 goal=X=-420.502 Y=1702.644 eye=X=-250.796 Y=1532.939 score=274.56",
+    "line": "[2026.12.26-04.16.32:553][ 84]LogTemp: Display: RAVENWOOD_SENESCENT_CAPTURE candidates=16 goal=X=-420.502 Y=1702.644 eye=X=-250.796 Y=1532.939 score=274.56 asset=SM_Raven_SenescentFern_01"
+  }
+]
