@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "TimerManager.h"
 #include "RavenForestAudio.h"
+#include "RavenEscapeObjective.h"
 #include "ForestGenerator.generated.h"
 
 class UInstancedStaticMeshComponent;
@@ -13,6 +14,9 @@ class UStaticMesh;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UProceduralMeshComponent;
+class UPrimitiveComponent;
+class UStaticMeshComponent;
+class ABearOrManCharacter;
 
 /**
  * Процедурная генерация леса вокруг точки старта игрока.
@@ -41,6 +45,17 @@ public:
     // Non-reflected, read-only audio classification of an actual grounded floor hit.
     int32 GetForestAudioSeed() const { return Rng.GetInitialSeed(); }
     RavenForestAudio::FSurfaceSample SampleForestAudio(const FVector& WorldFoot) const;
+    // Optional escape uses existing landmarks and current streamed physical props.
+    bool GetEscapePlan(const FVector& Origin,RavenEscape::FSite& Note,RavenEscape::FSite& Radio) const;
+    bool FindEscapeSite(RavenEscape::ERole RequestedRole,const FVector& From,const FIntPoint& Exclude,RavenEscape::FSite& Out) const;
+    bool IsEscapeSiteUnavailable(const RavenEscape::FSite& Site) const;
+    bool GetEscapeTargetForSite(const RavenEscape::FSite& Site,RavenEscape::FTarget& Out) const;
+    bool IsEscapeTargetCurrent(const RavenEscape::FTarget& Target) const;
+    bool FindEscapeTargetInReach(const ABearOrManCharacter* Player,float Range,RavenEscape::FTarget& Out) const;
+#if !UE_BUILD_SHIPPING
+    bool PrepareEscapeSiteForQA(const RavenEscape::FSite& Site,RavenEscape::FTarget& Out,bool bReload);
+    bool FindEscapeBacksideForQA(const ABearOrManCharacter* Player,const RavenEscape::FTarget& Target,FVector& Out) const;
+#endif
 
 	/** Радиус, в котором растут деревья, см */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Forest")
@@ -85,7 +100,20 @@ protected:
     {
         TArray<TWeakObjectPtr<UActorComponent>> Parts;
         int32 Trees = 0;
+        bool bEscapeAnchorTried=false;
+        RavenEscape::FTarget EscapeTarget;
+        TWeakObjectPtr<UProceduralMeshComponent> EscapeGround;
+#if !UE_BUILD_SHIPPING
+        TOptional<FTransform> ColdCampTracePlan;
+        double ColdCampTraceResidual=0.0;
+#endif
     };
+    void CollectEscapeSites(const FVector& Origin,TArray<RavenEscape::FSite>& Out) const;
+    bool IsEscapeTerrain(const FStreamTile& Tile,const UPrimitiveComponent* Component) const;
+    TArray<TWeakObjectPtr<UProceduralMeshComponent>> EscapeNearGround;
+    TWeakObjectPtr<UMaterialInterface> EscapeNearGroundMaterial;
+    void TryInstallEscapeProp(FStreamTile& Tile,const FIntPoint& Key,const FTransform& Landmark,
+        const FVector2D& Footprint,bool bLookout,UStaticMeshComponent* Model);
     void StartForestStreaming();
     void UpdateForestStreaming();
     void PlanNearLandmarks();
@@ -108,13 +136,23 @@ protected:
     TArray<FIntPoint> PendingStreamRemoval;
     bool bStreamWindowFilled = false;
     UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> StreamEscapeNote;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> StreamEscapeRadio;
+    UPROPERTY(Transient)
     TArray<TObjectPtr<UStaticMesh>> StreamTrees;
     UPROPERTY(Transient)
     TObjectPtr<UStaticMesh> StreamCollision;
     UPROPERTY(Transient)
     TObjectPtr<UStaticMesh> StreamBrokenSnag;
     UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> StreamHookSnag;
+    UPROPERTY(Transient)
     TObjectPtr<UStaticMesh> StreamFern;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> StreamSenescentFern;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> StreamColdCampTrace;
     UPROPERTY(Transient)
     TObjectPtr<UStaticMesh> StreamRock;
     UPROPERTY(Transient)
@@ -131,6 +169,8 @@ protected:
     TObjectPtr<UMaterialInterface> StreamGrass;
     UPROPERTY(Transient)
     TObjectPtr<UMaterialInterface> StreamDampRoots;
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> StreamDampTrunk;
 
 	/** Ночная атмосфера для хоррор-леса: тусклая «луна», чёрное небо, туман */
 	void ApplyNightAtmosphere();

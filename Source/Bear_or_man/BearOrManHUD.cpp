@@ -76,6 +76,24 @@ void ABearOrManHUD::DrawHUD()
 	}
 
 	UInventoryComponent* Inventory = Character->GetInventory();
+    if (Character->IsEscapeLoopActive())
+    {
+        const FLinearColor JournalColor(.83f,.80f,.73f,.92f);
+        DrawText(TEXT("Tab - \u0436\u0443\u0440\u043d\u0430\u043b"),JournalColor,82.f,20.f,SmallFont,1.05f);
+        TArray<FString> Lines;Character->GetEscapeJournalLines(Lines);
+        if (!Lines.IsEmpty())
+        {
+            DrawRect(FLinearColor(0,0,0,.60f),72.f,43.f,FMath::Clamp(CenterX-82.f,120.f,660.f),24.f+Lines.Num()*23.f);
+            for (int32 I=0;I<Lines.Num();++I)
+            { DrawText(Lines[I],JournalColor,82.f,54.f+I*23.f,SmallFont,1.1f); }
+        }
+        if (Character->HasEscapeWinMessage())
+        {
+            const FString Win=TEXT("\u0421\u0432\u044f\u0437\u044c \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0430. \u0421\u0438\u0433\u043d\u0430\u043b \u043f\u0440\u0438\u043d\u044f\u0442.");
+            float W=0,H=0;GetTextSize(Win,W,H,LargeFont,1.1f);
+            DrawText(Win,JournalColor,CenterX-W*.5f,CenterY*.35f,LargeFont,1.1f);
+        }
+    }
 
 	// --- Инвентарь: 10 ячеек снизу экрана ---
 	if (Inventory)
@@ -367,6 +385,20 @@ void ABearOrManHUD::DrawHUD()
 		float TextHeight = 0.0f;
 		GetTextSize(Hint, TextWidth, TextHeight, SmallFont, 1.2f);
 
+        if (Character->IsEscapeLoopActive() && !bItemInReach && !Character->GetEscapePrompt().IsEmpty())
+        {
+            DrawRect(FLinearColor(0,0,0,.78f),CenterX-TextWidth*.5f-9.f,CenterY+36.f,TextWidth+18.f,TextHeight+8.f);
+        }
 		DrawText(Hint, FLinearColor::White, CenterX - TextWidth * 0.5f, CenterY + 40.0f, SmallFont, 1.2f);
 	}
+    if (Character->IsEscapeLoopActive() && !bItemInReach)
+    {
+        const FString Prompt=Character->GetEscapePrompt();
+        if (!Prompt.IsEmpty())
+        {
+            float W=0,H=0;GetTextSize(Prompt,W,H,SmallFont,1.1f);
+            DrawRect(FLinearColor(0,0,0,.86f),CenterX-W*.5f-10.f,CenterY+64.f,W+20.f,H+8.f);
+            DrawText(Prompt,FLinearColor(.93f,.90f,.83f,1.f),CenterX-W*.5f,CenterY+68.f,SmallFont,1.1f);
+        }
+    }
 }
