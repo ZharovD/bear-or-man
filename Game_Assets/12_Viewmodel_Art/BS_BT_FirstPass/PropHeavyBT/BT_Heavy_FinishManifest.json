@@ -1,0 +1,42 @@
+{
+  "version": "BT_HEAVY_SIX_SLOT_VISUAL_FINISH_V1",
+  "actual_audit_receipt_sha256": "5d04cbe787d419950e6202b2a1255f12169414e1dde44a32ca016f4cb2ef2a8c",
+  "old_mesh_sha256": "de8a6ab58c060dc99fef37a01f7575a37a1615c722264faa156a6bdee64e5089",
+  "shared_wear_sha256": "7377b4b8ca2265e714517d2e33c69f9aff985b76ddb64943d82f7f449a369abb",
+  "compact_mesh_sha256": "14656d9f17e3cebf75d24bef90b26e10f351808b60f27a0a88691aad6df459e6",
+  "wood_builder_sha256": "ee49566720a38ba13b5767adf4f69ee50925766a4718f3f4b14770ca29b0f647",
+  "wood_source_receipt_sha256": "fb1dc61c71b94d1fce825124cfcb80a1f7b1ff4ed724d53a97ee4978b24ba35a",
+  "wood_png_sha256": "d0c18f15a0a60c1fac2901bc3189298701b62486713f6b630f76a80b70425d56",
+  "importer_sha256": "a6638903a5b8b08589d8089b4e981c763fee83e90bd8b0d63d4e368054a2d5e5",
+  "protected_source_sha256": {
+    "Firearm.cpp": "55147495ea182ef015c38c582530427ae946c82dfb4c233222a0a2d004bfc875",
+    "Firearm.h": "7a5a6e2477418bae70dd78206476ad14ffa8d70d1923c87cb304a4c76003af00",
+    "WeaponTypes.h": "6903549f281df245812eeef9e2963f0c7b54b0ac0035dcad70de75aa8e1967ec"
+  },
+  "heavy_exact_visual_function_hashes": {
+    "AShotgun::AShotgun()": "33fe601412a1725b888f2de6446865cc58f9a451c7f61dbdc719a37f23775a5d",
+    "void AShotgun::ApplyWeaponMaterials()": "290bdd4b3365ae8e7bff744cf50228a5b3f57a477a2739419dfa0bd1993ec049"
+  },
+  "actual_slots": [
+    "M_CinnamonWood",
+    "M_RoastedUmber",
+    "M_InkSteel",
+    "M_HoneyBronze",
+    "M_JadeEnamel",
+    "M_SatinSteel"
+  ],
+  "integration_candidates": {
+    "AfterCompact": {
+      "base_sha256": "934bbbb1974046fac63536ce35218c9dba59da8a6d2d5aec91da3272bf2eb736",
+      "candidate_sha256": "ee145c263e111747a39b491ef60f42651e1aa7534621cd2f6f8f6b31cedfe186",
+      "diff_sha256": "317ea04f949ba4bb2382a1d30e5b343ef2c0f35dfe9b6e01529bf71d46536b6e"
+    },
+    "AfterLong": {
+      "base_sha256": "10c549b286c3c4bf130ba04f8789fb748eace202ca9755dae3ff4f7f4b2ec1ee",
+      "candidate_sha256": "aa0acedf1b1223b681b9e678e3e681d2630df2587ccc5d213ad185427f79bbca",
+      "diff_sha256": "de254da27f29009e29e07190564c600eba03209f496eedb9cbc6ebe63145aa45"
+    }
+  },
+  "static_exact_reverse_byte_equality": true,
+  "qualification": "Actual read-only audit proven 6 slots, all UV1.000, 734 art triangles, no nonwhite source colors. Original wood mask generated under Saved. No UE/Blender import/build/live edits. Choose exact integration base after accepted long or compact; only appearance method change."
+}

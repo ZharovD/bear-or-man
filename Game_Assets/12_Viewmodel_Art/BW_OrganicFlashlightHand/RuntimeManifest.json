@@ -1,0 +1,15 @@
+{
+  "base": {
+    "Source/Bear_or_man/RavenHands.cpp": "e624a52a60689cd8dd433c946303f584987a0c780a41dd7152a7fcd9da3a680a",
+    "Source/Bear_or_man/RavenHands.h": "b1f31dc79f7050dbacd68f645d4b76217e426e8cad50af260f00a171a7274471",
+    "Source/Bear_or_man/Flashlight.cpp": "c3131b94c309640b686a7feb414915ca4ad4a1958724f6e04ecb0176fedb183d",
+    "Content/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Flashlight.uasset": "5efadda9b926d293d1873f40d4bec44c1c9bc9bbc7b23172495879f2502d8d4f",
+    "Content/Ravenwood/ReferenceArt/HandsBS/M_BS_HandSkin.uasset": "8c43f754fde1ab2037822c8593eeed3b1d7f75336a49bffb0c5d8ec9a6a40f12",
+    "Content/Ravenwood/Props/SM_R18_Flashlight.uasset": "be538043b19eb624dec8a65737416c4ec5df43b3887d777ff5f0510160301b34"
+  },
+  "stage_sha256": "3fee4bfb999a5b6672df5361b387c0b528c360fb9c8e41078f633e00414074c8",
+  "builder_sha256": "5c11502a82902528bafda399ecb659fba90cd75dab4b62eb0e652557cd60c2f8",
+  "actual_blender_manifest_sha256": "1a6cf3a5e8e4a96d23e366fb0bb10bea340e28333fd503f2b958aa859ef118b5",
+  "importer_sha256": "ade8fdb54476221510f2e9b052ce2f69210974f9f5ce63c49f9572e34f05e9ad",
+  "source_only": true
+}

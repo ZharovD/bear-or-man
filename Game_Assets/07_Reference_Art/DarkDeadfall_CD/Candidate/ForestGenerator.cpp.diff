@@ -1,0 +1,46 @@
+--- old/ForestGenerator.cpp
++++ new/ForestGenerator.cpp
+@@ -6411,6 +6411,22 @@
+         const UBodySetup* FallenBody = FallenMesh ? FallenMesh->GetBodySetup() : nullptr;
+         Deadfall[Index] = CreateBatch(Scanned ? TEXT("RavenwoodScannedDeadfall") : FallenNames[Index], FallenMesh, nullptr,
+             FallenBody && FallenBody->CollisionTraceFlag == CTF_UseComplexAsSimple, false);
++        // Exact proven near splintered deadfall bark slot only, never streamed
++        // scans, roots, living bark, splitwood or moss. No collision/layout change.
++        if (Index==1 && Deadfall[Index] && FallenMesh && FallenBody &&
++            FallenBody->CollisionTraceFlag==CTF_UseComplexAsSimple &&
++            FallenMesh->GetPathName()==TEXT("/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Pine_Splintered.SM_Fallen_Pine_Splintered") &&
++            FallenMesh->GetStaticMaterials().Num()==4 && Deadfall[Index]->GetMaterial(0) &&
++            Deadfall[Index]->GetMaterial(0)->GetPathName()==TEXT("/Game/Ravenwood/Materials/M_Bark_Spruce.M_Bark_Spruce") &&
++            !UseReferenceBaseline() && !FParse::Param(FCommandLine::Get(),TEXT("RavenNoDarkDeadfall")))
++        {
++            const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/DarkDeadfall_CD/M_CD_WeatheredSplinteredBark");
++            if(FPackageName::DoesPackageExist(Package))
++            {
++                if(UMaterialInterface* Material=LoadObject<UMaterialInterface>(nullptr,*(Package+TEXT(".M_CD_WeatheredSplinteredBark"))))
++                { Deadfall[Index]->SetMaterial(0,Material); }
++            }
++        }
+         // Only the existing rare raised-rootplate batch receives an optional
+         // surface override. No new instance, collision object, trace or mesh.
+         if (Index==0 && Deadfall[Index] && FallenMesh && FallenBody &&
+@@ -6601,6 +6617,20 @@
+         if (Deadfall[Kind]->GetFName() == TEXT("RavenwoodScannedDeadfall")) { ++ScanLogCount; }
+     }
+ #if !UE_BUILD_SHIPPING
++    if(FParse::Param(FCommandLine::Get(),TEXT("RavenDarkDeadfallCheck")))
++    {
++        for(int32 I=0;I<UE_ARRAY_COUNT(Deadfall);++I)
++        {
++            UInstancedStaticMeshComponent* Part=Deadfall[I];if(!Part||!Part->GetStaticMesh()){continue;}
++            UStaticMesh* Mesh=Part->GetStaticMesh();TArray<FTransform> Actual;
++            for(int32 J=0;J<Part->GetInstanceCount();++J){FTransform T;if(Part->GetInstanceTransform(J,T,false)){Actual.Add(T);}}
++            FString Slots;
++            for(int32 K=0;K<Part->GetNumMaterials();++K){if(K>0){Slots+=TEXT(",");}Slots+=GetNameSafe(Part->GetMaterial(K));}
++            const UBodySetup* Body=Mesh->GetBodySetup();
++            const bool bApplied=Part->GetMaterial(0)&&Part->GetMaterial(0)->GetPathName()==TEXT("/Game/Ravenwood/ReferenceArt/DarkDeadfall_CD/M_CD_WeatheredSplinteredBark.M_CD_WeatheredSplinteredBark");
++            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CD_BATCH index=%d mesh=%s count=%d read=%d actualCRC=%08x collision=%d complex=%d applied=%d slots=%s"),I,*Mesh->GetPathName(),Part->GetInstanceCount(),Actual.Num(),RavenHookTransformCRC(Actual),static_cast<int32>(Part->GetCollisionEnabled()),Body&&Body->CollisionTraceFlag==CTF_UseComplexAsSimple?1:0,bApplied?1:0,*Slots);
++        }
++    }
+     if(FParse::Param(FCommandLine::Get(),TEXT("RavenWindthrowCheck")))
+         UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_WINDTHROW_COUNTS rootplates=%d deadfall=%d scanned=%d"),
+             Deadfall[0]?Deadfall[0]->GetInstanceCount():0,DeadfallCount,ScanLogCount);

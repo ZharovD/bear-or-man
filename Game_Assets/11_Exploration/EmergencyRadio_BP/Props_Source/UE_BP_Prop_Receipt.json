@@ -1,0 +1,101 @@
+{
+  "version": "RAVENWOOD_BP_ESCAPE_PROPS_V1",
+  "source_manifest_sha256": "49c0454abfcbc52a3c0736fa4aa6ad9124be0afa1d4aa64d5c6ad0490d09726d",
+  "protected_hashes": {
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_OpenCabin_Planks_Weathered": "2f457dfec12786942ac2ba520c3891b531d1e9547f49732793a85d8d7bd1d54a",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/Textures/T_Landmark_Planks_BaseColor": "1e30cbca07daa7ded5fffcb1c1f4a8f652de3a4f8b7d5b714295fdbd8c61cf9e",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/Textures/T_Landmark_Planks_NormalDX": "e8357e5232fa0b567960f554af05e25d81e8f915103e7415bbd926c7ead031e2",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/Textures/T_Landmark_Planks_Roughness": "e7544e73e096a5c12784060aa4b572486605fcd690ee274cc8f8f2a6781f6f86"
+  },
+  "new_hashes": {
+    "/Game/Ravenwood/ReferenceArt/Escape/M_Escape_WeatheredSurface": "aea8d454937bfc9bcf0cb439d84039bf4bedf23a63810fbba1e2529dae996de7",
+    "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake": "15c1ef7d69c13e01a9ff540e6a1494f0d295740c0e4e77de9facccada5e89c05",
+    "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand": "eeffcb0bfd44d09f3ea1fc0b8bf8ba8c7fdcb22b95ee07f67d6d7126863b7fe3"
+  },
+  "assets": {
+    "SM_Escape_NoteStake": {
+      "path": "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake",
+      "triangles": 372,
+      "sections": 2,
+      "actual_bounds_cm": [
+        [
+          -5.40000057220459,
+          7.700000762939453
+        ],
+        [
+          -18.633333206176758,
+          18.133333206176758
+        ],
+        [
+          -2.5,
+          111.30000305175781
+        ]
+      ],
+      "render_bounds_cm": [
+        [
+          -5.40000057220459,
+          7.700000762939453
+        ],
+        [
+          -18.633333206176758,
+          18.133333206176758
+        ],
+        [
+          -2.5,
+          111.30000305175781
+        ]
+      ],
+      "interaction_ue_cm": [
+        9.0,
+        0.0,
+        100.0
+      ],
+      "ray_front_x_cm": 6.800000399158742,
+      "ray_section": "LM_EscapeSurface",
+      "collision": 0,
+      "vertex_colors": 1
+    },
+    "SM_Escape_RadioStand": {
+      "path": "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand",
+      "triangles": 886,
+      "sections": 2,
+      "actual_bounds_cm": [
+        [
+          -17.750001907348633,
+          20.200002670288086
+        ],
+        [
+          -21.750001907348633,
+          21.750001907348633
+        ],
+        [
+          -2.5,
+          107.04389953613281
+        ]
+      ],
+      "render_bounds_cm": [
+        [
+          -17.750001907348633,
+          20.200002670288086
+        ],
+        [
+          -21.750001907348633,
+          21.750001907348633
+        ],
+        [
+          -2.5,
+          107.04389953613281
+        ]
+      ],
+      "interaction_ue_cm": [
+        20.0,
+        0.0,
+        85.0
+      ],
+      "ray_front_x_cm": 18.850000381469727,
+      "ray_section": "LM_EscapeSurface",
+      "collision": 0,
+      "vertex_colors": 1
+    }
+  }
+}

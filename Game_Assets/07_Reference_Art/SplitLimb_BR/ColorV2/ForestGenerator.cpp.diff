@@ -1,0 +1,107 @@
+--- old/ForestGenerator.cpp
++++ new/ForestGenerator.cpp
+@@ -2115,7 +2115,7 @@
+                 const FProcMeshSection* Section=Mesh?Mesh->GetProcMeshSection(0):nullptr;
+                 if (UseReferenceBaseline()||Rng.GetInitialSeed()!=UsedSeed||RavenSenescentCaptureEnemyCount(GetWorld())!=0||
+                     !Mesh||!Section||!Mesh->IsRegistered()||!Mesh->IsVisible()||Mesh->GetCollisionEnabled()!=ECollisionEnabled::NoCollision||
+-                    !Mesh->GetMaterial(0)||Mesh->GetMaterial(0)->GetName()!=TEXT("M_Raven_DampRoots")||Ledger.Records.IsEmpty())
++                    !Mesh->GetMaterial(0)||Mesh->GetMaterial(0)->GetName()!=(bControl?TEXT("M_Raven_DampRoots"):TEXT("M_BR_WeatheredLimbColor"))||Ledger.Records.IsEmpty())
+                 { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE preflight failed"));PC->ConsoleCommand(TEXT("quit"));return; }
+                 double ScoreBest=-1.e20; int32 BestI=INDEX_NONE; double AspectBest=1, FloorError=0;
+                 for (int32 RI=0;RI<Ledger.Records.Num();++RI)
+@@ -2126,7 +2126,13 @@
+                         Record.First+Record.Count>Section->ProcVertexBuffer.Num()||Record.FirstIndex+Record.IndexCount>Section->ProcIndexBuffer.Num())
+                     { UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE range mismatch"));PC->ConsoleCommand(TEXT("quit"));return; }
+                     uint32 ActualCRC=0;
+-                    for(int32 I=0;I<Record.Count;++I){ActualCRC=RavenLimbPointCRC(Section->ProcVertexBuffer[Record.First+I].Position,ActualCRC);}
++                    for(int32 I=0;I<Record.Count;++I)
++                    {
++                        const FProcMeshVertex& V=Section->ProcVertexBuffer[Record.First+I];
++                        const bool bExpected=bControl?V.Color==FColor::White:(V.Color.R<128&&V.Color.G<128&&V.Color.B<128&&V.Color.A==255);
++                        if(!bExpected){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE actual color mismatch"));PC->ConsoleCommand(TEXT("quit"));return;}
++                        ActualCRC=RavenLimbPointCRC(V.Position,ActualCRC);
++                    }
+                     for(int32 I=0;I<Record.IndexCount;++I){const uint32 Index=Section->ProcIndexBuffer[Record.FirstIndex+I];if(Index<uint32(Record.First)||Index>=uint32(Record.First+Record.Count)){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE index mismatch"));PC->ConsoleCommand(TEXT("quit"));return;}ActualCRC=FCrc::MemCrc32(&Index,sizeof(Index),ActualCRC);}
+                     if(ActualCRC!=Record.GeometryCRC){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE actual geometry CRC mismatch"));PC->ConsoleCommand(TEXT("quit"));return;}
+                     const FVector2D P=Record.Center,Axis=(Record.End-Record.Start).GetSafeNormal();
+@@ -2154,7 +2160,7 @@
+                 }
+                 if(BestI==INDEX_NONE){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE no safe target records=%d"),Ledger.Records.Num());PC->ConsoleCommand(TEXT("quit"));return;}
+                 const FRavenLimbRecord& Record=Ledger.Records[BestI];
+-                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE control=%d seed=%d count=%d target=%s eye=%s aimZ=%.4f floorZ=%.4f broadside=%.3f verifiedCRC=%08x actualVerts=%d actualTris=%d noCollision=1 npc=0 floorMaterial=%s floorError=%.3f"),bControl,UsedSeed,Ledger.Records.Num(),*Goal.ToString(),*Best.ToString(),LimbAimZ,LimbFloorZ,AspectBest,Record.GeometryCRC,Record.Count,Record.IndexCount/3,*GetNameSafe(StreamGround.Get()),FloorError);
++                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE control=%d seed=%d count=%d target=%s eye=%s aimZ=%.4f floorZ=%.4f broadside=%.3f verifiedCRC=%08x actualVerts=%d actualTris=%d noCollision=1 npc=0 colorVerified=1 floorMaterial=%s floorError=%.3f"),bControl,UsedSeed,Ledger.Records.Num(),*Goal.ToString(),*Best.ToString(),LimbAimZ,LimbFloorZ,AspectBest,Record.GeometryCRC,Record.Count,Record.IndexCount/3,*GetNameSafe(StreamGround.Get()),FloorError);
+             }
+             else if (CaptureKind==12)
+             {
+@@ -6727,7 +6733,15 @@
+         TArray<int32> BarkFaces;
+         TArray<FProcMeshTangent> BarkTangents;
+         int32 Sticks = 0, LimbEligible=0,LimbApplied=0;
+-        const bool bLimbControl=FParse::Param(FCommandLine::Get(),TEXT("RavenNoSplitLimb"));
++        const bool bLimbOptOut=FParse::Param(FCommandLine::Get(),TEXT("RavenNoSplitLimb"));
++        UMaterialInterface* LimbColorMaterial=nullptr;
++        if(!bLimbOptOut)
++        {
++            const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/SplitLimb_BR/M_BR_WeatheredLimbColor");
++            if(FPackageName::DoesPackageExist(Package)){LimbColorMaterial=LoadObject<UMaterialInterface>(nullptr,*(Package+TEXT(".M_BR_WeatheredLimbColor")));}
++        }
++        // Never ship the pale V1 geometry when its isolated color-aware material is missing.
++        const bool bLimbControl=bLimbOptOut||!LimbColorMaterial;
+ #if !UE_BUILD_SHIPPING
+         int32 LimbCaptureKind=INDEX_NONE;
+         const bool bLimbCapture=FParse::Value(FCommandLine::Get(),TEXT("RavenCapture="),LimbCaptureKind)&&LimbCaptureKind==13;
+@@ -6794,7 +6808,8 @@
+                         const double Axial=K==0?R*.18*FMath::Sin(2.0*A+Phase0):K==BRings-1?R*.72*FMath::Sin(2.0*A+Phase0)+R*.32*FMath::Cos(A+1.6*Phase0):0.0;
+                         BarkVerts.Add(Centers[K]+N*(R*Rib)+FVector(Along.X,Along.Y,0)*Axial);
+                         BarkNormals.Add(N.GetSafeNormal());BarkUV.Add(FVector2D(T*Len/105.0+Spin,U));
+-                        BarkColors.Add(FLinearColor::White);
++                        const float Pigment=float(.92+.14*FMath::Sin(2.0*A+Phase0+T*3.0)+.07*FMath::Cos(3.0*A-T*2.0+Phase0));
++                        BarkColors.Add(FLinearColor(.25f*Pigment,.22f*Pigment,.19f*Pigment,1));
+                         BarkTangents.Add(FProcMeshTangent(FVector(Along.X,Along.Y,(EndZ-StartZ)/Len),false));
+                         if(K>0&&J<BSides)
+                         {
+@@ -6807,7 +6822,7 @@
+                 {
+                     const int32 Ring=Cap==0?0:BRings-1,BaseV=FirstVert+Ring*(BSides+1),Mid=BarkVerts.Num();
+                     BarkVerts.Add(Centers[Ring]);BarkNormals.Add(FVector(Along.X,Along.Y,0)*(Cap==0?-1.0:1.0));
+-                    BarkUV.Add(FVector2D(Spin+double(Ring)*Len/((BRings-1)*105.0),.5));BarkColors.Add(FLinearColor::White);
++                    BarkUV.Add(FVector2D(Spin+double(Ring)*Len/((BRings-1)*105.0),.5));BarkColors.Add(FLinearColor(.22f,.19f,.16f,1));
+                     BarkTangents.Add(FProcMeshTangent(FVector(Across.X,Across.Y,0),false));
+                     for(int32 J=0;J<BSides;++J)
+                     { if(Cap==0){BarkFaces.Append({Mid,BaseV+J,BaseV+J+1});}else{BarkFaces.Append({Mid,BaseV+J+1,BaseV+J});} }
+@@ -6890,12 +6905,34 @@
+                 Litter->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                 Litter->SetCanEverAffectNavigation(false);
+                 Litter->SetCastShadow(false);
+-                Litter->SetMaterial(0, DampBark);
++                Litter->SetMaterial(0, LimbApplied>0&&LimbColorMaterial?LimbColorMaterial:DampBark);
+                 Litter->RegisterComponent();
+                 Litter->CreateMeshSection_LinearColor(0, BarkVerts, BarkFaces, BarkNormals, BarkUV, BarkColors, BarkTangents, false);
+                 UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_WOOD_LITTER pieces=%d tris=%d"), Sticks, BarkFaces.Num() / 3);
+ #if !UE_BUILD_SHIPPING
+                 if(bLimbCapture){RavenLimbCapture(this).Mesh=Litter;}
++                if(bLimbQA)
++                {
++                    const FProcMeshSection* Actual=Litter->GetProcMeshSection(0);
++                    const int32 Count=Actual?Actual->ProcVertexBuffer.Num():0;
++                    int32 White=0,Dark=0,Match=0,OldWhite=0,CandidateDark=0;uint32 ColorCRC=0;
++                    for(int32 I=0;I<Count;++I)
++                    {
++                        const FColor ActualColor=Actual->ProcVertexBuffer[I].Color;
++                        const bool bWhite=ActualColor==FColor::White;
++                        const bool bDark=ActualColor.R<128&&ActualColor.G<128&&ActualColor.B<128&&ActualColor.A==255;
++                        White+=bWhite?1:0;Dark+=bDark?1:0;
++                        if(BarkColors.IsValidIndex(I))
++                        {
++                            const bool bSourceWhite=BarkColors[I]==FLinearColor::White;
++                            Match+=ActualColor==BarkColors[I].ToFColor(false)?1:0;
++                            OldWhite+=bSourceWhite&&bWhite?1:0;CandidateDark+=!bSourceWhite&&bDark?1:0;
++                        }
++                        ColorCRC=FCrc::MemCrc32(&ActualColor,sizeof(ActualColor),ColorCRC);
++                    }
++                    const bool bPass=Count==BarkColors.Num()&&Match==Count&&Dark==37*LimbApplied&&CandidateDark==Dark&&White+Dark==Count&&OldWhite==White&&Litter->GetNumSections()==1;
++                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_BR_COLOR_LEDGER pass=%d control=%d vertices=%d white=%d dark=%d sourceMatch=%d oldWhite=%d candidateDark=%d sections=%d colorCRC=%08x material=%s"),bPass?1:0,bLimbControl?1:0,Count,White,Dark,Match,OldWhite,CandidateDark,Litter->GetNumSections(),ColorCRC,*GetNameSafe(Litter->GetMaterial(0)));
++                }
+                 if(bLimbQA){UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPLIT_LIMB pieces=%d eligible=%d applied=%d control=%d tris=%d placementCRC=%08x litterFinalSeed=%d noCollision=%d"),Sticks,LimbEligible,LimbApplied,bLimbControl,BarkFaces.Num()/3,LitterPlacementCRC,LitterRng.GetCurrentSeed(),Litter->GetCollisionEnabled()==ECollisionEnabled::NoCollision);}
+ #endif
+             }

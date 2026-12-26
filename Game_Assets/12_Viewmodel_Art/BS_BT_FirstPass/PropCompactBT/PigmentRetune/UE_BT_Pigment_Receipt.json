@@ -1,0 +1,77 @@
+{
+  "version": "BT_ART_PIGMENT_RETUNE_V1",
+  "source_manifest_sha256": "09e0e1deb15b0ca5399e871d5fc81ccde950523731ae38aabba1123652481a97",
+  "old_compact_receipt_sha256": "8796b735dd47c6f0853544706673db2f19374259ed092e1b0b6169bc446b7142",
+  "old_long_receipt_sha256": "e14829b103faec59a20c921413fa694fd6a60be5ff9ed03d08438a77277c84f1",
+  "old_material_hashes": {
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DarkComposite": "c5cc2592b2fc9c839cde766d48199767ada596d392073cfa31c214a9bfc800ff",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DullBadge": "9c250ee7abe0e3e4a338fd18469e00b7f8e8cc08ca6d66872adbf41f6aa8739b",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_Graphite": "088edcf4232e7ccf3a5479d40effac4de7337e0863a9fd1880dbf2e11dc8ec19",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_SatinEdge": "3d45d360f092a3b10e4ec59dbe514d0cbd430cce29a4e0192ad5eb2799ca5e29"
+  },
+  "new_material_hashes": {
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DarkComposite": "e756e21012497a33100f50124786081dc21467eb0929dc376c92ef14d4b21e5e",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DullBadge": "adb0b1b36b43d8da5ffc90305a136477c6c66546d9e13c41ac9e2450f6a25af8",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_Graphite": "01b0bf8f0b6cc9afa1119a12e3ac12047b801e36ffc0748fe902ef576c7335c0",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_SatinEdge": "b25141bec7e45f39faadf9211c69dc88665f090d02f04e48b233c195c29fa852"
+  },
+  "protected_package_hashes": {
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_CompactProp_Solid": "14656d9f17e3cebf75d24bef90b26e10f351808b60f27a0a88691aad6df459e6",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/T_BT_PropWear_RGBA": "7377b4b8ca2265e714517d2e33c69f9aff985b76ddb64943d82f7f449a369abb",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongColdProp_Solid": "04fdf46b73d4ef8587abe7a84fc7150fdb6523e30b327e54eeffc72bbefe5d03",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongOliveProp_Solid": "6b77658bb679d87429f8c19691935ea3d5c6fa65c75f4f7ce10aa5242d18c700",
+    "/Game/Models/Shotgun/SM_Bearclaw_Prop": "de8a6ab58c060dc99fef37a01f7575a37a1615c722264faa156a6bdee64e5089"
+  },
+  "settings": {
+    "M_BT_Graphite": {
+      "gain": 0.048,
+      "floor": [
+        0.004,
+        0.0045,
+        0.004
+      ],
+      "metal": 0.14,
+      "rough": 0.76,
+      "spec": 0.14,
+      "wear": 0.012
+    },
+    "M_BT_DarkComposite": {
+      "gain": 0.04,
+      "floor": [
+        0.003,
+        0.0032,
+        0.003
+      ],
+      "metal": 0.0,
+      "rough": 0.86,
+      "spec": 0.1,
+      "wear": 0.012
+    },
+    "M_BT_SatinEdge": {
+      "gain": 0.052,
+      "floor": [
+        0.005,
+        0.0058,
+        0.0054
+      ],
+      "metal": 0.2,
+      "rough": 0.68,
+      "spec": 0.16,
+      "wear": 0.012
+    },
+    "M_BT_DullBadge": {
+      "gain": 0.042,
+      "floor": [
+        0.0058,
+        0.0042,
+        0.0028
+      ],
+      "metal": 0.04,
+      "rough": 0.8,
+      "spec": 0.12,
+      "wear": 0.012
+    }
+  },
+  "old_backups_verified": true,
+  "only_four_materials_saved": true
+}

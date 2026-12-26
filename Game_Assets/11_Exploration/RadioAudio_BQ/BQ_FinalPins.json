@@ -1,0 +1,24 @@
+{
+  "actual_source_sha256": {
+    "BearOrManCharacter.cpp": "7733e8a6413c88e7c3965e38a788114a71bd81632d4d5cbfbcad3f5832c49996",
+    "RavenForestAudio.cpp": "dfb1ab66d4affdff8ad4695eaada7d2cf4d885fde3ec5923e0c94d867f32a686",
+    "RavenForestAudio.h": "c6e30ca9b35b951f337e48ed39324fab95f0e3c454ec508543ca59cfa2dd66f1"
+  },
+  "protected_sha256": {
+    "ForestGenerator.cpp": "a5c44e1bc6512c8189d7312c6e274d1bc12a2dc14d201685db884a9cdc4e78fe",
+    "ForestGenerator.h": "ac84a3d03a039aeafb2ee713d824b785217411457b41994be8a9927e24ad50a7",
+    "RavenEscapeObjective.cpp": "a685f3c430a3a3d6ddf7b5950cd49e650f3c0608c6f475929dc6549baec8986c",
+    "RavenEscapeObjective.h": "375ed3b9aa8c3072c128c8c1cd70a2fe0f9232550349565c77c8c248818778a2",
+    "BearOrManCharacter.h": "b063bbb5838a82d0b2c0946de6233a4c30287a0057a351f1e41d608bee6c142a",
+    "BearOrManHUD.cpp": "722f6544b8f5a04c1137b129c1db9247dd507603291b876fd4983000e3f61183",
+    "Flashlight.cpp": "c3131b94c309640b686a7feb414915ca4ad4a1958724f6e04ecb0176fedb183d",
+    "Flashlight.h": "086e691a97a468dd743f40568d35b767a9732a5ab1def26bd18f0d28e2776910"
+  },
+  "proof_files_sha256": {
+    "BQ_ACTUAL_LOG_MARKERS.txt": "0823723545d2d95c56367ab8fadd907bc54a2d75fbf9221309944e2a6c06a3b1",
+    "BQ_RADIO_AUDIO_FINAL_QA.md": "989d92ed97c3daee405ac2604a6eb28b650ae9c56bd198358aec779bade56024",
+    "BQ_StageManifest.json": "ea55ab50297d891aa74a08f2a83cad5794817d75f991016544787b5985f20f85",
+    "BQ_StaticQA.json": "00b7619a467038dae28c48acaab354612e1ed599e98cbe0ebdd5391e7cb05253",
+    "Verify_BQ_Historical.py": "53d238b06700e16e08fbe4369e918198fb5e944e5c4b4f27d78bef8c5fcdd836"
+  }
+}

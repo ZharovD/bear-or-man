@@ -1,0 +1,70 @@
+--- old/ForestGenerator.cpp
++++ new/ForestGenerator.cpp
+@@ -2361,7 +2361,7 @@
+                 return;
+             }
+             FTimerHandle On, Dark, Off, Exit;
+-            GetWorld()->GetTimerManager().SetTimer(On, FTimerDelegate::CreateWeakLambda(this, [this,BaseName,CaptureKind,PC]()
++            GetWorld()->GetTimerManager().SetTimer(On, FTimerDelegate::CreateWeakLambda(this, [this,BaseName,CaptureKind,PC,UsedSeed]()
+             {
+                 if (CaptureKind==11)
+                 {
+@@ -2371,6 +2371,58 @@
+                 }
+                 else if (CaptureKind==12)
+                 { const int32 Count=RavenSenescentCaptureEnemyCount(GetWorld());UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_COLD_CAMP_CAPTURE_NPC phase=on count=%d"),Count);if(Count!=0){if(IsValid(PC)){PC->ConsoleCommand(TEXT("quit"));}return;} }
++                // Opt-in nonshipping replay probe, immediately before the existing still.
++                // No placement, meshes, material changes, or extra work in ordinary gameplay.
++                if (CaptureKind==1 && FParse::Param(FCommandLine::Get(),TEXT("RavenDeadfallReplayCheck")))
++                {
++                    APawn* ReplayPawn=IsValid(PC)?PC->GetPawn():nullptr;
++                    const UCameraComponent* ReplayCamera=ReplayPawn?ReplayPawn->FindComponentByClass<UCameraComponent>():nullptr;
++                    int32 Width=0,Height=0;if(IsValid(PC)){PC->GetViewportSize(Width,Height);}
++                    const bool bReady=UsedSeed==271828 && ReplayCamera && Width>0 && Height>0;
++                    int32 Hits=0,Eligible=0,SameInstance=0;UInstancedStaticMeshComponent* First=nullptr;int32 FirstItem=INDEX_NONE;
++                    if(bReady)
++                    {
++                        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CD_REPLAY_VIEW seed=%d viewport=%dx%d pawn=%s camera=%s cameraRotation=%s control=%s"),UsedSeed,Width,Height,*ReplayPawn->GetActorLocation().ToString(),*ReplayCamera->GetComponentLocation().ToString(),*ReplayCamera->GetComponentRotation().ToString(),*PC->GetControlRotation().ToString());
++                        // Screen coordinates sampled from the actual accepted CB seed271828 ordinary kind1 PNG.
++                        // Probe broad log body and visible splinters; log every hit, including exclusions.
++                        const FIntPoint Pixels[]={FIntPoint(710,655),FIntPoint(760,660),FIntPoint(805,675),FIntPoint(865,680),FIntPoint(920,675),FIntPoint(975,675),FIntPoint(1040,680),FIntPoint(1110,685),FIntPoint(1180,690),FIntPoint(850,614),FIntPoint(905,620),FIntPoint(954,610)};
++                        FCollisionObjectQueryParams Objects(ECC_WorldStatic);
++                        FCollisionQueryParams Ray;Ray.AddIgnoredActor(ReplayPawn);Ray.bTraceComplex=true;Ray.bReturnFaceIndex=true;
++                        for(int32 I=0;I<UE_ARRAY_COUNT(Pixels);++I)
++                        {
++                            const FIntPoint P=Pixels[I];FVector Origin,Direction;
++                            if(!PC->DeprojectScreenPositionToWorld(P.X*Width/1920.f,P.Y*Height/1080.f,Origin,Direction))
++                            {UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CD_REPLAY_RAY probe=%d px=%d,%d deproject=0"),I,P.X,P.Y);continue;}
++                            FHitResult Hit;
++                            if(!GetWorld()->LineTraceSingleByObjectType(Hit,Origin,Origin+Direction*12000.f,Objects,Ray))
++                            {UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CD_REPLAY_RAY probe=%d px=%d,%d deproject=1 hit=0"),I,P.X,P.Y);continue;}
++                            ++Hits;
++                            UInstancedStaticMeshComponent* Part=Cast<UInstancedStaticMeshComponent>(Hit.GetComponent());
++                            UStaticMesh* Mesh=Part?Part->GetStaticMesh():nullptr;
++                            const FString Path=Mesh?Mesh->GetPathName():TEXT("none");
++                            const bool bDeadfall=Path==TEXT("/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Spruce_Rootplate.SM_Fallen_Spruce_Rootplate") ||
++                                Path==TEXT("/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Pine_Splintered.SM_Fallen_Pine_Splintered") ||
++                                Path==TEXT("/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Deadwood_Forks.SM_Fallen_Deadwood_Forks") ||
++                                Path==TEXT("/Game/Ravenwood/ScanProps/Meshes/SM_Scan_Fallen_01.SM_Scan_Fallen_01");
++                            const UBodySetup* Body=Mesh?Mesh->GetBodySetup():nullptr;
++                            const bool bComplex=Body && Body->CollisionTraceFlag==CTF_UseComplexAsSimple;
++                            int32 Section=INDEX_NONE,Slot=INDEX_NONE,Matches=0;
++                            UMaterialInterface* Material=nullptr;
++                            FTransform Actual;
++                            const bool bInstance=Part && Hit.Item>=0 && Part->GetInstanceTransform(Hit.Item,Actual,true);
++                            if(Part && Hit.FaceIndex>=0 && bComplex)
++                            {
++                                Material=Part->GetMaterialFromCollisionFaceIndex(Hit.FaceIndex,Section);
++                                if(Material){for(int32 S=0;S<Part->GetNumMaterials();++S){if(Part->GetMaterial(S)==Material){Slot=S;++Matches;}}}
++                            }
++                            const bool bProof=bDeadfall && bComplex && bInstance && Hit.FaceIndex>=0 && Section>=0 && Matches==1 && Material;
++                            if(bProof){++Eligible;if(!First){First=Part;FirstItem=Hit.Item;}if(First==Part && FirstItem==Hit.Item){++SameInstance;}}
++                            UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CD_REPLAY_RAY probe=%d px=%d,%d deproject=1 hit=1 mesh=%s component=%s actor=%s item=%d face=%d section=%d slot=%d slotMatches=%d mat=%s complex=%d instance=%d eligible=%d hitPoint=%s instanceLocation=%s"),
++                                I,P.X,P.Y,*Path,*GetNameSafe(Hit.GetComponent()),*GetNameSafe(Hit.GetActor()),Hit.Item,Hit.FaceIndex,Section,Slot,Matches,Material?*Material->GetPathName():TEXT("none"),bComplex?1:0,bInstance?1:0,bProof?1:0,*Hit.ImpactPoint.ToString(),bInstance?*Actual.GetLocation().ToString():TEXT("none"));
++                        }
++                    }
++                    UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_CD_REPLAY_RESULT seed=%d ready=%d hits=%d eligible=%d sameInstance=%d pass=%d"),UsedSeed,bReady?1:0,Hits,Eligible,SameInstance,bReady&&Eligible>=3&&SameInstance>=3?1:0);
++                }
+                 FScreenshotRequest::RequestScreenshot(BaseName + TEXT("_On.png"), false, false);
+             }), 3.0f, false);
+             GetWorld()->GetTimerManager().SetTimer(Dark, FTimerDelegate::CreateWeakLambda(Flashlight, [Flashlight]()

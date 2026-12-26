@@ -1,0 +1,14 @@
+--- a/RavenHands.cpp
++++ b/RavenHands.cpp
+@@ -199,6 +199,11 @@
+         // flashlight hand, then the original procedural fallback if needed.
+         if(bFlashlight&&!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyFlashlightHandOrganic"))&&
+             InstallAuthoredHands(M,Pose,TEXT("SM_BW_Hands_FlashlightOrganic"))){return M;}
++        // Long visual hand art only, with independent opt-out to the
++        // accepted BS Long art. Keep the existing BW flashlight choice above
++        // and every other pose, attachment, animation and gameplay untouched.
++        if(!bFlashlight&&!bHeavy&&!bPistol&&!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyLongHandOrganic"))&&
++            InstallAuthoredHands(M,Pose,TEXT("SM_BX_Hands_LongOrganic"))){return M;}
+         if(InstallAuthoredHands(M,Pose)){return M;}
+     }
+ #if !UE_BUILD_SHIPPING

@@ -1,0 +1,59 @@
+{
+  "version": "BT_COMPACT_SOLID_PROP_V1",
+  "asset": "SM_BT_CompactProp_Solid",
+  "part_count": 24,
+  "source_art_bounds": [
+    [
+      -9.467428334663008,
+      -2.555,
+      -13.411971982926012
+    ],
+    [
+      16.939999999999998,
+      2.555,
+      2.92
+    ]
+  ],
+  "axis": "Blender +X front; verify FBX orientation in actual Unreal; same viewmodel pivot, no scale changes",
+  "material_slots": [
+    "LM_BT_Graphite",
+    "LM_BT_DarkComposite",
+    "LM_BT_SatinEdge",
+    "LM_BT_DullBadge"
+  ],
+  "source_art_only": true,
+  "solid_ornamental_shell": true,
+  "collision": false,
+  "functional_components": false,
+  "grip_envelope_unchanged": true,
+  "qualification": "planned bounds only, actual Blender and Unreal visual proof still required",
+  "builder_sha256": "3ffe5ed02a57a79e0a529fdc4d65b269bd658c2d48341890315a92fd4d8187c8",
+  "actual_material_slots": [
+    "LM_BT_Graphite",
+    "LM_BT_DarkComposite",
+    "LM_BT_SatinEdge",
+    "LM_BT_DullBadge"
+  ],
+  "vertex_color_attribute": "Color",
+  "actual_source_vertices": 2304,
+  "actual_source_triangles": 4512,
+  "all_edges_manifold": true,
+  "uv_layers": 1,
+  "actual_source_bounds_cm": [
+    [
+      -9.369151294231415,
+      -2.5550000369548798,
+      -13.313695788383484
+    ],
+    [
+      16.940000653266907,
+      2.5550000369548798,
+      2.91999988257885
+    ]
+  ],
+  "files": {
+    "SM_BT_CompactProp_Solid.blend": "f234e0f77c547fcb375fc5cf8c1e034228ed613f911cfba69796eb2225fa1dc9",
+    "SM_BT_CompactProp_Solid.fbx": "51346ea9dd8c7d98fc3e06102234494342d4d6fa591ac0781aa6715400864c8e",
+    "T_BT_PropWear_RGBA.png": "b3a028aec7ecdab3a0e88f011b1549622dcddab34396adf6df043df05e1fe8a5"
+  }
+}

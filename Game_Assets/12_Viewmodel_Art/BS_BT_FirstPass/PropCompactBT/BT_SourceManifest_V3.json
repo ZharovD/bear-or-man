@@ -1,0 +1,33 @@
+{
+  "version": "BT_COMPACT_PROP_SOURCE_ONLY_V3",
+  "asset_name": "SM_BT_CompactProp_Solid",
+  "proposed_package": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_CompactProp_Solid",
+  "protected_existing_source_sha256": {
+    "Firearm.cpp": "55147495ea182ef015c38c582530427ae946c82dfb4c233222a0a2d004bfc875",
+    "Firearm.h": "7a5a6e2477418bae70dd78206476ad14ffa8d70d1923c87cb304a4c76003af00",
+    "WeaponTypes.cpp": "0bc98679e16eaa8dbc3c8cfa2604466f020123461067b28e48bbc32f8510a5bf",
+    "WeaponTypes.h": "6903549f281df245812eeef9e2963f0c7b54b0ac0035dcad70de75aa8e1967ec",
+    "RavenHands.cpp": "e1c1fde7193456fbbfcb1cbfd1feea355eebc715e249400d36e2189326a88325",
+    "RavenHands.h": "b1f31dc79f7050dbacd68f645d4b76217e426e8cad50af260f00a171a7274471",
+    "Flashlight.cpp": "c3131b94c309640b686a7feb414915ca4ad4a1958724f6e04ecb0176fedb183d",
+    "Flashlight.h": "086e691a97a468dd743f40568d35b767a9732a5ab1def26bd18f0d28e2776910",
+    "HoldableActor.cpp": "60258f4ce8dd7278785d7339de8f33f81cfd70cc4ebd681a242f8cd2764e5a4d",
+    "HoldableActor.h": "0c91be600b520dcbc4c41ac5fdb1241c905d9f32c408feb831efc339bfee7ba3"
+  },
+  "protected_existing_heavy_prop_sha256": "de8a6ab58c060dc99fef37a01f7575a37a1615c722264faa156a6bdee64e5089",
+  "script_sha256": "3ffe5ed02a57a79e0a529fdc4d65b269bd658c2d48341890315a92fd4d8187c8",
+  "planned_audit_sha256": "0550e6fe2a42376569701451089c01870f9b4618d48e27e33b5ddbb5285106b6",
+  "portable_PASS": true,
+  "qualification": "V2 import actual failed at legacy surface-size predicate, no packages saved. V3 exact source-size guard, static AST/reverse-byte PASS; runtime pending.",
+  "previous_manifest_sha256": "fba640f65eae5a0c57737ebbf28710555b3fb11be5e7ea14d3221eef5cf7e32a",
+  "ue_importer_sha256": "bcb373d064dba79dc001827f9a1d4226046c84ca9474b8aca8846cb006f0779e",
+  "integration_baseline_sha256": "0bc98679e16eaa8dbc3c8cfa2604466f020123461067b28e48bbc32f8510a5bf",
+  "integration_candidate_sha256": "934bbbb1974046fac63536ce35218c9dba59da8a6d2d5aec91da3272bf2eb736",
+  "integration_diff_sha256": "a3e9f3a4ae2ab61dd4fcdd92c4f47d8d12a347d7b9193f74db6d50c77fd5e547",
+  "exact_reverse_byte_equality": true,
+  "only_visual_constructor_and_includes_changed": true,
+  "independent_BS_hands": "RavenHands.cpp/.h may advance separately; not touched or required for artistic import guard",
+  "previous_ue_importer_sha256": "772a3f6eb0d8e390ee8d910faa8aaf2382bdd47d6c501002b126582db3fe5494",
+  "texture_dimension_guard": "Fresh actual UE5.9 UTexture2D asset-registry Dimensions tag from Source.GetLogicalSize before save, independent sRGB false and TC_MASKS; platform size diagnostics only",
+  "actual_blender_receipt_sha256": "2a06a9b8eb0caaec6108074ed4eafeed7ff999bd2cd2a273aa030d2fea5d76e8"
+}

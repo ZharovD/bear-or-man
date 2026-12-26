@@ -1,0 +1,141 @@
+
+=== Ravenwood_BS_BT_ViewArtBuild_20261226.log SHA256 7801e75faa7faebb3b390215a4cdc07c61d26880dcb3f275a687ff9432412afe ===
+Result: Succeeded
+
+=== Ravenwood_BS_BT_ViewArtBaseline_20261226.log SHA256 4055c234cff5de1bb5bdf47410f546c14f05002fc3a2916dc65798de86c0a738 ===
+[2026.12.26-10.53.27:237][  0]LogTemp: Display: RAVENWOOD_VIEW_ART npcSuppressed=1 fixtureOnly=1
+[2026.12.26-10.53.42:096][ 77]LogTemp: Display: RAVENWOOD_VIEW_ART start label=Baseline items=5 neutralReviewLight=1 actualCamera=1 noFire=1
+[2026.12.26-10.53.43:718][189]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=0 class=Pistol staticVisible=3 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-10.53.45:218][190]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=0 bytes=812631 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_Baseline_Slot0.png
+[2026.12.26-10.53.46:836][302]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=1 class=Rifle staticVisible=3 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-10.53.47:023][303]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=1 bytes=816520 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_Baseline_Slot1.png
+[2026.12.26-10.53.48:637][410]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=2 class=Shotgun staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-10.53.48:832][411]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=2 bytes=865094 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_Baseline_Slot2.png
+[2026.12.26-10.53.50:443][517]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=3 class=SniperRifle staticVisible=3 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-10.53.50:641][518]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=3 bytes=811284 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_Baseline_Slot3.png
+[2026.12.26-10.53.52:263][619]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=5 class=Flashlight staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-10.53.52:438][620]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=5 bytes=736602 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_Baseline_Slot5.png
+[2026.12.26-10.53.52:439][621]LogTemp: Display: RAVENWOOD_VIEW_ART complete pass=1 shots=5 label=Baseline reason=all_actual_visual_items fixtureOnly=1 noFire=1
+
+=== Ravenwood_BS_PilotApply_20261226.log SHA256 6efe27c3f5c7b5ea19546a246546256fdd14caef350cb10041e2d8effa914249 ===
+[2026.12.26-10.58.38:314][  2]LogPython: RAVENWOOD_BS_HANDS_IMPORTED pose=Flashlight triangles=6628 sections=3 CPUAccess=1 noCollision=1 signedSamples=1
+[2026.12.26-10.58.39:412][  2]LogPython: RAVENWOOD_BS_HANDS_IMPORT_COMPLETE exactNewOnly=1 protectedUnchanged=1 meshes=1
+
+=== Ravenwood_BS_PistolV4Apply_20261226.log SHA256 0f6fe5a1df7b4e2d0ee035f8153c99ccee8ff698081cf31043ffab7a11eef08c ===
+[2026.12.26-11.04.07:284][  2]LogPython: RAVENWOOD_BS_HANDS_IMPORTED pose=Pistol triangles=13256 sections=3 CPUAccess=1 noCollision=1 signedSamples=1
+[2026.12.26-11.04.07:427][  2]LogPython: RAVENWOOD_BS_HANDS_IMPORT_COMPLETE exactNewOnly=1 protectedUnchanged=1 meshes=1
+
+=== Ravenwood_BS_LongV4Apply_20261226.log SHA256 e62b306e3c864bab01426fb2a1604af654b38d4901f66880895ace05e388ed7a ===
+[2026.12.26-11.05.04:353][  2]LogPython: RAVENWOOD_BS_HANDS_IMPORTED pose=Long triangles=13256 sections=3 CPUAccess=1 noCollision=1 signedSamples=1
+[2026.12.26-11.05.04:512][  2]LogPython: RAVENWOOD_BS_HANDS_IMPORT_COMPLETE exactNewOnly=1 protectedUnchanged=1 meshes=1
+
+=== Ravenwood_BS_HeavyV6Apply_20261226.log SHA256 79b5564f320a58ad52323ace161b6cb8098b20a252ad06e8eacad243c89f8e63 ===
+[2026.12.26-11.13.38:074][  2]LogPython: RAVENWOOD_BS_HANDS_IMPORTED pose=Heavy triangles=13252 sections=3 CPUAccess=1 noCollision=1 signedSamples=1
+[2026.12.26-11.13.38:680][  2]LogPython: RAVENWOOD_BS_HANDS_IMPORT_COMPLETE exactNewOnly=1 protectedUnchanged=1 meshes=1
+
+=== Ravenwood_BT_CompactImportV3_20261226.log SHA256 b6ad6cf5ef52216d7c5936db130307919a3eac830d9825c403280b28d2863b1a ===
+[2026.12.26-11.03.08:263][  2]LogPython: RAVENWOOD_BT_ART_ACTUAL asset=SM_BT_CompactProp_Solid sections=4 triangles=4512 collision=0 vertexColors=1 onlyNew=6 bounds=[[-9.36915111541748, 16.940000534057617], [-2.5550005435943604, 2.554999828338623], [-13.313695907592773, 2.919999837875366]]
+
+=== Ravenwood_BS_BT_FirstArtBuild_20261226.log SHA256 4a670607c22869be12f01bce3e6365321f3887392e61c2fcf1174dad100a0e74 ===
+Result: Succeeded
+
+=== Ravenwood_BS_BT_ViewArtAfterCompact_20261226.log SHA256 463dfef755051ddd8acb77160590238120eee6849bf8a396fc52c9767ec0aa31 ===
+[2026.12.26-11.14.15:042][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Pistol authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Pistol.SM_BS_Hands_Pistol sections=3 tris=13256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.14.15:054][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Long authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Long.SM_BS_Hands_Long sections=3 tris=13256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.14.15:088][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Heavy authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Heavy.SM_BS_Hands_Heavy sections=3 tris=13252 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.14.15:090][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Long authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Long.SM_BS_Hands_Long sections=3 tris=13256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.14.19:993][  0]LogTemp: Display: RAVENWOOD_VIEW_ART npcSuppressed=1 fixtureOnly=1
+[2026.12.26-11.14.22:303][  1]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Flashlight authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Flashlight.SM_BS_Hands_Flashlight sections=3 tris=6628 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=14.286 Y=14.286 Z=14.286
+[2026.12.26-11.14.24:209][ 71]LogTemp: Display: RAVENWOOD_VIEW_ART start label=AfterCompact items=5 neutralReviewLight=1 actualCamera=1 noFire=1
+[2026.12.26-11.14.26:153][154]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=0 class=Pistol staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.14.27:760][155]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=0 bytes=885836 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_AfterCompact_Slot0.png
+[2026.12.26-11.14.29:380][251]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=1 class=Rifle staticVisible=3 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.14.29:582][252]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=1 bytes=830730 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_AfterCompact_Slot1.png
+[2026.12.26-11.14.31:216][360]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=2 class=Shotgun staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.14.31:392][361]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=2 bytes=879501 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_AfterCompact_Slot2.png
+[2026.12.26-11.14.33:015][468]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=3 class=SniperRifle staticVisible=3 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.14.33:200][469]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=3 bytes=816322 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_AfterCompact_Slot3.png
+[2026.12.26-11.14.34:814][565]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=5 class=Flashlight staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.14.34:994][566]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=5 bytes=737229 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_AfterCompact_Slot5.png
+[2026.12.26-11.14.35:005][567]LogTemp: Display: RAVENWOOD_VIEW_ART complete pass=1 shots=5 label=AfterCompact reason=all_actual_visual_items fixtureOnly=1 noFire=1
+
+=== Ravenwood_BS_SurfaceApplyV2_20261226.log SHA256 791f9f64299ca3207588e1639329a815651c13aee7aaab169db9bc93fc3951d1 ===
+[2026.12.26-11.24.37:838][  2]LogPython: RAVENWOOD_BS_SURFACE_POLISH applied=1 saved=2 exactGraph=1 protected=10 noGeometry=1
+
+=== Ravenwood_BT_LongImportV3_20261226.log SHA256 f09dfd3650ece0288d6244944b1c7f1484534b2b725f18a956ff88d6af492ae4 ===
+[2026.12.26-11.25.29:343][  2]LogPython: RAVENWOOD_BT_LONG_ACTUAL name=SM_BT_LongOliveProp_Solid triangles=5644 sections=4 collision=0 vertexColors=1 reuseCompact=1 bounds=[[-14.059999465942383, 27.799999237060547], [-2.7400007247924805, 2.739999532699585], [-13.313695907592773, 3.4650001525878906]]
+[2026.12.26-11.25.29:755][  2]LogPython: RAVENWOOD_BT_LONG_ACTUAL name=SM_BT_LongColdProp_Solid triangles=4892 sections=4 collision=0 vertexColors=1 reuseCompact=1 bounds=[[-18.059999465942383, 33.75], [-2.4399991035461426, 2.4400010108947754], [-13.313695907592773, 3.0299999713897705]]
+[2026.12.26-11.25.30:059][  2]LogPython: RAVENWOOD_BT_LONG_IMPORTED meshes=2 materialsCreated=0 texturesCreated=0 compactPackagesUnchanged=6 collision=0 savedNewOnly=1
+
+=== Ravenwood_BT_HeavyFinishImport_20261226.log SHA256 8bb75b9536e08bf0863a8f64d13cfc5153e14623d060cb4be534afe0a19c5a36 ===
+[2026.12.26-11.26.08:394][  2]LogPython: RAVENWOOD_BT_HEAVY_FINISH_APPLIED materials=6 textures=1 meshChanged=0 oldPackagesUnchanged=1 savedNewOnly=7
+
+=== Ravenwood_BT_PigmentRetune_20261226.log SHA256 3b65f56f7c6b12fd6e54975bbe2aa0e74803e221cf08814dba61f136f01c53e5 ===
+[2026.12.26-11.26.40:405][  2]LogPython: RAVENWOOD_BT_PIGMENT_APPLIED materials=4 meshChanged=0 textureChanged=0 globalLightChanged=0 backupsVerified=1 savedOnly=4
+
+=== Ravenwood_BS_BT_AllArtBuild_20261226.log SHA256 31179354e29c00b362011407786920ab9513d8f1637281a3888cbcd003a62108 ===
+Result: Succeeded
+
+=== Ravenwood_BS_BT_ViewArtFinal_20261226.log SHA256 45761441d9dc85e103ebbb2bd8f3e2e1cc138ed45b67236283890d814985f222 ===
+[2026.12.26-11.33.35:036][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Pistol authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Pistol.SM_BS_Hands_Pistol sections=3 tris=13256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.33.35:045][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Long authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Long.SM_BS_Hands_Long sections=3 tris=13256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.33.35:070][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Heavy authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Heavy.SM_BS_Hands_Heavy sections=3 tris=13252 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.33.35:072][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Long authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Long.SM_BS_Hands_Long sections=3 tris=13256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.33.42:971][  0]LogTemp: Display: RAVENWOOD_VIEW_ART npcSuppressed=1 fixtureOnly=1
+[2026.12.26-11.33.53:662][  1]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Flashlight authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Flashlight.SM_BS_Hands_Flashlight sections=3 tris=6628 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=14.286 Y=14.286 Z=14.286
+[2026.12.26-11.33.55:569][ 63]LogTemp: Display: RAVENWOOD_VIEW_ART start label=Final items=5 neutralReviewLight=1 actualCamera=1 noFire=1
+[2026.12.26-11.33.57:190][173]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=0 class=Pistol staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.33.58:666][174]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=0 bytes=835332 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_Final_Slot0.png
+[2026.12.26-11.34.00:285][286]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=1 class=Rifle staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.34.00:476][287]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=1 bytes=842536 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_Final_Slot1.png
+[2026.12.26-11.34.02:081][388]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=2 class=Shotgun staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.34.02:298][389]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=2 bytes=879243 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_Final_Slot2.png
+[2026.12.26-11.34.03:926][495]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=3 class=SniperRifle staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.34.04:121][496]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=3 bytes=834791 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_Final_Slot3.png
+[2026.12.26-11.34.06:328][601]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=5 class=Flashlight staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.34.06:504][602]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=5 bytes=736215 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_Final_Slot5.png
+[2026.12.26-11.34.06:506][603]LogTemp: Display: RAVENWOOD_VIEW_ART complete pass=1 shots=5 label=Final reason=all_actual_visual_items fixtureOnly=1 noFire=1
+
+=== Ravenwood_BS_BT_ViewArtNatural_20261226.log SHA256 1872e8c42a46bbdab9b460030a0a5ad9a1565ff8fe08a80b5d46c3b3b0cfe98e ===
+[2026.12.26-11.34.28:849][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Pistol authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Pistol.SM_BS_Hands_Pistol sections=3 tris=13256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.34.28:857][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Long authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Long.SM_BS_Hands_Long sections=3 tris=13256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.34.28:882][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Heavy authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Heavy.SM_BS_Hands_Heavy sections=3 tris=13252 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.34.28:885][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Long authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Long.SM_BS_Hands_Long sections=3 tris=13256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.34.30:195][  0]LogTemp: Display: RAVENWOOD_VIEW_ART npcSuppressed=1 fixtureOnly=1
+[2026.12.26-11.34.31:504][  1]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Flashlight authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Flashlight.SM_BS_Hands_Flashlight sections=3 tris=6628 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=14.286 Y=14.286 Z=14.286
+[2026.12.26-11.34.33:478][108]LogTemp: Display: RAVENWOOD_VIEW_ART start label=Natural items=1 neutralReviewLight=0 actualCamera=1 noFire=1
+[2026.12.26-11.34.35:096][209]LogTemp: Display: RAVENWOOD_VIEW_ART naturalFlashlight=1 actualHeldBeam=1 neutralReviewLight=0
+[2026.12.26-11.34.35:096][209]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=5 class=Flashlight staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.34.35:788][210]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=5 bytes=1844136 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_Natural_Slot5.png
+[2026.12.26-11.34.35:790][211]LogTemp: Display: RAVENWOOD_VIEW_ART complete pass=1 shots=1 label=Natural reason=all_actual_visual_items fixtureOnly=1 noFire=1
+
+=== Ravenwood_BS_BT_LegacyAll_20261226.log SHA256 f54ed85b35cdeb44bf6ea48c5068d23b7873c2fc2c44cf3e4685074fd21c38e2 ===
+[2026.12.26-11.36.04:247][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Pistol authored=0 legacy=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.36.04:266][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Long authored=0 legacy=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.36.04:267][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Heavy authored=0 legacy=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.36.04:268][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Long authored=0 legacy=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.36.05:531][  0]LogTemp: Display: RAVENWOOD_VIEW_ART npcSuppressed=1 fixtureOnly=1
+[2026.12.26-11.36.07:961][  1]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Flashlight authored=0 legacy=1 relScale=X=14.286 Y=14.286 Z=14.286
+[2026.12.26-11.36.09:926][104]LogTemp: Display: RAVENWOOD_VIEW_ART start label=AfterHands items=5 neutralReviewLight=1 actualCamera=1 noFire=1
+[2026.12.26-11.36.11:544][218]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=0 class=Pistol staticVisible=3 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.36.12:196][219]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=0 bytes=809521 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_AfterHands_Slot0.png
+[2026.12.26-11.36.13:808][332]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=1 class=Rifle staticVisible=3 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.36.13:994][333]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=1 bytes=816132 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_AfterHands_Slot1.png
+[2026.12.26-11.36.15:610][441]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=2 class=Shotgun staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.36.15:797][442]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=2 bytes=862355 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_AfterHands_Slot2.png
+[2026.12.26-11.36.17:427][550]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=3 class=SniperRifle staticVisible=3 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.36.17:618][551]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=3 bytes=809113 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_AfterHands_Slot3.png
+[2026.12.26-11.36.19:236][657]LogTemp: Display: RAVENWOOD_VIEW_ART still slot=5 class=Flashlight staticVisible=1 procVisible=1 procSections=3 actualHeld=1 fixtureOnly=1 noFire=1
+[2026.12.26-11.36.19:434][658]LogTemp: Display: RAVENWOOD_VIEW_ART saved slot=5 bytes=736751 file=G:/Bear_or_man_UE59/Saved/Screenshots/WindowsEditor/Raven_ViewArt_AfterHands_Slot5.png
+[2026.12.26-11.36.19:435][659]LogTemp: Display: RAVENWOOD_VIEW_ART complete pass=1 shots=5 label=AfterHands reason=all_actual_visual_items fixtureOnly=1 noFire=1
+
+=== Ravenwood_BS_BT_NormalPerf_20261226.log SHA256 d2015eea224b3df83f1416bb3f6b793fbb186dddd807ccb4241b8c782934b5ee ===
+[2026.12.26-11.36.37:359][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Pistol authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Pistol.SM_BS_Hands_Pistol sections=3 tris=13256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.36.37:365][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Long authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Long.SM_BS_Hands_Long sections=3 tris=13256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.36.37:404][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Heavy authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Heavy.SM_BS_Hands_Heavy sections=3 tris=13252 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.36.37:406][  0]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Long authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Long.SM_BS_Hands_Long sections=3 tris=13256 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=1.000 Y=1.000 Z=1.000
+[2026.12.26-11.36.42:505][  2]LogTemp: Display: RAVENWOOD_HANDS_SOURCE pose=Flashlight authored=1 source=/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Flashlight.SM_BS_Hands_Flashlight sections=3 tris=6628 actualPMC=1 noCollision=1 ownerOnly=1 relScale=X=14.286 Y=14.286 Z=14.286
+[2026.12.26-11.36.43:047][  4]LogTemp: Display: RAVENWOOD_PERF_TORCH armed elapsed=0.709 pawn=BearOrManCharacter_0
+[2026.12.26-11.37.24:342][589]LogTemp: Display: RAVENWOOD_FRAME_CAPTURE n=1815 avgFPS=60.50 p50ms=16.518 p95ms=18.477 p99ms=22.525 over33=1 over50=0
+[2026.12.26-11.37.24:342][589]LogTemp: Display: RAVENWOOD_ROUTE_CAPTURE travelM=143.46 tiles=7 resets=1
+[2026.12.26-11.37.24:342][589]LogTemp: Display: RAVENWOOD_PERF_TORCH samples=1815 unlit=0 activations=1

@@ -1,0 +1,19 @@
+{
+  "baseCommit": "b7d839d6130cd2c1e3d7e15b9bf504a785a527a3",
+  "baseTree": "3065bf02a5d5d9caede7211e020b27b00a23add9",
+  "source": {
+    "ForestGenerator.cpp": {
+      "baseSHA256": "f102bb4756e9b3d96076c60286ace5921db784499b3c6124802bbcec4ad4609e",
+      "candidateSHA256": "6621d5ed838703ce018832a2218a1def390a723a4d61a3cd3690bb0461fc4419"
+    },
+    "ForestGenerator.h": {
+      "baseSHA256": "78597690344b07c495250cabebbbd417bfbb53e7cdd0853930d010a6e140f631",
+      "candidateSHA256": "b1e947a6f3f00ffa1e44887c5d35b556f3def2fc64b1bed27d8f4a6d0c9aa448"
+    }
+  },
+  "selectedNearSeedHashModulo100": {
+    "314159": 8,
+    "271828": 16
+  },
+  "noAddedCreateBatchOrInstallCalls": true
+}

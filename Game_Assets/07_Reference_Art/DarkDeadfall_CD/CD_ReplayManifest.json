@@ -1,0 +1,25 @@
+{
+  "version": "CD_DEADFALL_REPLAY_SOURCE_ONLY_V1",
+  "source_sha256": "ce75d284386edfb46895e03edc590193679b70e4f71ad490b641be4cb47bfe90",
+  "candidate_cpp_sha256": "650de73bc4f6c2bc4d6cc99739242ca68ba44bf5d382871c4a0a16b4ece745dc",
+  "protected_assets_sha256": {
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Spruce_Rootplate": "fcff064a4cd44af898da6e2dc8602667b0ae58a8ac5776ec93921c2a4f47dcea",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Pine_Splintered": "4821fa8e9ca0918062b8a875ec4c2226f326143ec6b7e8fefc5e5c292c6c3fd2",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Deadwood_Forks": "b65ceb53d1eb82aa8cf06926a9d09397e83ff66e3dea8dfab49877abd69dfcc7",
+    "/Game/Ravenwood/ScanProps/Meshes/SM_Scan_Fallen_01": "2605047e75f4a15ea03845fbe1e1d3173057874f0a23877427579485a0a0a306",
+    "/Game/Ravenwood/Materials/M_Bark_Spruce": "33e0f6afdd2b4d36176ae77658c496c81ca5ed6b8d3d0d969f03f95b26b324a3",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_SplitWood": "3d68f159ffe4daae7571b9231f5f8f452d54f253023d5e21757d311d2861b6d8",
+    "/Game/Ravenwood/Materials/M_Bark_Deadwood": "35d3be8190f39adbf64aff6820386a5dadeedada36adf508a236a8e1693adc62",
+    "/Game/Ravenwood/ReferenceArt/DeadSnags/M_Raven_Windthrow_RootSoil": "8fd64f9ea55a77b1be44b81bc2904bd612d42b10777fa8e06ef9159fa21a5976"
+  },
+  "reference_pose": "X=-3600.000 Y=-805.000 Z=108.459 rotation=P=-5.000000 Y=90.000008 R=0.000000",
+  "reference_control_sha256": "74ec4e63cb34245ebe9d723f141a815c890661a9400e2221ec71e18c905a6177",
+  "reference_candidate_sha256": "0157adecc75a8188dab86c54555fc2ca01165e07f129cb7b97a5200c1dade7f4",
+  "target_assets": [
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Spruce_Rootplate",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Pine_Splintered",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Deadwood_Forks",
+    "/Game/Ravenwood/ScanProps/Meshes/SM_Scan_Fallen_01"
+  ],
+  "historical_geometry_sha256": "1ed4172f157a2e95b844c46df5a7d6a678ea9239f0a77dc2cab9ecdf8a13afdb"
+}

@@ -1,0 +1,16 @@
+--- a/BearOrManCharacter.cpp
++++ b/BearOrManCharacter.cpp
+@@ -528,10 +528,11 @@
+         return;
+     }
+     int32 ReferenceCapture=INDEX_NONE;
+-    if(FParse::Value(FCommandLine::Get(),TEXT("RavenCapture="),ReferenceCapture)&&(ReferenceCapture==11||ReferenceCapture==12))
++    if(FParse::Value(FCommandLine::Get(),TEXT("RavenCapture="),ReferenceCapture)&&(ReferenceCapture==11||ReferenceCapture==12||ReferenceCapture==13))
+     {
+         if(ReferenceCapture==11){UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SENESCENT_CAPTURE_NPC spawnSuppressed=1 refillTimer=0"));}
+-        else{UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_COLD_CAMP_CAPTURE_NPC spawnSuppressed=1 refillTimer=0"));}
++        else if(ReferenceCapture==12){UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_COLD_CAMP_CAPTURE_NPC spawnSuppressed=1 refillTimer=0"));}
++        else{UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SPLIT_LIMB_CAPTURE_NPC spawnSuppressed=1 refillTimer=0"));}
+         return;
+     }
+ #endif

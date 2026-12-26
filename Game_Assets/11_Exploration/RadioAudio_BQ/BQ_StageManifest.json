@@ -1,0 +1,25 @@
+{
+  "version": "BQ_RADIO_AUDIO_SOURCE_ONLY",
+  "baseline_sha256": {
+    "BearOrManCharacter.cpp": "30431710bb8afc5386e4160cf589d8fc0fd3c5ccd971c5fa41b4cc9aafbe45ea",
+    "RavenForestAudio.cpp": "df86d2537bfde0557ee4b3b1350d4ed3ba45f2c6d46fcfb2f0accfbbceb1e174",
+    "RavenForestAudio.h": "dcfa7e743289d22d92cc742d01cb082579314b1e4b7e6c916bc26ad0cdb1c133"
+  },
+  "candidate_sha256": {
+    "BearOrManCharacter.cpp": "7733e8a6413c88e7c3965e38a788114a71bd81632d4d5cbfbcad3f5832c49996",
+    "RavenForestAudio.cpp": "dfb1ab66d4affdff8ad4695eaada7d2cf4d885fde3ec5923e0c94d867f32a686",
+    "RavenForestAudio.h": "c6e30ca9b35b951f337e48ed39324fab95f0e3c454ec508543ca59cfa2dd66f1"
+  },
+  "protected_sha256": {
+    "ForestGenerator.cpp": "a5c44e1bc6512c8189d7312c6e274d1bc12a2dc14d201685db884a9cdc4e78fe",
+    "ForestGenerator.h": "ac84a3d03a039aeafb2ee713d824b785217411457b41994be8a9927e24ad50a7",
+    "RavenEscapeObjective.cpp": "a685f3c430a3a3d6ddf7b5950cd49e650f3c0608c6f475929dc6549baec8986c",
+    "RavenEscapeObjective.h": "375ed3b9aa8c3072c128c8c1cd70a2fe0f9232550349565c77c8c248818778a2",
+    "BearOrManCharacter.h": "b063bbb5838a82d0b2c0946de6233a4c30287a0057a351f1e41d608bee6c142a",
+    "BearOrManHUD.cpp": "722f6544b8f5a04c1137b129c1db9247dd507603291b876fd4983000e3f61183",
+    "Flashlight.cpp": "c3131b94c309640b686a7feb414915ca4ad4a1958724f6e04ecb0176fedb183d",
+    "Flashlight.h": "086e691a97a468dd743f40568d35b767a9732a5ab1def26bd18f0d28e2776910"
+  },
+  "static_exact_reverse_bytes": true,
+  "qualification": "Original noise-only PCM, no live changes or runtime proof; actual BP gates unchanged."
+}

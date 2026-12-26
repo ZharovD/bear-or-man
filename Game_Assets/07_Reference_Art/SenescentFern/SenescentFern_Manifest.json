@@ -1,0 +1,87 @@
+{
+  "name": "SM_Raven_SenescentFern_01",
+  "triangles": 260,
+  "vertices": 210,
+  "bounds_m": [
+    [
+      -0.4847564995288849,
+      0.720038652420044
+    ],
+    [
+      -0.7646751999855042,
+      0.49594566226005554
+    ],
+    [
+      0.006049671210348606,
+      0.48356080055236816
+    ]
+  ],
+  "fronds": [
+    {
+      "atlas_crop": [
+        84,
+        108,
+        243,
+        976
+      ],
+      "yaw": -15,
+      "reach": 0.7,
+      "peak": 0.4,
+      "tip": 0.09
+    },
+    {
+      "atlas_crop": [
+        510,
+        20,
+        682,
+        516
+      ],
+      "yaw": 50,
+      "reach": 0.51,
+      "peak": 0.36,
+      "tip": 0.15
+    },
+    {
+      "atlas_crop": [
+        320,
+        20,
+        478,
+        795
+      ],
+      "yaw": 135,
+      "reach": 0.64,
+      "peak": 0.27,
+      "tip": 0.055
+    },
+    {
+      "atlas_crop": [
+        714,
+        106,
+        867,
+        930
+      ],
+      "yaw": 218,
+      "reach": 0.49,
+      "peak": 0.32,
+      "tip": 0.115
+    },
+    {
+      "atlas_crop": [
+        486,
+        516,
+        656,
+        997
+      ],
+      "yaw": 288,
+      "reach": 0.77,
+      "peak": 0.3,
+      "tip": 0.045
+    }
+  ],
+  "material": "LM_SenescentFern",
+  "uv": "SurfaceUV",
+  "collision": "none",
+  "fbx_sha256": "02fcf71122d5468d21a2f52369d5ce45f8a7e256b8493d821070c3b01388bb7a",
+  "source_atlas": "Game_Assets\\05_ScanModels\\fern_02\\textures\\fern_mask.png",
+  "atlas_sha256": "ea3c64284c7ebdeedf484d2d816eae92825ec526140c3bb83859ddc7a64001f9"
+}

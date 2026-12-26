@@ -1,0 +1,72 @@
+{
+  "old_hashes": {
+    "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand": "eeffcb0bfd44d09f3ea1fc0b8bf8ba8c7fdcb22b95ee07f67d6d7126863b7fe3",
+    "/Game/Ravenwood/ReferenceArt/Escape/M_Escape_WeatheredSurface": "aea8d454937bfc9bcf0cb439d84039bf4bedf23a63810fbba1e2529dae996de7",
+    "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake": "15c1ef7d69c13e01a9ff540e6a1494f0d295740c0e4e77de9facccada5e89c05"
+  },
+  "new_hashes": {
+    "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand": "e303b992b14b4906a8dfd2b6de0396165c347d2850d81e16ebf08202e9aa98c2",
+    "/Game/Ravenwood/ReferenceArt/Escape/M_Escape_WeatheredWood": "08082000190752c71d5df2d4882514efd03513f61a2fca1355d3195047cf3e13",
+    "/Game/Ravenwood/ReferenceArt/Escape/M_Escape_WeatheredSurface": "6e2a931312139c496ed663ced352d2abb05ec4bf30b0d0fedd7992ba69997510",
+    "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake": "fb2664a678e9e16b357a2e52ee7933832bfb9a7d65d1914a83bf01d15265d629"
+  },
+  "protected": {
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_OpenCabin_Planks_Weathered": "2f457dfec12786942ac2ba520c3891b531d1e9547f49732793a85d8d7bd1d54a",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/Textures/T_Landmark_Planks_BaseColor": "1e30cbca07daa7ded5fffcb1c1f4a8f652de3a4f8b7d5b714295fdbd8c61cf9e",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/Textures/T_Landmark_Planks_Roughness": "e7544e73e096a5c12784060aa4b572486605fcd690ee274cc8f8f2a6781f6f86",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/Textures/T_Landmark_Planks_NormalDX": "e8357e5232fa0b567960f554af05e25d81e8f915103e7415bbd926c7ead031e2",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/SM_Raven_AbandonedCabin": "84d6754fb3897ceb152eac11736ccef5a974e3f02769bfe43b20005d3e72f6d1",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/SM_Raven_AbandonedCabin_Open": "75dae5ea68b68244b5a56703f15abfeda55fd83b126ecd430493aaf5d30cf597",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/SM_Raven_HunterWatchtower": "ab0cd1e932cd80e6900029c08220c0f0542a66ea325298b5d7defed46c51f922"
+  },
+  "geometry_signatures": {
+    "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake": [
+      "7af0e6c7e0e19af80d215dec7f11ce421111d578ea058606438bbbe501ded9b2",
+      372,
+      [
+        1.1500000953674316,
+        -0.25,
+        54.400001525878906,
+        6.5500006675720215,
+        18.383333206176758,
+        56.900001525878906
+      ],
+      [
+        0,
+        1
+      ],
+      "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+      0,
+      1
+    ],
+    "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand": [
+      "1eecf53402d93fe2729d91a4f3597a7ace69503cd2ec33acdd13045077a9991d",
+      886,
+      [
+        1.2250003814697266,
+        0.0,
+        52.271949768066406,
+        18.97500228881836,
+        21.750001907348633,
+        54.771949768066406
+      ],
+      [
+        0,
+        1
+      ],
+      "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+      0,
+      1
+    ]
+  },
+  "woodTint": [
+    0.065,
+    0.075,
+    0.09,
+    1.0
+  ],
+  "woodSpec": 0.08,
+  "surfaceScale": 0.24,
+  "surfaceSpec": 0.055,
+  "surfaceRough": 0.93
+}

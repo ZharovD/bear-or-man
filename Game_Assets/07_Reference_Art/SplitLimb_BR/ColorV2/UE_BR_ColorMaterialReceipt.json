@@ -1,0 +1,29 @@
+{
+  "version": "BR_COLOR_V2_ACTUAL_GRAPH_PINNED",
+  "manifest_sha256": "4da3080b7bb0fbdd6cfcb9d0878b8f5441c0de79d15b70361fb8551a9dd013bf",
+  "old_graph_nodes": 21,
+  "old_vertex_color": 0,
+  "old_texture_count": 3,
+  "protected_assets": {
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_DampRoots": "4f712c7c4b4decc887d35ff136e2071241182a8bcf4a0f56c29f782cc5da8c45",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_pine_bark_nor_dx": "b8a1f49a643c0daab68166034926e4b21e8298c38119214c04373b774710297c",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_pine_bark_diffuse": "eb8150c112841dcc2fad189adace9a4ccb9644c678572e14ef7960365e4d31e8",
+    "/Game/Ravenwood/PhotoscanTextures/T_Scan_pine_bark_rough": "208a6012e643d5724ba6e48c142c43cdceac3c902b73b7d5bcc24d9a64c4f983",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Ditch_ErodedCurve": "0e1926867c8f8eca8ee67061b4bf7af32cb36a35a856e2fecd26b2f1441b0bd6",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Ditch_Washout": "4db2837cdcd52bf17efc36b9262652ec151171c647d9f4a2d41c998c17151b11",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Pit_RootHollow": "ae72fbd3e20c5ec3cd0f0c8af26f6a6ce79af9ef8f7b204fe28a21f7ad435f2a",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Terrain_Pit_SlumpedBank": "1fc5a4ad806a9bc36e5e9a9296b9fb8e2bf802d4c45ef27bd715421e990af23d",
+    "/Game/Ravenwood/Materials/M_Bark_Spruce": "33e0f6afdd2b4d36176ae77658c496c81ca5ed6b8d3d0d969f03f95b26b324a3",
+    "/Game/Ravenwood/ReferenceArt/DampTrunk_CB/M_CB_DampTrunk": "5f1f18511d623da5df5760e0546fa1feda0ef5b493d547383abc82b727ad1654",
+    "/Game/Ravenwood/ReferenceArt/DarkDeadfall_CD/M_CD_WeatheredSplinteredBark": "62979b2d76c6b257b29c5bf1fe588f809cba904c82d463e41403bdb952208bb0",
+    "/Game/Ravenwood/ReferenceArt/DeadSnags/M_Raven_Windthrow_RootSoil": "8fd64f9ea55a77b1be44b81bc2904bd612d42b10777fa8e06ef9159fa21a5976"
+  },
+  "dirty": 0,
+  "saved": 0,
+  "new_material": "/Game/Ravenwood/ReferenceArt/SplitLimb_BR/M_BR_WeatheredLimbColor",
+  "new_material_sha256": "ce848c5f3353f8b34def856e45ac55552479d264a035d3936233e8e8fa3a18b0",
+  "pbr_scans_unchanged": true,
+  "old_graph_unchanged": true,
+  "white_rgb_neutral": true,
+  "saved_only_one": true
+}

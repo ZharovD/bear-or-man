@@ -1,0 +1,73 @@
+{
+  "version": "BV_COMPACT_EXTERNAL_SCULPT_V1",
+  "asset": "SM_BV_CompactProp_Solid",
+  "old_builder_sha256": "3ffe5ed02a57a79e0a529fdc4d65b269bd658c2d48341890315a92fd4d8187c8",
+  "artist_bounds": [
+    [
+      -9.467428334663008,
+      -2.555,
+      -13.411971982926012
+    ],
+    [
+      16.939999999999998,
+      2.555,
+      2.91
+    ]
+  ],
+  "old_artist_bounds": [
+    [
+      -9.467428334663008,
+      -2.555,
+      -13.411971982926012
+    ],
+    [
+      16.939999999999998,
+      2.555,
+      2.92
+    ]
+  ],
+  "unchanged_old_parts": 21,
+  "replaced_broad_solids": 3,
+  "new_closed_rear_ornaments": 3,
+  "original_grip_envelope": true,
+  "all_art_closed": true,
+  "material_slots": [
+    "LM_BT_Graphite",
+    "LM_BT_DarkComposite",
+    "LM_BT_SatinEdge",
+    "LM_BT_DullBadge"
+  ],
+  "collision": false,
+  "functional_components": false,
+  "qualification": "Portable planned geometry only. Actual source and UE held visual proof required.",
+  "builder_sha256": "95aefa4354ac334c934575d8da3437d819ebc033da7ac46e9a0c8d7fd11660fd",
+  "actual_source_bounds_cm": [
+    [
+      -9.369151294231415,
+      -2.5550000369548798,
+      -13.313695788383484
+    ],
+    [
+      16.940000653266907,
+      2.5550000369548798,
+      2.9100000858306885
+    ]
+  ],
+  "actual_source_vertices": 2416,
+  "actual_source_triangles": 4724,
+  "all_edges_manifold": true,
+  "min_triangle_cross_sq_cm4": 5.486364615915214e-08,
+  "all_triangles_above_ue_threshold": true,
+  "uv_layers": 1,
+  "vertex_color_attribute": "Color",
+  "actual_material_slots": [
+    "LM_BT_Graphite",
+    "LM_BT_DarkComposite",
+    "LM_BT_SatinEdge",
+    "LM_BT_DullBadge"
+  ],
+  "files": {
+    "SM_BV_CompactProp_Solid.blend": "f12b6592bb12237aa214263dd52eb445113527de241cfa157c26b0dd59227603",
+    "SM_BV_CompactProp_Solid.fbx": "071f67f676be72c953acf659d8e4ec645889c34df150149c2df8b81e61357070"
+  }
+}

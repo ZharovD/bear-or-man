@@ -1,0 +1,118 @@
+{
+  "version": "BT_LONG_COSMETIC_ART_INTEGRATION_V3",
+  "source_manifest_sha256": "a6f1bee6f2d0426813445ad74515ea408494060563120717daa460ed4cde0285",
+  "source_receipt_sha256": "26c53cc44f2b6daddeb244d153a307c730c4153009727ee94d0dda9a98234bee",
+  "compact_receipt_sha256": "8796b735dd47c6f0853544706673db2f19374259ed092e1b0b6169bc446b7142",
+  "protected_compact_hashes": {
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DarkComposite": "c5cc2592b2fc9c839cde766d48199767ada596d392073cfa31c214a9bfc800ff",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DullBadge": "9c250ee7abe0e3e4a338fd18469e00b7f8e8cc08ca6d66872adbf41f6aa8739b",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_Graphite": "088edcf4232e7ccf3a5479d40effac4de7337e0863a9fd1880dbf2e11dc8ec19",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_SatinEdge": "3d45d360f092a3b10e4ec59dbe514d0cbd430cce29a4e0192ad5eb2799ca5e29",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_CompactProp_Solid": "14656d9f17e3cebf75d24bef90b26e10f351808b60f27a0a88691aad6df459e6",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/T_BT_PropWear_RGBA": "7377b4b8ca2265e714517d2e33c69f9aff985b76ddb64943d82f7f449a369abb"
+  },
+  "old_heavy_prop_sha256": "de8a6ab58c060dc99fef37a01f7575a37a1615c722264faa156a6bdee64e5089",
+  "new_hashes": {
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongColdProp_Solid": "04fdf46b73d4ef8587abe7a84fc7150fdb6523e30b327e54eeffc72bbefe5d03",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongOliveProp_Solid": "6b77658bb679d87429f8c19691935ea3d5c6fa65c75f4f7ce10aa5242d18c700"
+  },
+  "assets": {
+    "SM_BT_LongOliveProp_Solid": {
+      "path": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongOliveProp_Solid",
+      "triangles": 5644,
+      "sections": 4,
+      "actual_bounds": [
+        [
+          -14.059999465942383,
+          27.799999237060547
+        ],
+        [
+          -2.7400007247924805,
+          2.739999532699585
+        ],
+        [
+          -13.313695907592773,
+          3.4650001525878906
+        ]
+      ],
+      "render_bounds": [
+        [
+          -14.059999465942383,
+          27.799999237060547
+        ],
+        [
+          -2.7400007247924805,
+          2.739999532699585
+        ],
+        [
+          -13.313695907592773,
+          3.4650001525878906
+        ]
+      ],
+      "material_slots": [
+        "LM_BT_Graphite",
+        "LM_BT_DarkComposite",
+        "LM_BT_SatinEdge",
+        "LM_BT_DullBadge"
+      ],
+      "section_triangles": {
+        "LM_BT_Graphite": 1336,
+        "LM_BT_DarkComposite": 1004,
+        "LM_BT_SatinEdge": 2820,
+        "LM_BT_DullBadge": 484
+      },
+      "collision": 0,
+      "vertex_colors": 1,
+      "axis_verified_by_asymmetric_bounds": 1
+    },
+    "SM_BT_LongColdProp_Solid": {
+      "path": "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_LongColdProp_Solid",
+      "triangles": 4892,
+      "sections": 4,
+      "actual_bounds": [
+        [
+          -18.059999465942383,
+          33.75
+        ],
+        [
+          -2.4399991035461426,
+          2.4400010108947754
+        ],
+        [
+          -13.313695907592773,
+          3.0299999713897705
+        ]
+      ],
+      "render_bounds": [
+        [
+          -18.059999465942383,
+          33.75
+        ],
+        [
+          -2.4399991035461426,
+          2.4400010108947754
+        ],
+        [
+          -13.313695907592773,
+          3.0299999713897705
+        ]
+      ],
+      "material_slots": [
+        "LM_BT_Graphite",
+        "LM_BT_DarkComposite",
+        "LM_BT_SatinEdge",
+        "LM_BT_DullBadge"
+      ],
+      "section_triangles": {
+        "LM_BT_Graphite": 1208,
+        "LM_BT_DarkComposite": 2260,
+        "LM_BT_SatinEdge": 940,
+        "LM_BT_DullBadge": 484
+      },
+      "collision": 0,
+      "vertex_colors": 1,
+      "axis_verified_by_asymmetric_bounds": 1
+    }
+  },
+  "saved_new_only": true
+}

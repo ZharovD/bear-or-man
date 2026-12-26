@@ -1,0 +1,78 @@
+{
+  "version": "RAVEN_BP_ESCAPE_LOOP_STAGE_V6",
+  "base_commit_supplied_by_parent": "594330a",
+  "baseline_sha256": {
+    "ForestGenerator.cpp": "6621d5ed838703ce018832a2218a1def390a723a4d61a3cd3690bb0461fc4419",
+    "ForestGenerator.h": "b1e947a6f3f00ffa1e44887c5d35b556f3def2fc64b1bed27d8f4a6d0c9aa448",
+    "BearOrManCharacter.cpp": "084406f856f38aa5dd4e009e2e1f84a5c53c9d90f4224b586807a35ed6de4d60",
+    "BearOrManCharacter.h": "5feacdbc3eff83ab4f161b669760fbdf3587b9ac10de19371719e5e5880f4f4b",
+    "BearOrManHUD.cpp": "d7c8315443dbaf6928cf343de6f6a314a54a47714ebfaf2a4e62c5995a16f530"
+  },
+  "protected_sha256": {
+    "RavenForestAudio.cpp": "df86d2537bfde0557ee4b3b1350d4ed3ba45f2c6d46fcfb2f0accfbbceb1e174",
+    "RavenForestAudio.h": "dcfa7e743289d22d92cc742d01cb082579314b1e4b7e6c916bc26ad0cdb1c133",
+    "Flashlight.cpp": "c3131b94c309640b686a7feb414915ca4ad4a1958724f6e04ecb0176fedb183d",
+    "Flashlight.h": "086e691a97a468dd743f40568d35b767a9732a5ab1def26bd18f0d28e2776910"
+  },
+  "candidate_sha256": {
+    "ForestGenerator.cpp": "7c19e9a11f984ac2e2e8e825f6536895eb65ccdfe3912cbd30358eec75f46b1f",
+    "ForestGenerator.h": "ac84a3d03a039aeafb2ee713d824b785217411457b41994be8a9927e24ad50a7",
+    "BearOrManCharacter.cpp": "07ce59afd834697d6046259d52c5d0232d0c32b1f263fd9b188550817b726f79",
+    "BearOrManCharacter.h": "b063bbb5838a82d0b2c0946de6233a4c30287a0057a351f1e41d608bee6c142a",
+    "BearOrManHUD.cpp": "0ba6e28cc1dd632b0ee355dbd712481fe8dd973c66b3e4c2216e418f633e413b",
+    "RavenEscapeObjective.h": "375ed3b9aa8c3072c128c8c1cd70a2fe0f9232550349565c77c8c248818778a2",
+    "RavenEscapeObjective.cpp": "a685f3c430a3a3d6ddf7b5950cd49e650f3c0608c6f475929dc6549baec8986c"
+  },
+  "new_files": [
+    "RavenEscapeObjective.h",
+    "RavenEscapeObjective.cpp"
+  ],
+  "asset_contract": {
+    "note": "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake.SM_Escape_NoteStake",
+    "radio": "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand.SM_Escape_RadioStand",
+    "interaction_cm": {
+      "note": [
+        9,
+        0,
+        100
+      ],
+      "radio": [
+        20,
+        0,
+        85
+      ]
+    }
+  },
+  "qualification": "Exact V4 with two C4458 alpha renames only: Role\u2192RequestedRole, Center\u2192BacksideCapsuleCenter. V4 UHT passed; V6 compile/runtime pending.",
+  "previous_stage_manifest_sha256": "3750cc5beb21a0a70db98a4ced828bd810165648655cc180ec5eeb50fab39e80",
+  "actual_props_receipt_sha256": "32129ee3a26ffb0615e78ff83c0f6dcc6a719f3fa75c2dd84beb8cb3a45a66bc",
+  "actual_props_asset_hashes": {
+    "/Game/Ravenwood/ReferenceArt/Escape/M_Escape_WeatheredSurface": "aea8d454937bfc9bcf0cb439d84039bf4bedf23a63810fbba1e2529dae996de7",
+    "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_NoteStake": "15c1ef7d69c13e01a9ff540e6a1494f0d295740c0e4e77de9facccada5e89c05",
+    "/Game/Ravenwood/ReferenceArt/Escape/SM_Escape_RadioStand": "eeffcb0bfd44d09f3ea1fc0b8bf8ba8c7fdcb22b95ee07f67d6d7126863b7fe3"
+  },
+  "protected_prop_import_hashes": {
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_OpenCabin_Planks_Weathered": "2f457dfec12786942ac2ba520c3891b531d1e9547f49732793a85d8d7bd1d54a",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/Textures/T_Landmark_Planks_BaseColor": "1e30cbca07daa7ded5fffcb1c1f4a8f652de3a4f8b7d5b714295fdbd8c61cf9e",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/Textures/T_Landmark_Planks_NormalDX": "e8357e5232fa0b567960f554af05e25d81e8f915103e7415bbd926c7ead031e2",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/Textures/T_Landmark_Planks_Roughness": "e7544e73e096a5c12784060aa4b572486605fcd690ee274cc8f8f2a6781f6f86"
+  },
+  "previous_stage_candidate_sha256": {
+    "ForestGenerator.cpp": "29f86fa7bd6fcc413919334fb3216800d93459772848bcfdc87e384211ecc69f",
+    "ForestGenerator.h": "ac84a3d03a039aeafb2ee713d824b785217411457b41994be8a9927e24ad50a7",
+    "BearOrManCharacter.cpp": "07ce59afd834697d6046259d52c5d0232d0c32b1f263fd9b188550817b726f79",
+    "BearOrManCharacter.h": "b063bbb5838a82d0b2c0946de6233a4c30287a0057a351f1e41d608bee6c142a",
+    "BearOrManHUD.cpp": "0ba6e28cc1dd632b0ee355dbd712481fe8dd973c66b3e4c2216e418f633e413b",
+    "RavenEscapeObjective.h": "375ed3b9aa8c3072c128c8c1cd70a2fe0f9232550349565c77c8c248818778a2",
+    "RavenEscapeObjective.cpp": "a685f3c430a3a3d6ddf7b5950cd49e650f3c0608c6f475929dc6549baec8986c"
+  },
+  "original_v4_candidate_sha256": {
+    "ForestGenerator.cpp": "1f9b35454dc60e54602047e2d1c195755b9ce11b8bcae517fc90cc4f1c6ca365",
+    "ForestGenerator.h": "3b41f1a0696aaa56a2bb2780c85d71716f18f6c3c404de98d65a06ef581b6602",
+    "BearOrManCharacter.cpp": "07ce59afd834697d6046259d52c5d0232d0c32b1f263fd9b188550817b726f79",
+    "BearOrManCharacter.h": "b063bbb5838a82d0b2c0946de6233a4c30287a0057a351f1e41d608bee6c142a",
+    "BearOrManHUD.cpp": "0ba6e28cc1dd632b0ee355dbd712481fe8dd973c66b3e4c2216e418f633e413b",
+    "RavenEscapeObjective.h": "375ed3b9aa8c3072c128c8c1cd70a2fe0f9232550349565c77c8c248818778a2",
+    "RavenEscapeObjective.cpp": "a685f3c430a3a3d6ddf7b5950cd49e650f3c0608c6f475929dc6549baec8986c"
+  }
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "file": "Build_BZ_HeavyHandArt.py",
+    "sha256": "723c27b100eef5387b47032c122add306366f6499903e69b79162d89fa89e3a2",
+    "bytes": 28893
+  },
+  {
+    "file": "BZ_HeavyHandArt_Manifest.json",
+    "sha256": "19658895acccc7cabae5dd5c00cbdb6735cac509b794000b9c58339df3991c42",
+    "bytes": 21195
+  },
+  {
+    "file": "CA_Actual_Compare_Slot2.jpg",
+    "sha256": "875d7078e858c86fc90d55bc4c0c0d2bed07f916c03c625037d2ef81eb8a1a9e",
+    "bytes": 52753
+  },
+  {
+    "file": "CA_ORGANIC_HEAVY_HAND_FINAL_QA.md",
+    "sha256": "02cb114f82443bf7c9ba78a7d939959fcdbcb97b9f1501b3f1b1ac04cee8ecb6",
+    "bytes": 1636
+  },
+  {
+    "file": "Import_BZ_HeavyHandArt_UE_Actual_V2.py",
+    "sha256": "c53820f2dc6f4f4fc7ac83f6546140310cedca2024feda2b03e6982ad8639718",
+    "bytes": 14454
+  },
+  {
+    "file": "PortableGeometryAudit.json",
+    "sha256": "753dcb58259ceafcfd478273121e4a6d9df8641ffadeaefa97502e76cd12cdab",
+    "bytes": 7371
+  },
+  {
+    "file": "Prepare_BZ_Runtime.py",
+    "sha256": "7060bb9cee71535f2f2c948ae517af370b3a43f3b66a826363db1f5b0cc8af17",
+    "bytes": 3116
+  },
+  {
+    "file": "RavenHands.cpp.diff",
+    "sha256": "20ecac1fb6048d353ade0e55151fe0d4a1754c5cc60c9658e93d3a82217394b2",
+    "bytes": 790
+  },
+  {
+    "file": "Ravenwood_BZ_HeavyOrganicHands.blend",
+    "sha256": "81831a61c77d72cdb10788eb28d3656ee0109db3fe639c3f8171be924c72afa3",
+    "bytes": 525970
+  },
+  {
+    "file": "Ravenwood_CA_HeavyHand_ApplyV2_20261226_markers.txt",
+    "sha256": "8d35472e2de3d34bcc30baf4df41d8702cdc6fb5699f675461784308c1dfc48d",
+    "bytes": 818
+  },
+  {
+    "file": "Ravenwood_CA_HeavyHand_Final_20261226_markers.txt",
+    "sha256": "61bfafb2ce777db8dbbdaf1cfc3e3b9d62d8036ed77c069f9cd3ae96e52a6130",
+    "bytes": 3603
+  },
+  {
+    "file": "Ravenwood_CA_HeavyHand_Legacy_20261226_markers.txt",
+    "sha256": "0bf5fae0f496240c4c7df88044b30692ede7fca9331cf32acac17b8c9b8f41a8",
+    "bytes": 3624
+  },
+  {
+    "file": "Ravenwood_CA_HeavyHand_Natural_20261226_markers.txt",
+    "sha256": "852937a36d8748073effc9a1dbad5a47d6668e65937e9897f2b7d5717840b6fd",
+    "bytes": 2307
+  },
+  {
+    "file": "RuntimeManifest_V2.json",
+    "sha256": "3d410ba3385b353ca92abf5bd7d540e86095166a854eac2207225d00225773e1",
+    "bytes": 1716
+  },
+  {
+    "file": "SM_BZ_Hands_HeavyOrganic.fbx",
+    "sha256": "fe17a571221cc0fd0888933bf55f95023d939c110cfe0d57d4ff11894a1b20dc",
+    "bytes": 465132
+  },
+  {
+    "file": "UE_BZ_HeavyHandArt_Receipt.json",
+    "sha256": "2b2d77f4c4ef110f5e0d298249928b3a2f25c3b7ad3b138292c82b39aea6ad5b",
+    "bytes": 3889
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "cases": 5184,
+  "vertices": 37,
+  "welded_vertices": 32,
+  "triangles": 60,
+  "closed_edges": true,
+  "minimum_triangle_area_cm2": 1.6191112816165332,
+  "maximum_planar_relief_cm": 11.00334442293052,
+  "maximum_axial_extension_cm": 4.26683553581168,
+  "max_extra_triangles": 360,
+  "ue_test_pending": true
+}

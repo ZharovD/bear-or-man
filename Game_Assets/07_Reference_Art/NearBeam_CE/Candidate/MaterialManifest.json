@@ -1,0 +1,8 @@
+{
+  "version": "CE_OPT_IN_MATERIAL_V1",
+  "importer_sha256": "2f8c593249f6dded8fd4b2e05705227a6996b9af43e963ac97eb02770d840679",
+  "actual_cdo_receipt_sha256": "6e0d2e49fa75c567bbf97fad5d30cf3be2aea7d3f485acd496b2c170dbb67a33",
+  "audit_manifest_sha256": "36a4a4c5f7675466d9a61d15b7c772b25ee78f2082914bc9db5f7c252706bcfd",
+  "source_manifest_sha256": "ec7191e89757cc3c82909760c012ca1313d4e51038ae5ff701e8c624307a313b",
+  "default_off": true
+}

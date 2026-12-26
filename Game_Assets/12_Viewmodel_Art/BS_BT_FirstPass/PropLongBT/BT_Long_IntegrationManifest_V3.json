@@ -1,0 +1,51 @@
+{
+  "version": "BT_LONG_COSMETIC_ART_INTEGRATION_V3",
+  "prior_source_manifest_sha256": "94cf1a187a79b7a687c562428f7d5d1f10e87bfbaea7cde83c1c71a9a45129a2",
+  "script_sha256": "e3550ece5ec37797e386e230a9d98da4fb453b16a11f2127af5de5da8b1b95ca",
+  "importer_sha256": "e734868b6b836b166924556526a3164cb89d9155830d2ec36e8e7b16557680ce",
+  "compact_actual_receipt_sha256": "8796b735dd47c6f0853544706673db2f19374259ed092e1b0b6169bc446b7142",
+  "compact_protected_package_sha256": {
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DarkComposite": "c5cc2592b2fc9c839cde766d48199767ada596d392073cfa31c214a9bfc800ff",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_DullBadge": "9c250ee7abe0e3e4a338fd18469e00b7f8e8cc08ca6d66872adbf41f6aa8739b",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_Graphite": "088edcf4232e7ccf3a5479d40effac4de7337e0863a9fd1880dbf2e11dc8ec19",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/M_BT_SatinEdge": "3d45d360f092a3b10e4ec59dbe514d0cbd430cce29a4e0192ad5eb2799ca5e29",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/SM_BT_CompactProp_Solid": "14656d9f17e3cebf75d24bef90b26e10f351808b60f27a0a88691aad6df459e6",
+    "/Game/Ravenwood/ReferenceArt/ViewmodelArt/T_BT_PropWear_RGBA": "7377b4b8ca2265e714517d2e33c69f9aff985b76ddb64943d82f7f449a369abb"
+  },
+  "actual_long_blender_receipt_sha256": "26c53cc44f2b6daddeb244d153a307c730c4153009727ee94d0dda9a98234bee",
+  "source_triangle_counts": {
+    "SM_BT_LongOliveProp_Solid": 5644,
+    "SM_BT_LongColdProp_Solid": 4892
+  },
+  "old_heavy_prop_sha256": "de8a6ab58c060dc99fef37a01f7575a37a1615c722264faa156a6bdee64e5089",
+  "protected_source_sha256": {
+    "WeaponTypes.cpp": "934bbbb1974046fac63536ce35218c9dba59da8a6d2d5aec91da3272bf2eb736",
+    "WeaponTypes.h": "6903549f281df245812eeef9e2963f0c7b54b0ac0035dcad70de75aa8e1967ec",
+    "Firearm.cpp": "55147495ea182ef015c38c582530427ae946c82dfb4c233222a0a2d004bfc875",
+    "Firearm.h": "7a5a6e2477418bae70dd78206476ad14ffa8d70d1923c87cb304a4c76003af00",
+    "HoldableActor.cpp": "60258f4ce8dd7278785d7339de8f33f81cfd70cc4ebd681a242f8cd2764e5a4d",
+    "HoldableActor.h": "0c91be600b520dcbc4c41ac5fdb1241c905d9f32c408feb831efc339bfee7ba3",
+    "Flashlight.cpp": "c3131b94c309640b686a7feb414915ca4ad4a1958724f6e04ecb0176fedb183d",
+    "Flashlight.h": "086e691a97a468dd743f40568d35b767a9732a5ab1def26bd18f0d28e2776910"
+  },
+  "integration_baseline_sha256": "934bbbb1974046fac63536ce35218c9dba59da8a6d2d5aec91da3272bf2eb736",
+  "integration_candidate_sha256": "10c549b286c3c4bf130ba04f8789fb748eace202ca9755dae3ff4f7f4b2ec1ee",
+  "integration_diff_sha256": "a355c8bc9e48fc9ac47b6eee941a0c4935d5ae5df71cd5579e49059a3dba2076",
+  "exact_reverse_byte_equality": true,
+  "compact_and_heavy_constructors_and_heavy_materials_exact": true,
+  "qualification": "Actual V2 Blender passed both explicit triangulated ornamental sources. Independent raw FBX area proof all triangles above UE threshold with margin. Strict same importer predicates, actual UE import pending.",
+  "previous_manifest_sha256": "40c534d7f4c4426556608a74dc555d9bde5f7b0425bc75335c0ebc170cf44a3c",
+  "previous_importer_sha256": "bb07307fb00e70743f211b37234d6dc3e112865b4041c0f202ed87c84bd0b08d",
+  "raw_fbx_triangle_proof": {
+    "SM_BT_LongOliveProp_Solid": {
+      "fbx_triangles": 5644,
+      "min_cross_sq_cm4": 2.0078011366286504e-08,
+      "all_triangles_above_ue_threshold": true
+    },
+    "SM_BT_LongColdProp_Solid": {
+      "fbx_triangles": 4892,
+      "min_cross_sq_cm4": 2.0078011366286504e-08,
+      "all_triangles_above_ue_threshold": true
+    }
+  }
+}

@@ -1,0 +1,148 @@
+Log started at 12/26/2026 21:59:02 (2026-12-26T18:59:02Z)
+Resolved project argument G:\Bear_or_man_UE59\Bear_or_man.uproject to G:\Bear_or_man_UE59\Bear_or_man.uproject
+No config file at C:\ProgramData\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No config file at C:\Users\user\AppData\Local\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No config file at C:\Users\user\Documents\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Configuration will be read from:
+  C:\Users\user\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (G:\Bear_or_man_UE59\Intermediate\Build\XmlConfigCache.bin): C:\Users\user\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (G:\Bear_or_man_UE59\Intermediate\Build\XmlConfigCache.bin): G:\Bear_or_man_UE59\Saved\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (G:\Bear_or_man_UE59\Intermediate\Build\XmlConfigCache.bin): C:\Users\user\AppData\Local\UnrealEngine\Intermediate\Build\UnrealBuildTool.Env.BuildConfiguration.xml
+Log file: G:\Bear_or_man_UE59\Saved\Logs\Ravenwood_CE_DefaultBuild_20261226.log
+
+Setting temp directory to 'C:\Users\user\AppData\Local\Temp\UnrealBuildTool\e56cc736'
+    Registering build platform: UnrealBuildTool.AndroidPlatformFactory
+    Registering build platform: UnrealBuildTool.IOSPlatformFactory
+    Registering build platform: UnrealBuildTool.LinuxPlatformFactory
+    Registering build platform: UnrealBuildTool.MacPlatformFactory
+    Registering build platform: UnrealBuildTool.TVOSPlatformFactory
+    Registering build platform: UnrealBuildTool.WindowsPlatformFactory
+Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (1)
+Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (2)
+Found Windows 10 SDK version 10.0.22621.0 at C:\Program Files (x86)\Windows Kits\10
+Found Universal CRT version 10.0.22621.0 at C:\Program Files (x86)\Windows Kits\10
+Win64 Installed SDK(s): MinVersion_Sdk=10.0.22621.0, MaxVersion_Sdk=10.9.99999.0, CurrentVersion_Sdk=10.0.22621.0, Version_AutoSdk=10.0.26100.0, CurrentVersion_AutoSdk=
+        Registering build platform: Win64 - buildable: True
+    Registering build platform: UnrealBuildTool.VisionOSPlatformFactory
+    Registering build platform: UnrealBuildTool.WasmPlatformFactory
+Command line: G:\UE_5.9\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll Bear_or_manEditor Win64 Development -Project=G:\Bear_or_man_UE59\Bear_or_man.uproject -WaitMutex -NoHotReloadFromIDE -log=G:\Bear_or_man_UE59\Saved\Logs\Ravenwood_CE_DefaultBuild_20261226.log
+Determining max actions to execute in parallel (6 physical cores, 12 logical cores)
+  Executing up to 6 processes, one per physical core
+Using 'git status' to determine working set for adaptive non-unity build (G:\Bear_or_man_UE59).
+UbaStorageServer - Database loaded from C:\ProgramData\Epic\UnrealBuildAccelerator\cas\casdb (v32) in 3ms (contained 0 entries estimated to 0b/42.9gb, 0/0 files)
+UbaServer - Listening on 0.0.0.0:1345
+Skipping G:\UE_5.9\Engine\Intermediate\Build\BuildRules\UE5Rules.dll: File is installed
+Skipping G:\UE_5.9\Engine\Intermediate\Build\BuildRules\UE5ProgramRules.dll: File is installed
+Building UnrealEditor - Bear_or_manEditor - Win64 - Development
+Warning: Plugin 'Fab' does not list plugin 'ToolsetRegistry' as a dependency, but module 'FabToolset' depends on module 'ToolsetRegistry'.
+Generated code is up to date.
+Deleting outdated item: G:\Bear_or_man_UE59\Binaries\Win64\UnrealEditor-Bear_or_man.pdb
+Deleting outdated item: G:\Bear_or_man_UE59\Intermediate\Build\Win64\x64\UnrealEditor\Development\Bear_or_man\UnrealEditor-Bear_or_man.lib
+Building Bear_or_manEditor...
+===== Toolchain Information =====
+Using ISPC compiler (G:\UE_5.9\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 14.44.35230 toolchain (G:\VSBuildTools2022\VC\Tools\MSVC\14.44.35207) and Windows 10.0.22621.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+[Upgrade]
+[Upgrade] Using backward-compatible include order. The latest version of UE has changed the order of includes, which may require code changes. The current setting is:
+[Upgrade]     IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_6
+[Upgrade] Suppress this message by setting 'IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_9;' in Bear_or_manEditor.Target.cs.
+[Upgrade] Alternatively you can set this to 'EngineIncludeOrderVersion.Latest' to always use the latest include order. This will potentially cause compile errors when integrating new versions of the engine.
+[Upgrade]
+[Adaptive Build] Excluded from Bear_or_man unity file: Flashlight.cpp, ForestGenerator.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 4 action(s)
+  CPU 6 physical cores, 12 logical cores
+  Memory 15.9 GB physical, 17.38 GB/26.4 GB committed
+  UBA Storage capacity 40 GB
+  UBA RootDir C:\ProgramData\Epic\UnrealBuildAccelerator
+Cache bucket 163607452 used. Action: Compile [x64] Flashlight.cpp ()
+Cache bucket 416513229 used. Action: Link [x64] UnrealEditor-Bear_or_man.dll ()
+All processes queued
+[1/4] Compile [x64] Flashlight.cpp
+[2/4] Link [x64] UnrealEditor-Bear_or_man.lib
+   ￑￮￧￤￠￥￲￱￿ ￡￨￡￫￨￮￲￥￪￠ G:/Bear_or_man_UE59/Intermediate/Build/Win64/x64/UnrealEditor/Development/Bear_or_man/UnrealEditor-Bear_or_man.lib ￨ ￮￡￺￥￪￲ G:/Bear_or_man_UE59/Intermediate/Build/Win64/x64/UnrealEditor/Development/Bear_or_man/UnrealEditor-Bear_or_man.exp
+[3/4] Link [x64] UnrealEditor-Bear_or_man.dll
+[4/4] WriteMetadata Bear_or_manEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 654.56 seconds
+Output binary: G:\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe
+UbaStorageServer - Database saved in 1ms (0 file entries, 0 cas entries. deleted 0 dropped cas files)
+WriteFileIfChanged() wrote 0 changed files of 1 requested writes.
+
+Result: Succeeded
+
+Timeline:
+[  4.165]+680.077 UnrealBuildTool
+   4.165          [  4.167]  +2.632 Main
+   4.165             4.167          [  4.271]  +0.966 XmlConfig.ReadConfigFiles()
+   4.165             4.167          [  5.245]  +0.001 FileMetadataPrefetch.QueueEngineDirectory()
+   4.165             4.167          [  5.376]  +0.498 AddTelemetry
+   4.165             4.167          [  5.988]  +0.000 SingleInstanceMutex.Acquire()
+   4.165             4.167          [  5.989]  +0.810 RegisterPlatforms
+   4.165             4.167             5.989          [  5.989]  +0.810 UEBuildPlatform.RegisterPlatforms()
+   4.165          [  7.930]  +0.441 TargetDescriptor.ParseCommandLine()
+   4.165          [ 11.750]  +7.279 RulesCompiler.CreateTargetRulesAssembly()
+   4.165            11.750          [ 14.100]  +1.358 EngineRulesPlugins
+   4.165            11.750          [ 15.464]  +0.005 EngineRulesFetchDirs
+   4.165            11.750          [ 15.470]  +0.001 Finding engine modules
+   4.165            11.750          [ 15.471]  +0.000 Finding engine modules
+   4.165            11.750          [ 15.471]  +0.000 Finding engine modules
+   4.165            11.750          [ 15.471]  +0.000 Finding engine modules
+   4.165            11.750          [ 15.471]  +0.000 Finding engine modules
+   4.165            11.750          [ 15.471]  +0.000 Finding engine modules
+   4.165            11.750          [ 15.471]  +0.005 Finding plugin modules
+   4.165            11.750          [ 15.477]  +1.075 EngineRulesAssembly
+   4.165            11.750          [ 16.552]  +1.656 ProgramRulesAssembly
+   4.165            11.750            16.552          [ 16.552]  +0.000 Finding program modules
+   4.165            11.750            16.552          [ 16.553]  +0.000 Finding program targets
+   4.165            11.750            16.552          [ 16.553]  +0.000 Finding program modules
+   4.165            11.750            16.552          [ 16.553]  +0.000 Finding program targets
+   4.165            11.750            16.552          [ 16.553]  +0.000 Finding program modules
+   4.165            11.750            16.552          [ 16.553]  +0.000 Finding program targets
+   4.165            11.750            16.552          [ 16.553]  +0.000 Finding program modules
+   4.165            11.750            16.552          [ 16.553]  +0.000 Finding program targets
+   4.165            11.750            16.552          [ 16.553]  +0.000 Finding program modules
+   4.165            11.750            16.552          [ 16.553]  +0.000 Finding program targets
+   4.165            11.750            16.552          [ 16.553]  +0.000 Finding program modules
+   4.165            11.750            16.552          [ 16.553]  +0.000 Finding program targets
+   4.165            11.750          [ 18.208]  +0.820 ProjectRulesAssembly
+   4.165          [ 12.027]  +0.000 Checking dependent timestamps
+   4.165          [ 12.027]  +1.279 Loading makefile
+   4.165          [ 13.306]  +0.795 Checking makefile validity
+   4.165            13.306          [ 13.339]  +0.759 FindPlugins
+   4.165          [ 13.579]  +0.734 Reading source file metadata cache
+   4.165          [ 14.108]  +1.070 TargetMakefile.IsValidForSourceFiles()
+   4.165            14.108          [ 15.178]  +0.000 GitWait
+   4.165          [ 19.029]  +3.318 RulesAssembly.CreateTargetRules()
+   4.165          [ 22.429]  +0.182 CppDependencyCache
+   4.165          [ 22.668]  +0.063 CppDependencyCache
+   4.165          [ 22.879]  +2.104 Bear_or_manEditor Win64 Development
+   4.165            22.879          [ 24.987]  +0.683 UHTManifest
+   4.165            22.879          [ 25.671]  +0.038 UHTExecution.UpdateTimestamps()
+   4.165          [ 24.985]  +0.686 UHTWait
+   4.165          [ 25.775]  +0.000 CppDependencyCache
+   4.165          [ 25.775]  +3.727 Preparing ActionGraph
+   4.165            25.775          [ 25.775]  +0.002 ActionGraph.CheckForConflicts
+   4.165            25.775          [ 25.778]  +0.016 ActionGraph.CheckPathLengths
+   4.165            25.775          [ 25.799]  +0.372 LinkActions
+   4.165            25.775            25.799          [ 25.805]  +0.366 DetectActionGraphCycles
+   4.165            25.775          [ 26.173]  +0.000 GatherPrerequisiteActions
+   4.165            25.775          [ 26.173]  +0.000 Reading action history
+   4.165            25.775          [ 26.175]  +0.000 CppDependencyCacheWait
+   4.165            25.775          [ 26.177]  +2.646 GatherOutdatedActions
+   4.165            25.775            26.177          [ 26.177]  +2.645 Cache individual outdated actions
+   4.165            25.775            26.177          [ 28.822]  +0.001 Cache outdated actions based on recursive prerequisites
+   4.165            25.775          [ 28.827]  +0.670 LinkActions
+   4.165            25.775            28.827          [ 28.827]  +0.000 DetectActionGraphCycles
+   4.165            25.775          [ 29.498]  +0.001 DeleteOutdatedProducedItems
+   4.165            25.775          [ 29.500]  +0.001 SaveActionHistory
+   4.165            25.775          [ 29.502]  +0.000 CreateDirectoriesForProducedItems
+   4.165          [ 29.510]+654.565 ActionGraph.ExecuteActions()
+   4.165            29.510          [ 30.534]  +0.495 GarbageCollect
+   4.165          [684.076]  +0.000 Deploying targets
+   4.165          [684.079]  +0.000 DisconnectCache
+   4.165          [684.128]  +0.015 SaveCasTable
+   4.165          [684.147]  +0.091 Saving caches
+   4.165          [684.238]  +0.000 FileMetadataPrefetch.Stop()
+   4.165          [684.238]  +0.003 TelemetryService.FlushEvents

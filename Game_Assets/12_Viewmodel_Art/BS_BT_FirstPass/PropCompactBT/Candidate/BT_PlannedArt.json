@@ -1,0 +1,30 @@
+{
+  "version": "BT_COMPACT_SOLID_PROP_V1",
+  "asset": "SM_BT_CompactProp_Solid",
+  "part_count": 24,
+  "source_art_bounds": [
+    [
+      -9.467428334663008,
+      -2.555,
+      -13.411971982926012
+    ],
+    [
+      16.939999999999998,
+      2.555,
+      2.92
+    ]
+  ],
+  "axis": "Blender +X front; verify FBX orientation in actual Unreal; same viewmodel pivot, no scale changes",
+  "material_slots": [
+    "LM_BT_Graphite",
+    "LM_BT_DarkComposite",
+    "LM_BT_SatinEdge",
+    "LM_BT_DullBadge"
+  ],
+  "source_art_only": true,
+  "solid_ornamental_shell": true,
+  "collision": false,
+  "functional_components": false,
+  "grip_envelope_unchanged": true,
+  "qualification": "planned bounds only, actual Blender and Unreal visual proof still required"
+}

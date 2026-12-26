@@ -1,0 +1,6 @@
+[2026.12.26-12.09.54:960][  2]LogPython: RAVENWOOD_BW_DIRTY phase=preflight content=[] maps=[]
+[2026.12.26-12.09.55:008][  2]LogPython: RAVENWOOD_BW_PREFLIGHT source=1 old_cloth_render=668 exactProtected=14 newTargetOnly=1
+[2026.12.26-12.09.56:767][  2]LogPython: RAVENWOOD_BW_DIRTY phase=imported content=['/Game/Ravenwood/ReferenceArt/HandsBS/SM_BW_Hands_FlashlightOrganic'] maps=[]
+[2026.12.26-12.09.57:085][  2]LogPython: RAVENWOOD_BW_DIRTY phase=presave content=['/Game/Ravenwood/ReferenceArt/HandsBS/SM_BW_Hands_FlashlightOrganic'] maps=[]
+[2026.12.26-12.09.57:590][  2]LogPython: RAVENWOOD_BW_DIRTY phase=postsave content=[] maps=[]
+[2026.12.26-12.09.57:607][  2]LogPython: RAVENWOOD_BW_IMPORTED newOnly=1 exactOldCloth=1 protected14=1 noCollision=1 signedSamples=1

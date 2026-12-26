@@ -1,0 +1,82 @@
+[
+  {
+    "file": "Build_BY_PistolHandArt.py",
+    "sha256": "d24e1b0c45c081c6b0ab24afa22bd7b7ee306e0827bbc34bb84aa013f581cfae",
+    "bytes": 23178
+  },
+  {
+    "file": "BY_Actual_Compare_Slot0.jpg",
+    "sha256": "7e586130135b03053c27bd532afd78d919e2c2b47ebf677687545f31d18b3003",
+    "bytes": 44935
+  },
+  {
+    "file": "BY_ORGANIC_HAND_FINAL_QA.md",
+    "sha256": "cfbb45f90018b71253340908ce6ef0c978b5dda25a39f4e12d5348d78c3d11c2",
+    "bytes": 1507
+  },
+  {
+    "file": "BY_PistolHandArt_Manifest.json",
+    "sha256": "45fd0899314d5e3a5dbdb57bb96191a971fad26cd8b82e30238f6c976be6799c",
+    "bytes": 20454
+  },
+  {
+    "file": "Import_BY_PistolHandArt_UE_Actual.py",
+    "sha256": "b7ecfe3d37fb03e3b6473570b2a112dc653ff04c47a3caa0cdf280f8ec093b00",
+    "bytes": 13761
+  },
+  {
+    "file": "PortableGeometryAudit.json",
+    "sha256": "fa71db71845db0633d57f47cf67fb910964598cbfc153216bffd06ab97d6145d",
+    "bytes": 7416
+  },
+  {
+    "file": "Prepare_BY_Runtime.py",
+    "sha256": "032ef4e2ec76beca87cee0a2d41215d1d7b7bd2de0941e3f6e54cb7c101bc1e4",
+    "bytes": 2927
+  },
+  {
+    "file": "RavenHands.cpp.diff",
+    "sha256": "7dd049f5db673e751205595cae673841d22dd465fcd29f78022191f4e1b08116",
+    "bytes": 796
+  },
+  {
+    "file": "Ravenwood_BY_Hand_Apply_20261226_markers.txt",
+    "sha256": "7cfdda5aff3cbcfed9e8f2993499edf80ef5258f5b23dde8d0ba836f29356004",
+    "bytes": 820
+  },
+  {
+    "file": "Ravenwood_BY_Hand_Final_20261226_markers.txt",
+    "sha256": "69c58d2788e53e6b62c36800eb203c7e36805c26e489e6c3c6f4bb3cc8bd97fa",
+    "bytes": 3589
+  },
+  {
+    "file": "Ravenwood_BY_Hand_Legacy_20261226_markers.txt",
+    "sha256": "43abf98cda3c772064ad0cf3e024f3ff30a92b498dea5495325b6c857718278a",
+    "bytes": 3610
+  },
+  {
+    "file": "Ravenwood_BY_Hand_Natural_20261226_markers.txt",
+    "sha256": "27396ab5b7c7abf96f2a777ab76012d8b5d03214fb23e4f711c0ac8c341ff3ba",
+    "bytes": 2293
+  },
+  {
+    "file": "Ravenwood_BY_PistolOrganicHands.blend",
+    "sha256": "96e235e2602beaaa9fda9785451a5afccf41069577b0ee847986c8e3d5b9c44d",
+    "bytes": 524205
+  },
+  {
+    "file": "RuntimeManifest.json",
+    "sha256": "abc934b8ca825e810f5d1b76aa40f6f9c9cfc99d9030ea5033e4e61e2398d75a",
+    "bytes": 1362
+  },
+  {
+    "file": "SM_BY_Hands_PistolOrganic.fbx",
+    "sha256": "8645cd88f60aee976aad75747ec865d1c50e425412c66a26b2b230411aa366ea",
+    "bytes": 463532
+  },
+  {
+    "file": "UE_BY_PistolHandArt_Receipt.json",
+    "sha256": "020cfe87bf1b69758e27f381991bb5813613a92592547693c907c083c5c16a43",
+    "bytes": 3754
+  }
+]
