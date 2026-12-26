@@ -1,0 +1,86 @@
+{
+  "version": "RAVENWOOD_BX_LONG_ORGANIC_V1",
+  "source_manifest_sha256": "f596be1b2d6aa0f48bdb4bbd337748d83f514dd6a2767ac90f32a4754a431db2",
+  "protected_hashes": {
+    "/Game/Ravenwood/ReferenceArt/HandsBS/M_BS_HandCloth": "0242c9f079a3d3207d2c2f38f391a2f9bc536c744b2a826f83b7a926099f145f",
+    "/Game/Ravenwood/ReferenceArt/HandsBS/M_BS_HandNail": "e55ae86e168f0959ae2f52d473edef334932db8657c2fe170410b3fabc1c6c7a",
+    "/Game/Ravenwood/ReferenceArt/HandsBS/M_BS_HandSkin": "8c43f754fde1ab2037822c8593eeed3b1d7f75336a49bffb0c5d8ec9a6a40f12",
+    "/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Flashlight": "5efadda9b926d293d1873f40d4bec44c1c9bc9bbc7b23172495879f2502d8d4f",
+    "/Game/Ravenwood/ReferenceArt/HandsBS/SM_BW_Hands_FlashlightOrganic": "892a9a63af2a3bcc8cfd5f61d4b0a1c254b68b877987e0f7c3ff2c3d60dc0740",
+    "/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Heavy": "2a4306b094e5ae6b5c534374dc8170dec3bf0f660d60a62ec8d334b9b787f3ee",
+    "/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Long": "91b23e65878a3605fac1a9699e124f99dd423c699706fd310e87f4446898f846",
+    "/Game/Ravenwood/ReferenceArt/HandsBS/SM_BS_Hands_Pistol": "dd2aef4a4c3b7f04d3219a212cc0230ee4c51541d40974c4c76a0995e8492009",
+    "/Game/Ravenwood/ReferenceArt/HandsBS/Detail/T_BU_HandSkin_NormalDX": "ec943b21655cf3a549f6ea7256230ba47d28f7fff62220f680606a9b98545a6e",
+    "/Game/Ravenwood/ReferenceArt/HandsBS/Detail/T_BU_HandSkin_Surface": "b62d1098cd21f7283fa3677ec49aa4e7eb79b8c37d7f1a5eccfd65385629ad32",
+    "/Game/Ravenwood/Enemies/SharedTextures/T_RavenHumanV1_Canvas_NormalDX": "f18783fbec7ff8b7cc0c3ee9d8895ff0fef161d246dffff5165acda109582ed6",
+    "/Game/Ravenwood/Enemies/SharedTextures/T_RavenHumanV1_Canvas_Surface": "8562d27c0d892309f980764162e475835d64ed0c6374c7a8ff85d4383ae012e8",
+    "/Game/Ravenwood/Enemies/SharedTextures/T_RavenHumanV1_Skin_NormalDX": "a3f0aa0e132ef4ef3ee383701af850339d556a093b148b1be222a65499ae2a74",
+    "/Game/Ravenwood/Enemies/SharedTextures/T_RavenHumanV1_Skin_Surface": "a4d574b0ae33c223aeb1ab6408e1cd74d8e43715cc2bf520e9d868044c80b6b8",
+    "/Game/Ravenwood/Props/SM_R18_Flashlight": "be538043b19eb624dec8a65737416c4ec5df43b3887d777ff5f0510160301b34"
+  },
+  "new_hashes": {
+    "/Game/Ravenwood/ReferenceArt/HandsBS/SM_BX_Hands_LongOrganic": "69276e2947edf9f654d89fde4ef19e38af0d295c09cc04d2452c092a9261aaf6"
+  },
+  "asset": {
+    "path": "/Game/Ravenwood/ReferenceArt/HandsBS/SM_BX_Hands_LongOrganic",
+    "triangles": 14256,
+    "sections": {
+      "LM_BS_HandSkin": 11000,
+      "LM_BS_HandNail": 1920,
+      "LM_BS_HandCloth": 1336
+    },
+    "actual_bounds_cm": [
+      [
+        -36.381839752197266,
+        13.790395736694336
+      ],
+      [
+        -21.673648834228516,
+        13.059035301208496
+      ],
+      [
+        -26.792808532714844,
+        3.826504945755005
+      ]
+    ],
+    "CPUAccess": 1,
+    "collision": 0,
+    "signed_render_samples_verified": true,
+    "old_cloth_actual_uv_and_triangles_identical": true,
+    "actual_skin_components": 2,
+    "individual_actual_bounds_cm": [
+      [
+        [
+          -21.8893,
+          -1.5249
+        ],
+        [
+          -2.8775,
+          9.3632
+        ],
+        [
+          -19.7548,
+          -3.3788
+        ]
+      ],
+      [
+        [
+          -12.8597,
+          13.7904
+        ],
+        [
+          -13.4498,
+          4.4812
+        ],
+        [
+          -15.0016,
+          3.8265
+        ]
+      ]
+    ],
+    "individual_actual_delta_cm": [
+      0.11359999999999992,
+      0.17830000000000013
+    ]
+  }
+}
