@@ -208,6 +208,7 @@ void AEnemyCharacter::Tick(float DeltaSeconds)
 	}
 
 	const float DistanceToPlayer = FVector::Dist2D(GetActorLocation(), Player->GetActorLocation());
+    if (State == EEnemyState::Wander && HoldBeforeChase(Player,DistanceToPlayer,DeltaSeconds)) { return; }
 
 	// Агр с гистерезисом: заметил на AggroRadius, потерял только на DeaggroRadius
 	if ((DistanceToPlayer <= AggroRadius && (State != EEnemyState::Wander || CanDetectPlayer(Player))) || (State != EEnemyState::Wander && DistanceToPlayer <= DeaggroRadius))
