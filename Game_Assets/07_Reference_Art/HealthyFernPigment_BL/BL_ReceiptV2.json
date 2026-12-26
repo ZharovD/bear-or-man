@@ -1,0 +1,42 @@
+{
+  "material": "/Game/Ravenwood/ScanProps/Materials/M_Scan_Fern",
+  "oldSHA256": "f2f8c7a052c3a9fa7677296c70543ce9532765c9d1d6ca57ed66854d145894de",
+  "newSHA256": "fa560c38cc86efec13d4430520f6ca74e9db5530f7071c21104ca9f2f130d510",
+  "backup": "Saved/BL_ForestCharacter_Audit/V1Package/M_Scan_Fern.uasset",
+  "oldTint": [
+    0.44,
+    0.41,
+    0.42,
+    1.0
+  ],
+  "newTint": [
+    0.3,
+    0.27,
+    0.31,
+    1.0
+  ],
+  "protected": {
+    "G:\\Bear_or_man_UE59\\Source\\Bear_or_man\\ForestGenerator.cpp": "f102bb4756e9b3d96076c60286ace5921db784499b3c6124802bbcec4ad4609e",
+    "G:\\Bear_or_man_UE59\\Source\\Bear_or_man\\ForestGenerator.h": "78597690344b07c495250cabebbbd417bfbb53e7cdd0853930d010a6e140f631",
+    "G:\\Bear_or_man_UE59\\Source\\Bear_or_man\\Flashlight.cpp": "a3fa2b76bec0116c3e521605d86c435ced7e0fe4b9eba130a5cec6fa5753b6bd",
+    "G:\\Bear_or_man_UE59\\Source\\Bear_or_man\\BearOrManCharacter.cpp": "d2d922dfeea684dd76911c20bdfe2f2b1986aad05cdda118eb24ade3330e85a7",
+    "G:\\Bear_or_man_UE59\\Source\\Bear_or_man\\BearOrManCharacter.h": "e37269de9e0b4c0e21effc9d0da9ce2d8f61d13beca0c26717be1c5f8dc29096"
+  },
+  "protectedAssets": {
+    "/Game/Ravenwood/ScanProps/Textures/T_Fern_Alpha": "5b23de1e2c1cd13454df932d15477442ae8a5225f09e1379676703bba0ea1b65",
+    "/Game/Ravenwood/ScanProps/Textures/T_Fern_Color": "084cfcae55f6d57caf5cd550c1ee272a16a063e01928dfa515eb7aa10e9a8418",
+    "/Game/Ravenwood/ScanProps/Textures/T_Fern_Normal": "d22758e07b21184988d3e9619cd857dcffa08abf1335fccd627e8d721d71993b",
+    "/Game/Ravenwood/ScanProps/Textures/T_Fern_RoughMask": "ffe8058e46f1627d2f5b255f47fed487fefbdbcee0afe82f4f1c98698a93e0e3",
+    "/Game/Ravenwood/ScanProps/Meshes/SM_Scan_Fern_01": "5c68e8f626331229b655e6b8e2ccff0817f74661653ccb0aadc7d15344682574",
+    "/Game/Ravenwood/ScanProps/Meshes/SM_Scan_Fern_02": "967331019bcf202231824bf8d8e4df4a766c150623c940df87e22120753e3e96",
+    "/Game/Ravenwood/ScanProps/Meshes/SM_Scan_Fern_03": "c07f9a545e63068392eb1f90bc0837effa256860681145cbfa73bdb0cdfca534",
+    "/Game/Ravenwood/ScanProps/Meshes/SM_Scan_Fern_04": "708704363cb9c3923e8ed9b02bf4b27bd53db78d1a6b10501d9870b30f928e81",
+    "/Game/Ravenwood/ReferenceArt/SenescentFern/M_Raven_SenescentFern": "72be6bec6bbafd7d9ce73a64896ec8b50420f13b0e8a0a3cb7a26d6f31178df5",
+    "/Game/Ravenwood/ReferenceArt/SenescentFern/SM_Raven_SenescentFern_01": "36cc173536fbd375709efaba68b3ab4109bca1ed4e73a5ccbc4fceddf145e641",
+    "/Game/Ravenwood/ReferenceArt/Ground/M_Raven_WetForestSoil": "ec7a4b2fabd89204ba308737d800588bbd8bbc2a5f9e5b8d38b23f1b851532f9",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassFresh": "19bf89467555105cd4ef825bcb16f8803566d469a69deb803b7a10a50680e8fe",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Raven_GrassDry": "ff6e642b2cfed97b95987a9ceb15c10a25b94513dc1c993b48a1ed769c75cb3d",
+    "/Game/Ravenwood/Materials/MPC_RavenWind": "b02a7a57d180f3db0dcbfd510925956deadd833b365baf89a7fe52c3b07e3e1b"
+  },
+  "graphUnchanged": true
+}
