@@ -1,5 +1,6 @@
 #include "HostileMan.h"
 #include "BearOrManCharacter.h"
+#include "Camera/CameraComponent.h"
 #include "Animation/AnimSequence.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -17,6 +18,19 @@ namespace
 {
     const TCHAR* HumanNames[] = { TEXT("CH_Tall_Ranger"), TEXT("CH_Broad_Craftsman"), TEXT("CH_Average_Traveler") };
     const float HalfHeights[] = { 104.0f, 93.0f, 95.0f };
+    // A weak, per-world pacing gate, not a population controller. One onset
+    // maximum per 30-45 seconds, including actors later recycled by streaming.
+    double& NextHumanWatch(UWorld* World)
+    {
+        static TMap<TWeakObjectPtr<UWorld>,double> NextByWorld;
+        const TWeakObjectPtr<UWorld> Key(World);
+        if (double* Existing=NextByWorld.Find(Key)) { return *Existing; }
+        for (auto It=NextByWorld.CreateIterator();It;++It)
+        {
+            if (!It.Key().IsValid()) { It.RemoveCurrent(); }
+        }
+        return NextByWorld.FindOrAdd(Key);
+    }
 }
 
 AHostileMan::AHostileMan()
@@ -115,6 +129,170 @@ bool AHostileMan::CanDetectPlayer(const ABearOrManCharacter* Player) const
     return HasClearSight(Player);
 }
 
+bool AHostileMan::HasPlayerViewLine(const ABearOrManCharacter* Player) const
+{
+    const UCameraComponent* Camera=IsValid(Player)?Player->GetFirstPersonCamera():nullptr;
+    if (!Camera || !GetWorld()) { return false; }
+    const FVector Target=GetActorLocation()+FVector(0,0,VariantHalfHeight(Variant)*.45f);
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(HumanWatchPlayerSight),false,this);
+    Params.AddIgnoredActor(Player);
+    FHitResult Hit;
+    return !GetWorld()->LineTraceSingleByChannel(Hit,Camera->GetComponentLocation(),Target,ECC_Visibility,Params);
+}
+
+// An optional, genuinely visible pause before acquisition. The base bear AI
+// never uses this hook, and no new combat state/health/UI behavior is introduced.
+bool AHostileMan::HoldBeforeChase(ABearOrManCharacter* Player, float Distance, float DeltaSeconds)
+{
+    static const bool bLegacyWatch=FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyHumanWatch"));
+    if (bLegacyWatch || !IsValid(Player) || !GetWorld()) { return false; }
+    bool bStageCheck=false;
+#if !UE_BUILD_SHIPPING
+    static const bool bWatchCheck=FParse::Param(FCommandLine::Get(),TEXT("RavenHumanWatchCheck"));
+    static const bool bHumanSmoke=FParse::Param(FCommandLine::Get(),TEXT("RavenHumanSmoke"));
+    static const bool bOtherSmoke=FParse::Param(FCommandLine::Get(),TEXT("RavenHumanLifecycleSmoke")) ||
+        FParse::Param(FCommandLine::Get(),TEXT("RavenGameplaySmoke")) ||
+        FParse::Param(FCommandLine::Get(),TEXT("RavenMaleShowcase"));
+    bStageCheck=bHumanSmoke && bWatchCheck && GetActorLocation().Z>10000.0;
+    // The existing ordinary smoke fixtures retain their exact timing; the paired
+    // WatchCheck selects ONLY the staged human, not the forest NPCs before setup.
+    if (bOtherSmoke || (bHumanSmoke && !bStageCheck)) { return false; }
+    // Development-only, at most one report per reason per actor. No additional
+    // traces or retries in ordinary play; the original acquisition gates remain.
+    const auto Reject=[this,Player,Distance,bStageCheck](uint32 Bit,const TCHAR* Reason,double Aux=0.0)
+    {
+        if (bWatchCheck && (!bHumanSmoke || bStageCheck) && (WatchRejectMask&Bit)==0)
+        {
+            WatchRejectMask|=Bit;
+            const UCameraComponent* Cam=Player->GetFirstPersonCamera();
+            const FVector Eye=Cam?Cam->GetComponentLocation():FVector::ZeroVector;
+            const FVector View=Cam?Cam->GetForwardVector():FVector::ZeroVector;
+            const FVector Target=GetActorLocation()+FVector(0,0,VariantHalfHeight(Variant)*.45f);
+            const FVector ToPlayer=Player->GetActorLocation()-GetActorLocation();
+            const auto* Movement=GetCharacterMovement();
+            // Repeat only the failed sight trace once, diagnostic-only, to report
+            // the actual blocking actor/component; do not change gate decisions.
+            if (Bit==(1u<<11) || Bit==(1u<<12))
+            {
+                FCollisionQueryParams Sight(SCENE_QUERY_STAT(HumanWatchRejectSight),false,this);
+                Sight.AddIgnoredActor(Player);
+                FHitResult Block;
+                const FVector From=Bit==(1u<<11)?GetActorLocation()+FVector(0,0,VariantHalfHeight(Variant)*.7f):Eye;
+                const FVector To=Bit==(1u<<11)?Player->GetActorLocation()+FVector(0,0,35):Target;
+                const bool bBlocked=GetWorld()->LineTraceSingleByChannel(Block,From,To,ECC_Visibility,Sight);
+                UE_LOG(LogTemp,Display,TEXT("RAVEN_HUMAN_WATCH_BLOCK reason=%s blocked=%d actor=%s component=%s impact=%s"),
+                    Reason,bBlocked,*GetNameSafe(Block.GetActor()),*GetNameSafe(Block.GetComponent()),*Block.ImpactPoint.ToString());
+            }
+            UE_LOG(LogTemp,Display,TEXT("RAVEN_HUMAN_WATCH_REJECT variant=%d stage=%d reason=%s distanceM=%.2f zDelta=%.1f grounded=%d cameraDot=%.3f npcDot=%.3f actorYaw=%.1f controllerYaw=%.1f npcYaw=%.1f eye=%s player=%s npc=%s view=%s aux=%.3f"),
+                Variant,bStageCheck,Reason,Distance/100.0,ToPlayer.Z,Movement&&Movement->IsMovingOnGround(),
+                FVector::DotProduct(View,(Target-Eye).GetSafeNormal()),
+                FVector::DotProduct(GetActorForwardVector(),ToPlayer.GetSafeNormal2D()),
+                Player->GetActorRotation().Yaw,Player->GetControlRotation().Yaw,GetActorRotation().Yaw,
+                *Eye.ToString(),*Player->GetActorLocation().ToString(),*GetActorLocation().ToString(),*View.ToString(),Aux);
+        }
+        return false;
+    };
+#else
+    const auto Reject=[](uint32,const TCHAR*,double=0.0) { return false; };
+#endif
+    const double Now=GetWorld()->GetTimeSeconds();
+    UCharacterMovementComponent* Move=GetCharacterMovement();
+    const FVector Toward=Player->GetActorLocation()-GetActorLocation();
+    const FVector Direction=Toward.GetSafeNormal2D();
+    const bool bGrounded=Move && Move->IsMovingOnGround();
+    if (bWatchingPlayer)
+    {
+        if (!bGrounded || Player->GetHealth()<=0.f || FMath::Abs(Toward.Z)>180.0 ||
+            Distance<550.f || Distance>AggroRadius)
+        {
+            EndHumanWatch(Now,TEXT("range_or_ground"));
+            return false;
+        }
+        if (Now>=WatchEndsAt)
+        {
+            EndHumanWatch(Now,TEXT("elapsed"));
+            return false; // original CanDetectPlayer -> Chase/Attack reevaluates immediately
+        }
+        if (Now>=NextWatchProbeAt)
+        {
+            NextWatchProbeAt=Now+.16;
+            if (!HasClearSight(Player) || !HasPlayerViewLine(Player))
+            {
+                EndHumanWatch(Now,TEXT("occluded"));
+                return false;
+            }
+        }
+    }
+    else
+    {
+        if (!bGrounded) { return Reject(1u<<0,TEXT("not_grounded")); }
+        if (Player->GetHealth()<=0.f) { return Reject(1u<<1,TEXT("player_dead")); }
+        if (FMath::Abs(Toward.Z)>180.0) { return Reject(1u<<2,TEXT("height")); }
+        if (Distance<800.f) { return Reject(1u<<3,TEXT("too_near")); }
+        if (Distance>FMath::Min(1800.f,AggroRadius)) { return Reject(1u<<4,TEXT("too_far")); }
+        if (Now<NextWatchProbeAt) { return Reject(1u<<5,TEXT("probe_wait"),NextWatchProbeAt-Now); }
+        // Only a figure inside the player's view may pause. Other NPCs keep the
+        // old behavior; no pop-in, extra spawn, or slowing of an existing chase.
+        const UCameraComponent* Camera=Player->GetFirstPersonCamera();
+        if (!Camera) { return Reject(1u<<6,TEXT("camera_missing")); }
+        if (Direction.IsNearlyZero()) { return Reject(1u<<7,TEXT("zero_direction")); }
+        const double CameraDot=FVector::DotProduct(Camera->GetForwardVector(),
+            (GetActorLocation()+FVector(0,0,VariantHalfHeight(Variant)*.45f)-Camera->GetComponentLocation()).GetSafeNormal());
+        if (CameraDot<.72) { return Reject(1u<<8,TEXT("camera_cone"),CameraDot); }
+        double& NextWorld=NextHumanWatch(GetWorld());
+        if (Now<NextWorld) { return Reject(1u<<9,TEXT("global_cooldown"),NextWorld-Now); }
+        NextWatchProbeAt=Now+.24; // bound any additional visibility test when gate is open
+        if (!CanDetectPlayer(Player))
+        {
+            // At this range the existing close override is false; distinguish
+            // the heading reject without re-running a physics trace.
+            const double NpcDot=FVector::DotProduct(GetActorForwardVector(),Direction);
+            return NpcDot<-.15 ? Reject(1u<<10,TEXT("npc_heading"),NpcDot) : Reject(1u<<11,TEXT("npc_los"),NpcDot);
+        }
+        if (!HasPlayerViewLine(Player)) { return Reject(1u<<12,TEXT("player_los")); }
+        const FVector P=GetActorLocation();
+        const uint32 Seed=GetTypeHash(FIntVector(FMath::RoundToInt(P.X),FMath::RoundToInt(P.Y),Variant)) ^ 0x7d26cba9u;
+        FRandomStream Pace(static_cast<int32>(Seed));
+        WatchStartsAt=Now;
+        WatchEndsAt=Now+(bStageCheck ? 2.2 : Pace.FRandRange(1.8,2.7));
+        NextWorld=Now+Pace.FRandRange(30.0,45.0);
+        NextWatchProbeAt=Now+.16;
+        WatchOrigin=P;
+        bWatchingPlayer=true;
+#if !UE_BUILD_SHIPPING
+        if (bWatchCheck)
+        {
+            UE_LOG(LogTemp,Display,TEXT("RAVEN_HUMAN_WATCH start variant=%d distanceM=%.2f hold=%.2f globalCooldown=%.2f visible=1"),
+                Variant,Distance/100.0,WatchEndsAt-Now,NextWorld-Now);
+        }
+#endif
+    }
+    // Stop only this still-wandering human, not the player or anyone else.
+    // Its existing real-speed animation selection naturally uses the Idle clip.
+    Move->StopMovementImmediately();
+    ConsumeMovementInputVector();
+    if (!Direction.IsNearlyZero())
+    {
+        SetActorRotation(FMath::RInterpConstantTo(GetActorRotation(),FRotator(0,Direction.Rotation().Yaw,0),
+            FMath::Clamp(DeltaSeconds,0.f,.1f),72.f));
+    }
+    return true;
+}
+
+void AHostileMan::EndHumanWatch(double Now,const TCHAR* Reason)
+{
+    if (!bWatchingPlayer) { return; }
+    bWatchingPlayer=false;
+#if !UE_BUILD_SHIPPING
+    static const bool bWatchCheck=FParse::Param(FCommandLine::Get(),TEXT("RavenHumanWatchCheck"));
+    if (bWatchCheck)
+    {
+        UE_LOG(LogTemp,Display,TEXT("RAVEN_HUMAN_WATCH end variant=%d reason=%s hold=%.2f driftCm=%.2f"),
+            Variant,Reason,Now-WatchStartsAt,FVector::Dist2D(GetActorLocation(),WatchOrigin));
+    }
+#endif
+}
+
 void AHostileMan::SetClip(UAnimSequence* Animation,bool bLoop)
 {
     if(!Animation||ActiveAnimation==Animation) return;
@@ -178,12 +356,14 @@ void AHostileMan::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if(IsActorBeingDestroyed()||!GetWorld()||!IdleAnimation) return;
     const float Now=GetWorld()->GetTimeSeconds();
+    // Damage keeps the inherited immediate Chase/Dead transition; do not hold it.
+    if (bWatchingPlayer && State!=EEnemyState::Wander) { EndHumanWatch(Now,TEXT("interrupted")); }
     const float Speed=GetVelocity().Size2D();
     if(State!=EEnemyState::Attack&&bSwingPending)
     {
         bSwingPending=false; AttackVisualEnd=0;
     }
-    if(State==EEnemyState::Wander && bHasWanderTarget && WanderPauseRemaining<=0)
+    if(!bWatchingPlayer && State==EEnemyState::Wander && bHasWanderTarget && WanderPauseRemaining<=0)
     {
         WanderStuck = Speed<12 ? WanderStuck+DeltaSeconds : 0;
         if(WanderStuck>1.1f){ bHasWanderTarget=false; WanderStuck=0; }
