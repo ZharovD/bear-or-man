@@ -1,0 +1,4 @@
+## CB forest material handoff (append to DEEPSEEK_START_HERE after acceptance)
+- Two production standing spruce/fir visual assets only receive isolated lower-trunk moisture/moss tint. Keep legacy -RavenNoDampTrunk; original AL shared bark and every mesh/LOD/collision/proxy/needle reference unchanged. Spruce02 failed actual radius gate; do not broaden without new verified asset geometry.
+- Do not rerun historical V1/V2 importers on current existing packages, nor replace live ForestGenerator with archived files. Use diff-based changes from current HEAD and actual A/B capture+stream/wet/grass/wind/perf QA. Modifier uses actual instance-local position, no world Z or guessed pivot.
+- Read Game_Assets/07_Reference_Art/DampTrunk_CB/CB_DAMP_TRUNK_FINAL_QA.md for exact receipts and actual proofs, and independently refine if useful. Maintain dark atmosphere, no global light change or density optimization without matched proof.

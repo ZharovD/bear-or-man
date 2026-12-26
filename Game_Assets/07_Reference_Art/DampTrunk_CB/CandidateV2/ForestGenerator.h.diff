@@ -1,0 +1,13 @@
+--- old/ForestGenerator.h
++++ new/ForestGenerator.h
+@@ -168,7 +168,9 @@
+     UPROPERTY(Transient)
+     TObjectPtr<UMaterialInterface> StreamGrass;
+     UPROPERTY(Transient)
+-    TObjectPtr<UMaterialInterface> StreamDampRoots;
++    TObjectPtr<UMaterialInterface> StreamDampRoots;
++    UPROPERTY(Transient)
++    TObjectPtr<UMaterialInterface> StreamDampTrunk;
+ 
+ 	/** Ночная атмосфера для хоррор-леса: тусклая «луна», чёрное небо, туман */
+ 	void ApplyNightAtmosphere();

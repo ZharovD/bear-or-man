@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "TimerManager.h"
 #include "RavenForestAudio.h"
+#include "RavenEscapeObjective.h"
 #include "BearOrManCharacter.generated.h"
 
 class UCameraComponent;
@@ -13,6 +14,7 @@ class UStaticMeshComponent;
 class USceneComponent;
 class UInventoryComponent;
 class AHoldableActor;
+class AForestGenerator;
 
 /**
  * Персонаж от первого лица:
@@ -32,6 +34,10 @@ public:
     virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+    bool IsEscapeLoopActive() const;
+    void GetEscapeJournalLines(TArray<FString>& Out) const;
+    FString GetEscapePrompt() const;
+    bool HasEscapeWinMessage() const;
 
 	/** Камера от первого лица */
 	UFUNCTION(BlueprintPure, Category = "Camera")
@@ -259,6 +265,16 @@ private:
 
 	/** Страх: спад, паника, реакция на здоровье */
 	void UpdateFear(float DeltaSeconds);
+    bool HasWorkingFlashlightForFear() const;
+#if !UE_BUILD_SHIPPING
+    void UpdateFearLightQA(float DeltaSeconds,float FearBefore,bool bWorking);
+    struct FFearLightQAState
+    {
+        int32 Phase=-1, LightSlot=INDEX_NONE, EmptySlot=INDEX_NONE, Samples=0, InitialItemCount=0;
+        double Elapsed=0.0, FearDelta=0.0;
+        float InitialHealth=0.f;
+    } FearLightQA;
+#endif
 
 	/** Возрождение на PlayerStart после смерти */
 	void Respawn();
@@ -343,6 +359,48 @@ private:
     float StepSide = 0.0f;
     bool bStepSampleReady = false;
     RavenForestAudio::FState HorrorAudio;
+    void UpdateEscapeLoop(float DeltaSeconds);
+    void ToggleEscapeJournal();
+    bool TryEscapeInteract();
+    void RefreshEscapeHint();
+    RavenEscape::FSession EscapeSession;
+    TWeakObjectPtr<AForestGenerator> EscapeForest;
+    FString EscapePrompt;
+    double NextEscapePromptCheck=0.0;
+    double NextEscapeHintRefresh=0.0;
+#if !UE_BUILD_SHIPPING
+    void UpdateEscapeRouteQA(float DeltaSeconds);
+    void UpdateEscapeStateQA();
+    struct FEscapeStateQA
+    {
+        int32 Stage=0;
+        bool bDone=false;
+        double Since=0.0;
+        RavenEscape::FTarget Target;
+    } EscapeStateQA;
+    struct FEscapeRouteQA
+    {
+        bool bStarted=false,bDone=false;
+        double Start=0.0,NextSteer=0.0,BestSince=0.0,AimSince=-1.0;
+        double BestDistance=BIG_NUMBER,Travel=0.0;
+        FVector Last=FVector::ZeroVector,Direction=FVector::ZeroVector;
+        RavenEscape::EPhase LastPhase=RavenEscape::EPhase::Free;
+        TSet<FIntPoint> Tiles;
+    } EscapeRouteQA;
+#endif
+#if !UE_BUILD_SHIPPING
+    // Opt-in motion fixture only: no production actor/timer or persistent input.
+    void UpdateDirectionalSprintQA();
+    struct FDirectionalSprintQAState
+    {
+        int32 Stage=0, Phase=0, Samples=0, BadGround=0;
+        double StageStart=0.0, StableSince=-1.0;
+        float SpeedMin=0.f, SpeedMax=0.f, CapMin=0.f, CapMax=0.f;
+        float DotSum=0.f, DriveTravel=0.f;
+        FVector Start=FVector::ZeroVector, Lane=FVector::ZeroVector;
+        FVector ReleasePosition=FVector::ZeroVector;
+    } MotionQA;
+#endif
 
 	/** Чтобы колесо мыши не переключало несколько ячеек за один щелчок */
 	float LastSlotCycleTime;

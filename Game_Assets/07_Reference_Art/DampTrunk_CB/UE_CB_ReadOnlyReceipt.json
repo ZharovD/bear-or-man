@@ -1,0 +1,630 @@
+{
+  "version": "CB_DAMP_TRUNK_READONLY_V1",
+  "manifest_sha256": "b0055cd48743dce0768f70b8dc94b1d6590ae11d36bb3aee035c3f90d3fe120b",
+  "graph": {
+    "AL_dark": [
+      0.55,
+      0.65,
+      0.59
+    ],
+    "AL_warm": [
+      0.95,
+      0.83,
+      0.72
+    ],
+    "AL_span_cm": 365,
+    "macro_code": "float3 p=Place/max(Span,1); float u=sin(p.x*1.71+p.y*.63+p.z*.92); float v=sin(p.y*2.13-p.x*.69+p.z*1.54+u*.44); float w=sin(dot(p,float3(3.21,-1.34,.83))+(u-v)*.73); return smoothstep(.16,.84,saturate(.51+.24*u+.17*v+.09*w));",
+    "properties": {
+      "<MaterialProperty.MP_BASE_COLOR: 5>": "MaterialExpressionMultiply",
+      "<MaterialProperty.MP_NORMAL: 10>": "MaterialExpressionTextureSample",
+      "<MaterialProperty.MP_ROUGHNESS: 8>": "MaterialExpressionClamp",
+      "<MaterialProperty.MP_SPECULAR: 7>": "MaterialExpressionConstant",
+      "<MaterialProperty.MP_WORLD_POSITION_OFFSET: 12>": null,
+      "<MaterialProperty.MP_EMISSIVE_COLOR: 0>": null,
+      "<MaterialProperty.MP_PIXEL_DEPTH_OFFSET: 28>": null
+    },
+    "tangent_space_normal": true,
+    "textures_sha256": {
+      "/Game/Ravenwood/PhotoscanTextures/T_Scan_tree_bark_03_nor_dx": "7abde3267b5b4cda3c7bbe02b5dcaa446e6263c35979532ad4d0753d4d704a33",
+      "/Game/Ravenwood/PhotoscanTextures/T_Scan_tree_bark_03_diffuse": "d313331751d0cf97191d4fdc59f3886b1cf45793731f91dc8e07d7bf025e3d69",
+      "/Game/Ravenwood/PhotoscanTextures/T_Scan_tree_bark_03_rough": "e81453c212f35a64878fea30da6aa8c1d7cb624f428316c4f843a36be48dd7fa"
+    }
+  },
+  "shared_refs": [
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Pine_Splintered",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Spruce_Rootplate",
+    "/Game/Ravenwood/Meshes/SM_Shade_Fir_01",
+    "/Game/Ravenwood/Meshes/SM_Shade_Spruce_01",
+    "/Game/Ravenwood/Meshes/SM_Shade_Spruce_02",
+    "/Game/Ravenwood/ReferenceArt/Canopies/SM_Shade_Fir_01_Canopy",
+    "/Game/Ravenwood/ReferenceArt/Canopies/SM_Shade_Spruce_01_Canopy",
+    "/Game/Ravenwood/ReferenceArt/Canopies/SM_Shade_Spruce_02_Canopy",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Fir_01_Canopy",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_01_Canopy",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_02_Canopy",
+    "/Game/Ravenwood/ReferenceArt/CanopyAsymmetricSources/SM_Shade_Spruce_01_Canopy_BranchStudy",
+    "/Game/Ravenwood/ReferenceArt/CanopyAsymmetricSources/SM_Shade_Spruce_02_Canopy_Drooping",
+    "/Game/Ravenwood/ReferenceArt/CanopyBranchSources/SM_Shade_Spruce_01_Canopy_BranchStudy"
+  ],
+  "shared_ref_hashes": {
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Pine_Splintered": "4821fa8e9ca0918062b8a875ec4c2226f326143ec6b7e8fefc5e5c292c6c3fd2",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Fallen_Spruce_Rootplate": "fcff064a4cd44af898da6e2dc8602667b0ae58a8ac5776ec93921c2a4f47dcea",
+    "/Game/Ravenwood/Meshes/SM_Shade_Fir_01": "33cb6dfd7e8696315a2802643dd88b761ed7c6a71107d5a774821671947b9d7f",
+    "/Game/Ravenwood/Meshes/SM_Shade_Spruce_01": "385a4bf12a8a3161cb8e0f32eee38bd8695c04709dcfebe0fe7fdadd76bbc26e",
+    "/Game/Ravenwood/Meshes/SM_Shade_Spruce_02": "c04cdc898c9956570c74cc80962cfa6789d7a410689b7099990d306f019521e7",
+    "/Game/Ravenwood/ReferenceArt/Canopies/SM_Shade_Fir_01_Canopy": "0c0d8309e53aba3c2dd6120b6b7ba498abf15c725d293d3869a70081e5615d2b",
+    "/Game/Ravenwood/ReferenceArt/Canopies/SM_Shade_Spruce_01_Canopy": "c73bd5310982ef6d0056df8a6b703845f2afa1b6acf8254085997fb1c2688475",
+    "/Game/Ravenwood/ReferenceArt/Canopies/SM_Shade_Spruce_02_Canopy": "15c77708b982aa453582803a10b7b8972cc902b2ed4d40959288511b1c81c123",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Fir_01_Canopy": "a44bf7423787946b762cc6364d6bb76b0b78401f97972dccc7ab7dffb8360443",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_01_Canopy": "c46eeba4bd569110d175771ec4f227a7a4e4df1cb4c1ef2e2db82af8ea639fcd",
+    "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_02_Canopy": "d9ecd1e2e4cfe10ddca8abf14236a15e92eecfe47814c1398f9247bf840c0609",
+    "/Game/Ravenwood/ReferenceArt/CanopyAsymmetricSources/SM_Shade_Spruce_01_Canopy_BranchStudy": "30ed76f1569ac63e24903479b5d4bfd348a4c108418530f6ef131ac955f2bb45",
+    "/Game/Ravenwood/ReferenceArt/CanopyAsymmetricSources/SM_Shade_Spruce_02_Canopy_Drooping": "512bc23ac6b2615eb4fcc25dfda820e4ffda1a424e682cd03549f2d3a3ba4859",
+    "/Game/Ravenwood/ReferenceArt/CanopyBranchSources/SM_Shade_Spruce_01_Canopy_BranchStudy": "a1a9592036411772f2f1b8d472822b801472628e95eaeb36b0acff74f3698aa8"
+  },
+  "trees": [
+    {
+      "path": "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_01_Canopy",
+      "target": true,
+      "slots": [
+        {
+          "index": 0,
+          "imported": "M_Bark_Spruce",
+          "runtime": "M_Bark_Spruce",
+          "material": "/Game/Ravenwood/Materials/M_Bark_Spruce"
+        },
+        {
+          "index": 1,
+          "imported": "M_Needles_Spruce",
+          "runtime": "M_Needles_Spruce",
+          "material": "/Game/Ravenwood/Materials/M_Needles_Spruce"
+        }
+      ],
+      "bark_slot": 0,
+      "local_bounds_z_cm": [
+        -9.98953628540039,
+        3125.092041015625
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 32824,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -9.98953628540039,
+              "z_max": 3070.206298828125,
+              "triangles": 27104,
+              "area_cm2_bands": [
+                15213.411536063233,
+                179549.49883957143,
+                44755.691577401776,
+                2586286.5450535356
+              ],
+              "triangle_bands": [
+                125,
+                445,
+                68,
+                26466
+              ],
+              "lower_vertex_max_radius_cm": 143.48967892949278
+            }
+          ]
+        },
+        {
+          "lod": 1,
+          "triangles": 16412,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -10.442221641540527,
+              "z_max": 3070.209716796875,
+              "triangles": 11198,
+              "area_cm2_bands": [
+                14901.795270326493,
+                179990.08556759902,
+                53460.08651333912,
+                2538248.9066691115
+              ],
+              "triangle_bands": [
+                42,
+                374,
+                59,
+                10723
+              ],
+              "lower_vertex_max_radius_cm": 143.59167355064707
+            }
+          ]
+        },
+        {
+          "lod": 2,
+          "triangles": 8206,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -10.826745986938477,
+              "z_max": 3070.0517578125,
+              "triangles": 3778,
+              "area_cm2_bands": [
+                12867.455166993499,
+                188045.374306918,
+                32374.685830133676,
+                2195528.3543174425
+              ],
+              "triangle_bands": [
+                17,
+                195,
+                27,
+                3539
+              ],
+              "lower_vertex_max_radius_cm": 142.38520818150414
+            }
+          ]
+        },
+        {
+          "lod": 3,
+          "triangles": 4103,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -9.581244468688965,
+              "z_max": 3074.982421875,
+              "triangles": 916,
+              "area_cm2_bands": [
+                6487.343795410527,
+                202925.59439076929,
+                19738.718097442626,
+                1610855.507590561
+              ],
+              "triangle_bands": [
+                3,
+                109,
+                11,
+                793
+              ],
+              "lower_vertex_max_radius_cm": 141.1060070556157
+            }
+          ]
+        }
+      ],
+      "geometry_ready": true
+    },
+    {
+      "path": "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Spruce_02_Canopy",
+      "target": true,
+      "slots": [
+        {
+          "index": 0,
+          "imported": "M_Bark_Spruce",
+          "runtime": "M_Bark_Spruce",
+          "material": "/Game/Ravenwood/Materials/M_Bark_Spruce"
+        },
+        {
+          "index": 1,
+          "imported": "M_Needles_Spruce",
+          "runtime": "M_Needles_Spruce",
+          "material": "/Game/Ravenwood/Materials/M_Needles_Spruce"
+        }
+      ],
+      "bark_slot": 0,
+      "local_bounds_z_cm": [
+        -9.790677070617676,
+        3521.04638671875
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 37426,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -9.790677070617676,
+              "z_max": 3480.214599609375,
+              "triangles": 26950,
+              "area_cm2_bands": [
+                14724.339616601057,
+                219620.357662236,
+                64001.1937540507,
+                3536535.1669537476
+              ],
+              "triangle_bands": [
+                125,
+                432,
+                81,
+                26312
+              ],
+              "lower_vertex_max_radius_cm": 193.14508836343632
+            }
+          ]
+        },
+        {
+          "lod": 1,
+          "triangles": 18712,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -10.032944679260254,
+              "z_max": 3480.202392578125,
+              "triangles": 9038,
+              "area_cm2_bands": [
+                13590.585205092128,
+                222503.91645889747,
+                53896.44465662624,
+                3440313.73861269
+              ],
+              "triangle_bands": [
+                30,
+                306,
+                53,
+                8649
+              ],
+              "lower_vertex_max_radius_cm": 192.92795848582946
+            }
+          ]
+        },
+        {
+          "lod": 2,
+          "triangles": 9357,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -11.113264083862305,
+              "z_max": 3401.602783203125,
+              "triangles": 1586,
+              "area_cm2_bands": [
+                22945.735628926457,
+                224074.09559048974,
+                34519.00770180864,
+                2434627.97269795
+              ],
+              "triangle_bands": [
+                9,
+                101,
+                19,
+                1457
+              ],
+              "lower_vertex_max_radius_cm": 190.32248737265255
+            }
+          ]
+        },
+        {
+          "lod": 3,
+          "triangles": 4679,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -10.294508934020996,
+              "z_max": 3404.063232421875,
+              "triangles": 302,
+              "area_cm2_bands": [
+                22271.95145127742,
+                232027.10342406295,
+                46154.00765830199,
+                1245580.327024616
+              ],
+              "triangle_bands": [
+                5,
+                72,
+                13,
+                212
+              ],
+              "lower_vertex_max_radius_cm": 185.24748412566416
+            }
+          ]
+        }
+      ],
+      "geometry_ready": false
+    },
+    {
+      "path": "/Game/Ravenwood/ReferenceArt/CanopiesLOD/SM_Shade_Fir_01_Canopy",
+      "target": true,
+      "slots": [
+        {
+          "index": 0,
+          "imported": "M_Bark_Spruce",
+          "runtime": "M_Bark_Spruce",
+          "material": "/Game/Ravenwood/Materials/M_Bark_Spruce"
+        },
+        {
+          "index": 1,
+          "imported": "M_Needles_Fir",
+          "runtime": "M_Needles_Fir",
+          "material": "/Game/Ravenwood/Materials/M_Needles_Fir"
+        }
+      ],
+      "bark_slot": 0,
+      "local_bounds_z_cm": [
+        -9.946101188659668,
+        3030.734619140625
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 46346,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -9.946101188659668,
+              "z_max": 2960.332275390625,
+              "triangles": 34502,
+              "area_cm2_bands": [
+                18683.72342029033,
+                192385.03217964107,
+                52375.52483385756,
+                4424045.097389218
+              ],
+              "triangle_bands": [
+                125,
+                439,
+                74,
+                33864
+              ],
+              "lower_vertex_max_radius_cm": 141.9212923553743
+            }
+          ]
+        },
+        {
+          "lod": 1,
+          "triangles": 23172,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -10.699978828430176,
+              "z_max": 2960.209228515625,
+              "triangles": 12022,
+              "area_cm2_bands": [
+                16439.336678487653,
+                198583.28408321348,
+                55361.68866378459,
+                4284145.786837104
+              ],
+              "triangle_bands": [
+                21,
+                293,
+                51,
+                11657
+              ],
+              "lower_vertex_max_radius_cm": 141.64547183213796
+            }
+          ]
+        },
+        {
+          "lod": 2,
+          "triangles": 11586,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -9.662569046020508,
+              "z_max": 2960.209228515625,
+              "triangles": 2152,
+              "area_cm2_bands": [
+                16034.552767959987,
+                212649.3820795777,
+                17672.86938944305,
+                2841515.199833205
+              ],
+              "triangle_bands": [
+                6,
+                115,
+                12,
+                2019
+              ],
+              "lower_vertex_max_radius_cm": 138.17572370469273
+            }
+          ]
+        },
+        {
+          "lod": 3,
+          "triangles": 5794,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -10.171732902526855,
+              "z_max": 2659.5595703125,
+              "triangles": 298,
+              "area_cm2_bands": [
+                17968.673606914253,
+                210942.3076636772,
+                15497.942838326835,
+                1220764.209596265
+              ],
+              "triangle_bands": [
+                4,
+                71,
+                11,
+                212
+              ],
+              "lower_vertex_max_radius_cm": 135.65082372054272
+            }
+          ]
+        }
+      ],
+      "geometry_ready": true
+    },
+    {
+      "path": "/Game/Ravenwood/Meshes/SM_Shade_Spruce_01",
+      "target": false,
+      "slots": [
+        {
+          "index": 0,
+          "imported": "M_Bark_Spruce",
+          "runtime": "M_Bark_Spruce",
+          "material": "/Game/Ravenwood/Materials/M_Bark_Spruce"
+        },
+        {
+          "index": 1,
+          "imported": "M_Needles_Spruce",
+          "runtime": "M_Needles_Spruce",
+          "material": "/Game/Ravenwood/Materials/M_Needles_Spruce"
+        }
+      ],
+      "bark_slot": 0,
+      "local_bounds_z_cm": [
+        -9.895753860473633,
+        3148.03076171875
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 58560,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -9.895753860473633,
+              "z_max": 3070.176025390625,
+              "triangles": 44264,
+              "area_cm2_bands": [
+                15093.244364971713,
+                181610.98551444666,
+                46827.71323490945,
+                4611612.884002167
+              ],
+              "triangle_bands": [
+                122,
+                446,
+                70,
+                43626
+              ],
+              "lower_vertex_max_radius_cm": 141.90087048229117
+            }
+          ]
+        }
+      ],
+      "geometry_ready": false
+    },
+    {
+      "path": "/Game/Ravenwood/Meshes/SM_Shade_Spruce_02",
+      "target": false,
+      "slots": [
+        {
+          "index": 0,
+          "imported": "M_Bark_Spruce",
+          "runtime": "M_Bark_Spruce",
+          "material": "/Game/Ravenwood/Materials/M_Bark_Spruce"
+        },
+        {
+          "index": 1,
+          "imported": "M_Needles_Spruce",
+          "runtime": "M_Needles_Spruce",
+          "material": "/Game/Ravenwood/Materials/M_Needles_Spruce"
+        }
+      ],
+      "bark_slot": 0,
+      "local_bounds_z_cm": [
+        -9.790677070617676,
+        3529.8125
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 56800,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -9.790677070617676,
+              "z_max": 3480.214599609375,
+              "triangles": 42964,
+              "area_cm2_bands": [
+                14724.339616601057,
+                219620.357662236,
+                64001.1937540507,
+                4916044.543357469
+              ],
+              "triangle_bands": [
+                125,
+                432,
+                81,
+                42326
+              ],
+              "lower_vertex_max_radius_cm": 193.14508836343632
+            }
+          ]
+        }
+      ],
+      "geometry_ready": false
+    },
+    {
+      "path": "/Game/Ravenwood/Meshes/SM_Shade_Fir_01",
+      "target": false,
+      "slots": [
+        {
+          "index": 0,
+          "imported": "M_Bark_Spruce",
+          "runtime": "M_Bark_Spruce",
+          "material": "/Game/Ravenwood/Materials/M_Bark_Spruce"
+        },
+        {
+          "index": 1,
+          "imported": "M_Needles_Fir",
+          "runtime": "M_Needles_Fir",
+          "material": "/Game/Ravenwood/Materials/M_Needles_Fir"
+        }
+      ],
+      "bark_slot": 0,
+      "local_bounds_z_cm": [
+        -10.062042236328125,
+        3035.695068359375
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 65600,
+          "sections": 2,
+          "bark_sections": [
+            {
+              "section": 0,
+              "slot": 0,
+              "z_min": -10.062042236328125,
+              "z_max": 2960.332275390625,
+              "triangles": 44004,
+              "area_cm2_bands": [
+                20567.394798359877,
+                216536.1297163982,
+                60912.6417654665,
+                6015300.256630787
+              ],
+              "triangle_bands": [
+                130,
+                425,
+                83,
+                43366
+              ],
+              "lower_vertex_max_radius_cm": 189.67798646964792
+            }
+          ]
+        }
+      ],
+      "geometry_ready": false
+    }
+  ],
+  "scope_ready": false,
+  "no_packages_dirty_or_saved": true
+}

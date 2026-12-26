@@ -1,0 +1,14 @@
+{
+  "version": "RAVEN_BG_WET_DRIP_SITE_FIX_V1",
+  "base_commit": "c8d9d09879b0f3c2e575a22e438442925ed0a052",
+  "base_tree": "a7a0241f6804e40028a0671564295822f547e6e5",
+  "baseline_sha256": {
+    "RavenForestAudio.cpp": "24c4b969db26ed23b6f17daa1b39109f478dfe5cb980824d9a54f60f2d02da4a",
+    "RavenForestAudio.h": "4523c8fac9f11b7208356935b4b80adb50f3ea2db763924202863e862612f638"
+  },
+  "candidate_sha256": {
+    "RavenForestAudio.cpp": "53e8367684ab367a6ed18ce577caba6c7db243c475733cff5876b307b484c803"
+  },
+  "unchanged_header_sha256": "4523c8fac9f11b7208356935b4b80adb50f3ea2db763924202863e862612f638",
+  "failed_actual_log_sha256": "880ea9f84699eb7fa8674be77607c9666e4ee75a03bf5ac9d31cbc24ab23a041"
+}
