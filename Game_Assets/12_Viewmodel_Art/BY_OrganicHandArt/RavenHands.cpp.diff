@@ -1,0 +1,13 @@
+--- a/RavenHands.cpp
++++ b/RavenHands.cpp
+@@ -204,6 +204,10 @@
+         // and every other pose, attachment, animation and gameplay untouched.
+         if(!bFlashlight&&!bHeavy&&!bPistol&&!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyLongHandOrganic"))&&
+             InstallAuthoredHands(M,Pose,TEXT("SM_BX_Hands_LongOrganic"))){return M;}
++        // Existing Pistol-designated decorative hand pose only. Independent
++        // opt-out to accepted BS art, with BW and BX choices above unchanged.
++        if(!bFlashlight&&!bHeavy&&bPistol&&!FParse::Param(FCommandLine::Get(),TEXT("RavenLegacyPistolHandOrganic"))&&
++            InstallAuthoredHands(M,Pose,TEXT("SM_BY_Hands_PistolOrganic"))){return M;}
+         if(InstallAuthoredHands(M,Pose)){return M;}
+     }
+ #if !UE_BUILD_SHIPPING
