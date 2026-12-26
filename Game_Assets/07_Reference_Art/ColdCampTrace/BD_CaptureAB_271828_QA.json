@@ -1,0 +1,14 @@
+[
+  {
+    "capture": "control=1 tile=-3,20 tried=11 target=X=-5919.898 Y=49230.508 eye=X=-5665.831 Y=49335.746 aimZ=-137.9047 floorZ=-146.2424 residual=1.846 reloadStable=1 mesh=0 npc=0",
+    "mode": "Control",
+    "pose": "pose=X=-5665.831 Y=49335.746 Z=-55.242 rotation=P=-27.419022 Y=-157.499999 R=0.000000",
+    "site": "tile=-3,20 trial=7 rel=X=-5919.898 Y=49230.508 Z=-147.905 rot=P=3.645597 Y=-50.272597 R=2.370757 residual=1.846 installed=0 terrainSamples=13 collision=0"
+  },
+  {
+    "capture": "control=0 tile=-3,20 tried=11 target=X=-5919.898 Y=49230.508 eye=X=-5665.831 Y=49335.746 aimZ=-137.9047 floorZ=-146.2424 residual=1.846 reloadStable=1 mesh=1 npc=0",
+    "mode": "Candidate",
+    "pose": "pose=X=-5665.831 Y=49335.746 Z=-55.242 rotation=P=-27.419022 Y=-157.499999 R=0.000000",
+    "site": "tile=-3,20 trial=7 rel=X=-5919.898 Y=49230.508 Z=-147.905 rot=P=3.645597 Y=-50.272597 R=2.370757 residual=1.846 installed=1 terrainSamples=13 collision=0"
+  }
+]

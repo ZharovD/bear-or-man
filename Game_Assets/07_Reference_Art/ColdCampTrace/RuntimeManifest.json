@@ -1,0 +1,21 @@
+{
+  "base_commit": "0dc83fa0757283961b65ac289df79d14c459ce6f",
+  "base_tree": "7f91a00f45c93eed3fc2b72bccde4967336f8f95",
+  "sources": {
+    "ForestGenerator.cpp": {
+      "base_sha256": "c55b131f6f8241eb5a675916fc3a1bffcd0cfadf9abb4ea8339a058cf540c666",
+      "candidate_sha256": "752298347bce7d236bee5881b3e7ed23c5c00cbbd255f0f54ee08117ae5107a4"
+    },
+    "ForestGenerator.h": {
+      "base_sha256": "545d3ea999af3f84774181b9c714fcf3b0d26b481e8b8fd2c2edb556721d8a08",
+      "candidate_sha256": "78597690344b07c495250cabebbbd417bfbb53e7cdd0853930d010a6e140f631"
+    },
+    "BearOrManCharacter.cpp": {
+      "base_sha256": "d9cf9e547c28b3f4b8b164c8867cb86cfbf9ea4785756acafbe27dc5078a0e39",
+      "candidate_sha256": "c2310322111de0a90d5b69db015616ce15bf0aec1ea21bd15d3bfc2f9ad53efe"
+    }
+  },
+  "capture": "-RavenCapture=12 -RavenColdCampCheck",
+  "opt_out": "-RavenNoColdCampTrace",
+  "qa_npc_gate_only": 12
+}

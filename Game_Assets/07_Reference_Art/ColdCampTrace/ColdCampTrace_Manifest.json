@@ -1,0 +1,31 @@
+{
+  "name": "SM_Raven_ColdCampTrace",
+  "triangles": 934,
+  "vertices": 503,
+  "bounds_m": [
+    [
+      -0.5630695223808289,
+      0.6518512964248657
+    ],
+    [
+      -0.6211822032928467,
+      0.6451268792152405
+    ],
+    [
+      -0.009000003337860107,
+      0.19226258993148804
+    ]
+  ],
+  "materials": [
+    "LM_ColdStone",
+    "LM_CharredWood",
+    "LM_OxidizedTin"
+  ],
+  "slot_triangles": {
+    "LM_ColdStone": 480,
+    "LM_CharredWood": 210,
+    "LM_OxidizedTin": 244
+  },
+  "collision": "none",
+  "fbx_sha256": "363fb4f6e9729898dafb3f8f247269a9c2d50993dbb675a5ecde3ec2616ce8a5"
+}
