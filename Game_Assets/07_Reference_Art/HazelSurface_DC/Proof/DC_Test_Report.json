@@ -1,0 +1,43 @@
+{
+  "meshSha": "7b0b09454bc9754fbabb160abb7befead3a546eef0481b6d4df0b96de63c1d0d",
+  "originalMeshSha": "6e67a12842525aba84612b59f1c9e170c412e9d15bc114b7dd60d31d6cc503f4",
+  "lods": [
+    23770,
+    12360,
+    4991,
+    1783
+  ],
+  "protectedShared": {
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_ShrubTwigs": "afae26c6ad77402c55978ebcb5a09d4673d625bb18ad61f2b560fe70994d580c",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_forest": "f27a60154b8656d96de2086c2a38fdd53bcb34a8b7c9d352e762f2af8e5c1465",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_veins": "bfd0e68620c2734323b0da5ea99bce5d56ab57de20b5b09f3c8e913d6584ebe6",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_lime": "2919416d33159b844761a5cfa2c68b967ca663d32f484d01b1790268e569c4a5",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_shade": "39be70ddbbf66840bcc381bbd9c3d88a450edc3afccccdf9afca30fec01d1e6d",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_autumn": "4807e711ba28a82c050404b33dd32eeb7ea6615acaf9119d097b3c63a655583c",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Understory_Bramble": "820275015b5eb6ee14c56416841ed28d9358814aaaf4dc9cbea7100f5e809ad9",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Understory_Broadleaf": "bdab9129e83b9bd100210c670d80f8a8489d5b1b85878cc05bc7ccd97a1370f4"
+  },
+  "noGeometryChange": true,
+  "noWindChange": true,
+  "oldNearExit": 0,
+  "v1NearExit": 0,
+  "v2NearExit": 0,
+  "pairedFPS": [
+    {
+      "run": "DC_V2_PERF_STATIC",
+      "exit": 0,
+      "metrics": [
+        "RAVENWOOD_FRAME_CAPTURE n=1760 avgFPS=58.67 p50ms=17.023 p95ms=17.942 p99ms=18.535 over33=0 over50=0",
+        "RAVENWOOD_PERF_TORCH samples=1760 unlit=0 activations=1"
+      ]
+    },
+    {
+      "run": "DC_OLD_PERF_STATIC",
+      "exit": 0,
+      "metrics": [
+        "RAVENWOOD_FRAME_CAPTURE n=1791 avgFPS=59.69 p50ms=16.729 p95ms=17.731 p99ms=19.184 over33=1 over50=1",
+        "RAVENWOOD_PERF_TORCH samples=1791 unlit=0 activations=1"
+      ]
+    }
+  ]
+}
