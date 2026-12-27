@@ -1,0 +1,28 @@
+{
+  "source": "Game_Assets\\01_Ravenwood_Trees\\Ravenwood_Trees.blend",
+  "sourceSHA256": "7dd3250b1fa090bf6f6a6b328aed8db853e78a4b5074741e36264ab55d5278e5",
+  "existingHelper": "Game_Assets\\07_Reference_Art\\Spruce02_Refinement\\Build_Spruce02_Drooping.py",
+  "helperSHA256": "77288ebe90f43645bf0e93b6877604baa1c8deb49ebbe816703c958b54cbae01",
+  "triangles": 8306,
+  "vertices": 8897,
+  "bounds": [
+    [
+      -0.7474892139434814,
+      -0.7712112665176392,
+      -0.0005797352641820908
+    ],
+    [
+      0.7403578758239746,
+      0.7118907570838928,
+      2.1481897830963135
+    ]
+  ],
+  "materials": [
+    "M_Bark_Spruce",
+    "M_Needles_Spruce"
+  ],
+  "branches": 34,
+  "cards": 1131,
+  "fbxSHA256": "3dc344874c9c781d000b0262ebb9f4a58802435cf15d4d06f66212cfa5365f17",
+  "blendSHA256": "dd6bb8fd81053b8b24fbdbfb359994d921c0faff1a8ee35b19dc752b0a3ba470"
+}
