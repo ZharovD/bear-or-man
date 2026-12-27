@@ -1,0 +1,36 @@
+{
+  "fbxSHA256": "50bd0a40e311a572976524897a895d2c7b34f4349ff9f82fd986d4e54d6347af",
+  "vertices": 8317,
+  "triangles": 16212,
+  "bones": 16,
+  "materials": [
+    "CH_Broad_Craftsman jacket",
+    "CH_Broad_Craftsman pants",
+    "Boot leather",
+    "Old brass",
+    "CH_Broad_Craftsman trim",
+    "CH_Broad_Craftsman skin",
+    "CH_Broad_Craftsman hair",
+    "Warm ivory",
+    "Ink",
+    "CH_Broad_Craftsman lips",
+    "CH_Broad_Craftsman accent",
+    "Boot sole"
+  ],
+  "bounds": [
+    [
+      -0.513340175151825,
+      -0.20600008964538574,
+      -7.55056728252157e-09
+    ],
+    [
+      0.513340175151825,
+      0.18665997684001923,
+      1.809000015258789
+    ]
+  ],
+  "uvLayers": 1,
+  "allWeightsNormalized": true,
+  "baselineDegenerateFaces": 0,
+  "newDegenerateFaces": 0
+}
