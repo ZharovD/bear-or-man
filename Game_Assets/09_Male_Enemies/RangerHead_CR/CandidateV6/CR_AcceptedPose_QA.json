@@ -1,0 +1,561 @@
+{
+  "candidateSHA256": "73a3074696d91120fc4902768ae31d00268d185a50242759da5e0a29ac4b02e7",
+  "fbxSHA256": "302509a4cfd78e5249e6e14aa4b249420ea24a969b86a90d407a2b0a76c8873c",
+  "clips": {
+    "Idle": {
+      "source": "Game_Assets\\09_Male_Enemies\\QuietIdle_AY\\Pinewatch_Male_Enemies_QuietIdle_AY.blend",
+      "sourceSHA256": "7f2ebef50416e21d8cf4aae38c9008dfaad17f231e4d9e6af4b1c58a1fd04e68",
+      "action": "CH_Tall_Ranger_Idle",
+      "samples": [
+        {
+          "phase": 0.0,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.06457196432165802,
+          "seam_max_cm": 0.45446050353348255,
+          "min_edge_ratio": 0.9963764992783739,
+          "max_edge_ratio": 1.003964424564485
+        },
+        {
+          "phase": 0.08333333333333333,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.10175507050007582,
+          "seam_max_cm": 0.4084893502295017,
+          "min_edge_ratio": 0.9963398541417325,
+          "max_edge_ratio": 1.0028264425070537
+        },
+        {
+          "phase": 0.16666666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.08326428360305727,
+          "seam_max_cm": 0.4479993600398302,
+          "min_edge_ratio": 0.9934230462793865,
+          "max_edge_ratio": 1.0038294493211541
+        },
+        {
+          "phase": 0.25,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.033169082598760724,
+          "seam_max_cm": 0.5062068346887827,
+          "min_edge_ratio": 0.9972771362155356,
+          "max_edge_ratio": 1.0030068165242165
+        },
+        {
+          "phase": 0.3333333333333333,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.012741461978293955,
+          "seam_max_cm": 0.5505044013261795,
+          "min_edge_ratio": 0.9976630276953852,
+          "max_edge_ratio": 1.0028336304139898
+        },
+        {
+          "phase": 0.4166666666666667,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.013205411960370839,
+          "seam_max_cm": 0.5709832534193993,
+          "min_edge_ratio": 0.9957716225499305,
+          "max_edge_ratio": 1.0031150033779532
+        },
+        {
+          "phase": 0.5,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.03505955100990832,
+          "seam_max_cm": 0.5640605464577675,
+          "min_edge_ratio": 0.9962299903525635,
+          "max_edge_ratio": 1.0037928787055417
+        },
+        {
+          "phase": 0.5833333333333334,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.061819289112463593,
+          "seam_max_cm": 0.5423400551080704,
+          "min_edge_ratio": 0.9969060304572777,
+          "max_edge_ratio": 1.0032083800901248
+        },
+        {
+          "phase": 0.6666666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.08926909067668021,
+          "seam_max_cm": 0.541781960055232,
+          "min_edge_ratio": 0.9967935627407128,
+          "max_edge_ratio": 1.00338378319244
+        },
+        {
+          "phase": 0.75,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.09161607013083994,
+          "seam_max_cm": 0.5453339777886868,
+          "min_edge_ratio": 0.9972062814455467,
+          "max_edge_ratio": 1.0030429301034618
+        },
+        {
+          "phase": 0.8333333333333334,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.04657288664020598,
+          "seam_max_cm": 0.5315787624567747,
+          "min_edge_ratio": 0.9971700714403254,
+          "max_edge_ratio": 1.0022889144573688
+        },
+        {
+          "phase": 0.9166666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.014521321281790733,
+          "seam_max_cm": 0.49965674988925457,
+          "min_edge_ratio": 0.996683752636974,
+          "max_edge_ratio": 1.0034501121472479
+        },
+        {
+          "phase": 1.0,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.06457196432165802,
+          "seam_max_cm": 0.45446050353348255,
+          "min_edge_ratio": 0.9963764992783739,
+          "max_edge_ratio": 1.003964424564485
+        }
+      ]
+    },
+    "Walk": {
+      "source": "Game_Assets\\09_Male_Enemies\\Pinewatch_Male_Enemies_PlantedGait.blend",
+      "sourceSHA256": "2a41be73df6139dbfa379840a5c100a6160a77849aab00ba4e4c7edb242b54db",
+      "action": "CH_Tall_Ranger_Walk",
+      "samples": [
+        {
+          "phase": 0.0,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.02365267282584682,
+          "seam_max_cm": 0.40004150941967964,
+          "min_edge_ratio": 0.9946669859149707,
+          "max_edge_ratio": 1.0046482132161862
+        },
+        {
+          "phase": 0.08333333333333333,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.015083975449670106,
+          "seam_max_cm": 0.4000403452664614,
+          "min_edge_ratio": 0.996404982355306,
+          "max_edge_ratio": 1.0060610235523244
+        },
+        {
+          "phase": 0.16666666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.04334148543421179,
+          "seam_max_cm": 0.40002702735364437,
+          "min_edge_ratio": 0.9974760415161698,
+          "max_edge_ratio": 1.0035562651725862
+        },
+        {
+          "phase": 0.25,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.05353771848604083,
+          "seam_max_cm": 0.4000367596745491,
+          "min_edge_ratio": 0.9956943916890282,
+          "max_edge_ratio": 1.0040388158853495
+        },
+        {
+          "phase": 0.3333333333333333,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.043280929094180465,
+          "seam_max_cm": 0.40001701563596725,
+          "min_edge_ratio": 0.994324168942667,
+          "max_edge_ratio": 1.0038568174178462
+        },
+        {
+          "phase": 0.4166666666666667,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.01492525334469974,
+          "seam_max_cm": 0.4000479355454445,
+          "min_edge_ratio": 0.9958306514319349,
+          "max_edge_ratio": 1.0035510043998985
+        },
+        {
+          "phase": 0.5,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023649155627936125,
+          "seam_max_cm": 0.4000294953584671,
+          "min_edge_ratio": 0.9946957196128428,
+          "max_edge_ratio": 1.0042939600579421
+        },
+        {
+          "phase": 0.5833333333333334,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.009470184158999473,
+          "seam_max_cm": 0.400021905079484,
+          "min_edge_ratio": 0.9965846114986725,
+          "max_edge_ratio": 1.0044070014657354
+        },
+        {
+          "phase": 0.6666666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.03921353199984878,
+          "seam_max_cm": 0.4000482615083456,
+          "min_edge_ratio": 0.9947646989090063,
+          "max_edge_ratio": 1.0043399843358252
+        },
+        {
+          "phase": 0.75,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.04996180650778115,
+          "seam_max_cm": 0.4000376909971237,
+          "min_edge_ratio": 0.9954088810322277,
+          "max_edge_ratio": 1.0052773265695885
+        },
+        {
+          "phase": 0.8333333333333334,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.03928851801902056,
+          "seam_max_cm": 0.4000317770987749,
+          "min_edge_ratio": 0.9963426975074348,
+          "max_edge_ratio": 1.0039321324464079
+        },
+        {
+          "phase": 0.9166666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.009616694296710193,
+          "seam_max_cm": 0.4000389017164707,
+          "min_edge_ratio": 0.995856512274311,
+          "max_edge_ratio": 1.0026853418105521
+        },
+        {
+          "phase": 1.0,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.02365267282584682,
+          "seam_max_cm": 0.40004150941967964,
+          "min_edge_ratio": 0.9946669859149707,
+          "max_edge_ratio": 1.0046482132161862
+        }
+      ]
+    },
+    "Run": {
+      "source": "Game_Assets\\09_Male_Enemies\\RunArms_BE\\Pinewatch_Male_Enemies_RunArms_BE.blend",
+      "sourceSHA256": "08ee1d5b853205cf18a2bee501213972c77ab2c4fa18d038df077c69b264c5d5",
+      "action": "CH_Tall_Ranger_Run_BE",
+      "samples": [
+        {
+          "phase": 0.0,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.0236502310144715,
+          "seam_max_cm": 0.4000240471214056,
+          "min_edge_ratio": 0.9960290768825267,
+          "max_edge_ratio": 1.0032005879807362
+        },
+        {
+          "phase": 0.08333333333333333,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.0162157099111937,
+          "seam_max_cm": 0.40007983334362507,
+          "min_edge_ratio": 0.9966288149150843,
+          "max_edge_ratio": 1.0043366297944887
+        },
+        {
+          "phase": 0.16666666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.043122758506797254,
+          "seam_max_cm": 0.4000171087682247,
+          "min_edge_ratio": 0.9946469967907918,
+          "max_edge_ratio": 1.0046066714970305
+        },
+        {
+          "phase": 0.25,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.053269986528903246,
+          "seam_max_cm": 0.4000128712505102,
+          "min_edge_ratio": 0.9962666680777725,
+          "max_edge_ratio": 1.0041586105433005
+        },
+        {
+          "phase": 0.3333333333333333,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.04331677046138793,
+          "seam_max_cm": 0.4000411834567785,
+          "min_edge_ratio": 0.9951626142254244,
+          "max_edge_ratio": 1.003773791243328
+        },
+        {
+          "phase": 0.4166666666666667,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.014971416385378689,
+          "seam_max_cm": 0.40004472248256207,
+          "min_edge_ratio": 0.9968685446371404,
+          "max_edge_ratio": 1.0027977816590632
+        },
+        {
+          "phase": 0.5,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.02364904066780582,
+          "seam_max_cm": 0.4000361543148756,
+          "min_edge_ratio": 0.9955375768232654,
+          "max_edge_ratio": 1.0037047168201876
+        },
+        {
+          "phase": 0.5833333333333334,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.00950866742641665,
+          "seam_max_cm": 0.4000349435955286,
+          "min_edge_ratio": 0.9944937663616633,
+          "max_edge_ratio": 1.006193932403723
+        },
+        {
+          "phase": 0.6666666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.0392971996916458,
+          "seam_max_cm": 0.40000188164412975,
+          "min_edge_ratio": 0.9953242265150776,
+          "max_edge_ratio": 1.0038719343187847
+        },
+        {
+          "phase": 0.75,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.04968346329405904,
+          "seam_max_cm": 0.4000276792794466,
+          "min_edge_ratio": 0.9948885888132933,
+          "max_edge_ratio": 1.0047928008291553
+        },
+        {
+          "phase": 0.8333333333333334,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.03903225879184902,
+          "seam_max_cm": 0.4000411368906498,
+          "min_edge_ratio": 0.9965295601500804,
+          "max_edge_ratio": 1.003480871625465
+        },
+        {
+          "phase": 0.9166666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.010837909212568775,
+          "seam_max_cm": 0.4000432789325714,
+          "min_edge_ratio": 0.9970434483333035,
+          "max_edge_ratio": 1.003786354768141
+        },
+        {
+          "phase": 1.0,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.0236502310144715,
+          "seam_max_cm": 0.4000240471214056,
+          "min_edge_ratio": 0.9960290768825267,
+          "max_edge_ratio": 1.0032005879807362
+        }
+      ]
+    },
+    "Attack": {
+      "source": "Game_Assets\\09_Male_Enemies\\Pinewatch_Male_Enemies_PlantedGait.blend",
+      "sourceSHA256": "2a41be73df6139dbfa379840a5c100a6160a77849aab00ba4e4c7edb242b54db",
+      "action": "CH_Tall_Ranger_Attack",
+      "samples": [
+        {
+          "phase": 0.0,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023661920567974448,
+          "seam_max_cm": 0.40003061294555664,
+          "min_edge_ratio": 1.0,
+          "max_edge_ratio": 1.0
+        },
+        {
+          "phase": 0.08333333333333333,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023661920567974448,
+          "seam_max_cm": 0.40003061294555664,
+          "min_edge_ratio": 1.0,
+          "max_edge_ratio": 1.0
+        },
+        {
+          "phase": 0.16666666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023661920567974448,
+          "seam_max_cm": 0.40003061294555664,
+          "min_edge_ratio": 1.0,
+          "max_edge_ratio": 1.0
+        },
+        {
+          "phase": 0.25,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023637543199583888,
+          "seam_max_cm": 0.4000165965408087,
+          "min_edge_ratio": 0.9968543426082659,
+          "max_edge_ratio": 1.0008364431346206
+        },
+        {
+          "phase": 0.3333333333333333,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023656246776226908,
+          "seam_max_cm": 0.400035735219717,
+          "min_edge_ratio": 0.9987085379353133,
+          "max_edge_ratio": 1.0035346606962285
+        },
+        {
+          "phase": 0.4166666666666667,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023642953601665795,
+          "seam_max_cm": 0.4000255838036537,
+          "min_edge_ratio": 0.996124289827656,
+          "max_edge_ratio": 1.0032054647293167
+        },
+        {
+          "phase": 0.5,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023638494894839823,
+          "seam_max_cm": 0.4000220913439989,
+          "min_edge_ratio": 0.9985984738229816,
+          "max_edge_ratio": 1.0032351816846365
+        },
+        {
+          "phase": 0.5833333333333334,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023650431830901653,
+          "seam_max_cm": 0.4000350832939148,
+          "min_edge_ratio": 0.9966048812363992,
+          "max_edge_ratio": 1.0022815204133977
+        },
+        {
+          "phase": 0.6666666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023661920567974448,
+          "seam_max_cm": 0.40003061294555664,
+          "min_edge_ratio": 1.0,
+          "max_edge_ratio": 1.0
+        },
+        {
+          "phase": 0.75,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023661920567974448,
+          "seam_max_cm": 0.40003061294555664,
+          "min_edge_ratio": 1.0,
+          "max_edge_ratio": 1.0
+        },
+        {
+          "phase": 0.8333333333333334,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023661920567974448,
+          "seam_max_cm": 0.40003061294555664,
+          "min_edge_ratio": 1.0,
+          "max_edge_ratio": 1.0
+        },
+        {
+          "phase": 0.9166666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023661920567974448,
+          "seam_max_cm": 0.40003061294555664,
+          "min_edge_ratio": 1.0,
+          "max_edge_ratio": 1.0
+        },
+        {
+          "phase": 1.0,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023661920567974448,
+          "seam_max_cm": 0.40003061294555664,
+          "min_edge_ratio": 1.0,
+          "max_edge_ratio": 1.0
+        }
+      ]
+    },
+    "Death": {
+      "source": "Game_Assets\\09_Male_Enemies\\Pinewatch_Male_Enemies_Rigged_Death.blend",
+      "sourceSHA256": "37590d9d46c16ab74d3c7c70acd82d422dbcdcf62513661dd2868ed7efd1446a",
+      "action": "CH_Tall_Ranger_Death",
+      "samples": [
+        {
+          "phase": 0.0,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.02364898391533643,
+          "seam_max_cm": 0.40001869201660156,
+          "min_edge_ratio": 0.9999613478234676,
+          "max_edge_ratio": 1.0000218470886861
+        },
+        {
+          "phase": 0.08333333333333333,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023646370391361415,
+          "seam_max_cm": 0.4000249784439802,
+          "min_edge_ratio": 0.9965742088504971,
+          "max_edge_ratio": 1.0012745225848207
+        },
+        {
+          "phase": 0.16666666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023657252313569188,
+          "seam_max_cm": 0.4000399261713028,
+          "min_edge_ratio": 0.9973831013657071,
+          "max_edge_ratio": 1.0028458447083197
+        },
+        {
+          "phase": 0.25,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023655460972804576,
+          "seam_max_cm": 0.40005496703088284,
+          "min_edge_ratio": 0.994069843949955,
+          "max_edge_ratio": 1.005905831971706
+        },
+        {
+          "phase": 0.3333333333333333,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023659550060983747,
+          "seam_max_cm": 0.4000341519713402,
+          "min_edge_ratio": 0.9959216066307504,
+          "max_edge_ratio": 1.004747487685578
+        },
+        {
+          "phase": 0.4166666666666667,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023654630058445036,
+          "seam_max_cm": 0.4000198096036911,
+          "min_edge_ratio": 0.9972670212556145,
+          "max_edge_ratio": 1.0041365820007055
+        },
+        {
+          "phase": 0.5,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023645145120099187,
+          "seam_max_cm": 0.4000328481197357,
+          "min_edge_ratio": 0.9957545109777001,
+          "max_edge_ratio": 1.0024773887880731
+        },
+        {
+          "phase": 0.5833333333333334,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023659055295865983,
+          "seam_max_cm": 0.4000441636890173,
+          "min_edge_ratio": 0.9980533341071433,
+          "max_edge_ratio": 1.0026179131630482
+        },
+        {
+          "phase": 0.6666666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.023653704556636512,
+          "seam_max_cm": 0.4000382963567972,
+          "min_edge_ratio": 0.9952891538646654,
+          "max_edge_ratio": 1.0030568437700025
+        },
+        {
+          "phase": 0.75,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.06206849357113242,
+          "seam_max_cm": 0.4000472370535135,
+          "min_edge_ratio": 0.9921436344688622,
+          "max_edge_ratio": 1.0060321599538187
+        },
+        {
+          "phase": 0.8333333333333334,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.18684681272134185,
+          "seam_max_cm": 0.4000403452664614,
+          "min_edge_ratio": 0.9909755970106398,
+          "max_edge_ratio": 1.0107570160786403
+        },
+        {
+          "phase": 0.9166666666666666,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.07505002431571484,
+          "seam_max_cm": 0.4000383894890547,
+          "min_edge_ratio": 0.9905105624151453,
+          "max_edge_ratio": 1.0086887567741363
+        },
+        {
+          "phase": 1.0,
+          "upper_body_pairs": 0,
+          "seam_min_cm": 0.0006921653493918711,
+          "seam_max_cm": 0.4000320564955473,
+          "min_edge_ratio": 0.9917960741224099,
+          "max_edge_ratio": 1.0079312498478448
+        }
+      ]
+    }
+  }
+}
