@@ -1,0 +1,31 @@
+{
+  "seed": 314159,
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "roi": [
+    650,
+    430,
+    1320,
+    805
+  ],
+  "sampleStep": 2,
+  "controlGreenPixels": 20481,
+  "candidateStillGreenFraction": 0.9933108734925052,
+  "controlMeanLuma": 121.45427867779833,
+  "candidateMeanLuma": 106.73808626531876,
+  "lumaChangePercent": -12.116652103726722,
+  "controlMeanGreen": 130.90444802499877,
+  "candidateMeanGreen": 115.63854303989064,
+  "controlBrightGreenCount": 4509,
+  "candidateBrightGreenCount": 2394,
+  "meanAbsLumaDifference": 15.028636492358505,
+  "controlWarmPixels": 17713,
+  "controlWarmMeanLuma": 144.30549597470832,
+  "candidateWarmMeanLuma": 122.72286420143433,
+  "warmLumaChangePercent": -14.956209136384292,
+  "controlSHA256": "1E272AE7177C55AA903BE187F42D24A511876291C5233879C5212B8FC9678D6C",
+  "candidateSHA256": "FA6AC512DD23CE497101780EAECE57F43AAF4D3273627548D8ABE8253EFD7747",
+  "note": "Control-selected green and warm pixels inside shrub ROI; timing and wind may differ; not isolated material measures or full-scene FPS."
+}
