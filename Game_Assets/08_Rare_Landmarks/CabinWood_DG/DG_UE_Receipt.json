@@ -1,0 +1,327 @@
+{
+  "status": "PASS",
+  "saved_live_packages": [
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/DG_EndGrain/T_DG_EndGrain_Color",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/DG_EndGrain/T_DG_EndGrain_NormalGL",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/DG_EndGrain/T_DG_EndGrain_Roughness",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/DG_EndGrain/M_DG_Cabin_EndGrain_Weathered",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/SM_Raven_AbandonedCabin",
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/SM_Raven_AbandonedCabin_Open"
+  ],
+  "temporary_source_saved": false,
+  "records": [
+    {
+      "name": "SM_Raven_AbandonedCabin",
+      "old": {
+        "keys": [
+          "lm_bark",
+          "lm_weatheredwood",
+          "lm_endgrain",
+          "lm_roof",
+          "lm_moss",
+          "lm_void"
+        ],
+        "materials": [
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_LogWood",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_WeatheredWood",
+          "/Game/Ravenwood/ForestFloor/Materials/M_Floor_SplitWood",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_Roof",
+          "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Moss",
+          "/Game/Ravenwood/Materials/M_R18_02"
+        ],
+        "bounds": [
+          -3.5592041015625,
+          12.196090698242188,
+          240.17024540901184,
+          347.5592041015625,
+          292.0336456298828,
+          236.3293273448944
+        ],
+        "lods": 1,
+        "triangles": [
+          6096
+        ],
+        "uv_channels": [
+          1
+        ],
+        "collision": [
+          0,
+          "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+        ],
+        "sections": [
+          [
+            "lm_bark",
+            "lm_weatheredwood",
+            "lm_endgrain",
+            "lm_roof",
+            "lm_moss",
+            "lm_void"
+          ]
+        ],
+        "geometry": {
+          "triangles": 6096,
+          "position_crc_001cm": "40e4f0821cbeb07f9e0dde105bbbd964ae2b0bdfae11672f9e970955aae90fca"
+        }
+      },
+      "candidate": {
+        "keys": [
+          "lm_bark",
+          "lm_weatheredwood",
+          "lm_endgrain",
+          "lm_roof",
+          "lm_moss",
+          "lm_void"
+        ],
+        "materials": [
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_LogWood",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_WeatheredWood",
+          "/Game/Ravenwood/ForestFloor/Materials/M_Floor_SplitWood",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_Roof",
+          "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Moss",
+          "/Game/Ravenwood/Materials/M_R18_02"
+        ],
+        "bounds": [
+          -3.5592041015625,
+          12.196090698242188,
+          240.17024540901184,
+          347.5592041015625,
+          292.0336456298828,
+          236.3293273448944
+        ],
+        "lods": 1,
+        "triangles": [
+          6096
+        ],
+        "uv_channels": [
+          1
+        ],
+        "collision": [
+          0,
+          "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+        ],
+        "sections": [
+          [
+            "lm_bark",
+            "lm_weatheredwood",
+            "lm_endgrain",
+            "lm_roof",
+            "lm_moss",
+            "lm_void"
+          ]
+        ],
+        "geometry": {
+          "triangles": 6096,
+          "position_crc_001cm": "40e4f0821cbeb07f9e0dde105bbbd964ae2b0bdfae11672f9e970955aae90fca"
+        }
+      },
+      "new": {
+        "keys": [
+          "lm_bark",
+          "lm_weatheredwood",
+          "lm_endgrain",
+          "lm_roof",
+          "lm_moss",
+          "lm_void"
+        ],
+        "materials": [
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_LogWood",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_WeatheredWood",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/DG_EndGrain/M_DG_Cabin_EndGrain_Weathered",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_Roof",
+          "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Moss",
+          "/Game/Ravenwood/Materials/M_R18_02"
+        ],
+        "bounds": [
+          -3.5592041015625,
+          12.196090698242188,
+          240.17024540901184,
+          347.5592041015625,
+          292.0336456298828,
+          236.3293273448944
+        ],
+        "lods": 1,
+        "triangles": [
+          6096
+        ],
+        "uv_channels": [
+          1
+        ],
+        "collision": [
+          0,
+          "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+        ],
+        "sections": [
+          [
+            "lm_bark",
+            "lm_weatheredwood",
+            "lm_endgrain",
+            "lm_roof",
+            "lm_moss",
+            "lm_void"
+          ]
+        ],
+        "geometry": {
+          "triangles": 6096,
+          "position_crc_001cm": "40e4f0821cbeb07f9e0dde105bbbd964ae2b0bdfae11672f9e970955aae90fca"
+        }
+      }
+    },
+    {
+      "name": "SM_Raven_AbandonedCabin_Open",
+      "old": {
+        "keys": [
+          "lm_bark",
+          "lm_weatheredwood",
+          "lm_endgrain",
+          "lm_roof",
+          "lm_moss",
+          "lm_void"
+        ],
+        "materials": [
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_OpenCabin_LogWood_Weathered",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_OpenCabin_Planks_Weathered",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_OpenCabin_EndGrain_Weathered",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_Roof",
+          "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Moss",
+          "/Game/Ravenwood/Materials/M_R18_02"
+        ],
+        "bounds": [
+          -2.534759521484375,
+          12.194366455078125,
+          240.38638257980347,
+          346.5347595214844,
+          292.03192138671875,
+          236.11319017410278
+        ],
+        "lods": 1,
+        "triangles": [
+          6552
+        ],
+        "uv_channels": [
+          1
+        ],
+        "collision": [
+          0,
+          "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+        ],
+        "sections": [
+          [
+            "lm_bark",
+            "lm_weatheredwood",
+            "lm_endgrain",
+            "lm_roof",
+            "lm_moss",
+            "lm_void"
+          ]
+        ],
+        "geometry": {
+          "triangles": 6552,
+          "position_crc_001cm": "4b026e72944038b766f46b135a37dd27c0b61dbf452b24dd6c5e349f3185038f"
+        }
+      },
+      "candidate": {
+        "keys": [
+          "lm_bark",
+          "lm_weatheredwood",
+          "lm_endgrain",
+          "lm_roof",
+          "lm_moss",
+          "lm_void"
+        ],
+        "materials": [
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_OpenCabin_LogWood_Weathered",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_OpenCabin_Planks_Weathered",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_OpenCabin_EndGrain_Weathered",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_Roof",
+          "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Moss",
+          "/Game/Ravenwood/Materials/M_R18_02"
+        ],
+        "bounds": [
+          -2.534759521484375,
+          12.194366455078125,
+          240.38638257980347,
+          346.5347595214844,
+          292.03192138671875,
+          236.11319017410278
+        ],
+        "lods": 1,
+        "triangles": [
+          6552
+        ],
+        "uv_channels": [
+          1
+        ],
+        "collision": [
+          0,
+          "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+        ],
+        "sections": [
+          [
+            "lm_bark",
+            "lm_weatheredwood",
+            "lm_endgrain",
+            "lm_roof",
+            "lm_moss",
+            "lm_void"
+          ]
+        ],
+        "geometry": {
+          "triangles": 6552,
+          "position_crc_001cm": "4b026e72944038b766f46b135a37dd27c0b61dbf452b24dd6c5e349f3185038f"
+        }
+      },
+      "new": {
+        "keys": [
+          "lm_bark",
+          "lm_weatheredwood",
+          "lm_endgrain",
+          "lm_roof",
+          "lm_moss",
+          "lm_void"
+        ],
+        "materials": [
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_OpenCabin_LogWood_Weathered",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_OpenCabin_Planks_Weathered",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/DG_EndGrain/M_DG_Cabin_EndGrain_Weathered",
+          "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_Roof",
+          "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Moss",
+          "/Game/Ravenwood/Materials/M_R18_02"
+        ],
+        "bounds": [
+          -2.534759521484375,
+          12.194366455078125,
+          240.38638257980347,
+          346.5347595214844,
+          292.03192138671875,
+          236.11319017410278
+        ],
+        "lods": 1,
+        "triangles": [
+          6552
+        ],
+        "uv_channels": [
+          1
+        ],
+        "collision": [
+          0,
+          "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+        ],
+        "sections": [
+          [
+            "lm_bark",
+            "lm_weatheredwood",
+            "lm_endgrain",
+            "lm_roof",
+            "lm_moss",
+            "lm_void"
+          ]
+        ],
+        "geometry": {
+          "triangles": 6552,
+          "position_crc_001cm": "4b026e72944038b766f46b135a37dd27c0b61dbf452b24dd6c5e349f3185038f"
+        }
+      }
+    }
+  ],
+  "normal_GL_flip_green": true
+}

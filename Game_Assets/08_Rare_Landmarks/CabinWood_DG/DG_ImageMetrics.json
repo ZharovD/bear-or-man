@@ -1,0 +1,57 @@
+{
+  "description": "Real captured frames, crops only; temporal lighting may differ. ROI metrics descriptive only, no FPS claim.",
+  "interior": {
+    "control": "DG_Control_Bench.png",
+    "candidate": "DG_Candidate_Bench.png",
+    "controlSHA256": "479C7FCD6E020C6D8BB23B2C0D368567D56B3D04E05EB852908FB2E4A7297DA6",
+    "candidateSHA256": "8DA1763DF610FC78F8EA5122F3353DB5CE374DA0B7DB19725A32883E1054F740",
+    "roi": [
+      605,
+      165,
+      790,
+      875
+    ],
+    "descriptiveROI": {
+      "controlMean": 61.721767644484416,
+      "candidateMean": 61.704307167568565,
+      "meanAbsLumaChange": 8.389037544393771,
+      "sampleCount": 43362
+    }
+  },
+  "exterior": {
+    "control": "DF_314159_Cabin.png",
+    "candidate": "DG_Candidate_314159_Cabin.png",
+    "controlSHA256": "D633C7BEDD2F762E94ED7B9F543054CF92CB6B33ACE8034B1B2D7AFD637C78F1",
+    "candidateSHA256": "36E0F970EBFBBF152CB7B922B21F145655E3BFC58F96DE997CEDBA7565A89CE8",
+    "roi": [
+      520,
+      175,
+      868,
+      745
+    ],
+    "descriptiveROI": {
+      "controlMean": 55.893502121788515,
+      "candidateMean": 55.74259447990411,
+      "meanAbsLumaChange": 9.190554306414812,
+      "sampleCount": 40579
+    }
+  },
+  "closed": {
+    "control": "DF_Candidate_Cabin.png",
+    "candidate": "DG_Candidate_2047931393_Cabin.png",
+    "controlSHA256": "93B83C560FEFC935E22D28855B2D777D6CD1CEFA277B6C8FE4C999F14052C9B5",
+    "candidateSHA256": "E9230B47ED405E4F2AA50DCCE1A9BB654A1BCD4920B4F6C3E3E1C368EF4E1888",
+    "roi": [
+      1015,
+      230,
+      530,
+      650
+    ],
+    "descriptiveROI": {
+      "controlMean": 47.88604799114322,
+      "candidateMean": 48.20215843904198,
+      "meanAbsLumaChange": 8.047389418331262,
+      "sampleCount": 21679
+    }
+  }
+}
