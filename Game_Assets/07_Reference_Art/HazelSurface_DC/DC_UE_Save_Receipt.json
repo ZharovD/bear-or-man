@@ -1,0 +1,71 @@
+{
+  "assets": {
+    "/Game/Ravenwood/ReferenceArt/HazelSurface_DC/T_DC_HazelPigment": "a7850a5df60a4bfe11429baace1ae930f2c9f87d4acde2df51b9feef9da9038c",
+    "/Game/Ravenwood/ReferenceArt/HazelSurface_DC/T_DC_HazelNormal_GL": "8c589b04928e2532f7ce99dbd285d5d46a07b282f038a6f65d5379c78cf5f0dc",
+    "/Game/Ravenwood/ReferenceArt/HazelSurface_DC/M_DC_Hazel_forest": "0ebf7d753f91c8da9530a3089570ebb1fbcfcd031d345f9dc3c8c6f99407e991",
+    "/Game/Ravenwood/ReferenceArt/HazelSurface_DC/M_DC_Hazel_lime": "0f88a0985193f1a367ab69be0ae44a9e644d7c9e98af8273a1d9177e5b3e0e7e",
+    "/Game/Ravenwood/ReferenceArt/HazelSurface_DC/M_DC_Hazel_shade": "f0852bf1ddff36826243ab32038084b6860d2a30ccd9cbca3d9887324a47f265",
+    "/Game/Ravenwood/ReferenceArt/HazelSurface_DC/M_DC_Hazel_autumn": "6dace6b75b29398f7b101de48530388042d45606e62be1464e0e8f8e175ac35b"
+  },
+  "meshOld": "6e67a12842525aba84612b59f1c9e170c412e9d15bc114b7dd60d31d6cc503f4",
+  "meshNew": "7b0b09454bc9754fbabb160abb7befead3a546eef0481b6d4df0b96de63c1d0d",
+  "lods": [
+    23770,
+    12360,
+    4991,
+    1783
+  ],
+  "screens": [
+    1.0,
+    0.27000001072883606,
+    0.1080000028014183,
+    0.041999999433755875
+  ],
+  "slotsReassigned": 8,
+  "materialDetails": [
+    {
+      "old": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_forest",
+      "new": "/Game/Ravenwood/ReferenceArt/HazelSurface_DC/M_DC_Hazel_forest",
+      "wpoSHA256": "fa312f95c53bdee0e775403014c8e7d0b99b07f275dc213e249acaa7d3f6e0be",
+      "specularOld": 0.20000000298023224,
+      "specularNew": 0.16,
+      "roughnessUnchanged": true
+    },
+    {
+      "old": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_lime",
+      "new": "/Game/Ravenwood/ReferenceArt/HazelSurface_DC/M_DC_Hazel_lime",
+      "wpoSHA256": "fa312f95c53bdee0e775403014c8e7d0b99b07f275dc213e249acaa7d3f6e0be",
+      "specularOld": 0.20000000298023224,
+      "specularNew": 0.16,
+      "roughnessUnchanged": true
+    },
+    {
+      "old": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_shade",
+      "new": "/Game/Ravenwood/ReferenceArt/HazelSurface_DC/M_DC_Hazel_shade",
+      "wpoSHA256": "fa312f95c53bdee0e775403014c8e7d0b99b07f275dc213e249acaa7d3f6e0be",
+      "specularOld": 0.20000000298023224,
+      "specularNew": 0.16,
+      "roughnessUnchanged": true
+    },
+    {
+      "old": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_autumn",
+      "new": "/Game/Ravenwood/ReferenceArt/HazelSurface_DC/M_DC_Hazel_autumn",
+      "wpoSHA256": "fa312f95c53bdee0e775403014c8e7d0b99b07f275dc213e249acaa7d3f6e0be",
+      "specularOld": 0.20000000298023224,
+      "specularNew": 0.16,
+      "roughnessUnchanged": true
+    }
+  ],
+  "protected": {
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_ShrubTwigs": "afae26c6ad77402c55978ebcb5a09d4673d625bb18ad61f2b560fe70994d580c",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_forest": "f27a60154b8656d96de2086c2a38fdd53bcb34a8b7c9d352e762f2af8e5c1465",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_veins": "bfd0e68620c2734323b0da5ea99bce5d56ab57de20b5b09f3c8e913d6584ebe6",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_lime": "2919416d33159b844761a5cfa2c68b967ca663d32f484d01b1790268e569c4a5",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_shade": "39be70ddbbf66840bcc381bbd9c3d88a450edc3afccccdf9afca30fec01d1e6d",
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_autumn": "4807e711ba28a82c050404b33dd32eeb7ea6615acaf9119d097b3c63a655583c",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Understory_Bramble": "820275015b5eb6ee14c56416841ed28d9358814aaaf4dc9cbea7100f5e809ad9",
+    "/Game/Ravenwood/ForestFloor/Meshes/SM_Understory_Broadleaf": "bdab9129e83b9bd100210c670d80f8a8489d5b1b85878cc05bc7ccd97a1370f4"
+  },
+  "collisionUnchanged": true,
+  "geometryUnchanged": true
+}
