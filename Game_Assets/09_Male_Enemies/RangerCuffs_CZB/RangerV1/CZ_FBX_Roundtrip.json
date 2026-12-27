@@ -1,0 +1,36 @@
+{
+  "fbxSHA256": "7ab8abad36a5a2e7862fb7ed18665761fad38df9d145d48dd885cd4c8989ac02",
+  "vertices": 9425,
+  "triangles": 18508,
+  "bones": 16,
+  "materials": [
+    "CH_Tall_Ranger jacket",
+    "CH_Tall_Ranger pants",
+    "Boot leather",
+    "Old brass",
+    "CH_Tall_Ranger trim",
+    "CH_Tall_Ranger skin",
+    "CH_Tall_Ranger hair",
+    "Warm ivory",
+    "Ink",
+    "CH_Tall_Ranger lips",
+    "Boot sole",
+    "CH_Tall_Ranger accent"
+  ],
+  "bounds": [
+    [
+      -0.457220196723938,
+      -0.15800000727176666,
+      -3.1154863133764366e-09
+    ],
+    [
+      0.457220196723938,
+      0.17406967282295227,
+      2.059999942779541
+    ]
+  ],
+  "uvLayers": 1,
+  "allWeightsNormalized": true,
+  "baselineDegenerateFaces": 12,
+  "newDegenerateFaces": 0
+}

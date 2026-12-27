@@ -1,0 +1,76 @@
+{
+  "CZA_CANDIDATE_STUDIO_V1": {
+    "sha256": "F4759D65BE029EB0EF28E7180516A28A934449EAD59BEBE563B572B2F19C9F57",
+    "markers": [
+      "[2026.12.27-05.59.32:386][  0]LogTemp: Display: RAVENWOOD_WATER_SURFACE ready=1",
+      "RAVEN_MALE_SHOWCASE_POSE shot=FrontThreeQuarter variant=0 clip=CH_Tall_Ranger_Walk seconds=0.1342 length=0.9583 bones=16 mesh=/Game/Ravenwood/Enemies/CH_Tall_Ranger/CH_Tall_Ranger.CH_Tall_Ranger",
+      "RAVEN_MALE_SHOWCASE_POSE shot=FrontThreeQuarter variant=1 clip=CH_Broad_Craftsman_Walk seconds=0.1283 length=0.9167 bones=17 mesh=/Game/Ravenwood/Enemies/CH_Broad_Craftsman/CH_Broad_Craftsman.CH_Broad_Craftsman",
+      "RAVEN_MALE_SHOWCASE_POSE shot=FrontThreeQuarter variant=2 clip=CH_Average_Traveler_Walk seconds=0.1167 length=0.8333 bones=17 mesh=/Game/Ravenwood/Enemies/CH_Average_Traveler/CH_Average_Traveler.CH_Average_Traveler",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=FrontThreeQuarter variant=0 side=L forwardCm=11.450 ankleZ=14.851",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=FrontThreeQuarter variant=0 side=R forwardCm=7.677 ankleZ=20.963",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=FrontThreeQuarter variant=1 side=L forwardCm=7.621 ankleZ=15.400",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=FrontThreeQuarter variant=1 side=R forwardCm=5.759 ankleZ=20.390",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=FrontThreeQuarter variant=2 side=L forwardCm=8.943 ankleZ=14.981",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=FrontThreeQuarter variant=2 side=R forwardCm=6.016 ankleZ=20.476",
+      "RAVEN_MALE_SHOWCASE_POSE shot=WalkProfile variant=0 clip=CH_Tall_Ranger_Walk seconds=0.7571 length=0.9583 bones=16 mesh=/Game/Ravenwood/Enemies/CH_Tall_Ranger/CH_Tall_Ranger.CH_Tall_Ranger",
+      "RAVEN_MALE_SHOWCASE_POSE shot=WalkProfile variant=1 clip=CH_Broad_Craftsman_Walk seconds=0.7242 length=0.9167 bones=17 mesh=/Game/Ravenwood/Enemies/CH_Broad_Craftsman/CH_Broad_Craftsman.CH_Broad_Craftsman",
+      "RAVEN_MALE_SHOWCASE_POSE shot=WalkProfile variant=2 clip=CH_Average_Traveler_Walk seconds=0.6583 length=0.8333 bones=17 mesh=/Game/Ravenwood/Enemies/CH_Average_Traveler/CH_Average_Traveler.CH_Average_Traveler",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=WalkProfile variant=0 side=L forwardCm=22.848 ankleZ=26.043",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=WalkProfile variant=0 side=R forwardCm=9.767 ankleZ=15.004",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=WalkProfile variant=1 side=L forwardCm=17.861 ankleZ=23.391",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=WalkProfile variant=1 side=R forwardCm=8.313 ankleZ=15.224",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=WalkProfile variant=2 side=L forwardCm=19.754 ankleZ=24.565",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=WalkProfile variant=2 side=R forwardCm=8.998 ankleZ=15.312",
+      "RAVEN_MALE_SHOWCASE_POSE shot=RunProfile variant=0 clip=CH_Tall_Ranger_Run seconds=0.3438 length=0.6250 bones=16 mesh=/Game/Ravenwood/Enemies/CH_Tall_Ranger/CH_Tall_Ranger.CH_Tall_Ranger",
+      "RAVEN_MALE_SHOWCASE_POSE shot=RunProfile variant=1 clip=CH_Broad_Craftsman_Run seconds=0.3896 length=0.7083 bones=17 mesh=/Game/Ravenwood/Enemies/CH_Broad_Craftsman/CH_Broad_Craftsman.CH_Broad_Craftsman",
+      "RAVEN_MALE_SHOWCASE_POSE shot=RunProfile variant=2 clip=CH_Average_Traveler_Run seconds=0.3438 length=0.6250 bones=17 mesh=/Game/Ravenwood/Enemies/CH_Average_Traveler/CH_Average_Traveler.CH_Average_Traveler",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=RunProfile variant=0 side=L forwardCm=27.443 ankleZ=36.725",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=RunProfile variant=0 side=R forwardCm=8.574 ankleZ=13.997",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=RunProfile variant=1 side=L forwardCm=21.081 ankleZ=32.112",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=RunProfile variant=1 side=R forwardCm=7.376 ankleZ=14.752",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=RunProfile variant=2 side=L forwardCm=23.368 ankleZ=34.142",
+      "RAVEN_MALE_SHOWCASE_KNEE shot=RunProfile variant=2 side=R forwardCm=7.602 ankleZ=14.740",
+      "RAVEN_MALE_SHOWCASE_PASS models=3 captures=3"
+    ]
+  },
+  "CZA_CANDIDATE_STATIC_V1": {
+    "sha256": "2FBFD9339AA05CC33C9EEF34EF5B784B0D1C84BD65DEAA456D8E0B32766B87FA",
+    "markers": [
+      "[2026.12.27-06.00.20:362][  0]LogTemp: Display: RAVENWOOD_WATER_SURFACE ready=1",
+      "[2026.12.27-06.01.04:535][493]LogTemp: Display: RAVENWOOD_FRAME_CAPTURE n=1796 avgFPS=59.86 p50ms=16.709 p95ms=17.682 p99ms=18.062 over33=0 over50=0",
+      "[2026.12.27-06.01.04:535][493]LogTemp: Display: RAVENWOOD_PERF_TORCH samples=1796 unlit=0 activations=1"
+    ]
+  },
+  "CZA_CANDIDATE_ROUTE_V1": {
+    "sha256": "B73101FDDDC6D78949D7DBC5A86A26CB42136174A22E1DC479D94CFA69EC623B",
+    "markers": [
+      "[2026.12.27-06.01.55:914][  0]LogTemp: Display: RAVENWOOD_WATER_SURFACE ready=1",
+      "[2026.12.27-06.02.40:291][491]LogTemp: Display: RAVENWOOD_FRAME_CAPTURE n=1751 avgFPS=58.36 p50ms=17.125 p95ms=19.192 p99ms=26.262 over33=3 over50=1",
+      "[2026.12.27-06.02.40:291][491]LogTemp: Display: RAVENWOOD_ROUTE_CAPTURE travelM=147.33 tiles=8 resets=0",
+      "[2026.12.27-06.02.40:291][491]LogTemp: Display: RAVENWOOD_PERF_TORCH samples=1751 unlit=0 activations=1"
+    ]
+  },
+  "CZA_CANDIDATE_WET_V1": {
+    "sha256": "AD86F3BCC318FB15DA6E74AA86AA81038AF05047EF7C249A4DC8D1F6C84DCFBA",
+    "markers": [
+      "[2026.12.27-06.05.32:678][  0]LogTemp: Display: RAVENWOOD_WATER_SURFACE ready=1",
+      "[2026.12.27-06.05.42:313][ 73]LogTemp: Display: RAVENWOOD_CAPTURE kind=3 pose=X=4085.000 Y=-400.000 Z=-219.560 rotation=P=-9.000000 Y=180.000000 R=0.000000"
+    ]
+  },
+  "CZA_REPEAT_CONTROL_STATIC_V1": {
+    "sha256": "03078CD8831B3E6D55A589C4221797F51E5E6787A005CC8EFD07E5948DC1A3F9",
+    "markers": [
+      "[2026.12.27-06.06.28:635][  0]LogTemp: Display: RAVENWOOD_WATER_SURFACE ready=1",
+      "[2026.12.27-06.07.12:872][697]LogTemp: Display: RAVENWOOD_FRAME_CAPTURE n=1950 avgFPS=64.99 p50ms=15.383 p95ms=16.321 p99ms=16.700 over33=0 over50=0",
+      "[2026.12.27-06.07.12:872][697]LogTemp: Display: RAVENWOOD_PERF_TORCH samples=1950 unlit=0 activations=1"
+    ]
+  },
+  "CZA_REPEAT_CANDIDATE_STATIC_V1": {
+    "sha256": "6658A89EB61ECF16F021D1BF2586835FCC85B7F89F52616C9AB343C60FCC4EFD",
+    "markers": [
+      "[2026.12.27-06.07.32:255][  0]LogTemp: Display: RAVENWOOD_WATER_SURFACE ready=1",
+      "[2026.12.27-06.08.16:338][710]LogTemp: Display: RAVENWOOD_FRAME_CAPTURE n=1936 avgFPS=64.53 p50ms=15.508 p95ms=16.459 p99ms=17.251 over33=0 over50=0",
+      "[2026.12.27-06.08.16:338][710]LogTemp: Display: RAVENWOOD_PERF_TORCH samples=1936 unlit=0 activations=1"
+    ]
+  }
+}

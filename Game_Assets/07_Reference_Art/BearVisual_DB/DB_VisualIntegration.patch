@@ -1,0 +1,80 @@
+diff --git a/Source/Bear_or_man/EnemyCharacter.cpp b/Source/Bear_or_man/EnemyCharacter.cpp
+index 7eb5aec..a466a55 100644
+--- a/Source/Bear_or_man/EnemyCharacter.cpp
++++ b/Source/Bear_or_man/EnemyCharacter.cpp
+@@ -18,6 +18,8 @@
+ #include "Materials/MaterialInstanceDynamic.h"
+ #include "Materials/MaterialInterface.h"
+ #include "UObject/ConstructorHelpers.h"
++#include "Misc/CommandLine.h"
++#include "Misc/Parse.h"
+ 
+ AEnemyCharacter::AEnemyCharacter()
+ {
+@@ -76,10 +78,15 @@ AEnemyCharacter::AEnemyCharacter()
+ 	// Модель медведя. Импортирована из Blender в масштабе 1 юнит = 1 м,
+ 	// поэтому компонент растянут в 100 раз (1 м -> 100 см UE).
+ 	static ConstructorHelpers::FObjectFinder<UStaticMesh> BearFinder(TEXT("/Game/Models/Bear/SM_BrownBear.SM_BrownBear"));
++    static ConstructorHelpers::FObjectFinder<UStaticMesh> BearVisualDBFinder(TEXT("/Game/Ravenwood/ReferenceArt/BearVisual_DB/SM_BrownBear_DB.SM_BrownBear_DB"));
+ 
+ 	BearMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BearMesh"));
+ 	BearMesh->SetupAttachment(GetCapsuleComponent());
+-	if (BearFinder.Succeeded())
++	if (BearVisualDBFinder.Succeeded() && !FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyBearVisual")))
++	{
++		BearMesh->SetStaticMesh(BearVisualDBFinder.Object);
++	}
++	else if (BearFinder.Succeeded())
+ 	{
+ 		BearMesh->SetStaticMesh(BearFinder.Object);
+ 	}
+@@ -140,16 +147,35 @@ void AEnemyCharacter::ApplyEnemyMaterials()
+ 		{ TEXT("M_Bear_Claw"),		FLinearColor(0.135f, 0.090f, 0.061f) }
+ 	};
+ 
++    // DB visual-only variant: preserve the old mesh and palette as a fallback.
++    const bool bDBVisual = MeshAsset->GetPathName() == TEXT("/Game/Ravenwood/ReferenceArt/BearVisual_DB/SM_BrownBear_DB.SM_BrownBear_DB");
++    const TMap<FName, FLinearColor> DBPalette =
++    {
++        { TEXT("M_Bear_Cinnamon"), FLinearColor(.118f, .074f, .044f) },
++        { TEXT("M_Bear_Dark_Fur"), FLinearColor(.118f, .074f, .044f) },
++        { TEXT("M_Bear_Warm_Fur"), FLinearColor(.118f, .074f, .044f) },
++        { TEXT("M_Bear_Eye"), FLinearColor(.009f, .006f, .004f) },
++        { TEXT("M_Bear_Iris"), FLinearColor(.052f, .030f, .014f) },
++        { TEXT("M_Bear_Muzzle"), FLinearColor(.145f, .097f, .063f) },
++        { TEXT("M_Bear_Nose"), FLinearColor(.025f, .018f, .016f) },
++        { TEXT("M_Bear_Claw"), FLinearColor(.078f, .060f, .045f) }
++    };
++
+ 	PartMaterials.Reset();
+ 	PartBaseColors.Reset();
+ 
+ 	const TArray<FStaticMaterial>& Materials = MeshAsset->GetStaticMaterials();
+ 	for (int32 SlotIndex = 0; SlotIndex < Materials.Num(); ++SlotIndex)
+ 	{
+-		const FLinearColor* FoundColor = Palette.Find(Materials[SlotIndex].MaterialSlotName);
++		const FLinearColor* FoundColor = (bDBVisual ? DBPalette : Palette).Find(Materials[SlotIndex].MaterialSlotName);
+ 		const FLinearColor BaseColor = FoundColor ? *FoundColor : FLinearColor(0.15f, 0.09f, 0.05f);
+ 
+-		UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(BaseMaterial, this);
++		UMaterialInterface* MaterialTemplate = bDBVisual ? MeshAsset->GetMaterial(SlotIndex) : BaseMaterial;
++        if (!MaterialTemplate)
++        {
++            MaterialTemplate = BaseMaterial;
++        }
++        UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(MaterialTemplate, this);
+ 		if (!Material)
+ 		{
+ 			continue;
+@@ -161,6 +187,11 @@ void AEnemyCharacter::ApplyEnemyMaterials()
+ 		PartMaterials.Add(Material);
+ 		PartBaseColors.Add(BaseColor);
+ 	}
++    if (FParse::Param(FCommandLine::Get(), TEXT("RavenDBBearVisualCheck")))
++    {
++        UE_LOG(LogTemp, Display, TEXT("RAVEN_DB_BEAR_VISUAL candidate=%d asset=%s slots=%d dynamicMaterials=%d scale=%s"),
++            bDBVisual ? 1 : 0, *MeshAsset->GetPathName(), Materials.Num(), PartMaterials.Num(), *BearMesh->GetRelativeScale3D().ToString());
++    }
+ }
+ 
+ void AEnemyCharacter::UpdateDamageFlash(float DeltaSeconds)

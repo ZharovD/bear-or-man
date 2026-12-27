@@ -1,0 +1,24 @@
+{
+  "version": "DC_HAZEL_V2_DARKER",
+  "size": [
+    512,
+    512
+  ],
+  "originalProcedural": true,
+  "uvConvention": "U across blade, V=1-original longitudinal fraction due exported FBX",
+  "colorRange": [
+    0.19139278566104626,
+    0.44405590645217796
+  ],
+  "colorMeans": [
+    0.32655763098649954,
+    0.2801509339335049,
+    0.3016776069218341
+  ],
+  "normalXYRMS": 0.02282303146127951,
+  "normalXYMax": 0.10360582300257282,
+  "files": {
+    "T_DC_HazelPigment.png": "a38c158d14b4bc5c392eb0d0576658f77190e82c9f7f36fee2a1e599f04cc26b",
+    "T_DC_HazelNormal_GL.png": "d2c1ef66d6b143a53ed9d594a291f46de93c78f7ed964c0f39fc08b2a040469e"
+  }
+}

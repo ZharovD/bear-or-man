@@ -158,6 +158,8 @@ protected:
     UPROPERTY(Transient)
     TArray<TObjectPtr<UStaticMesh>> StreamShrubs;
     UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> StreamDAJuvenile;
+    UPROPERTY(Transient)
     TObjectPtr<UStaticMesh> StreamDeadfall;
     UPROPERTY(Transient)
     TArray<TObjectPtr<UStaticMesh>> MushroomMeshes;

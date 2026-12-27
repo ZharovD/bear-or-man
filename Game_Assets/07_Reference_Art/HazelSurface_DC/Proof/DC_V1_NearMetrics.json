@@ -1,0 +1,26 @@
+{
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "roi": [
+    750,
+    390,
+    1190,
+    790
+  ],
+  "sampleStep": 2,
+  "controlGreenPixels": 23615,
+  "candidateStillGreenFraction": 0.9966970146093584,
+  "controlMeanLuma": 133.04898500952729,
+  "candidateMeanLuma": 119.01587122591627,
+  "lumaChangePercent": -10.54732870198607,
+  "controlMeanGreen": 144.13745500741055,
+  "candidateMeanGreen": 130.56874867668856,
+  "controlBrightGreenCount": 5816,
+  "candidateBrightGreenCount": 3766,
+  "meanAbsLumaDifference": 14.239567122591613,
+  "controlSHA256": "E409322E1428299642AA7DA1D19F61AE585A061EA7043D57725E1C6CEAB3D355",
+  "candidateSHA256": "6480EF4BF9890D2BEFA48513CFF487101AFD0B36CA7FC5E4E0F0F4953C201F77",
+  "note": "Control-selected central green pixel ROI, non-identical actors/foliage motion may cause small paired differences; not a whole-image metric."
+}

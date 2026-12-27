@@ -1,0 +1,50 @@
+{
+  "assets": {
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/T_DB_FurTone": "0a00ee5bd746d47e9218e1b5472b6620508d2856d292fbf4c7f3a0279f5dbebc",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/T_DB_FurNormal_GL": "5735f8f0e519ca97225afe007f4170a1242a4ca37cf70fd13fbf1766b09f908e",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/M_DB_Fur": "15445415a299a02775ea93b900cc9c06f39234742858e68cf55ce9abcaceca81",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/M_DB_Muzzle": "10a018615910afe4417142073ea132ccdeb9005604a3942fbe604026ec15d690",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/M_DB_Eye": "f9188afa96bcc1b925633ab99a88373d4ded12d5d8378814036f994fe310d20a",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/M_DB_Nose": "20a494ade79f78b48429bed4bbdfe1ce16d536127cd5f35ef25fa633d73e34cd",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/M_DB_Claw": "01e27ac7e6997d051f74e063df8769ad1c59bb2f70bc58781c3e60a8a568a95e",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/SM_BrownBear_DB": "e54e5acaa042482b46052a46c51b0fca55dd43ffcde475d206110aff44f4646e"
+  },
+  "originalAssetSHA256": "2b8d9ce1919e389193ea8e5725f35f00cf0ea5a8ab8d191864a210f6da8ed33a",
+  "triangles": [
+    22470,
+    10785,
+    3819,
+    1236
+  ],
+  "screens": [
+    1.0,
+    0.27000001072883606,
+    0.10999999940395355,
+    0.041999999433755875
+  ],
+  "slots": [
+    "M_Bear_Cinnamon",
+    "M_Bear_Dark_Fur",
+    "M_Bear_Warm_Fur",
+    "M_Bear_Eye",
+    "M_Bear_Iris",
+    "M_Bear_Muzzle",
+    "M_Bear_Nose",
+    "M_Bear_Claw"
+  ],
+  "bounds": [
+    [
+      -0.00018584728240966797,
+      0.2635963261127472,
+      0.6324801162771045
+    ],
+    [
+      0.3676607012748718,
+      1.1044035851955414,
+      0.6324800535150708
+    ]
+  ],
+  "zeroCollision": true,
+  "vertexColorReplace": true,
+  "sourceManifestSHA256": "42ff70e6cbc9bc6eeb7516175b61c27532fbe719d80d2d794b33a8c5b458dc6b"
+}

@@ -1,0 +1,12 @@
+import bpy,sys,json,hashlib,math
+from pathlib import Path
+from mathutils import Vector
+root=Path(sys.argv[sys.argv.index('--')+1]);cand=root/'Saved/CZ_Cuff_Audit/RangerV1';mf=json.loads((cand/'CZ_Manifest.json').read_text());fbx=cand/'CH_Tall_Ranger.fbx';sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();assert sha(fbx)==mf['fbxSHA256']
+def degen_signature(mesh):return sorted((p.material_index,tuple(sorted(tuple(round(float(x),7)for x in mesh.matrix_world@mesh.data.vertices[i].co)for i in p.vertices))) for p in mesh.data.polygons if p.area<=1e-10)
+old=root/'Game_Assets/09_Male_Enemies/RangerHands_CY/CandidateV1/CH_Tall_Ranger.fbx'
+bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.fbx(filepath=str(old));oldmesh=next(o for o in bpy.data.objects if o.type=='MESH');old_sig=degen_signature(oldmesh);assert len(old_sig)==12; bpy.context.view_layer.update(); oldpts=[oldmesh.matrix_world@v.co for v in oldmesh.data.vertices]; oldbounds=[[min(p[j]for p in oldpts)for j in range(3)],[max(p[j]for p in oldpts)for j in range(3)]]
+bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.fbx(filepath=str(fbx));meshes=[o for o in bpy.data.objects if o.type=='MESH'];arms=[o for o in bpy.data.objects if o.type=='ARMATURE'];assert len(meshes)==len(arms)==1,(len(meshes),len(arms));mesh=meshes[0];rig=arms[0];d=mesh.data;assert len(rig.data.bones)==16;assert len(d.materials)==12 and len(d.uv_layers)==1; print('CZ_FBX_MATERIALS',[x.name for x in d.materials],flush=True);d.calc_loop_triangles();assert len(d.loop_triangles)==mf['newTris'],(len(d.loop_triangles),mf['newTris']);assert degen_signature(mesh)==old_sig and all(len(p.vertices)>=3 for p in d.polygons),'new degenerate polygon in roundtrip';assert all(len(v.groups)>0 and abs(sum(g.weight for g in v.groups)-1)<1e-4 for v in d.vertices),'bad weights';bpy.context.view_layer.update();pts=[mesh.matrix_world@v.co for v in d.vertices];b=[[min(p[j]for p in pts)for j in range(3)],[max(p[j]for p in pts)for j in range(3)]];print('CZ_FBX_BOUNDS',b,flush=True);assert max(abs(b[i][j]-oldbounds[i][j])for i in range(2)for j in range(3))<1e-4,(b,oldbounds);report={'fbxSHA256':sha(fbx),'vertices':len(d.vertices),'triangles':len(d.loop_triangles),'bones':len(rig.data.bones),'materials':[v.name for v in d.materials],'bounds':b,'uvLayers':len(d.uv_layers),'allWeightsNormalized':True,'baselineDegenerateFaces':len(old_sig),'newDegenerateFaces':0};(cand/'CZ_FBX_Roundtrip.json').write_text(json.dumps(report,indent=2)); print('CZ_FBX_ROUNDTRIP_PASS',report,flush=True)
+
+
+
+

@@ -1,0 +1,1731 @@
+{
+  "candidateSHA256": "152106e6b7f7fb491c5a787e2fb127e4114df0d44597eac99cb52643cee1d5e6",
+  "fbxSHA256": "86d97065304362d1585a967c72c7ecf6b39b2d87cd38d33099f5d28a542e8730",
+  "clips": {
+    "Idle": {
+      "source": "Game_Assets\\09_Male_Enemies\\QuietIdle_AY\\Pinewatch_Male_Enemies_QuietIdle_AY.blend",
+      "sourceSHA256": "7f2ebef50416e21d8cf4aae38c9008dfaad17f231e4d9e6af4b1c58a1fd04e68",
+      "action": "CH_Broad_Craftsman_Idle",
+      "samples": [
+        {
+          "phase": 0.0,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.779847480065655e-05,
+              "wrist_max_m": 0.022226348519325256,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999344591206324,
+              "max_edge_ratio": 1.0000672588267268
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.277212666347623e-05,
+              "wrist_max_m": 0.02223316766321659,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999271120624694,
+              "max_edge_ratio": 1.000054581161377
+            }
+          }
+        },
+        {
+          "phase": 0.08333333333333333,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7714417481329292e-05,
+              "wrist_max_m": 0.022226322442293167,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998655257905056,
+              "max_edge_ratio": 1.0000708448664375
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.278619108954445e-05,
+              "wrist_max_m": 0.02223316766321659,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998229550720514,
+              "max_edge_ratio": 1.0000568272538612
+            }
+          }
+        },
+        {
+          "phase": 0.16666666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7745938748703338e-05,
+              "wrist_max_m": 0.022226396948099136,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999210132892528,
+              "max_edge_ratio": 1.000093197502828
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.272254101233557e-05,
+              "wrist_max_m": 0.022233210504055023,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999276262428415,
+              "max_edge_ratio": 1.0000586089038863
+            }
+          }
+        },
+        {
+          "phase": 0.25,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.773854273778852e-05,
+              "wrist_max_m": 0.02222641557455063,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999210664361139,
+              "max_edge_ratio": 1.0000570093717498
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.275584307033569e-05,
+              "wrist_max_m": 0.022233203053474426,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999292111852434,
+              "max_edge_ratio": 1.00005691754046
+            }
+          }
+        },
+        {
+          "phase": 0.3333333333333333,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.774267184373457e-05,
+              "wrist_max_m": 0.02222633734345436,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999449884630917,
+              "max_edge_ratio": 1.0001641579585805
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.275945194531232e-05,
+              "wrist_max_m": 0.022233251482248306,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999302689970967,
+              "max_edge_ratio": 1.0000854774778474
+            }
+          }
+        },
+        {
+          "phase": 0.4166666666666667,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7711383407004178e-05,
+              "wrist_max_m": 0.022226417437195778,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999049301701086,
+              "max_edge_ratio": 1.000056136958633
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.278131619794294e-05,
+              "wrist_max_m": 0.022233247756958008,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999121298572987,
+              "max_edge_ratio": 1.000060213761339
+            }
+          }
+        },
+        {
+          "phase": 0.5,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.769648224581033e-05,
+              "wrist_max_m": 0.022226303815841675,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999232628051405,
+              "max_edge_ratio": 1.0000759832027262
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.268506255466491e-05,
+              "wrist_max_m": 0.022233257070183754,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999031619223889,
+              "max_edge_ratio": 1.0001086445715666
+            }
+          }
+        },
+        {
+          "phase": 0.5833333333333334,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.781464925443288e-05,
+              "wrist_max_m": 0.022226331755518913,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999260758352951,
+              "max_edge_ratio": 1.0000601932530249
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.269258589483798e-05,
+              "wrist_max_m": 0.022233175113797188,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999380441882854,
+              "max_edge_ratio": 1.0000655566385583
+            }
+          }
+        },
+        {
+          "phase": 0.6666666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7782898794393986e-05,
+              "wrist_max_m": 0.022226370871067047,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998972154164953,
+              "max_edge_ratio": 1.0001239473485821
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.277787466999143e-05,
+              "wrist_max_m": 0.022233258932828903,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999153809146359,
+              "max_edge_ratio": 1.0000719971457812
+            }
+          }
+        },
+        {
+          "phase": 0.75,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7815995306591503e-05,
+              "wrist_max_m": 0.022226396948099136,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999141092564305,
+              "max_edge_ratio": 1.0000773547406596
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.271685848943889e-05,
+              "wrist_max_m": 0.022233182564377785,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999319564308947,
+              "max_edge_ratio": 1.000078945531618
+            }
+          }
+        },
+        {
+          "phase": 0.8333333333333334,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7795369785744697e-05,
+              "wrist_max_m": 0.02222636342048645,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999248255178379,
+              "max_edge_ratio": 1.0000654683076555
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.277479693992063e-05,
+              "wrist_max_m": 0.022233199328184128,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.999945292976693,
+              "max_edge_ratio": 1.0000852738365107
+            }
+          }
+        },
+        {
+          "phase": 0.9166666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.780715501809027e-05,
+              "wrist_max_m": 0.02222636342048645,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999296465163017,
+              "max_edge_ratio": 1.000055288474209
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.265762491850182e-05,
+              "wrist_max_m": 0.0222331415861845,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.999934933318387,
+              "max_edge_ratio": 1.0000912520679182
+            }
+          }
+        },
+        {
+          "phase": 1.0,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.779847480065655e-05,
+              "wrist_max_m": 0.022226348519325256,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999344591206324,
+              "max_edge_ratio": 1.0000672588267268
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.277212666347623e-05,
+              "wrist_max_m": 0.02223316766321659,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999271120624694,
+              "max_edge_ratio": 1.000054581161377
+            }
+          }
+        }
+      ]
+    },
+    "Walk": {
+      "source": "Game_Assets\\09_Male_Enemies\\Pinewatch_Male_Enemies_PlantedGait.blend",
+      "sourceSHA256": "2a41be73df6139dbfa379840a5c100a6160a77849aab00ba4e4c7edb242b54db",
+      "action": "CH_Broad_Craftsman_Walk",
+      "samples": [
+        {
+          "phase": 0.0,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7814169041230343e-05,
+              "wrist_max_m": 0.02222641184926033,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999439866823335,
+              "max_edge_ratio": 1.0000787054964426
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.272358875023201e-05,
+              "wrist_max_m": 0.022233251482248306,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999267538605345,
+              "max_edge_ratio": 1.0000919168623013
+            }
+          }
+        },
+        {
+          "phase": 0.08333333333333333,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.775813325366471e-05,
+              "wrist_max_m": 0.02222638577222824,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999331651464202,
+              "max_edge_ratio": 1.000072491446801
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.279816003981978e-05,
+              "wrist_max_m": 0.02223326452076435,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999255600102446,
+              "max_edge_ratio": 1.0000760513671505
+            }
+          }
+        },
+        {
+          "phase": 0.16666666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7788006516639143e-05,
+              "wrist_max_m": 0.022226322442293167,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999353137004261,
+              "max_edge_ratio": 1.0000503573351653
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.272680472349748e-05,
+              "wrist_max_m": 0.02223319374024868,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999097570190018,
+              "max_edge_ratio": 1.0000757130569387
+            }
+          }
+        },
+        {
+          "phase": 0.25,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.777908437361475e-05,
+              "wrist_max_m": 0.022226350381970406,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999176256851057,
+              "max_edge_ratio": 1.0000640075931262
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.277132630813867e-05,
+              "wrist_max_m": 0.022233271971344948,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998978704464836,
+              "max_edge_ratio": 1.0000994197825788
+            }
+          }
+        },
+        {
+          "phase": 0.3333333333333333,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.776508361217566e-05,
+              "wrist_max_m": 0.022226355969905853,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999560902421171,
+              "max_edge_ratio": 1.0000511888415307
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.271664021071047e-05,
+              "wrist_max_m": 0.022233223542571068,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999352189537116,
+              "max_edge_ratio": 1.0000513018694548
+            }
+          }
+        },
+        {
+          "phase": 0.4166666666666667,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7785894669941626e-05,
+              "wrist_max_m": 0.02222636342048645,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999435982026327,
+              "max_edge_ratio": 1.0000673478307056
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.273145406041294e-05,
+              "wrist_max_m": 0.022233253344893456,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999456115760774,
+              "max_edge_ratio": 1.00008572583076
+            }
+          }
+        },
+        {
+          "phase": 0.5,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7727772501530126e-05,
+              "wrist_max_m": 0.022226372733712196,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999167790948695,
+              "max_edge_ratio": 1.0001344359467217
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.272788156522438e-05,
+              "wrist_max_m": 0.02223319374024868,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999284532085957,
+              "max_edge_ratio": 1.0000748602691247
+            }
+          }
+        },
+        {
+          "phase": 0.5833333333333334,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.775830787664745e-05,
+              "wrist_max_m": 0.022226404398679733,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.999947626655122,
+              "max_edge_ratio": 1.0000924073500046
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.276345372200012e-05,
+              "wrist_max_m": 0.02223319187760353,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999208431697885,
+              "max_edge_ratio": 1.0001135970146653
+            }
+          }
+        },
+        {
+          "phase": 0.6666666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7792910512071103e-05,
+              "wrist_max_m": 0.022226372733712196,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999211767209573,
+              "max_edge_ratio": 1.0001141613565905
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.2706446594093e-05,
+              "wrist_max_m": 0.022233260795474052,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999257613193309,
+              "max_edge_ratio": 1.0000581339684866
+            }
+          }
+        },
+        {
+          "phase": 0.75,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7703965568216518e-05,
+              "wrist_max_m": 0.022226383909583092,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.999941775474162,
+              "max_edge_ratio": 1.0000794246264728
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.269322617910802e-05,
+              "wrist_max_m": 0.022233208641409874,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998854642392906,
+              "max_edge_ratio": 1.0000952301778698
+            }
+          }
+        },
+        {
+          "phase": 0.8333333333333334,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.775851887941826e-05,
+              "wrist_max_m": 0.022226346656680107,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999544881766511,
+              "max_edge_ratio": 1.0000770568308008
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.279946243623272e-05,
+              "wrist_max_m": 0.02223316766321659,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999054425884969,
+              "max_edge_ratio": 1.0000856441456913
+            }
+          }
+        },
+        {
+          "phase": 0.9166666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7724341887515038e-05,
+              "wrist_max_m": 0.02222643792629242,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998954915670528,
+              "max_edge_ratio": 1.0000633169743112
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.273759496863931e-05,
+              "wrist_max_m": 0.022233283147215843,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999294882671084,
+              "max_edge_ratio": 1.0000754145267239
+            }
+          }
+        },
+        {
+          "phase": 1.0,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7814169041230343e-05,
+              "wrist_max_m": 0.02222641184926033,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999439866823335,
+              "max_edge_ratio": 1.0000787054964426
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.272358875023201e-05,
+              "wrist_max_m": 0.022233251482248306,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999267538605345,
+              "max_edge_ratio": 1.0000919168623013
+            }
+          }
+        }
+      ]
+    },
+    "Run": {
+      "source": "Game_Assets\\09_Male_Enemies\\RunArms_BE\\Pinewatch_Male_Enemies_RunArms_BE.blend",
+      "sourceSHA256": "08ee1d5b853205cf18a2bee501213972c77ab2c4fa18d038df077c69b264c5d5",
+      "action": "CH_Broad_Craftsman_Run_BE",
+      "samples": [
+        {
+          "phase": 0.0,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.772316318238154e-05,
+              "wrist_max_m": 0.02222638577222824,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998889806641607,
+              "max_edge_ratio": 1.0000615461985012
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.280927770305425e-05,
+              "wrist_max_m": 0.02223326824605465,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998504392532538,
+              "max_edge_ratio": 1.000155332108084
+            }
+          }
+        },
+        {
+          "phase": 0.08333333333333333,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.780533420969732e-05,
+              "wrist_max_m": 0.022226395085453987,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998964369511486,
+              "max_edge_ratio": 1.0000862930459509
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.275110642192885e-05,
+              "wrist_max_m": 0.022233277559280396,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998952210601973,
+              "max_edge_ratio": 1.0000943324521323
+            }
+          }
+        },
+        {
+          "phase": 0.16666666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7725969883031212e-05,
+              "wrist_max_m": 0.02222643792629242,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999033241075547,
+              "max_edge_ratio": 1.0000977518899328
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.276384662371129e-05,
+              "wrist_max_m": 0.022233212366700172,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999076062755912,
+              "max_edge_ratio": 1.0000806006352005
+            }
+          }
+        },
+        {
+          "phase": 0.25,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7737866073730402e-05,
+              "wrist_max_m": 0.02222638949751854,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998982735751287,
+              "max_edge_ratio": 1.0001326109211033
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.279041842091829e-05,
+              "wrist_max_m": 0.02223329059779644,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998642693819801,
+              "max_edge_ratio": 1.0002327598404357
+            }
+          }
+        },
+        {
+          "phase": 0.3333333333333333,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7794656741898507e-05,
+              "wrist_max_m": 0.022226324304938316,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998329114817475,
+              "max_edge_ratio": 1.000139466224304
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.272914030589163e-05,
+              "wrist_max_m": 0.022233251482248306,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999221826938657,
+              "max_edge_ratio": 1.0001269918222289
+            }
+          }
+        },
+        {
+          "phase": 0.4166666666666667,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7818500055000186e-05,
+              "wrist_max_m": 0.022226370871067047,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998999258610947,
+              "max_edge_ratio": 1.0000888796105487
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.270072769140825e-05,
+              "wrist_max_m": 0.02223321981728077,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999062981722046,
+              "max_edge_ratio": 1.0000974179541797
+            }
+          }
+        },
+        {
+          "phase": 0.5,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.778939076757524e-05,
+              "wrist_max_m": 0.022226300090551376,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999003284093146,
+              "max_edge_ratio": 1.000132156472837
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.27562068682164e-05,
+              "wrist_max_m": 0.02223319746553898,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998817962583301,
+              "max_edge_ratio": 1.0001604241828226
+            }
+          }
+        },
+        {
+          "phase": 0.5833333333333334,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7791362552088685e-05,
+              "wrist_max_m": 0.02222636342048645,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999068766694004,
+              "max_edge_ratio": 1.0001201400126023
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.27611836232245e-05,
+              "wrist_max_m": 0.022233255207538605,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999218422514995,
+              "max_edge_ratio": 1.000116972964093
+            }
+          }
+        },
+        {
+          "phase": 0.6666666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7714617570163682e-05,
+              "wrist_max_m": 0.02222639136016369,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998360034414391,
+              "max_edge_ratio": 1.0001144331188156
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.274812327930704e-05,
+              "wrist_max_m": 0.022233251482248306,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999046928615504,
+              "max_edge_ratio": 1.0001835160738164
+            }
+          }
+        },
+        {
+          "phase": 0.75,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7752981875673868e-05,
+              "wrist_max_m": 0.022226369008421898,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998877890896989,
+              "max_edge_ratio": 1.0001031273930965
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.274241892853752e-05,
+              "wrist_max_m": 0.022233260795474052,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998939309216278,
+              "max_edge_ratio": 1.0001077733239838
+            }
+          }
+        },
+        {
+          "phase": 0.8333333333333334,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7723037672112696e-05,
+              "wrist_max_m": 0.02222641371190548,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999246907747804,
+              "max_edge_ratio": 1.0001091945720837
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.282497194362804e-05,
+              "wrist_max_m": 0.022233184427022934,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998827688315023,
+              "max_edge_ratio": 1.0001352840130422
+            }
+          }
+        },
+        {
+          "phase": 0.9166666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7808253687690012e-05,
+              "wrist_max_m": 0.022226355969905853,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998962862838544,
+              "max_edge_ratio": 1.0001325470669253
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.284180850954726e-05,
+              "wrist_max_m": 0.02223319187760353,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998339990005293,
+              "max_edge_ratio": 1.0000993312183084
+            }
+          }
+        },
+        {
+          "phase": 1.0,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.772316318238154e-05,
+              "wrist_max_m": 0.02222638577222824,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998889806641607,
+              "max_edge_ratio": 1.0000615461985012
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.280927770305425e-05,
+              "wrist_max_m": 0.02223326824605465,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998504392532538,
+              "max_edge_ratio": 1.000155332108084
+            }
+          }
+        }
+      ]
+    },
+    "Attack": {
+      "source": "Game_Assets\\09_Male_Enemies\\Pinewatch_Male_Enemies_PlantedGait.blend",
+      "sourceSHA256": "2a41be73df6139dbfa379840a5c100a6160a77849aab00ba4e4c7edb242b54db",
+      "action": "CH_Broad_Craftsman_Attack",
+      "samples": [
+        {
+          "phase": 0.0,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7802285583456978e-05,
+              "wrist_max_m": 0.022226372733712196,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999992912520075,
+              "max_edge_ratio": 1.0000008140589343
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.274180774809793e-05,
+              "wrist_max_m": 0.022233186289668083,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999991754645695,
+              "max_edge_ratio": 1.0000007404207931
+            }
+          }
+        },
+        {
+          "phase": 0.08333333333333333,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7802285583456978e-05,
+              "wrist_max_m": 0.022226372733712196,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999992912520075,
+              "max_edge_ratio": 1.0000008140589343
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.273995965486392e-05,
+              "wrist_max_m": 0.0222332663834095,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999403782415042,
+              "max_edge_ratio": 1.000110735618437
+            }
+          }
+        },
+        {
+          "phase": 0.16666666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7802285583456978e-05,
+              "wrist_max_m": 0.022226372733712196,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999992912520075,
+              "max_edge_ratio": 1.0000008140589343
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.278015932068229e-05,
+              "wrist_max_m": 0.02223321609199047,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999436322654925,
+              "max_edge_ratio": 1.000044929423675
+            }
+          }
+        },
+        {
+          "phase": 0.25,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7724021745380014e-05,
+              "wrist_max_m": 0.022226369008421898,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.999941751692896,
+              "max_edge_ratio": 1.0000552297245962
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.274399053538218e-05,
+              "wrist_max_m": 0.022233255207538605,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.999949776444638,
+              "max_edge_ratio": 1.000038649208407
+            }
+          }
+        },
+        {
+          "phase": 0.3333333333333333,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7737966118147597e-05,
+              "wrist_max_m": 0.022226395085453987,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999565418924734,
+              "max_edge_ratio": 1.000051252315217
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.282433893531561e-05,
+              "wrist_max_m": 0.022233175113797188,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999073512120318,
+              "max_edge_ratio": 1.0000858806418806
+            }
+          }
+        },
+        {
+          "phase": 0.4166666666666667,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7768508769222535e-05,
+              "wrist_max_m": 0.02222643606364727,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999402760719182,
+              "max_edge_ratio": 1.0000573133572384
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.273731848224998e-05,
+              "wrist_max_m": 0.02223319746553898,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998458358110399,
+              "max_edge_ratio": 1.00011735299407
+            }
+          }
+        },
+        {
+          "phase": 0.5,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7765240045264363e-05,
+              "wrist_max_m": 0.022226346656680107,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.999959658526907,
+              "max_edge_ratio": 1.0000478237922539
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.276925993617624e-05,
+              "wrist_max_m": 0.022233208641409874,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998891010912635,
+              "max_edge_ratio": 1.0000725336434324
+            }
+          }
+        },
+        {
+          "phase": 0.5833333333333334,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.781478749762755e-05,
+              "wrist_max_m": 0.022226382046937943,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999613870965158,
+              "max_edge_ratio": 1.0000647142136252
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.278400830226019e-05,
+              "wrist_max_m": 0.022233234718441963,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999621140361417,
+              "max_edge_ratio": 1.0000537385634798
+            }
+          }
+        },
+        {
+          "phase": 0.6666666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7802285583456978e-05,
+              "wrist_max_m": 0.022226372733712196,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999992912520075,
+              "max_edge_ratio": 1.0000008140589343
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.274180774809793e-05,
+              "wrist_max_m": 0.022233186289668083,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999991754645695,
+              "max_edge_ratio": 1.0000007404207931
+            }
+          }
+        },
+        {
+          "phase": 0.75,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7802285583456978e-05,
+              "wrist_max_m": 0.022226372733712196,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999992912520075,
+              "max_edge_ratio": 1.0000008140589343
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.274180774809793e-05,
+              "wrist_max_m": 0.022233186289668083,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999991754645695,
+              "max_edge_ratio": 1.0000007404207931
+            }
+          }
+        },
+        {
+          "phase": 0.8333333333333334,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7802285583456978e-05,
+              "wrist_max_m": 0.022226372733712196,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999992912520075,
+              "max_edge_ratio": 1.0000008140589343
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.274180774809793e-05,
+              "wrist_max_m": 0.022233186289668083,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999991754645695,
+              "max_edge_ratio": 1.0000007404207931
+            }
+          }
+        },
+        {
+          "phase": 0.9166666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7802285583456978e-05,
+              "wrist_max_m": 0.022226372733712196,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999992912520075,
+              "max_edge_ratio": 1.0000008140589343
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.274180774809793e-05,
+              "wrist_max_m": 0.022233186289668083,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999991754645695,
+              "max_edge_ratio": 1.0000007404207931
+            }
+          }
+        },
+        {
+          "phase": 1.0,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7802285583456978e-05,
+              "wrist_max_m": 0.022226372733712196,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999992912520075,
+              "max_edge_ratio": 1.0000008140589343
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.274180774809793e-05,
+              "wrist_max_m": 0.022233186289668083,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999991754645695,
+              "max_edge_ratio": 1.0000007404207931
+            }
+          }
+        }
+      ]
+    },
+    "Death": {
+      "source": "Game_Assets\\09_Male_Enemies\\Pinewatch_Male_Enemies_Rigged_Death.blend",
+      "sourceSHA256": "37590d9d46c16ab74d3c7c70acd82d422dbcdcf62513661dd2868ed7efd1446a",
+      "action": "CH_Broad_Craftsman_Death",
+      "samples": [
+        {
+          "phase": 0.0,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7802285583456978e-05,
+              "wrist_max_m": 0.022226372733712196,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999992912520075,
+              "max_edge_ratio": 1.0000008140589343
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.274180774809793e-05,
+              "wrist_max_m": 0.022233186289668083,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999991754645695,
+              "max_edge_ratio": 1.0000007404207931
+            }
+          }
+        },
+        {
+          "phase": 0.08333333333333333,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7736463632900268e-05,
+              "wrist_max_m": 0.02222635969519615,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999094591911345,
+              "max_edge_ratio": 1.000103600928999
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.273791511077434e-05,
+              "wrist_max_m": 0.02223319374024868,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998973554741337,
+              "max_edge_ratio": 1.0001157537002756
+            }
+          }
+        },
+        {
+          "phase": 0.16666666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7723796190693974e-05,
+              "wrist_max_m": 0.02222636342048645,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999287416155558,
+              "max_edge_ratio": 1.0000613812289691
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.27125511225313e-05,
+              "wrist_max_m": 0.022233283147215843,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998500541503855,
+              "max_edge_ratio": 1.000071653353922
+            }
+          }
+        },
+        {
+          "phase": 0.25,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7772863429854624e-05,
+              "wrist_max_m": 0.022226372733712196,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999090518634839,
+              "max_edge_ratio": 1.0000600577299177
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.277756180381402e-05,
+              "wrist_max_m": 0.0222332626581192,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999142958362026,
+              "max_edge_ratio": 1.0000688818625925
+            }
+          }
+        },
+        {
+          "phase": 0.3333333333333333,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7749529433785938e-05,
+              "wrist_max_m": 0.022226346656680107,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9998828858680628,
+              "max_edge_ratio": 1.0001241575618196
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.275916090700775e-05,
+              "wrist_max_m": 0.02223321981728077,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999124777923268,
+              "max_edge_ratio": 1.0000704900443784
+            }
+          }
+        },
+        {
+          "phase": 0.4166666666666667,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.772550785972271e-05,
+              "wrist_max_m": 0.022226400673389435,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999299020140614,
+              "max_edge_ratio": 1.000107493006341
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.275388583773747e-05,
+              "wrist_max_m": 0.022233255207538605,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999419381177902,
+              "max_edge_ratio": 1.0000738054307325
+            }
+          }
+        },
+        {
+          "phase": 0.5,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7766309611033648e-05,
+              "wrist_max_m": 0.022226344794034958,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999128322559272,
+              "max_edge_ratio": 1.0000668018406769
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.278568904846907e-05,
+              "wrist_max_m": 0.022233234718441963,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999165740942486,
+              "max_edge_ratio": 1.0000663113829844
+            }
+          }
+        },
+        {
+          "phase": 0.5833333333333334,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7767482859198935e-05,
+              "wrist_max_m": 0.02222643978893757,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.999947672624671,
+              "max_edge_ratio": 1.0000364822096726
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.272884926758707e-05,
+              "wrist_max_m": 0.022233247756958008,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999374390467659,
+              "max_edge_ratio": 1.0000729244009772
+            }
+          }
+        },
+        {
+          "phase": 0.6666666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.77441233972786e-05,
+              "wrist_max_m": 0.022226305678486824,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999228755600092,
+              "max_edge_ratio": 1.000058201129405
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.27249711821787e-05,
+              "wrist_max_m": 0.02223322167992592,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999363124748737,
+              "max_edge_ratio": 1.0000296777513074
+            }
+          }
+        },
+        {
+          "phase": 0.75,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.776913268258795e-05,
+              "wrist_max_m": 0.022226383909583092,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999139058625143,
+              "max_edge_ratio": 1.000085245315763
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.275098273064941e-05,
+              "wrist_max_m": 0.022233236581087112,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9998854841218919,
+              "max_edge_ratio": 1.000081253050218
+            }
+          }
+        },
+        {
+          "phase": 0.8333333333333334,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7740294424584135e-05,
+              "wrist_max_m": 0.022226357832551003,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999036471762536,
+              "max_edge_ratio": 1.0000806266691986
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.276629862142727e-05,
+              "wrist_max_m": 0.022233206778764725,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999399202424577,
+              "max_edge_ratio": 1.0000641094761742
+            }
+          }
+        },
+        {
+          "phase": 0.9166666666666666,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7707621736917645e-05,
+              "wrist_max_m": 0.022226382046937943,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999387938973016,
+              "max_edge_ratio": 1.0001104507499525
+            },
+            "R": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.272536408388987e-05,
+              "wrist_max_m": 0.022233249619603157,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999088972525338,
+              "max_edge_ratio": 1.0000726069178365
+            }
+          }
+        },
+        {
+          "phase": 1.0,
+          "protected_pose_max_m": 0.0,
+          "hands": {
+            "L": {
+              "previous_other_body_intersections": 0,
+              "candidate_other_body_intersections": 0,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 1.7709451640257612e-05,
+              "wrist_max_m": 0.022226382046937943,
+              "cuff_overlap_pairs": 41,
+              "min_edge_ratio": 0.9999348951796795,
+              "max_edge_ratio": 1.0000571097548074
+            },
+            "R": {
+              "previous_other_body_intersections": 3,
+              "candidate_other_body_intersections": 1,
+              "new_other_body_intersections": 0,
+              "wrist_min_m": 9.268122812500224e-05,
+              "wrist_max_m": 0.02223323844373226,
+              "cuff_overlap_pairs": 42,
+              "min_edge_ratio": 0.9999333334370392,
+              "max_edge_ratio": 1.0001384444313834
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "fbxSHA256": "307475f93284727b8b3a609d25991f02d111b47f05fe1555957c4c6801975fa6",
+  "vertices": 10003,
+  "triangles": 19736,
+  "bones": 16,
+  "materials": [
+    "CH_Average_Traveler jacket",
+    "CH_Average_Traveler pants",
+    "Boot leather",
+    "Old brass",
+    "CH_Average_Traveler trim",
+    "CH_Average_Traveler skin",
+    "CH_Average_Traveler hair",
+    "Warm ivory",
+    "Ink",
+    "CH_Average_Traveler lips",
+    "Boot sole",
+    "CH_Average_Traveler accent"
+  ],
+  "bounds": [
+    [
+      -0.4645802080631256,
+      -0.15800003707408905,
+      -5.953899151478481e-09
+    ],
+    [
+      0.4645802080631256,
+      0.1712142527103424,
+      1.843000054359436
+    ]
+  ],
+  "uvLayers": 1,
+  "allWeightsNormalized": true,
+  "baselineDegenerateFaces": 0,
+  "newDegenerateFaces": 0
+}

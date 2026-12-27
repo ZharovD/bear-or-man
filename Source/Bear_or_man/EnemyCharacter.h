@@ -10,6 +10,8 @@ class ABearOrManCharacter;
 class UStaticMeshComponent;
 class UBoxComponent;
 class UMaterialInstanceDynamic;
+class USkeletalMesh;
+class UBlendSpace;
 
 /** Что враг делает прямо сейчас */
 UENUM(BlueprintType)
@@ -145,6 +147,17 @@ protected:
 
 	UPROPERTY(Transient)
 	TArray<FLinearColor> PartBaseColors;
+
+    // DD: optional non-colliding cosmetic rig for the passive bear only.
+    UPROPERTY()
+    TObjectPtr<USkeletalMesh> PassiveVisualMeshDD = nullptr;
+    UPROPERTY()
+    TObjectPtr<UBlendSpace> PassiveVisualBlendDD = nullptr;
+    bool bPassiveVisualDD = false;
+    float PassiveVisualSpeedDD = 0.f;
+    float NextPassiveVisualQA = 0.f;
+    void ActivatePassiveVisualDD();
+    void UpdatePassiveVisualDD(float DeltaSeconds);
 
 	void MoveChase(const ABearOrManCharacter* Player, float DeltaSeconds);
 	FVector ChaseHeading = FVector::ZeroVector;

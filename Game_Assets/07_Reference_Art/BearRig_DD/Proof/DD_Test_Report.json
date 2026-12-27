@@ -1,0 +1,40 @@
+{
+  "build": "Succeeded; actual UBT exit0",
+  "cppSHA256": "D3A781FD89BE0EA5D09C6D0A7BB3B94A5E496CFFF67F803432E8E8D5BA0DD4EC",
+  "headerSHA256": "E5E349D0F19B36E01AFC331B9D0DE582E4C195738E386DAE60B22C3DCCFC722A",
+  "passiveOnly": true,
+  "physicsCollisionOff": true,
+  "staticFallback": true,
+  "runtime": [
+    {
+      "receipt": "DD_Runtime_Seed314159.json",
+      "rigMarkers": 1,
+      "moving": 56,
+      "idle": 10
+    },
+    {
+      "receipt": "DD_Runtime_Seed271828.json",
+      "rigMarkers": 1,
+      "moving": 56,
+      "idle": 9
+    }
+  ],
+  "perf": [
+    {
+      "kind": "Control",
+      "exit": 0,
+      "metrics": [
+        "RAVENWOOD_FRAME_CAPTURE n=1807 avgFPS=60.24 p50ms=16.590 p95ms=17.537 p99ms=18.032 over33=0 over50=0",
+        "RAVENWOOD_PERF_TORCH samples=1807 unlit=0 activations=1"
+      ]
+    },
+    {
+      "kind": "Candidate",
+      "exit": 0,
+      "metrics": [
+        "RAVENWOOD_FRAME_CAPTURE n=1833 avgFPS=61.11 p50ms=16.327 p95ms=17.381 p99ms=17.969 over33=1 over50=1",
+        "RAVENWOOD_PERF_TORCH samples=1833 unlit=0 activations=1"
+      ]
+    }
+  ]
+}
