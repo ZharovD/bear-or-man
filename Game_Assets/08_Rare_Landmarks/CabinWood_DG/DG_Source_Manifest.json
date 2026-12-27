@@ -1,0 +1,1742 @@
+{
+  "geometry": [
+    {
+      "name": "SM_Raven_AbandonedCabin",
+      "geometry_sha256": "f8f6c7b5c85000fb5740654be0ae9094ed3eaae2215f7890abb785ad625beb18",
+      "triangles": 6096,
+      "dimensions_m": [
+        6.951183795928955,
+        5.840672492980957,
+        4.72658634185791
+      ],
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "side_faces_changed": 872,
+      "endcaps_changed": 136,
+      "logs": 66,
+      "planks": 51,
+      "brace_components": 2,
+      "unchanged_roof_moss_void": {
+        "3": 238,
+        "4": 18,
+        "5": 1
+      },
+      "original_materials": [
+        "LM_Bark",
+        "LM_WeatheredWood",
+        "LM_EndGrain",
+        "LM_Roof",
+        "LM_Moss",
+        "LM_Void"
+      ],
+      "components": [
+        {
+          "component": 0,
+          "kind": "log",
+          "length_m": 1.820001414322725,
+          "sides": 10
+        },
+        {
+          "component": 20,
+          "kind": "log",
+          "length_m": 3.340001748020728,
+          "sides": 10
+        },
+        {
+          "component": 40,
+          "kind": "log",
+          "length_m": 4.990002993984561,
+          "sides": 10
+        },
+        {
+          "component": 60,
+          "kind": "log",
+          "length_m": 6.260001583556859,
+          "sides": 10
+        },
+        {
+          "component": 80,
+          "kind": "log",
+          "length_m": 4.990003202017949,
+          "sides": 10
+        },
+        {
+          "component": 100,
+          "kind": "log",
+          "length_m": 1.8202332751252934,
+          "sides": 10
+        },
+        {
+          "component": 120,
+          "kind": "log",
+          "length_m": 3.3401263881483256,
+          "sides": 10
+        },
+        {
+          "component": 140,
+          "kind": "log",
+          "length_m": 4.990029534865486,
+          "sides": 10
+        },
+        {
+          "component": 160,
+          "kind": "log",
+          "length_m": 6.260067311554069,
+          "sides": 10
+        },
+        {
+          "component": 180,
+          "kind": "log",
+          "length_m": 4.990029913045165,
+          "sides": 10
+        },
+        {
+          "component": 200,
+          "kind": "log",
+          "length_m": 1.8203400832793377,
+          "sides": 10
+        },
+        {
+          "component": 220,
+          "kind": "log",
+          "length_m": 3.3401897588728575,
+          "sides": 10
+        },
+        {
+          "component": 240,
+          "kind": "log",
+          "length_m": 4.990033839416064,
+          "sides": 10
+        },
+        {
+          "component": 260,
+          "kind": "log",
+          "length_m": 6.260101235340414,
+          "sides": 10
+        },
+        {
+          "component": 280,
+          "kind": "log",
+          "length_m": 4.990032580427513,
+          "sides": 10
+        },
+        {
+          "component": 300,
+          "kind": "log",
+          "length_m": 1.8200888061408949,
+          "sides": 10
+        },
+        {
+          "component": 320,
+          "kind": "log",
+          "length_m": 3.34005099684757,
+          "sides": 10
+        },
+        {
+          "component": 340,
+          "kind": "log",
+          "length_m": 4.990005507730178,
+          "sides": 10
+        },
+        {
+          "component": 360,
+          "kind": "log",
+          "length_m": 6.2600259426553535,
+          "sides": 10
+        },
+        {
+          "component": 380,
+          "kind": "log",
+          "length_m": 4.99000356864513,
+          "sides": 10
+        },
+        {
+          "component": 400,
+          "kind": "log",
+          "length_m": 1.8201193521222736,
+          "sides": 10
+        },
+        {
+          "component": 420,
+          "kind": "log",
+          "length_m": 3.340063650130665,
+          "sides": 10
+        },
+        {
+          "component": 440,
+          "kind": "log",
+          "length_m": 4.990026095257169,
+          "sides": 10
+        },
+        {
+          "component": 460,
+          "kind": "log",
+          "length_m": 6.260034294792846,
+          "sides": 10
+        },
+        {
+          "component": 480,
+          "kind": "log",
+          "length_m": 4.990023634149977,
+          "sides": 10
+        },
+        {
+          "component": 500,
+          "kind": "log",
+          "length_m": 1.8202768877310416,
+          "sides": 10
+        },
+        {
+          "component": 520,
+          "kind": "log",
+          "length_m": 3.3401499285768317,
+          "sides": 10
+        },
+        {
+          "component": 540,
+          "kind": "log",
+          "length_m": 4.990035643874708,
+          "sides": 10
+        },
+        {
+          "component": 560,
+          "kind": "log",
+          "length_m": 6.260080390549599,
+          "sides": 10
+        },
+        {
+          "component": 580,
+          "kind": "log",
+          "length_m": 4.990036820101175,
+          "sides": 10
+        },
+        {
+          "component": 600,
+          "kind": "log",
+          "length_m": 1.8201922104223607,
+          "sides": 10
+        },
+        {
+          "component": 620,
+          "kind": "log",
+          "length_m": 3.3401026693207614,
+          "sides": 10
+        },
+        {
+          "component": 640,
+          "kind": "log",
+          "length_m": 4.990005665247558,
+          "sides": 10
+        },
+        {
+          "component": 660,
+          "kind": "log",
+          "length_m": 6.260054920814821,
+          "sides": 10
+        },
+        {
+          "component": 680,
+          "kind": "log",
+          "length_m": 4.990005775806537,
+          "sides": 10
+        },
+        {
+          "component": 700,
+          "kind": "log",
+          "length_m": 1.8201688216383278,
+          "sides": 10
+        },
+        {
+          "component": 720,
+          "kind": "log",
+          "length_m": 3.340092484157198,
+          "sides": 10
+        },
+        {
+          "component": 740,
+          "kind": "log",
+          "length_m": 4.990020478885668,
+          "sides": 10
+        },
+        {
+          "component": 760,
+          "kind": "log",
+          "length_m": 6.26005013620936,
+          "sides": 10
+        },
+        {
+          "component": 780,
+          "kind": "log",
+          "length_m": 4.990018424482937,
+          "sides": 10
+        },
+        {
+          "component": 800,
+          "kind": "log",
+          "length_m": 1.8201964770005816,
+          "sides": 10
+        },
+        {
+          "component": 820,
+          "kind": "log",
+          "length_m": 3.340108550618781,
+          "sides": 10
+        },
+        {
+          "component": 840,
+          "kind": "log",
+          "length_m": 4.990038900477515,
+          "sides": 10
+        },
+        {
+          "component": 860,
+          "kind": "log",
+          "length_m": 6.260058423677,
+          "sides": 10
+        },
+        {
+          "component": 880,
+          "kind": "log",
+          "length_m": 4.990037963205789,
+          "sides": 10
+        },
+        {
+          "component": 900,
+          "kind": "log",
+          "length_m": 6.260037942904819,
+          "sides": 10
+        },
+        {
+          "component": 920,
+          "kind": "log",
+          "length_m": 4.990009817811297,
+          "sides": 10
+        },
+        {
+          "component": 940,
+          "kind": "log",
+          "length_m": 6.2600377035435315,
+          "sides": 10
+        },
+        {
+          "component": 960,
+          "kind": "log",
+          "length_m": 4.990009752441561,
+          "sides": 10
+        },
+        {
+          "component": 980,
+          "kind": "log",
+          "length_m": 6.260067873268204,
+          "sides": 10
+        },
+        {
+          "component": 1000,
+          "kind": "log",
+          "length_m": 4.990014802242337,
+          "sides": 10
+        },
+        {
+          "component": 1020,
+          "kind": "log",
+          "length_m": 6.260068640568845,
+          "sides": 10
+        },
+        {
+          "component": 1040,
+          "kind": "log",
+          "length_m": 4.9900138383217,
+          "sides": 10
+        },
+        {
+          "component": 1060,
+          "kind": "log",
+          "length_m": 6.260082461549609,
+          "sides": 10
+        },
+        {
+          "component": 1080,
+          "kind": "log",
+          "length_m": 4.990039178007561,
+          "sides": 10
+        },
+        {
+          "component": 1100,
+          "kind": "log",
+          "length_m": 6.260081539220158,
+          "sides": 10
+        },
+        {
+          "component": 1120,
+          "kind": "log",
+          "length_m": 4.990038813428979,
+          "sides": 10
+        },
+        {
+          "component": 1140,
+          "kind": "log",
+          "length_m": 6.260017726343095,
+          "sides": 10
+        },
+        {
+          "component": 1160,
+          "kind": "log",
+          "length_m": 4.990013616100495,
+          "sides": 10
+        },
+        {
+          "component": 1180,
+          "kind": "log",
+          "length_m": 6.260017801483702,
+          "sides": 10
+        },
+        {
+          "component": 1200,
+          "kind": "log",
+          "length_m": 4.99001358346868,
+          "sides": 10
+        },
+        {
+          "component": 1220,
+          "kind": "plank",
+          "length_m": 2.0300001554066265,
+          "sides": 4
+        },
+        {
+          "component": 1228,
+          "kind": "plank",
+          "length_m": 2.030100608074664,
+          "sides": 4
+        },
+        {
+          "component": 1236,
+          "kind": "plank",
+          "length_m": 2.030117453843288,
+          "sides": 4
+        },
+        {
+          "component": 1244,
+          "kind": "plank",
+          "length_m": 2.0300029807215094,
+          "sides": 4
+        },
+        {
+          "component": 1252,
+          "kind": "plank",
+          "length_m": 2.0300814109519756,
+          "sides": 4
+        },
+        {
+          "component": 1260,
+          "kind": "plank",
+          "length_m": 2.0301306075767123,
+          "sides": 4
+        },
+        {
+          "component": 1268,
+          "kind": "plank",
+          "length_m": 2.030011231736983,
+          "sides": 4
+        },
+        {
+          "component": 1276,
+          "kind": "plank",
+          "length_m": 2.19005847795268,
+          "sides": 4
+        },
+        {
+          "component": 1284,
+          "kind": "plank",
+          "length_m": 2.190058478603844,
+          "sides": 4
+        },
+        {
+          "component": 1292,
+          "kind": "plank",
+          "length_m": 0.9701320875105581,
+          "sides": 4
+        },
+        {
+          "component": 1300,
+          "kind": "plank",
+          "length_m": 0.970132083580576,
+          "sides": 4
+        },
+        {
+          "component": 1308,
+          "kind": "plank",
+          "length_m": 1.0303034553742434,
+          "sides": 4
+        },
+        {
+          "component": 1316,
+          "kind": "plank",
+          "length_m": 1.0303034524647174,
+          "sides": 4
+        },
+        {
+          "component": 1324,
+          "kind": "plank",
+          "length_m": 1.040000090965854,
+          "sides": 4
+        },
+        {
+          "component": 1332,
+          "kind": "plank",
+          "length_m": 1.0405467477199322,
+          "sides": 4
+        },
+        {
+          "component": 1340,
+          "kind": "plank",
+          "length_m": 1.0401565859775486,
+          "sides": 4
+        },
+        {
+          "component": 1348,
+          "kind": "plank",
+          "length_m": 1.0402786391701322,
+          "sides": 4
+        },
+        {
+          "component": 1356,
+          "kind": "plank",
+          "length_m": 0.7612603344496832,
+          "sides": 4
+        },
+        {
+          "component": 1364,
+          "kind": "plank",
+          "length_m": 1.0400273435609197,
+          "sides": 4
+        },
+        {
+          "component": 1372,
+          "kind": "brace",
+          "length_m": 1.3020751978302159,
+          "sides": 4
+        },
+        {
+          "component": 1380,
+          "kind": "plank",
+          "length_m": 1.2000000238418578,
+          "sides": 4
+        },
+        {
+          "component": 1388,
+          "kind": "brace",
+          "length_m": 1.5100330688038017,
+          "sides": 4
+        },
+        {
+          "component": 1396,
+          "kind": "plank",
+          "length_m": 0.24767422655969978,
+          "sides": 4
+        },
+        {
+          "component": 1404,
+          "kind": "plank",
+          "length_m": 0.24767422655969978,
+          "sides": 4
+        },
+        {
+          "component": 1412,
+          "kind": "plank",
+          "length_m": 0.44306182959860074,
+          "sides": 4
+        },
+        {
+          "component": 1420,
+          "kind": "plank",
+          "length_m": 0.44306182959860074,
+          "sides": 4
+        },
+        {
+          "component": 1428,
+          "kind": "plank",
+          "length_m": 0.6384494405816455,
+          "sides": 4
+        },
+        {
+          "component": 1436,
+          "kind": "plank",
+          "length_m": 0.6384494405816455,
+          "sides": 4
+        },
+        {
+          "component": 1444,
+          "kind": "plank",
+          "length_m": 0.8338370271184482,
+          "sides": 4
+        },
+        {
+          "component": 1452,
+          "kind": "plank",
+          "length_m": 0.8338370271184482,
+          "sides": 4
+        },
+        {
+          "component": 1460,
+          "kind": "plank",
+          "length_m": 1.0292246610437858,
+          "sides": 4
+        },
+        {
+          "component": 1468,
+          "kind": "plank",
+          "length_m": 1.0292246610437858,
+          "sides": 4
+        },
+        {
+          "component": 1476,
+          "kind": "plank",
+          "length_m": 1.224612246666664,
+          "sides": 4
+        },
+        {
+          "component": 1484,
+          "kind": "plank",
+          "length_m": 1.224612246666664,
+          "sides": 4
+        },
+        {
+          "component": 1492,
+          "kind": "plank",
+          "length_m": 1.420000034788964,
+          "sides": 4
+        },
+        {
+          "component": 1500,
+          "kind": "plank",
+          "length_m": 1.420000034788964,
+          "sides": 4
+        },
+        {
+          "component": 1508,
+          "kind": "plank",
+          "length_m": 1.224612246666664,
+          "sides": 4
+        },
+        {
+          "component": 1516,
+          "kind": "plank",
+          "length_m": 1.224612246666664,
+          "sides": 4
+        },
+        {
+          "component": 1524,
+          "kind": "plank",
+          "length_m": 1.0292246610437858,
+          "sides": 4
+        },
+        {
+          "component": 1532,
+          "kind": "plank",
+          "length_m": 1.0292246610437858,
+          "sides": 4
+        },
+        {
+          "component": 1540,
+          "kind": "plank",
+          "length_m": 0.8338370271184482,
+          "sides": 4
+        },
+        {
+          "component": 1548,
+          "kind": "plank",
+          "length_m": 0.8338370271184482,
+          "sides": 4
+        },
+        {
+          "component": 1556,
+          "kind": "plank",
+          "length_m": 0.6384494405816455,
+          "sides": 4
+        },
+        {
+          "component": 1564,
+          "kind": "plank",
+          "length_m": 0.6384494405816455,
+          "sides": 4
+        },
+        {
+          "component": 1572,
+          "kind": "plank",
+          "length_m": 0.44306182959860074,
+          "sides": 4
+        },
+        {
+          "component": 1580,
+          "kind": "plank",
+          "length_m": 0.44306182959860074,
+          "sides": 4
+        },
+        {
+          "component": 1588,
+          "kind": "plank",
+          "length_m": 0.24767422655969978,
+          "sides": 4
+        },
+        {
+          "component": 1596,
+          "kind": "plank",
+          "length_m": 0.24767422655969978,
+          "sides": 4
+        },
+        {
+          "component": 2556,
+          "kind": "plank",
+          "length_m": 3.1421171221256654,
+          "sides": 4
+        },
+        {
+          "component": 2564,
+          "kind": "plank",
+          "length_m": 3.1421171221256654,
+          "sides": 4
+        },
+        {
+          "component": 3588,
+          "kind": "plank",
+          "length_m": 3.1421171221256654,
+          "sides": 4
+        },
+        {
+          "component": 3596,
+          "kind": "plank",
+          "length_m": 3.1421171221256654,
+          "sides": 4
+        },
+        {
+          "component": 3676,
+          "kind": "plank",
+          "length_m": 6.780148365335398,
+          "sides": 4
+        },
+        {
+          "component": 3700,
+          "kind": "log",
+          "length_m": 0.5501849902722757,
+          "sides": 10
+        },
+        {
+          "component": 3720,
+          "kind": "log",
+          "length_m": 0.5501824225779731,
+          "sides": 10
+        },
+        {
+          "component": 3740,
+          "kind": "log",
+          "length_m": 0.5501819616069381,
+          "sides": 10
+        },
+        {
+          "component": 3760,
+          "kind": "log",
+          "length_m": 0.5501880453963756,
+          "sides": 10
+        },
+        {
+          "component": 3780,
+          "kind": "log",
+          "length_m": 0.5501835130069436,
+          "sides": 10
+        }
+      ],
+      "source_blend_sha256": "b8f4e5410269cafc209f0cbb033966abb614225f2daab8e2896dbbb15007c496",
+      "fbx_sha256": "19a3c77ebecdfbe88c0230e097b8b9d6f2e8c6bd1177f6ecd345419ecded3f6f",
+      "blend_sha256": "04624f880d4adde3181a273c0dfb16b81ab6f406d798d877a7aeb4e06c05f26a"
+    },
+    {
+      "name": "SM_Raven_AbandonedCabin_Open",
+      "geometry_sha256": "a9fe4d64d2b6d42a002e3dc5322898197d84a63d5798643985e12e57dd6ccf13",
+      "triangles": 6552,
+      "dimensions_m": [
+        6.930694580078125,
+        5.840637683868408,
+        4.722263813018799
+      ],
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "side_faces_changed": 1020,
+      "endcaps_changed": 138,
+      "logs": 68,
+      "planks": 84,
+      "brace_components": 1,
+      "unchanged_roof_moss_void": {
+        "3": 238,
+        "4": 18,
+        "5": 1
+      },
+      "original_materials": [
+        "LM_Bark",
+        "LM_WeatheredWood",
+        "LM_EndGrain",
+        "LM_Roof",
+        "LM_Moss",
+        "LM_Void"
+      ],
+      "components": [
+        {
+          "component": 0,
+          "kind": "log",
+          "length_m": 1.820001414322725,
+          "sides": 10
+        },
+        {
+          "component": 20,
+          "kind": "log",
+          "length_m": 3.340001748020728,
+          "sides": 10
+        },
+        {
+          "component": 40,
+          "kind": "log",
+          "length_m": 4.990002993984561,
+          "sides": 10
+        },
+        {
+          "component": 60,
+          "kind": "log",
+          "length_m": 6.260001583556859,
+          "sides": 10
+        },
+        {
+          "component": 80,
+          "kind": "log",
+          "length_m": 4.990003202017949,
+          "sides": 10
+        },
+        {
+          "component": 100,
+          "kind": "log",
+          "length_m": 1.8202332751252934,
+          "sides": 10
+        },
+        {
+          "component": 120,
+          "kind": "log",
+          "length_m": 3.3401263881483256,
+          "sides": 10
+        },
+        {
+          "component": 140,
+          "kind": "log",
+          "length_m": 4.990029534865486,
+          "sides": 10
+        },
+        {
+          "component": 160,
+          "kind": "log",
+          "length_m": 6.260067311554069,
+          "sides": 10
+        },
+        {
+          "component": 180,
+          "kind": "log",
+          "length_m": 4.990029913045165,
+          "sides": 10
+        },
+        {
+          "component": 200,
+          "kind": "log",
+          "length_m": 1.8203400832793377,
+          "sides": 10
+        },
+        {
+          "component": 220,
+          "kind": "log",
+          "length_m": 3.3401897588728575,
+          "sides": 10
+        },
+        {
+          "component": 240,
+          "kind": "log",
+          "length_m": 4.990033839416064,
+          "sides": 10
+        },
+        {
+          "component": 260,
+          "kind": "log",
+          "length_m": 6.260101235340414,
+          "sides": 10
+        },
+        {
+          "component": 280,
+          "kind": "log",
+          "length_m": 4.990032580427513,
+          "sides": 10
+        },
+        {
+          "component": 300,
+          "kind": "log",
+          "length_m": 1.8200888061408949,
+          "sides": 10
+        },
+        {
+          "component": 320,
+          "kind": "log",
+          "length_m": 3.34005099684757,
+          "sides": 10
+        },
+        {
+          "component": 340,
+          "kind": "log",
+          "length_m": 4.990005507730178,
+          "sides": 10
+        },
+        {
+          "component": 360,
+          "kind": "log",
+          "length_m": 6.2600259426553535,
+          "sides": 10
+        },
+        {
+          "component": 380,
+          "kind": "log",
+          "length_m": 4.99000356864513,
+          "sides": 10
+        },
+        {
+          "component": 400,
+          "kind": "log",
+          "length_m": 1.8201193521222736,
+          "sides": 10
+        },
+        {
+          "component": 420,
+          "kind": "log",
+          "length_m": 3.340063650130665,
+          "sides": 10
+        },
+        {
+          "component": 440,
+          "kind": "log",
+          "length_m": 4.990026095257169,
+          "sides": 10
+        },
+        {
+          "component": 460,
+          "kind": "log",
+          "length_m": 6.260034294792846,
+          "sides": 10
+        },
+        {
+          "component": 480,
+          "kind": "log",
+          "length_m": 4.990023634149977,
+          "sides": 10
+        },
+        {
+          "component": 500,
+          "kind": "log",
+          "length_m": 1.8202768877310416,
+          "sides": 10
+        },
+        {
+          "component": 520,
+          "kind": "log",
+          "length_m": 3.3401499285768317,
+          "sides": 10
+        },
+        {
+          "component": 540,
+          "kind": "log",
+          "length_m": 4.990035643874708,
+          "sides": 10
+        },
+        {
+          "component": 560,
+          "kind": "log",
+          "length_m": 6.260080390549599,
+          "sides": 10
+        },
+        {
+          "component": 580,
+          "kind": "log",
+          "length_m": 4.990036820101175,
+          "sides": 10
+        },
+        {
+          "component": 600,
+          "kind": "log",
+          "length_m": 1.8201922104223607,
+          "sides": 10
+        },
+        {
+          "component": 620,
+          "kind": "log",
+          "length_m": 3.3401026693207614,
+          "sides": 10
+        },
+        {
+          "component": 640,
+          "kind": "log",
+          "length_m": 4.990005665247558,
+          "sides": 10
+        },
+        {
+          "component": 660,
+          "kind": "log",
+          "length_m": 6.260054920814821,
+          "sides": 10
+        },
+        {
+          "component": 680,
+          "kind": "log",
+          "length_m": 4.990005775806537,
+          "sides": 10
+        },
+        {
+          "component": 700,
+          "kind": "log",
+          "length_m": 1.8201688216383278,
+          "sides": 10
+        },
+        {
+          "component": 720,
+          "kind": "log",
+          "length_m": 3.340092484157198,
+          "sides": 10
+        },
+        {
+          "component": 740,
+          "kind": "log",
+          "length_m": 4.990020478885668,
+          "sides": 10
+        },
+        {
+          "component": 760,
+          "kind": "log",
+          "length_m": 6.26005013620936,
+          "sides": 10
+        },
+        {
+          "component": 780,
+          "kind": "log",
+          "length_m": 4.990018424482937,
+          "sides": 10
+        },
+        {
+          "component": 800,
+          "kind": "log",
+          "length_m": 1.8201964770005816,
+          "sides": 10
+        },
+        {
+          "component": 820,
+          "kind": "log",
+          "length_m": 3.340108550618781,
+          "sides": 10
+        },
+        {
+          "component": 840,
+          "kind": "log",
+          "length_m": 4.990038900477515,
+          "sides": 10
+        },
+        {
+          "component": 860,
+          "kind": "log",
+          "length_m": 6.260058423677,
+          "sides": 10
+        },
+        {
+          "component": 880,
+          "kind": "log",
+          "length_m": 4.990037963205789,
+          "sides": 10
+        },
+        {
+          "component": 900,
+          "kind": "log",
+          "length_m": 1.8201276732092169,
+          "sides": 10
+        },
+        {
+          "component": 920,
+          "kind": "log",
+          "length_m": 3.3400704662839487,
+          "sides": 10
+        },
+        {
+          "component": 940,
+          "kind": "log",
+          "length_m": 4.990009384102723,
+          "sides": 10
+        },
+        {
+          "component": 960,
+          "kind": "log",
+          "length_m": 6.260038346675582,
+          "sides": 10
+        },
+        {
+          "component": 980,
+          "kind": "log",
+          "length_m": 4.990009422203097,
+          "sides": 10
+        },
+        {
+          "component": 1000,
+          "kind": "log",
+          "length_m": 1.8202359664588996,
+          "sides": 10
+        },
+        {
+          "component": 1020,
+          "kind": "log",
+          "length_m": 3.3401282805157226,
+          "sides": 10
+        },
+        {
+          "component": 1040,
+          "kind": "log",
+          "length_m": 4.990013839064968,
+          "sides": 10
+        },
+        {
+          "component": 1060,
+          "kind": "log",
+          "length_m": 6.26006881720298,
+          "sides": 10
+        },
+        {
+          "component": 1080,
+          "kind": "log",
+          "length_m": 4.990013540334871,
+          "sides": 10
+        },
+        {
+          "component": 1100,
+          "kind": "log",
+          "length_m": 6.260081539220158,
+          "sides": 10
+        },
+        {
+          "component": 1120,
+          "kind": "log",
+          "length_m": 4.990038813428979,
+          "sides": 10
+        },
+        {
+          "component": 1140,
+          "kind": "log",
+          "length_m": 6.2600811644783425,
+          "sides": 10
+        },
+        {
+          "component": 1160,
+          "kind": "log",
+          "length_m": 4.990039608269157,
+          "sides": 10
+        },
+        {
+          "component": 1180,
+          "kind": "log",
+          "length_m": 6.260017801483702,
+          "sides": 10
+        },
+        {
+          "component": 1200,
+          "kind": "log",
+          "length_m": 4.99001358346868,
+          "sides": 10
+        },
+        {
+          "component": 1220,
+          "kind": "log",
+          "length_m": 6.260017253848696,
+          "sides": 10
+        },
+        {
+          "component": 1240,
+          "kind": "log",
+          "length_m": 4.990012850010716,
+          "sides": 10
+        },
+        {
+          "component": 1260,
+          "kind": "plank",
+          "length_m": 2.4900513935063366,
+          "sides": 4
+        },
+        {
+          "component": 1268,
+          "kind": "plank",
+          "length_m": 2.490051394079051,
+          "sides": 4
+        },
+        {
+          "component": 1276,
+          "kind": "plank",
+          "length_m": 0.9701320875105581,
+          "sides": 4
+        },
+        {
+          "component": 1284,
+          "kind": "plank",
+          "length_m": 0.970132083580576,
+          "sides": 4
+        },
+        {
+          "component": 1292,
+          "kind": "plank",
+          "length_m": 1.0303034553742434,
+          "sides": 4
+        },
+        {
+          "component": 1300,
+          "kind": "plank",
+          "length_m": 1.0303034524647174,
+          "sides": 4
+        },
+        {
+          "component": 1308,
+          "kind": "plank",
+          "length_m": 1.040000090965854,
+          "sides": 4
+        },
+        {
+          "component": 1316,
+          "kind": "plank",
+          "length_m": 1.0405467477199322,
+          "sides": 4
+        },
+        {
+          "component": 1324,
+          "kind": "plank",
+          "length_m": 1.0401565859775486,
+          "sides": 4
+        },
+        {
+          "component": 1332,
+          "kind": "plank",
+          "length_m": 1.0402786391701322,
+          "sides": 4
+        },
+        {
+          "component": 1340,
+          "kind": "plank",
+          "length_m": 0.7612603344496832,
+          "sides": 4
+        },
+        {
+          "component": 1348,
+          "kind": "plank",
+          "length_m": 1.0400273435609197,
+          "sides": 4
+        },
+        {
+          "component": 1356,
+          "kind": "brace",
+          "length_m": 1.3020751978302159,
+          "sides": 4
+        },
+        {
+          "component": 1364,
+          "kind": "plank",
+          "length_m": 1.2000000238418578,
+          "sides": 4
+        },
+        {
+          "component": 1372,
+          "kind": "plank",
+          "length_m": 1.3299999242079863,
+          "sides": 4
+        },
+        {
+          "component": 1380,
+          "kind": "plank",
+          "length_m": 1.3299999242079863,
+          "sides": 4
+        },
+        {
+          "component": 1388,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1396,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1404,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1412,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1420,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1428,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1436,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1444,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1452,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1460,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1468,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1476,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1484,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1492,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1500,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1508,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1516,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1524,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1532,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1540,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1548,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1556,
+          "kind": "plank",
+          "length_m": 5.400000162477844,
+          "sides": 4
+        },
+        {
+          "component": 1564,
+          "kind": "plank",
+          "length_m": 4.319999697296697,
+          "sides": 4
+        },
+        {
+          "component": 1572,
+          "kind": "plank",
+          "length_m": 4.319999697296697,
+          "sides": 4
+        },
+        {
+          "component": 1580,
+          "kind": "plank",
+          "length_m": 4.319999697296697,
+          "sides": 4
+        },
+        {
+          "component": 1588,
+          "kind": "plank",
+          "length_m": 1.4300000625556986,
+          "sides": 4
+        },
+        {
+          "component": 1596,
+          "kind": "plank",
+          "length_m": 0.3700000104388674,
+          "sides": 4
+        },
+        {
+          "component": 1604,
+          "kind": "plank",
+          "length_m": 0.3700000104388674,
+          "sides": 4
+        },
+        {
+          "component": 1612,
+          "kind": "plank",
+          "length_m": 0.3700000104388674,
+          "sides": 4
+        },
+        {
+          "component": 1620,
+          "kind": "plank",
+          "length_m": 0.3700000104388674,
+          "sides": 4
+        },
+        {
+          "component": 1628,
+          "kind": "plank",
+          "length_m": 1.2946814026799496,
+          "sides": 4
+        },
+        {
+          "component": 1636,
+          "kind": "plank",
+          "length_m": 1.2349822927216327,
+          "sides": 4
+        },
+        {
+          "component": 1644,
+          "kind": "plank",
+          "length_m": 1.2947631449068975,
+          "sides": 4
+        },
+        {
+          "component": 1652,
+          "kind": "plank",
+          "length_m": 1.2349109665669409,
+          "sides": 4
+        },
+        {
+          "component": 1660,
+          "kind": "plank",
+          "length_m": 1.294738026609843,
+          "sides": 4
+        },
+        {
+          "component": 1668,
+          "kind": "plank",
+          "length_m": 4.199999700273776,
+          "sides": 4
+        },
+        {
+          "component": 1676,
+          "kind": "plank",
+          "length_m": 4.199999700273776,
+          "sides": 4
+        },
+        {
+          "component": 1684,
+          "kind": "plank",
+          "length_m": 4.199999700273776,
+          "sides": 4
+        },
+        {
+          "component": 1692,
+          "kind": "plank",
+          "length_m": 0.24767422655969978,
+          "sides": 4
+        },
+        {
+          "component": 1700,
+          "kind": "plank",
+          "length_m": 0.24767422655969978,
+          "sides": 4
+        },
+        {
+          "component": 1708,
+          "kind": "plank",
+          "length_m": 0.44306182959860074,
+          "sides": 4
+        },
+        {
+          "component": 1716,
+          "kind": "plank",
+          "length_m": 0.44306182959860074,
+          "sides": 4
+        },
+        {
+          "component": 1724,
+          "kind": "plank",
+          "length_m": 0.6384494405816455,
+          "sides": 4
+        },
+        {
+          "component": 1732,
+          "kind": "plank",
+          "length_m": 0.6384494405816455,
+          "sides": 4
+        },
+        {
+          "component": 1740,
+          "kind": "plank",
+          "length_m": 0.8338370271184482,
+          "sides": 4
+        },
+        {
+          "component": 1748,
+          "kind": "plank",
+          "length_m": 0.8338370271184482,
+          "sides": 4
+        },
+        {
+          "component": 1756,
+          "kind": "plank",
+          "length_m": 1.0292246610437858,
+          "sides": 4
+        },
+        {
+          "component": 1764,
+          "kind": "plank",
+          "length_m": 1.0292246610437858,
+          "sides": 4
+        },
+        {
+          "component": 1772,
+          "kind": "plank",
+          "length_m": 1.224612246666664,
+          "sides": 4
+        },
+        {
+          "component": 1780,
+          "kind": "plank",
+          "length_m": 1.224612246666664,
+          "sides": 4
+        },
+        {
+          "component": 1788,
+          "kind": "plank",
+          "length_m": 1.420000034788964,
+          "sides": 4
+        },
+        {
+          "component": 1796,
+          "kind": "plank",
+          "length_m": 1.420000034788964,
+          "sides": 4
+        },
+        {
+          "component": 1804,
+          "kind": "plank",
+          "length_m": 1.224612246666664,
+          "sides": 4
+        },
+        {
+          "component": 1812,
+          "kind": "plank",
+          "length_m": 1.224612246666664,
+          "sides": 4
+        },
+        {
+          "component": 1820,
+          "kind": "plank",
+          "length_m": 1.0292246610437858,
+          "sides": 4
+        },
+        {
+          "component": 1828,
+          "kind": "plank",
+          "length_m": 1.0292246610437858,
+          "sides": 4
+        },
+        {
+          "component": 1836,
+          "kind": "plank",
+          "length_m": 0.8338370271184482,
+          "sides": 4
+        },
+        {
+          "component": 1844,
+          "kind": "plank",
+          "length_m": 0.8338370271184482,
+          "sides": 4
+        },
+        {
+          "component": 1852,
+          "kind": "plank",
+          "length_m": 0.6384494405816455,
+          "sides": 4
+        },
+        {
+          "component": 1860,
+          "kind": "plank",
+          "length_m": 0.6384494405816455,
+          "sides": 4
+        },
+        {
+          "component": 1868,
+          "kind": "plank",
+          "length_m": 0.44306182959860074,
+          "sides": 4
+        },
+        {
+          "component": 1876,
+          "kind": "plank",
+          "length_m": 0.44306182959860074,
+          "sides": 4
+        },
+        {
+          "component": 1884,
+          "kind": "plank",
+          "length_m": 0.24767422655969978,
+          "sides": 4
+        },
+        {
+          "component": 1892,
+          "kind": "plank",
+          "length_m": 0.24767422655969978,
+          "sides": 4
+        },
+        {
+          "component": 2852,
+          "kind": "plank",
+          "length_m": 3.1421171221256654,
+          "sides": 4
+        },
+        {
+          "component": 2860,
+          "kind": "plank",
+          "length_m": 3.1421171221256654,
+          "sides": 4
+        },
+        {
+          "component": 3884,
+          "kind": "plank",
+          "length_m": 3.1421171221256654,
+          "sides": 4
+        },
+        {
+          "component": 3892,
+          "kind": "plank",
+          "length_m": 3.1421171221256654,
+          "sides": 4
+        },
+        {
+          "component": 3972,
+          "kind": "plank",
+          "length_m": 6.780148365335398,
+          "sides": 4
+        },
+        {
+          "component": 3996,
+          "kind": "log",
+          "length_m": 0.5501827972447683,
+          "sides": 10
+        },
+        {
+          "component": 4016,
+          "kind": "log",
+          "length_m": 0.5501909434304524,
+          "sides": 10
+        },
+        {
+          "component": 4036,
+          "kind": "log",
+          "length_m": 0.5501853711859253,
+          "sides": 10
+        },
+        {
+          "component": 4056,
+          "kind": "log",
+          "length_m": 0.5501858247814194,
+          "sides": 10
+        },
+        {
+          "component": 4076,
+          "kind": "log",
+          "length_m": 0.5501863936283488,
+          "sides": 10
+        }
+      ],
+      "source_blend_sha256": "1ff4d2a8ba1120fa7a0b5459777b44f0aeda63204f8c6edfd8778355bb753bab",
+      "fbx_sha256": "764cc3e0b3147198ed20ac7cf75ca848f663132c30adb8cf88a9fa159f5fe770",
+      "blend_sha256": "64af2a378ba9398caae152b6076bc241f85d11b3d84ab8866d4ba26bf42da51e"
+    }
+  ],
+  "textures": {
+    "T_DG_EndGrain_Color.png": {
+      "sha256": "c0d90d0515b902e138fa1a1651cafe4b130cd055e8c537c3cde1764706ed5116",
+      "size": 1097789,
+      "shape": [
+        1024,
+        1024,
+        3
+      ]
+    },
+    "T_DG_EndGrain_NormalGL.png": {
+      "sha256": "d81b76b6be87cdaf7efa7f37b5f6e6de1991a0b60ce4937ccaa3a5c5a5e0d75c",
+      "size": 433421,
+      "shape": [
+        1024,
+        1024,
+        3
+      ]
+    },
+    "T_DG_EndGrain_Roughness.png": {
+      "sha256": "ca444f14233d9b2f5429f60f22b4a9f1ada753fcf98f7e07d4c71714898b7257",
+      "size": 714982,
+      "shape": [
+        1024,
+        1024,
+        3
+      ]
+    }
+  },
+  "notes": "Original procedural ring texture, OpenGL normal map, no external assets, no shared material mutation."
+}

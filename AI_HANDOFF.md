@@ -37,4 +37,11 @@
 - Scope: only SM_Raven_HunterWatchtower visual geometry/materials and a new isolated source/QA directory under Game_Assets/08_Rare_Landmarks. Keep cabin, placement, radio, route, collision, physics and gameplay unchanged. Avoid shared C++/material changes. Control and candidate via actual UE landmark screenshots and reload/trace QA. No publication before validated.
 
 - Результат DF: 308 граней балки/брёвен/ступеней, правильное направление волокон, убраны поперечные полосы, крыша и геометрия без изменений. UE import и реальные проверки 2047931393 и 314159 exit0; 4 коллизии вышки, закрытая/проходимая изба 1/10 коллизий. Только один игровой ассет изменён. [DF_FINAL_QA.md](Game_Assets/08_Rare_Landmarks/LookoutWood_DF/DF_FINAL_QA.md). Нет заявления об ускорении FPS.
-- Следующее: выбрать отдельную проверяемую доработку страшного леса; не перезаписывать вышку/избу совместным старым импортом. Синхронизация принятой DF после коммита.
+- Следующее: выбрать отдельную проверяемую доработку страшного леса; не перезаписывать вышку/избу совместным старым импортом. DF опубликован и проверен во всех трёх ветках, PR34/35, дерево d4da0c18aecc604b225eaab012edcb2feda56e2b.
+
+## 27.12 14:30 MSK | Codex | DG: древесина заброшенной избы (DONE)
+- Base: a1a6aafcefe77baad73a8f43f8363e258f9cd8c0; fresh Git verification all three branches tree d4da0c18aecc604b225eaab012edcb2feda56e2b, PR34/35 complete.
+- Scope: only visual UV of SM_Raven_AbandonedCabin and SM_Raven_AbandonedCabin_Open, plus dedicated original aged endgrain texture/material for their endgrain slot; no shared material/code edits. Preserve exact geometry, entry orientation, 10/1 runtime boxes, interior floor/bench, footsteps, rare placement and radio objective. Use previous DF exterior actual seed captures as control, plus fresh cabin walk/interior/audio control. No publication before validated.
+
+- Результат DG: 872/1020 боковых граней закрытой/открытой избы и 136/138 спилов, правильное направление древесины, отдельная состаренная текстура годовых колец V2. Точная позиционная CRC треугольников обеих моделей, 6096/6552, размеры/ориентация/коллизии прежние; walk+audio и оба seed exterior реально exit0. [DG_FINAL_QA.md](Game_Assets/08_Rare_Landmarks/CabinWood_DG/DG_FINAL_QA.md). Не трогать проверенные вход, пол, редкие POI или совместные старые материалы. Нет заявления об ускорении FPS.
+- Следующее: выбрать отдельную доработку страшного леса; синхронизация принятой DG после коммита.

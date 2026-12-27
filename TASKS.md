@@ -24,3 +24,7 @@
 ## DF — 27.12.2026, Codex
 
 - DONE: UV-ремап старой охотничьей вышки, сохранил оригинальные 1104 triangles, bounds, коллизии и редкость POI; реальные проверки UE двух seed exit0. Исходники и тесты: [DF_FINAL_QA.md](Game_Assets/08_Rare_Landmarks/LookoutWood_DF/DF_FINAL_QA.md). Не трогать проверенную вышку полным импортом старого набора. FPS gain не заявлен.
+
+## DG — 27.12.2026, Codex
+
+- DONE: UV и годовые кольца закрытой/открытой избы; геометрия, вход, пол, шаги, коллизии и редкость POI сохранены. Реальные walk/audio и 2 seed exterior exit0. [DG_FINAL_QA.md](Game_Assets/08_Rare_Landmarks/CabinWood_DG/DG_FINAL_QA.md). Не откатывать старым полным импортом.

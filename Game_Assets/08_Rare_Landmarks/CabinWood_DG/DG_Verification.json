@@ -1,0 +1,108 @@
+{
+  "base": "a1a6aafcefe77baad73a8f43f8363e258f9cd8c0",
+  "accepted": true,
+  "actualGeometryCRC": true,
+  "otherLandmarkFilesIdentical": true,
+  "liveChanges": [
+    {
+      "path": "Content\\Ravenwood\\ReferenceArt\\RareLandmarks\\SM_Raven_AbandonedCabin_Open.uasset",
+      "sha256": "E266F470BF0EC21DFB08E132BA8CECBEFBE4BB8D0D14F90582713E487876731D",
+      "bytes": 200498,
+      "side": "=>"
+    },
+    {
+      "path": "Content\\Ravenwood\\ReferenceArt\\RareLandmarks\\SM_Raven_AbandonedCabin.uasset",
+      "sha256": "13A3B2A7B3494D85BCB2EA9EEB3203F906BE0EB45F86DAAAA391C14D2E326624",
+      "bytes": 195507,
+      "side": "=>"
+    },
+    {
+      "path": "Content\\Ravenwood\\ReferenceArt\\RareLandmarks\\DG_EndGrain\\M_DG_Cabin_EndGrain_Weathered.uasset",
+      "sha256": "242B90A88CECFB909A9808E98494801F8C99797DC1EB21513435D411D0543549",
+      "bytes": 7741,
+      "side": "=>"
+    },
+    {
+      "path": "Content\\Ravenwood\\ReferenceArt\\RareLandmarks\\DG_EndGrain\\T_DG_EndGrain_Color.uasset",
+      "sha256": "29BE6AD28F606D562BC40B1C6BED245AE02178B6CB7A7518F770A8D3B7BDDC93",
+      "bytes": 1489394,
+      "side": "=>"
+    },
+    {
+      "path": "Content\\Ravenwood\\ReferenceArt\\RareLandmarks\\DG_EndGrain\\T_DG_EndGrain_NormalGL.uasset",
+      "sha256": "119B16B5B1141E20EE45BC9043040C5CDCBC526FFB46B43524F249AD5E69EBAE",
+      "bytes": 910587,
+      "side": "=>"
+    },
+    {
+      "path": "Content\\Ravenwood\\ReferenceArt\\RareLandmarks\\DG_EndGrain\\T_DG_EndGrain_Roughness.uasset",
+      "sha256": "AC3E681CC3D65BFB1275CC7839D1BC0D44E903090A28447A10B3D6F3A12C6814",
+      "bytes": 496122,
+      "side": "=>"
+    },
+    {
+      "path": "Content\\Ravenwood\\ReferenceArt\\RareLandmarks\\SM_Raven_AbandonedCabin_Open.uasset",
+      "sha256": "75DAE5EA68B68244B5A56703F15ABFEDA55FD83B126ECD430493AAF5D30CF597",
+      "bytes": 180860,
+      "side": "<="
+    },
+    {
+      "path": "Content\\Ravenwood\\ReferenceArt\\RareLandmarks\\SM_Raven_AbandonedCabin.uasset",
+      "sha256": "84D6754FB3897CEB152EAC11736CCEF5A974E3F02769BFE43B20005D3E72F6D1",
+      "bytes": 175251,
+      "side": "<="
+    }
+  ],
+  "tests": [
+    {
+      "log": "DG_Control_CabinWalk_314159.log",
+      "proof": [
+        "[2026.12.27-11.31.43:195][180]LogTemp: Display: RAVENWOOD_CABIN_AUDIO_QA woodStep=1 support=floor creak=0 stepsToNext=4 samples=5040 voice=1",
+        "[2026.12.27-11.31.43:747][219]LogTemp: Display: RAVENWOOD_CABIN_AUDIO_QA woodStep=2 support=floor creak=0 stepsToNext=3 samples=5040 voice=1",
+        "[2026.12.27-11.31.48:598][451]LogTemp: Display: RAVENWOOD_CABIN_AUDIO_QA woodStep=3 support=floor creak=0 stepsToNext=2 samples=5040 voice=1",
+        "[2026.12.27-11.31.49:200][485]LogTemp: Display: RAVENWOOD_CABIN_AUDIO_QA woodStep=4 support=tread creak=0 stepsToNext=1 samples=5040 voice=1",
+        "[2026.12.27-11.31.49:499][501]LogTemp: Display: RAVENWOOD_CABIN_WALK pass=1 interior=1 floor=1 wall=1 minY=-370.0 maxY=65.0 final=X=-75.000 Y=-354.122 Z=92.150 ticks=347"
+      ],
+      "sha256": "DAD4DC2F3A82C68F181DF48BF0573758748DE67080E3DE55AB833CB8CDBFB268",
+      "actualProcessExit": 0
+    },
+    {
+      "log": "DG_Candidate_Walk_314159.log",
+      "proof": [
+        "[2026.12.27-11.40.36:762][ 86]LogTemp: Display: RAVENWOOD_CABIN_AUDIO_QA woodStep=1 support=floor creak=0 stepsToNext=4 samples=5040 voice=1",
+        "[2026.12.27-11.40.37:489][113]LogTemp: Display: RAVENWOOD_CABIN_AUDIO_QA woodStep=2 support=floor creak=0 stepsToNext=3 samples=5040 voice=1",
+        "[2026.12.27-11.40.47:722][316]LogTemp: Display: RAVENWOOD_CABIN_AUDIO_QA woodStep=3 support=floor creak=0 stepsToNext=2 samples=5040 voice=1",
+        "[2026.12.27-11.40.48:338][352]LogTemp: Display: RAVENWOOD_CABIN_AUDIO_QA woodStep=4 support=tread creak=0 stepsToNext=1 samples=5040 voice=1",
+        "[2026.12.27-11.40.48:612][368]LogTemp: Display: RAVENWOOD_CABIN_WALK pass=1 interior=1 floor=1 wall=1 minY=-370.0 maxY=67.0 final=X=-75.000 Y=-351.140 Z=92.144 ticks=297"
+      ],
+      "sha256": "0615AABEEE838A1F4E6637032C48205A4BF3869F8BA686F295790975133BE551",
+      "actualProcessExit": 0
+    },
+    {
+      "log": "DG_Candidate_Exterior_314159.log",
+      "proof": [
+        "[2026.12.27-11.43.52:143][138]LogTemp: Display: RAVENWOOD_LANDMARK_RENDER type=Cabin mesh=1 boxes=10 rayHits=10 reloadStable=1",
+        "[2026.12.27-11.43.55:086][350]LogTemp: Display: RAVENWOOD_LANDMARK_SCREENSHOT_REQUEST Ravenwood_Landmark_Cabin_314159_20261227_114343.png",
+        "[2026.12.27-11.44.00:452][654]LogTemp: Display: RAVENWOOD_LANDMARK_RENDER type=Lookout mesh=1 boxes=4 rayHits=4 reloadStable=1",
+        "[2026.12.27-11.44.03:430][859]LogTemp: Display: RAVENWOOD_LANDMARK_SCREENSHOT_REQUEST Ravenwood_Landmark_Lookout_314159_20261227_114343.png"
+      ],
+      "sha256": "33E4A27A4C2931FE366F9ECDC2EB06256B1F3F561980515F5396305718374973",
+      "actualProcessExit": 0
+    },
+    {
+      "log": "DG_Candidate_Exterior_2047931393.log",
+      "proof": [
+        "[2026.12.27-11.45.12:048][149]LogTemp: Display: RAVENWOOD_LANDMARK_RENDER type=Cabin mesh=1 boxes=1 rayHits=1 reloadStable=1",
+        "[2026.12.27-11.45.15:048][373]LogTemp: Display: RAVENWOOD_LANDMARK_SCREENSHOT_REQUEST Ravenwood_Landmark_Cabin_2047931393_20261227_114507.png",
+        "[2026.12.27-11.45.20:385][649]LogTemp: Display: RAVENWOOD_LANDMARK_RENDER type=Lookout mesh=1 boxes=4 rayHits=4 reloadStable=1",
+        "[2026.12.27-11.45.23:359][878]LogTemp: Display: RAVENWOOD_LANDMARK_SCREENSHOT_REQUEST Ravenwood_Landmark_Lookout_2047931393_20261227_114507.png"
+      ],
+      "sha256": "92E832DA6074F914EAADE52849165418C0A32049EF6785A597733F4EDE82D84A",
+      "actualProcessExit": 0
+    }
+  ],
+  "blenderProcessExit": 0,
+  "mapV2ProcessExit": 0,
+  "unrealImportProcessExit": 0,
+  "noPerformanceClaim": true
+}
