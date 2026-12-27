@@ -1,0 +1,50 @@
+{
+  "status": "candidate",
+  "method": "Original monotonic organic ring field with restrained high-pass microdetail of already licensed CC0 rough_wood source.",
+  "source_relative": "Game_Assets\\08_Rare_Landmarks\\Textures\\Rough_Wood\\rough_wood_diff_2k.jpg",
+  "source_sha256": "0bd2b3195db9b54d55aa0f842801220ec5e1d389f5fc1e670b378bdaca3f8e7b",
+  "textures": {
+    "T_DG_EndGrain_Color.png": {
+      "sha256": "b3ad69efd443d94c5bcc04d2841b5593f69cbd73c265d9205f3c6ea9eb41314c",
+      "size": 1380668,
+      "shape": [
+        1024,
+        1024,
+        3
+      ],
+      "mean_rgb": [
+        98.05877590179443,
+        89.52910232543945,
+        81.00056552886963
+      ]
+    },
+    "T_DG_EndGrain_NormalGL.png": {
+      "sha256": "a9d22d41b1acd997fbc294ac162dd2e15196178dafe7e59c6bb025357bde0559",
+      "size": 770303,
+      "shape": [
+        1024,
+        1024,
+        3
+      ],
+      "mean_rgb": [
+        127.00025653839111,
+        126.99975490570068,
+        254.00207424163818
+      ]
+    },
+    "T_DG_EndGrain_Roughness.png": {
+      "sha256": "9f7ad4b9c6dac21d20caa1dba5da1e0e8898d8b436f866bd476cb4675865c76d",
+      "size": 672485,
+      "shape": [
+        1024,
+        1024,
+        3
+      ],
+      "mean_rgb": [
+        217.81873226165771,
+        217.81873226165771,
+        217.81873226165771
+      ]
+    }
+  }
+}
