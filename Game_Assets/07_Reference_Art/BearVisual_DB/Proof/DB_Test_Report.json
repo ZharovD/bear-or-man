@@ -1,0 +1,102 @@
+{
+  "build": "Succeeded; actual UBT exit 0",
+  "sourceSha": "0589071EA7BDBC37A1DD3636EDBBB923FF478C78BDFAD671089941E5D24157F0",
+  "originalAssetSha": "2b8d9ce1919e389193ea8e5725f35f00cf0ea5a8ab8d191864a210f6da8ed33a",
+  "candidateAssetSha": "e54e5acaa042482b46052a46c51b0fca55dd43ffcde475d206110aff44f4646e",
+  "lodTriangles": [
+    22470,
+    10785,
+    3819,
+    1236
+  ],
+  "staticSeed": 271828,
+  "visualStudio": {
+    "controlSha": "0cfb9bcaae9072426774d452c79ca6d49d7947f2c89e9c33693c61cb4db7343a",
+    "candidateSha": "a638dfd6375a074927a43ec9d8a78ccddf4dfd7ae16fd9e1faff9ef226a7f987",
+    "sameCamera": true,
+    "sameLighting": true,
+    "actualUE": true
+  },
+  "runs": [
+    {
+      "run": "DB_NEAR_SEED2_V1",
+      "kind": "Control",
+      "actualExit": 0,
+      "visualMarkers": 8,
+      "visualSample": "RAVEN_DB_BEAR_VISUAL candidate=0 asset=/Game/Models/Bear/SM_BrownBear.SM_BrownBear slots=8 dynamicMaterials=8 scale=X=100.000 Y=100.000 Z=100.000",
+      "RAVEN_BEAR_PASSIVE spawn": "RAVEN_BEAR_PASSIVE spawn distance=31.0m",
+      "RAVENWOOD_CAPTURE kind=4": "RAVENWOOD_CAPTURE kind=4 pose=X=-225.081 Y=1193.935 Z=84.301 rotation=P=-20.000000 Y=60.000007 R=0.000000"
+    },
+    {
+      "run": "DB_NEAR_SEED2_V1",
+      "kind": "Candidate",
+      "actualExit": 0,
+      "visualMarkers": 8,
+      "visualSample": "RAVEN_DB_BEAR_VISUAL candidate=1 asset=/Game/Ravenwood/ReferenceArt/BearVisual_DB/SM_BrownBear_DB.SM_BrownBear_DB slots=8 dynamicMaterials=8 scale=X=100.000 Y=100.000 Z=100.000",
+      "RAVEN_BEAR_PASSIVE spawn": "RAVEN_BEAR_PASSIVE spawn distance=26.3m",
+      "RAVENWOOD_CAPTURE kind=4": "RAVENWOOD_CAPTURE kind=4 pose=X=-225.081 Y=1193.935 Z=84.301 rotation=P=-20.000000 Y=60.000007 R=0.000000"
+    },
+    {
+      "run": "DB_PERF_STATIC_SEED2_V1",
+      "kind": "Control",
+      "actualExit": 0,
+      "visualMarkers": 8,
+      "visualSample": "RAVEN_DB_BEAR_VISUAL candidate=0 asset=/Game/Models/Bear/SM_BrownBear.SM_BrownBear slots=8 dynamicMaterials=8 scale=X=100.000 Y=100.000 Z=100.000",
+      "RAVENWOOD_FRAME_CAPTURE": "RAVENWOOD_FRAME_CAPTURE n=1878 avgFPS=62.60 p50ms=15.958 p95ms=16.893 p99ms=17.666 over33=0 over50=0",
+      "RAVENWOOD_PERF_TORCH samples": "RAVENWOOD_PERF_TORCH samples=1878 unlit=0 activations=1",
+      "RAVEN_BEAR_PASSIVE spawn": "RAVEN_BEAR_PASSIVE spawn distance=29.7m"
+    },
+    {
+      "run": "DB_PERF_STATIC_SEED2_V1",
+      "kind": "Candidate",
+      "actualExit": 0,
+      "visualMarkers": 8,
+      "visualSample": "RAVEN_DB_BEAR_VISUAL candidate=1 asset=/Game/Ravenwood/ReferenceArt/BearVisual_DB/SM_BrownBear_DB.SM_BrownBear_DB slots=8 dynamicMaterials=8 scale=X=100.000 Y=100.000 Z=100.000",
+      "RAVENWOOD_FRAME_CAPTURE": "RAVENWOOD_FRAME_CAPTURE n=1815 avgFPS=60.48 p50ms=16.524 p95ms=17.480 p99ms=18.257 over33=0 over50=0",
+      "RAVENWOOD_PERF_TORCH samples": "RAVENWOOD_PERF_TORCH samples=1815 unlit=0 activations=1",
+      "RAVEN_BEAR_PASSIVE spawn": "RAVEN_BEAR_PASSIVE spawn distance=29.5m"
+    },
+    {
+      "run": "DB_PERF_STATIC_SEED2_REPEAT",
+      "kind": "Control",
+      "actualExit": 0,
+      "visualMarkers": 8,
+      "visualSample": "RAVEN_DB_BEAR_VISUAL candidate=0 asset=/Game/Models/Bear/SM_BrownBear.SM_BrownBear slots=8 dynamicMaterials=8 scale=X=100.000 Y=100.000 Z=100.000",
+      "RAVENWOOD_FRAME_CAPTURE": "RAVENWOOD_FRAME_CAPTURE n=1723 avgFPS=57.44 p50ms=17.373 p95ms=18.555 p99ms=19.369 over33=1 over50=0",
+      "RAVENWOOD_PERF_TORCH samples": "RAVENWOOD_PERF_TORCH samples=1723 unlit=0 activations=1",
+      "RAVEN_BEAR_PASSIVE spawn": "RAVEN_BEAR_PASSIVE spawn distance=31.6m"
+    },
+    {
+      "run": "DB_PERF_STATIC_SEED2_REPEAT",
+      "kind": "Candidate",
+      "actualExit": 0,
+      "visualMarkers": 8,
+      "visualSample": "RAVEN_DB_BEAR_VISUAL candidate=1 asset=/Game/Ravenwood/ReferenceArt/BearVisual_DB/SM_BrownBear_DB.SM_BrownBear_DB slots=8 dynamicMaterials=8 scale=X=100.000 Y=100.000 Z=100.000",
+      "RAVENWOOD_FRAME_CAPTURE": "RAVENWOOD_FRAME_CAPTURE n=1843 avgFPS=61.45 p50ms=16.257 p95ms=17.382 p99ms=17.924 over33=0 over50=0",
+      "RAVENWOOD_PERF_TORCH samples": "RAVENWOOD_PERF_TORCH samples=1843 unlit=0 activations=1",
+      "RAVEN_BEAR_PASSIVE spawn": "RAVEN_BEAR_PASSIVE spawn distance=30.6m"
+    },
+    {
+      "run": "DB_PERF_ROUTE_SEED2_V1",
+      "kind": "Control",
+      "actualExit": 0,
+      "visualMarkers": 13,
+      "visualSample": "RAVEN_DB_BEAR_VISUAL candidate=0 asset=/Game/Models/Bear/SM_BrownBear.SM_BrownBear slots=8 dynamicMaterials=8 scale=X=100.000 Y=100.000 Z=100.000",
+      "RAVENWOOD_FRAME_CAPTURE": "RAVENWOOD_FRAME_CAPTURE n=1645 avgFPS=54.84 p50ms=18.084 p95ms=20.155 p99ms=23.231 over33=0 over50=0",
+      "RAVENWOOD_PERF_TORCH samples": "RAVENWOOD_PERF_TORCH samples=1645 unlit=0 activations=1",
+      "RAVENWOOD_ROUTE_CAPTURE": "RAVENWOOD_ROUTE_CAPTURE travelM=144.86 tiles=8 resets=1",
+      "RAVEN_BEAR_PASSIVE spawn": "RAVEN_BEAR_PASSIVE spawn distance=32.1m"
+    },
+    {
+      "run": "DB_PERF_ROUTE_SEED2_V1",
+      "kind": "Candidate",
+      "actualExit": 0,
+      "visualMarkers": 10,
+      "visualSample": "RAVEN_DB_BEAR_VISUAL candidate=1 asset=/Game/Ravenwood/ReferenceArt/BearVisual_DB/SM_BrownBear_DB.SM_BrownBear_DB slots=8 dynamicMaterials=8 scale=X=100.000 Y=100.000 Z=100.000",
+      "RAVENWOOD_FRAME_CAPTURE": "RAVENWOOD_FRAME_CAPTURE n=1760 avgFPS=58.65 p50ms=16.717 p95ms=19.874 p99ms=22.746 over33=2 over50=0",
+      "RAVENWOOD_PERF_TORCH samples": "RAVENWOOD_PERF_TORCH samples=1760 unlit=0 activations=1",
+      "RAVENWOOD_ROUTE_CAPTURE": "RAVENWOOD_ROUTE_CAPTURE travelM=78.95 tiles=5 resets=1",
+      "RAVEN_BEAR_PASSIVE spawn": "RAVEN_BEAR_PASSIVE spawn distance=30.9m"
+    }
+  ]
+}
