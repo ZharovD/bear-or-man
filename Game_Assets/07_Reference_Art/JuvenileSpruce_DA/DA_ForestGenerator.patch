@@ -1,0 +1,284 @@
+diff --git a/Source/Bear_or_man/ForestGenerator.cpp b/Source/Bear_or_man/ForestGenerator.cpp
+index 1e56bbf..f36f25a 100644
+--- a/Source/Bear_or_man/ForestGenerator.cpp
++++ b/Source/Bear_or_man/ForestGenerator.cpp
+@@ -656,6 +656,48 @@ namespace
+         static const bool bBaseline = FParse::Param(FCommandLine::Get(), TEXT("RavenBaseline"));
+         return bBaseline;
+     }
++
++    // DA cosmetic juvenile spruce pilot. Independent visual choice; no layout RNG draws.
++    bool RavenDAEnabled()
++    {
++        return !UseReferenceBaseline() && !FParse::Param(FCommandLine::Get(),TEXT("RavenNoDAJuvenileSpruce"));
++    }
++    bool RavenDACheck()
++    {
++#if !UE_BUILD_SHIPPING
++        return FParse::Param(FCommandLine::Get(),TEXT("RavenDAJuvenileSpruceCheck"));
++#else
++        return false;
++#endif
++    }
++    UStaticMesh* LoadRavenDAJuvenile()
++    {
++        if(!RavenDAEnabled()){return nullptr;}
++        const FString Package=TEXT("/Game/Ravenwood/ReferenceArt/JuvenileSpruce_DA/SM_Raven_JuvenileSpruce_DA");
++        if(!FPackageName::DoesPackageExist(Package)){return nullptr;}
++        return LoadObject<UStaticMesh>(nullptr,*(Package+TEXT(".SM_Raven_JuvenileSpruce_DA")));
++    }
++    bool RavenDASelect(const FVector2D& P,int32 Seed,ERavenwoodHabitat Habitat,float Height,bool bBank)
++    {
++        if(bBank||Height<145.f||(Habitat!=ERavenwoodHabitat::SpruceThicket&&Habitat!=ERavenwoodHabitat::PineRidge)){return false;}
++        const FIntPoint Cell(FMath::FloorToInt(P.X/50.0),FMath::FloorToInt(P.Y/50.0));
++        return HashCombineFast(static_cast<uint32>(Seed)^0xb7e14329u,GetTypeHash(Cell))%100u<37u;
++    }
++    struct FRavenDARecord
++    {
++        FVector2D Center;
++        FTransform Original;
++        FTransform Rendered;
++        TWeakObjectPtr<UInstancedStaticMeshComponent> Component;
++        int32 Index=INDEX_NONE;
++        float Height=0.f;
++    };
++    TArray<FRavenDARecord>& RavenDARecords(const AForestGenerator* Owner)
++    {
++        static TMap<const AForestGenerator*,TArray<FRavenDARecord>> Rows;
++        return Rows.FindOrAdd(Owner);
++    }
++
+     // Shared wind for all live foliage, including newly streamed mesh components.
+     // Keep this weather stream separate from layout/placement RNG. GPU phase is
+     // continuous material Time/world position; CPU changes only the slow envelope.
+@@ -1736,7 +1778,39 @@ void AForestGenerator::Generate(const FVector& InCenter)
+             double WindthrowTargetZ=0.0, WindthrowGroundZ=0.0, WindthrowEyeOffset=64.0;
+             double ColdCampFloorZ=0.0,ColdCampAimZ=0.0;
+             double LimbFloorZ=0.0,LimbAimZ=0.0;
+-            if (CaptureKind == 4)
++            if(CaptureKind==4&&RavenDACheck())
++            {
++                // Match the exact same planned dry tall-brush site regardless of which visual is used.
++                const auto& Rows=RavenDARecords(this);double BestScore=-1.e20;int32 Pick=INDEX_NONE;
++                for(int32 J=0;J<Rows.Num();++J)
++                {
++                    const auto& R=Rows[J];const FVector2D Center=R.Center;
++                    if(Center.SizeSquared()>FMath::Square(4400.0)||!R.Component.IsValid()){continue;}
++                    FTransform Actual;
++                    if(!R.Component->GetInstanceTransform(R.Index,Actual,false)||!Actual.Equals(R.Rendered,0.01)||R.Component->GetCollisionEnabled()!=ECollisionEnabled::NoCollision){continue;}
++                    const bool Variant=R.Component->GetStaticMesh()&&R.Component->GetStaticMesh()->GetName()==TEXT("SM_Raven_JuvenileSpruce_DA");
++                    if(Variant!=RavenDAEnabled()){continue;}
++                    for(int32 K=0;K<24;++K)
++                    {
++                        const double A=K*2.0*PI/24.0;const FVector2D Dir(FMath::Cos(A),FMath::Sin(A));
++                        const FVector2D Eye=Center+Dir*420.0;
++                        if(IsReliefTile(Eye)||TreeSpots.ContainsByPredicate([&](const FVector2D& T){return (T-Eye).SizeSquared()<FMath::Square(125.0);})){continue;}
++                        if(FMath::Abs(GroundHeightAt(Eye)-GroundHeightAt(Center))>75.0){continue;}
++                        double Clear=220.0;for(const auto& P:TreeSpots){const FVector2D D=P-Eye;const double Along=FMath::Clamp(FVector2D::DotProduct(D,-Dir),0.0,420.0);if(D.SizeSquared()<FMath::Square(650.0)){Clear=FMath::Min(Clear,(D+Dir*Along).Size());}}
++                        if(Clear<90.0){continue;}
++                        FCollisionQueryParams Sight;Sight.AddIgnoredActor(Player);FHitResult Obstacle;
++                        const FVector From=GetActorLocation()+FVector(Eye.X,Eye.Y,GroundHeightAt(Eye)+155.0);
++                        const FVector To=GetActorLocation()+FVector(Center.X,Center.Y,GroundHeightAt(Center)+R.Height*.50);
++                        if(GetWorld()->LineTraceSingleByChannel(Obstacle,From,To,ECC_Pawn,Sight)){continue;}
++                        const double Score=Clear-0.045*Center.Size()-0.35*FMath::Abs(GroundHeightAt(Eye)-GroundHeightAt(Center));
++                        if(Score>BestScore){BestScore=Score;Pick=J;Goal=Center;Best=Eye;}
++                    }
++                }
++                if(Pick==INDEX_NONE){UE_LOG(LogTemp,Error,TEXT("RAVENWOOD_DA_CAPTURE no generated site rows=%d"),Rows.Num());PC->ConsoleCommand(TEXT("quit"));return;}
++                const auto& R=Rows[Pick];
++                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_DA_CAPTURE rows=%d target=%s eye=%s height=%.3f original=%s rendered=%s asset=%s noCollision=1"),Rows.Num(),*Goal.ToString(),*Best.ToString(),R.Height,*R.Original.ToString(),*R.Rendered.ToString(),*GetNameSafe(R.Component->GetStaticMesh()));
++            }
++            else if (CaptureKind == 4)
+             {
+                 // Capture an actually generated hazel, not a separately staged asset.
+                 // Choose a clear, repeatable close view based only on instance transforms,
+@@ -2392,7 +2466,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
+             }
+             const FVector2D Facing = Goal - Best;
+             FRotator Rotation = FVector(Facing.X, Facing.Y, 0).Rotation();
+-            Rotation.Pitch = CaptureKind == 4 ? -20.0f : (CaptureKind == 3 ? -9.0f : -5.0f);
++            Rotation.Pitch = CaptureKind == 4 ? (RavenDACheck()?-7.0f:-20.0f) : (CaptureKind == 3 ? -9.0f : -5.0f);
+             if (CaptureKind==5 || CaptureKind==8)
+             {
+                 const double DeltaZ=GetActorLocation().Z+CrownAimLocalZ-(Place.Z+60.0);
+@@ -3993,6 +4067,7 @@ void AForestGenerator::StartForestStreaming()
+     StreamFern = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Ravenwood/ScanProps/Meshes/SM_Scan_Fern_02.SM_Scan_Fern_02"));
+     StreamSenescentFern = LoadSenescentFern();
+     StreamColdCampTrace = LoadColdCampTrace();
++    StreamDAJuvenile = LoadRavenDAJuvenile();
+     StreamEscapeNote=nullptr;StreamEscapeRadio=nullptr;
+     if (RavenEscape::IsEnabled())
+     { StreamEscapeNote=LoadEscapeProp(false);StreamEscapeRadio=LoadEscapeProp(true); }
+@@ -6051,9 +6126,50 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
+         UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_SENESCENT_TILE tile=%d,%d original=%d dry=%d total=%d"),Key.X,Key.Y,bDryFern?0:Ferns.Num(),bDryFern?Ferns.Num():0,Ferns.Num());
+ #endif
+     Install(StreamRock, Rocks, false, false);
++    // DA streamed juvenile visual: replace at most one existing dry tall shrub per tile,
++    // after original landmark filtering. Keep original Shrubs arrays for subsequent
++    // clearance decisions, ground decor, and every layout RNG.
++    const bool bDAStreamCheck=RavenDACheck();
++    TArray<FTransform> DAStreamPlants;
++    int32 DAStreamPlans=0,DAStreamSwaps=0,DAStreamTotal=0,DAStreamKept=0;
++    uint32 DAStreamSourceCRC=0;
+     for (int32 Kind = 0; Kind < UE_ARRAY_COUNT(Shrubs); ++Kind)
+     {
+-        if (StreamShrubs.IsValidIndex(Kind)) { Install(StreamShrubs[Kind], Shrubs[Kind], false, true); }
++        if (!StreamShrubs.IsValidIndex(Kind)||!StreamShrubs[Kind]) { continue; }
++        UStaticMesh* Brush=StreamShrubs[Kind].Get();const auto& Original=Shrubs[Kind];
++        DAStreamTotal+=Original.Num();
++        if(bDAStreamCheck){DAStreamSourceCRC=HashCombineFast(DAStreamSourceCRC,RavenHookTransformCRC(Original));}
++        if((!StreamDAJuvenile&&!bDAStreamCheck)||bLandmark||Bank.bPresent||DAStreamPlans>0||Original.IsEmpty())
++        { Install(Brush,Original,false,true);DAStreamKept+=Original.Num();continue; }
++        TArray<FTransform> Keep;Keep.Reserve(Original.Num());
++        const double OldH=2.0*Brush->GetBounds().BoxExtent.Z;
++        for(const FTransform& T:Original)
++        {
++            const FVector L=T.GetLocation();const FVector2D P=Low+FVector2D(L.X,L.Y);
++            const float Height=static_cast<float>(T.GetScale3D().Z*OldH);
++            const bool bPlan=DAStreamPlans==0&&!IsReliefTile(P)&&MeadowOpenness(P,MapSeed)<.19f&&RavenDASelect(P,MapSeed,DistantHabitatAt(P,MapSeed),Height,false);
++            if(bPlan)
++            {
++                ++DAStreamPlans;
++                if(StreamDAJuvenile)
++                {
++                    const float Shape=static_cast<float>(T.GetScale3D().X/FMath::Max(.001,T.GetScale3D().Y));
++                    DAStreamPlants.Add(ForestBrushTransform(StreamDAJuvenile.Get(),FVector(L.X,L.Y,GroundHeightAt(P)),Height,T.Rotator().Yaw,Shape));
++                    ++DAStreamSwaps;continue;
++                }
++            }
++            Keep.Add(T);
++        }
++        Install(Brush,Keep,false,true);DAStreamKept+=Keep.Num();
++    }
++    const int32 DAStreamBefore=Tile.Parts.Num();
++    if(!DAStreamPlants.IsEmpty()){Install(StreamDAJuvenile.Get(),DAStreamPlants,false,true);}
++    if(bDAStreamCheck)
++    {
++        UInstancedStaticMeshComponent* Actual=Tile.Parts.Num()==DAStreamBefore+1?Cast<UInstancedStaticMeshComponent>(Tile.Parts.Last().Get()):nullptr;
++        const bool bNoCollision=!Actual||Actual->GetCollisionEnabled()==ECollisionEnabled::NoCollision;
++        const bool bAsset=!Actual||Actual->GetStaticMesh()==StreamDAJuvenile.Get();
++        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_DA_STREAM tile=%d,%d plans=%d swaps=%d sourceTotal=%d kept=%d actualNew=%d sourceCRC=%08x noCollision=%d assetOK=%d partsDelta=%d"),Key.X,Key.Y,DAStreamPlans,DAStreamSwaps,DAStreamTotal,DAStreamKept,Actual?Actual->GetInstanceCount():0,DAStreamSourceCRC,bNoCollision?1:0,bAsset?1:0,Tile.Parts.Num()-DAStreamBefore);
+     }
+     const UBodySetup* Body = StreamDeadfall ? StreamDeadfall->GetBodySetup() : nullptr;
+     Install(StreamDeadfall, Deadfall, false, false, Body &&
+@@ -6646,6 +6762,8 @@ void AForestGenerator::BuildDetails()
+     FRandomStream TallBrush(Rng.GetInitialSeed() ^ 0x612d7b23);
+     TArray<FVector2D> TallCenters;
+     int32 TallShrubs = 0, BrushFronds = 0, BankGroups = 0;
++    UStaticMesh* DAMesh=LoadRavenDAJuvenile();UInstancedStaticMeshComponent* DABatch=nullptr;
++    int32 DASwaps=0,DAPlans=0;const bool bDACheck=RavenDACheck();if(bDACheck){RavenDARecords(this).Reset();}
+     for (int32 Trial = 0; Trial < 210 && TallShrubs < 56; ++Trial)
+     {
+         const bool bNear = Trial < 61;
+@@ -6674,8 +6792,23 @@ void AForestGenerator::BuildDetails()
+         if (!Batch || !Batch->GetStaticMesh()) { continue; }
+         TallCenters.Add(P);
+         const float Height = TallBrush.FRandRange(bThicket ? 162.0f : 125.0f, bThicket ? 232.0f : 192.0f);
+-        Batch->AddInstance(ForestBrushTransform(Batch->GetStaticMesh(), FVector(P.X, P.Y, GroundHeightAt(P)),
+-            Height, TallBrush.FRandRange(0, 360), TallBrush.FRandRange(0.78f, 1.26f)));
++        // Preserve original RNG calls and their original expression evaluation order.
++        const FTransform DAOriginal=ForestBrushTransform(Batch->GetStaticMesh(), FVector(P.X, P.Y, GroundHeightAt(P)),
++            Height, TallBrush.FRandRange(0, 360), TallBrush.FRandRange(0.78f, 1.26f));
++        const bool bDAPlan=RavenDASelect(P,BrushLayoutSeed,Habitat,Height,bBank);if(bDAPlan){++DAPlans;}
++        FTransform DAActual=DAOriginal;UInstancedStaticMeshComponent* DAChosen=Batch;
++        if(bDAPlan&&DAMesh)
++        {
++            if(!DABatch){DABatch=CreateBatch(TEXT("RavenwoodDAJuvenileSpruce"),DAMesh,nullptr,false,false,true);if(DABatch){DABatch->SetCullDistances(3200,5000);DABatch->SetCanEverAffectNavigation(false);DABatch->SetGenerateOverlapEvents(false);}}
++            if(DABatch)
++            {
++                DAActual=ForestBrushTransform(DAMesh,FVector(P.X,P.Y,GroundHeightAt(P)),Height,DAOriginal.Rotator().Yaw,DAOriginal.GetScale3D().X/FMath::Max(0.001,DAOriginal.GetScale3D().Y));
++                DAChosen=DABatch;++DASwaps;
++            }
++        }
++        const int32 DAIndex=DAChosen->AddInstance(DAActual);
++        if(bDACheck&&bDAPlan){FRavenDARecord R;R.Center=P;R.Original=DAOriginal;R.Rendered=DAActual;R.Component=DAChosen;R.Index=DAIndex;R.Height=Height;RavenDARecords(this).Add(R);}
++
+         ++TallShrubs;
+         if (bBank) { ++BankGroups; }
+ 
+@@ -6698,6 +6831,7 @@ void AForestGenerator::BuildDetails()
+         }
+     }
+     UE_LOG(LogTemp, Display, TEXT("RAVENWOOD_TALL_UNDERGROWTH crowns=%d fronds=%d bankGroups=%d"), TallShrubs, BrushFronds, BankGroups);
++    if(bDACheck){UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_DA_NEAR plans=%d swaps=%d existing=%d total=%d actualNew=%d"),DAPlans,DASwaps,TallShrubs-DASwaps,TallShrubs,DABatch?DABatch->GetInstanceCount():0);}
+ 
+     // Small groups in damp hollows add identifiable fronds, not repeated spheres.
+     const FVector2D Moist = HabitatCenter(3, Rng.GetInitialSeed());
+diff --git a/Source/Bear_or_man/ForestGenerator.h b/Source/Bear_or_man/ForestGenerator.h
+index c13578e..4e8727c 100644
+--- a/Source/Bear_or_man/ForestGenerator.h
++++ b/Source/Bear_or_man/ForestGenerator.h
+@@ -116,24 +116,24 @@ protected:
+         const FVector2D& Footprint,bool bLookout,UStaticMeshComponent* Model);
+     void StartForestStreaming();
+     void UpdateForestStreaming();
+-    void PlanNearLandmarks();
+-    bool TryLandmarkGround(const FVector2D& P, const FRotator& Rotation, const FVector2D& Footprint, float Grade, FTransform& Placement) const;
+-    struct FNearLandmark
+-    {
+-        bool bFound = false, bGradeSeat = false;
+-        FIntPoint Tile = FIntPoint::ZeroValue;
+-        FTransform Placement = FTransform::Identity;
+-    };
+-    FNearLandmark NearLandmarks[2];
+-    bool FindLandmark(FIntPoint Key, FTransform& Placement, FVector2D& Footprint, bool& bLookout) const;
+-    void PrintLandmarkCheck() const;
++    void PlanNearLandmarks();
++    bool TryLandmarkGround(const FVector2D& P, const FRotator& Rotation, const FVector2D& Footprint, float Grade, FTransform& Placement) const;
++    struct FNearLandmark
++    {
++        bool bFound = false, bGradeSeat = false;
++        FIntPoint Tile = FIntPoint::ZeroValue;
++        FTransform Placement = FTransform::Identity;
++    };
++    FNearLandmark NearLandmarks[2];
++    bool FindLandmark(FIntPoint Key, FTransform& Placement, FVector2D& Footprint, bool& bLookout) const;
++    void PrintLandmarkCheck() const;
+     void BuildStreamTile(FIntPoint Key);
+     void RemoveStreamTile(FIntPoint Key);
+ 
+     FTimerHandle StreamTimer;
+     TMap<FIntPoint, FStreamTile> StreamTiles;
+-    FIntPoint LastStreamCenter = FIntPoint(MAX_int32, MAX_int32);
+-    TArray<FIntPoint> PendingStreamRemoval;
++    FIntPoint LastStreamCenter = FIntPoint(MAX_int32, MAX_int32);
++    TArray<FIntPoint> PendingStreamRemoval;
+     bool bStreamWindowFilled = false;
+     UPROPERTY(Transient)
+     TObjectPtr<UStaticMesh> StreamEscapeNote;
+@@ -144,8 +144,8 @@ protected:
+     UPROPERTY(Transient)
+     TObjectPtr<UStaticMesh> StreamCollision;
+     UPROPERTY(Transient)
+-    TObjectPtr<UStaticMesh> StreamBrokenSnag;
+-    UPROPERTY(Transient)
++    TObjectPtr<UStaticMesh> StreamBrokenSnag;
++    UPROPERTY(Transient)
+     TObjectPtr<UStaticMesh> StreamHookSnag;
+     UPROPERTY(Transient)
+     TObjectPtr<UStaticMesh> StreamFern;
+@@ -158,18 +158,20 @@ protected:
+     UPROPERTY(Transient)
+     TArray<TObjectPtr<UStaticMesh>> StreamShrubs;
+     UPROPERTY(Transient)
++    TObjectPtr<UStaticMesh> StreamDAJuvenile;
++    UPROPERTY(Transient)
+     TObjectPtr<UStaticMesh> StreamDeadfall;
+     UPROPERTY(Transient)
+     TArray<TObjectPtr<UStaticMesh>> MushroomMeshes;
+     void BuildMushroomDetails();
+     bool MushroomFloorSafe(const FVector2D& P, float& Height) const;
+     UPROPERTY(Transient)
+-    TObjectPtr<UMaterialInterface> StreamGround;
+-    UPROPERTY(Transient)
++    TObjectPtr<UMaterialInterface> StreamGround;
++    UPROPERTY(Transient)
+     TObjectPtr<UMaterialInterface> StreamGrass;
+     UPROPERTY(Transient)
+-    TObjectPtr<UMaterialInterface> StreamDampRoots;
+-    UPROPERTY(Transient)
++    TObjectPtr<UMaterialInterface> StreamDampRoots;
++    UPROPERTY(Transient)
+     TObjectPtr<UMaterialInterface> StreamDampTrunk;
+ 
+ 	/** Ночная атмосфера для хоррор-леса: тусклая «луна», чёрное небо, туман */
