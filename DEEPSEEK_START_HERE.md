@@ -1,6 +1,8 @@
 # DEEPSEEK_START_HERE — оптимизация игровой части Bear or Man
 
 
+> **CU (27 Dec 2026):** Gameplay perf profiling + safe CPU pass (B-06). New QA probe `-RavenThreadStats` (with `-RavenPerfCapture`) logs `RAVENWOOD_THREAD_STATS` (GameThread/RenderThread/frame avg & percentiles); in `-RavenPerfCapture` mouse wheel no longer cycles slots (Windows hover-scroll was toggling the torch mid-run). Measured RTX 3060 Ti FHD seed314159: GameThread static ~3.0 ms (unchanged 3.00-3.02 → 3.03-3.05), route 3.7-4.1 ms, RenderThread 18-23 ms → frame is render/GPU-bound; no measurable FPS gain, not claimed. Enemy registry, cached player, throttled traces (attack 0.12 s, sight ~0.1 s phased, far chase 0.30 s), far wanderers 20 Hz movement, `OnlyTickPoseWhenRendered` for humans, SetPlayRate only on change; human/watch/lifecycle/gameplay smoke PASS. Details: [GAMEPLAY_QA.md](GAMEPLAY_QA.md). Next real FPS headroom on FHD is rendering (agree with forest/Codex).
+
 > **BG (26 Dec 2026, latest):** Rare two water surface drops replace an existing ambient slot, only over real positive shallow water, no extra cadence/voices/music. Actual wet/dry/legacy and FHD route tests passed. Read [WET_DRIP_QA.md](Game_Assets/07_Reference_Art/Audio/WetDrip_BG/WET_DRIP_QA.md); preserve AT/AZ and genuine terrain sampling.
 
 > **BE (26 Dec 2026):** Three actual verified Run-only arm motions (bent elbows, unchanged source feet and all other local tracks, actual compressed feet <0.24cm). Read [RUN_ARMS_QA.md](Game_Assets/09_Male_Enemies/RunArms_BE/RUN_ARMS_QA.md). Keep original gaits/meshes/other clips; further changes permitted after actual source/compressed comparison and runtime.

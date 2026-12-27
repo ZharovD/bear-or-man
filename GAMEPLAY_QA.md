@@ -1,0 +1,96 @@
+# GAMEPLAY_QA — профилирование и оптимизация игровой части (B-06, 27.12.2026)
+
+Ветка `feature/gameplay`, коммиты серии B-06 (см. `TASKS.md`). Машина: RTX 3060 Ti, Windows 10, UE 5.9.0 Development Editor, окно `-game` 1920×1080 (окно не в фокусе, фоном работал браузер — поэтому абсолютные FPS плавают между прогонами).
+
+## Что изменено
+
+- **`Source/Bear_or_man/EnemyCharacter.h/.cpp`**
+  - реестр врагов `AEnemyCharacter::GetAllEnemies()` (weak-ссылки, регистрация в `BeginPlay`, удаление в `EndPlay`, ленивая чистка невалидных) — заменяет `TActorIterator<AEnemyCharacter>` в горячих местах;
+  - кэш локального игрока (`GetCachedPlayer()`, weak ptr, повторный поиск не чаще 0.5 с) вместо `UGameplayStatics::GetPlayerPawn` каждый Tick;
+  - проверка «нет ли препятствия между врагом и игроком» в ближнем бою — line trace не каждый кадр, а по кэшу с шагом 0.12 с (вне `AttackRange` кэш сбрасывается);
+  - дальние (> 28 м) преследователи обновляют обход препятствий (`MoveChase`) раз в 0.30 с вместо 0.18 с; ближние — как раньше (0.18 с);
+  - дальние спокойные NPC (> 60 м, `Wander`) обновляют `CharacterMovement` с интервалом 0.05 с (20 Гц); ближние, преследователи и атакующие — каждый кадр. Порог выбран вне радиуса обнаружения (макс. 23 м) и вне видимости в тумане.
+- **`Source/Bear_or_man/HostileMan.h/.cpp`**
+  - `CanDetectPlayer`: дешёвые проверки (дистанция/направление) каждый кадр, дорогой line-of-sight trace — по кэшу с шагом ~0.1 с и своей фазой у каждого NPC (0…0.075 с), чтобы проверки не совпадали в одном кадре;
+  - `AHostileMan` ctor: `GetMesh()->VisibilityBasedAnimTickOption = OnlyTickPoseWhenRendered` — анимация костей невидимых/закадровых людей не тикает; `HandleDeath` по-прежнему возвращает `AlwaysTickPoseAndRefreshBones` (тело падает и остаётся как раньше);
+  - `SetPlayRate` вызывается только при смене клипа или изменении скорости (> 0.0005), а не каждый кадр.
+- **`Source/Bear_or_man/BearOrManHUD.cpp`** — полоски HP над врагами: обход реестра врагов вместо `TActorIterator` по всему миру каждый кадр. У людей и пассивного медведя полос по-прежнему нет (обычно список пуст).
+- **`Source/Bear_or_man/BearOrManCharacter.cpp`** (общая зона)
+  - `MaintainHumanEnemies`, проверка скученности в `SpawnHumanEnemy`, счётчик врагов в QA-гейте Escape — по реестру врагов (копия/снимок там, где список меняется во время обхода);
+  - QA-гард в `CycleSlot`: при `-RavenPerfCapture` колесо мыши не переключает слоты. Причина: Windows доставляет колесо окну под курсором даже без фокуса, и прокрутка браузера посреди замера выключала фонарь (`RAVENWOOD_FLASHLIGHT on=0`) и меняла картинку. На обычную игру флаг не влияет.
+- **`Source/Bear_or_man/Bear_or_man.Build.cs`** — добавлена зависимость `RenderCore` (для QA-пробника).
+- **`Source/Bear_or_man/RavenThreadProbe.h/.cpp`** — QA-только (`-RavenThreadStats`, `#if !UE_BUILD_SHIPPING`): независимый тикер на 12 с прогрева + 30 с замера пишет `RAVENWOOD_THREAD_STATS` со средними и перцентилями `GGameThreadTime` / `GRenderThreadTime` / времени кадра.
+
+## Как воспроизвести замер
+
+```powershell
+UnrealEditor.exe "<path>\Bear_or_man.uproject" /Game/Ravenwood/Maps/DeepForest -game -windowed `
+  -ResX=1920 -ResY=1080 -RavenSeed=314159 `
+  -RavenPerfCapture [-RavenPerfRoute] -RavenPerfAutoQuit -RavenPerfTorch -RavenThreadStats `
+  -abslog="<log>" -nosplash -unattended
+```
+
+- Флаги `-RavenPerfCapture / -RavenPerfRoute / -RavenPerfAutoQuit / -RavenPerfTorch` — штатные из `ForestGenerator.cpp` (12 с прогрев, 30 с замер, маршрут от `TowardMeadow`, фонарь включается принудительно).
+- `-WinX=0 -WinY=0` — окно в углу, чтобы колесо/клики в браузере не попадали в игру (в замерах ниже использовано для статичных A/B прогонов).
+- `unlit=` в `RAVENWOOD_PERF_TORCH` — сколько отсчётов фонарь был выключен; `activations` — сколько раз его включали (для чистого прогона в окне замера `unlit=0`, `activations=1`, либо лишние `activations` только в прогреве).
+- Статичные прогоны — без `-RavenPerfRoute`.
+
+## Результаты
+
+### 1. Статичная сцена, фонарь включён, 1920×1080, seed 314159 (A/B с пробником, окно 0,0)
+
+| Прогон | Сборка | n | GameAvg, мс | GameP50 | GameP95 | GameP99 | RenderAvg, мс | FrameAvg, мс | avgFPS | >33 мс | unlit |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| staticX1 | база | 1671 | 3.021 | 2.889 | 4.040 | 4.350 | 17.956 | 17.953 | 55.67 | 0 | 16 |
+| staticX2 | база | 1638 | 2.996 | 2.862 | 3.995 | 4.301 | 18.320 | 18.316 | 54.56 | 0 | 0 |
+| staticX1 | opt | 1489 | 3.030 | 2.864 | 4.031 | 4.805 | 20.155 | 20.150 | 49.59 | 0 | 0 |
+| staticX2 | opt | 1587 | 3.046 | 2.917 | 3.997 | 4.333 | 18.901 | 18.897 | 52.88 | 0 | 0 |
+
+Вывод: GameThread на статике ~3.0 мс и **не изменился** в пределах ±0.05 мс; разница FPS между прогонами объясняется плавающим RenderThread (17.9–20.2 мс, фоновая нагрузка на GPU/браузер).
+
+### 2. Маршрут с фонарём, 1920×1080, seed 314159
+
+#### 2a. `RAVENWOOD_FRAME_CAPTURE` (база и opt, чистое включение фонаря)
+
+| Прогон | n | avgFPS | p50, мс | p95, мс | p99, мс | >33 | >50 | путь | tiles | resets | unlit |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| base route1 (чистый, гард колеса) | 1779 | 59.29 | 17.001 | 18.742 | 20.433 | 1 | 0 | 145.55 м | 8 | 1 | 0 |
+| base route3 (чистый, гард колеса) | 1486 | 49.54 | 20.072 | 22.306 | 23.297 | 1 | 0 | 130.56 м | 5 | 2 | 0 |
+| opt route1 | 1684 | 56.13 | 17.987 | 19.822 | 20.492 | 0 | 0 | 146.77 м | 8 | 0 | 0 |
+| opt route2 | 1560 | 52.00 | 19.225 | 21.071 | 22.022 | 0 | 0 | 143.44 м | 7 | 1 | 0 |
+| opt route3 | 1491 | 49.69 | 20.008 | 22.942 | 24.016 | 4 | 1 | 144.54 м | 7 | 0 | 0 |
+
+База: разброс 49.5–59.3 FPS; opt: 49.7–56.1 FPS. Разница в пределах разброса; **прироста FPS не заявляем**.
+
+#### 2b. `RAVENWOOD_THREAD_STATS` (пробник, 12 с + 30 с)
+
+| Прогон | Сборка | GameAvg | GameP50 | GameP95 | GameP99 | RenderAvg | RenderP99 | FrameAvg | avgFPS | unlit / activations |
+|---|---|---|---|---|---|---|---|---|---|---|
+| thr_base route1 | база | 4.044 | 3.458 | 8.915 | 13.936 | 18.101 | 22.356 | 18.147 | 55.07 | 0 / 8 (прогрев) |
+| thr_base route2 | база | 3.713 | 3.247 | 6.761 | 12.700 | 20.411 | 24.498 | 20.408 | 48.97 | 0 / 1 |
+| thr_opt route1 | opt | 4.076 | 3.403 | 9.398 | 14.735 | 19.115 | 25.244 | 19.137 | 52.22 | 21 / 13 (помеха) |
+| thr_opt route2 | opt | 3.828 | 3.341 | 6.227 | 13.212 | 22.920 | 31.243 | 22.915 | 43.61 | 0 / 1 |
+| thr_opt route3 | opt | 3.718 | 3.179 | 8.783 | 13.013 | 22.931 | 27.220 | 22.922 | 43.59 | 0 / 1 |
+
+- GameThread на маршруте 3.7–4.1 мс (P95 6–9 мс, P99 13–15 мс) — до и после практически одинаково.
+- RenderThread 18–23 мс и плавает вслед за фоновой нагрузкой; **кадр упирается в рендер-поток/GPU**, а не в игровой поток.
+- Провалы FPS в opt-прогонах (43.6) совпадают с renderAvg 22.9 мс, а не с изменениями кода.
+
+### 3. Регрессионные проверки (сборка с оптимизациями)
+
+Запуск: `UnrealEditor.exe "<uproject>" /Game/Ravenwood/Maps/DeepForest -game -windowed -ResX=1280 -ResY=720 -WinX=0 -WinY=0 -RavenSeed=314159 <флаги> -abslog=... -nosplash -unattended`.
+
+| Тест | Результат |
+|---|---|
+| `-RavenHumanSmoke` | exit 0, `RAVEN_HUMAN_TEST spawn=3 walk=1 run=1 attack=1 hit=1 hp=1`, `RAVEN_HUMAN_SMOKE PASS` |
+| `-RavenHumanLifecycleSmoke` | exit 0, `RAVEN_HUMAN_LIFECYCLE before=3 alive=5 dead=3 stayed=1 fallen=1 headFootZ=6.3`, `RAVEN_HUMAN_SMOKE PASS` |
+| `-RavenHumanSmoke -RavenHumanWatchCheck` | PASS ×2 (`WATCH_SMOKE idle=1 hold=2.10 driftCm=0.00 thenRun=1 thenHit=1 pass=1`); самый первый прогон упал из-за внешнего ввода (в логе переключения слотов и смерть тестового NPC), повторные чистые прогоны — PASS |
+| `-RavenGameplaySmoke` | exit 0, `RAVENWOOD_GAMEPLAY_SMOKE PASS` |
+| Сборка `Bear_or_manEditor Win64 Development` | `Result: Succeeded` |
+
+## Выводы и ограничения
+
+1. На RTX 3060 Ti в 1920×1080 игра **GPU/render-bound**: render thread 18–23 мс против game thread 3.0–4.1 мс. Оптимизации игрового потока (реестр врагов, кэш игрока, throttled trace, отключение анимации невидимых NPC, 20 Гц для дальних) корректны и безопасны, но их вклад **меньше погрешности** на этой машине и сцене: достоверного прироста FPS или времени кадра нет.
+2. Оставлены как основа для дальнейшей оптимизации и как QA-инструмент (`-RavenThreadStats`) для будущих замеров CPU. Реальный запас производительности на FHD — в рендере (свет/тени/материалы/Lumen), это зона `feature/forest` и требует согласования.
+3. Не проверено: RTX 4060, 1280×720, packaged build, длительные сессии, сцены с большим числом одновременно преследующих NPC (в замере участвовало до 10 человек + пассивный медведь).
+4. Значения `RAVENWOOD_ROUTE_CAPTURE: resets` — смерти/возрождения игрока во время маршрута (паника/атаки NPC), а не сбои кода.
