@@ -2097,6 +2097,15 @@ void ABearOrManCharacter::ReloadWeapon()
 
 void ABearOrManCharacter::CycleSlot(float Value)
 {
+#if !UE_BUILD_SHIPPING
+	// Автозамер производительности (-RavenPerfCapture) должен идти с одинаковым состоянием рук:
+	// Windows шлёт колесо мыши окну под курсором даже без фокуса, и случайное переключение
+	// слота выключало фонарь посреди замера. На обычную игру флаг не влияет.
+	if (FParse::Param(FCommandLine::Get(), TEXT("RavenPerfCapture")))
+	{
+		return;
+	}
+#endif
 	if (!Inventory || FMath::IsNearlyZero(Value))
 	{
 		return;
