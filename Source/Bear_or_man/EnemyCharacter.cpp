@@ -2,6 +2,9 @@
 
 #include "EnemyCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Animation/BlendSpace.h"
+#include "Animation/AnimSingleNodeInstance.h"
 
 #include "BearOrManCharacter.h"
 
@@ -18,6 +21,8 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 AEnemyCharacter::AEnemyCharacter()
 {
@@ -76,10 +81,19 @@ AEnemyCharacter::AEnemyCharacter()
 	// Модель медведя. Импортирована из Blender в масштабе 1 юнит = 1 м,
 	// поэтому компонент растянут в 100 раз (1 м -> 100 см UE).
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> BearFinder(TEXT("/Game/Models/Bear/SM_BrownBear.SM_BrownBear"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> BearVisualDBFinder(TEXT("/Game/Ravenwood/ReferenceArt/BearVisual_DB/SM_BrownBear_DB.SM_BrownBear_DB"));
+    static ConstructorHelpers::FObjectFinder<USkeletalMesh> BearRigDDFinder(TEXT("/Game/Ravenwood/ReferenceArt/BearRig_DD/SK_Bear_DD.SK_Bear_DD"));
+    static ConstructorHelpers::FObjectFinder<UBlendSpace> BearBlendDDFinder(TEXT("/Game/Ravenwood/ReferenceArt/BearRig_DD/BS_Bear_DD_Passive.BS_Bear_DD_Passive"));
+    PassiveVisualMeshDD = BearRigDDFinder.Object;
+    PassiveVisualBlendDD = BearBlendDDFinder.Object;
 
 	BearMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BearMesh"));
 	BearMesh->SetupAttachment(GetCapsuleComponent());
-	if (BearFinder.Succeeded())
+	if (BearVisualDBFinder.Succeeded() && !FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyBearVisual")))
+	{
+		BearMesh->SetStaticMesh(BearVisualDBFinder.Object);
+	}
+	else if (BearFinder.Succeeded())
 	{
 		BearMesh->SetStaticMesh(BearFinder.Object);
 	}
@@ -114,6 +128,7 @@ void AEnemyCharacter::BeginPlay()
 	HomeLocation = GetActorLocation();
 
 	ApplyEnemyMaterials();
+    ActivatePassiveVisualDD();
 	PickWanderTarget();
 	WanderPauseRemaining = FMath::FRandRange(0.0f, 2.0f);
 }
@@ -140,16 +155,35 @@ void AEnemyCharacter::ApplyEnemyMaterials()
 		{ TEXT("M_Bear_Claw"),		FLinearColor(0.135f, 0.090f, 0.061f) }
 	};
 
+    // DB visual-only variant: preserve the old mesh and palette as a fallback.
+    const bool bDBVisual = MeshAsset->GetPathName() == TEXT("/Game/Ravenwood/ReferenceArt/BearVisual_DB/SM_BrownBear_DB.SM_BrownBear_DB");
+    const TMap<FName, FLinearColor> DBPalette =
+    {
+        { TEXT("M_Bear_Cinnamon"), FLinearColor(.118f, .074f, .044f) },
+        { TEXT("M_Bear_Dark_Fur"), FLinearColor(.118f, .074f, .044f) },
+        { TEXT("M_Bear_Warm_Fur"), FLinearColor(.118f, .074f, .044f) },
+        { TEXT("M_Bear_Eye"), FLinearColor(.009f, .006f, .004f) },
+        { TEXT("M_Bear_Iris"), FLinearColor(.052f, .030f, .014f) },
+        { TEXT("M_Bear_Muzzle"), FLinearColor(.145f, .097f, .063f) },
+        { TEXT("M_Bear_Nose"), FLinearColor(.025f, .018f, .016f) },
+        { TEXT("M_Bear_Claw"), FLinearColor(.078f, .060f, .045f) }
+    };
+
 	PartMaterials.Reset();
 	PartBaseColors.Reset();
 
 	const TArray<FStaticMaterial>& Materials = MeshAsset->GetStaticMaterials();
 	for (int32 SlotIndex = 0; SlotIndex < Materials.Num(); ++SlotIndex)
 	{
-		const FLinearColor* FoundColor = Palette.Find(Materials[SlotIndex].MaterialSlotName);
+		const FLinearColor* FoundColor = (bDBVisual ? DBPalette : Palette).Find(Materials[SlotIndex].MaterialSlotName);
 		const FLinearColor BaseColor = FoundColor ? *FoundColor : FLinearColor(0.15f, 0.09f, 0.05f);
 
-		UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(BaseMaterial, this);
+		UMaterialInterface* MaterialTemplate = bDBVisual ? MeshAsset->GetMaterial(SlotIndex) : BaseMaterial;
+        if (!MaterialTemplate)
+        {
+            MaterialTemplate = BaseMaterial;
+        }
+        UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(MaterialTemplate, this);
 		if (!Material)
 		{
 			continue;
@@ -161,6 +195,139 @@ void AEnemyCharacter::ApplyEnemyMaterials()
 		PartMaterials.Add(Material);
 		PartBaseColors.Add(BaseColor);
 	}
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenDBBearVisualCheck")))
+    {
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_DB_BEAR_VISUAL candidate=%d asset=%s slots=%d dynamicMaterials=%d scale=%s"),
+            bDBVisual ? 1 : 0, *MeshAsset->GetPathName(), Materials.Num(), PartMaterials.Num(), *BearMesh->GetRelativeScale3D().ToString());
+    }
+}
+
+void AEnemyCharacter::ActivatePassiveVisualDD()
+{
+    // Do not change AI, movement, collision, physics or the hostile bear visual.
+    const bool bQA = FParse::Param(FCommandLine::Get(), TEXT("RavenDDPassiveArtCheck"));
+    if (bQA)
+    {
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_DD_PASSIVE_ENTER passive=%d mesh=%s blend=%s"),
+            bPassiveBear?1:0, *GetNameSafe(PassiveVisualMeshDD.Get()), *GetNameSafe(PassiveVisualBlendDD.Get()));
+    }
+    if (bPassiveBear && !PassiveVisualMeshDD)
+    {
+        PassiveVisualMeshDD = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Ravenwood/ReferenceArt/BearRig_DD/SK_Bear_DD.SK_Bear_DD"));
+    }
+    if (bPassiveBear && !PassiveVisualBlendDD)
+    {
+        PassiveVisualBlendDD = LoadObject<UBlendSpace>(nullptr, TEXT("/Game/Ravenwood/ReferenceArt/BearRig_DD/BS_Bear_DD_Passive.BS_Bear_DD_Passive"));
+    }
+    if (!bPassiveBear || !PassiveVisualMeshDD || !PassiveVisualBlendDD ||
+        FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyBearRig")) ||
+        FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyBearVisual")) ||
+        !BearMesh || !BearMesh->GetStaticMesh() || !GetMesh())
+    {
+        if (bQA && bPassiveBear) { UE_LOG(LogTemp, Display, TEXT("RAVEN_DD_PASSIVE_FALLBACK reason=asset_or_flag")); }
+        return;
+    }
+    const TArray<FStaticMaterial>& OldSlots = BearMesh->GetStaticMesh()->GetStaticMaterials();
+    const TArray<FSkeletalMaterial>& NewSlots = PassiveVisualMeshDD->GetMaterials();
+    if (OldSlots.Num() != 8 || NewSlots.Num() != 8 || PartBaseColors.Num() != OldSlots.Num() ||
+        PassiveVisualMeshDD->GetPhysicsAsset() != nullptr)
+    {
+        if (bQA)
+        {
+            UE_LOG(LogTemp, Display, TEXT("RAVEN_DD_PASSIVE_FALLBACK reason=slot_or_physics old=%d new=%d colors=%d physics=%d"),
+                OldSlots.Num(), NewSlots.Num(), PartBaseColors.Num(), PassiveVisualMeshDD->GetPhysicsAsset()?1:0);
+        }
+        return;
+    }
+    TMap<FName, FLinearColor> Palette;
+    TArray<UMaterialInstanceDynamic*> NewParts;
+    TArray<FLinearColor> NewColors;
+    for (int32 I=0; I<OldSlots.Num(); ++I)
+    {
+        Palette.Add(OldSlots[I].MaterialSlotName, PartBaseColors[I]);
+    }
+    for (const FSkeletalMaterial& Slot : NewSlots)
+    {
+        const FLinearColor* Color = Palette.Find(Slot.MaterialSlotName);
+        if (!Color || !Slot.MaterialInterface) { if (bQA) { UE_LOG(LogTemp, Display, TEXT("RAVEN_DD_PASSIVE_FALLBACK reason=material_slot slot=%s color=%d material=%s"), *Slot.MaterialSlotName.ToString(), Color?1:0, *GetNameSafe(Slot.MaterialInterface)); } return; }
+        UMaterialInstanceDynamic* Mat = UMaterialInstanceDynamic::Create(Slot.MaterialInterface, this);
+        if (!Mat) { if (bQA) { UE_LOG(LogTemp, Display, TEXT("RAVEN_DD_PASSIVE_FALLBACK reason=material_instance")); } return; }
+        Mat->SetVectorParameterValue(TEXT("Color"), *Color);
+        NewParts.Add(Mat);
+        NewColors.Add(*Color);
+    }
+    USkeletalMeshComponent* Visual = GetMesh();
+    Visual->SetSkeletalMesh(PassiveVisualMeshDD.Get(), true);
+    Visual->SetRelativeLocation(BearMesh->GetRelativeLocation());
+    Visual->SetRelativeRotation(BearMesh->GetRelativeRotation());
+    Visual->SetRelativeScale3D(FVector(1.f));
+    Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Visual->SetGenerateOverlapEvents(false);
+    Visual->SetVisibility(true);
+    Visual->SetComponentTickEnabled(true);
+    Visual->SetAnimationMode(EAnimationMode::AnimationSingleNode, true);
+    Visual->InitAnim(true);
+    Visual->PlayAnimation(PassiveVisualBlendDD.Get(), true);
+    UAnimSingleNodeInstance* Single = Visual->GetSingleNodeInstance();
+    if (!Single || Single->GetCurrentAsset() != PassiveVisualBlendDD)
+    {
+        if (bQA)
+        {
+            UE_LOG(LogTemp, Display, TEXT("RAVEN_DD_PASSIVE_FALLBACK reason=single_node instance=%d asset=%s activeMesh=%s slots=%d"),
+                Single?1:0, *GetNameSafe(Single?Single->GetCurrentAsset():nullptr),
+                *GetNameSafe(Visual->GetSkeletalMeshAsset()), Visual->GetNumMaterials());
+        }
+        Visual->SetSkeletalMesh(nullptr, true);
+        Visual->SetVisibility(false);
+        BearMesh->SetVisibility(true);
+        return;
+    }
+    for (int32 I=0; I<NewParts.Num(); ++I) { Visual->SetMaterial(I, NewParts[I]); }
+    PartMaterials = MoveTemp(NewParts);
+    PartBaseColors = MoveTemp(NewColors);
+    Visual->VisibilityBasedAnimTickOption = bQA ? EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones
+        : EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+    Visual->bEnableUpdateRateOptimizations = !bQA;
+    Visual->SetComponentTickEnabled(true);
+    Single->SetBlendSpacePosition(FVector::ZeroVector);
+    Single->SetPlayRate(1.f);
+    BearMesh->SetVisibility(false);
+    Visual->SetVisibility(true);
+    bPassiveVisualDD = true;
+    if (bQA)
+    {
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_DD_PASSIVE_RIG asset=%s blend=%s bones=%d materials=%d scale=%s collision=%d staticVisible=%d"),
+            *PassiveVisualMeshDD->GetPathName(), *PassiveVisualBlendDD->GetPathName(), Visual->GetNumBones(),
+            PartMaterials.Num(), *Visual->GetRelativeScale3D().ToString(), int32(Visual->GetCollisionEnabled()), BearMesh->IsVisible()?1:0);
+    }
+}
+
+void AEnemyCharacter::UpdatePassiveVisualDD(float DeltaSeconds)
+{
+    if (!bPassiveVisualDD || !GetMesh()) { return; }
+    UAnimSingleNodeInstance* Single = GetMesh()->GetSingleNodeInstance();
+    if (!Single) { return; }
+    // Animation is in-place; actual movement remains entirely governed by the existing character.
+    constexpr float NominalWalkCmS = 80.64516f;
+    PassiveVisualSpeedDD = FMath::FInterpTo(PassiveVisualSpeedDD, GetVelocity().Size2D(), DeltaSeconds, 7.f);
+    const float Ratio = PassiveVisualSpeedDD / NominalWalkCmS;
+    const float BlendInput = FMath::Clamp(Ratio, 0.f, 1.f)*100.f;
+    Single->SetBlendSpacePosition(FVector(BlendInput,0.f,0.f));
+    Single->SetPlayRate(FMath::Clamp(Ratio,1.f,2.4f));
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenDDPassiveArtCheck")) && GetWorld() &&
+        GetWorld()->GetTimeSeconds() >= NextPassiveVisualQA)
+    {
+        NextPassiveVisualQA = GetWorld()->GetTimeSeconds() + .6f;
+        FVector Position, FilteredPosition;
+        Single->GetBlendSpaceState(Position, FilteredPosition);
+        const FVector FL=GetMesh()->GetBoneLocation(TEXT("fore_paw_L"), EBoneSpaces::ComponentSpace);
+        const FVector FR=GetMesh()->GetBoneLocation(TEXT("fore_paw_R"), EBoneSpaces::ComponentSpace);
+        const FVector HL=GetMesh()->GetBoneLocation(TEXT("hind_paw_L"), EBoneSpaces::ComponentSpace);
+        const FVector HR=GetMesh()->GetBoneLocation(TEXT("hind_paw_R"), EBoneSpaces::ComponentSpace);
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_DD_PASSIVE_POSE speed=%.2f blend=%.2f filtered=%.2f rate=%.3f time=%.4f FL=%s FR=%s HL=%s HR=%s"),
+            PassiveVisualSpeedDD, BlendInput, FilteredPosition.X, Single->GetPlayRate(), Single->GetCurrentTime(),
+            *FL.ToString(), *FR.ToString(), *HL.ToString(), *HR.ToString());
+    }
 }
 
 void AEnemyCharacter::UpdateDamageFlash(float DeltaSeconds)
@@ -191,6 +358,7 @@ void AEnemyCharacter::Tick(float DeltaSeconds)
 
 	if (bPassiveBear)
     {
+        UpdatePassiveVisualDD(DeltaSeconds);
         State=EEnemyState::Wander;
         if(bHasWanderTarget && WanderPauseRemaining<=0.f)
         {

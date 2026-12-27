@@ -1,0 +1,28 @@
+{
+  "Control": {
+    "frame": [
+      "1806",
+      "60.20",
+      "16.597",
+      "17.488",
+      "18.028",
+      "0",
+      "0"
+    ],
+    "route": null
+  },
+  "Candidate": {
+    "frame": [
+      "1794",
+      "59.81",
+      "16.658",
+      "17.534",
+      "18.346",
+      "1",
+      "1"
+    ],
+    "route": null
+  },
+  "fpsDeltaPct": -0.6478405315614627,
+  "note": "Route samples may differ in travel/tiles/resets; repeat if materially different. No universal FPS claim."
+}
