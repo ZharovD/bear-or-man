@@ -1,0 +1,22 @@
+# CR: Ranger head geometry study — source validation
+
+This is a fictional game character geometry-only update. The body, existing costume, material package links, skeleton, collision, and animation data are unchanged. The V6 candidate now passed the exact guarded Unreal import and actual runtime verification.
+
+## Licensed source
+
+MakeHuman official graphical assets, CC0 1.0 Universal, pinned commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`:
+- https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482
+- https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md
+- `base.obj`, `caucasian-male-young.target`, `caucasian-male-old.target` are graphics data; no MakeHuman program code was used. Exact hashes and licensing texts are retained alongside the candidate. The adult male shape blends the two targets .67/.33. The crop excludes body/helper geometry, except the CC0 eye surfaces. New crop/collar fit, hair contour, eyebrows, iris geometry and the adaptation to the existing game skeleton are authored in the CR builder.
+
+## Verified source
+
+V6: FBX 302509a4cfd78e5249e6e14aa4b249420ea24a969b86a90d407a2b0a76c8873c; Blender 73a3074696d91120fc4902768ae31d00268d185a50242759da5e0a29ac4b02e7. 2,764 -> 7,535 vertices and 5,288 -> 14,712 triangles. Existing body geometry UVs, weights, face/edge digest exact; original full bounds 206 cm height, 16-bone rest rig and 12 ordered material identifiers unchanged. Lower neck boundary lies beneath scarf; 65 sampled poses across five existing clips have no upper face/body intersection, maximum neck-to-cloth distance 0.571 cm. Head edges preserved across pose samples within 3%. Actual Blender FBX reimport: 7,535 verts, 14,712 tris, 16 bones, 12 material slots, 1 UV layer and normalized weights; 12 existing degenerate knee-trim faces exactly match baseline, no new degenerates. Source proofs in CandidateV6. All 69 live enemy packages remained byte-identical during source creation.
+
+## Accepted Unreal and runtime QA
+
+UE5.9 renderer-enabled preflight and strict unsaved import passed. A first strict compressed-pose check observed transient differences after reimport; the exact OLD BB FBX and CR candidate were independently reimported without saving. All 960 pre/post source/compressed local/world transform rows are byte-identical between those two diagnostics, SHA DBAEA49BA89443B4E6CFB082B31F28FA4B61C5DC6C485068D58250324E187F0A. V3 requires every row exactly equal to those known old-FBX results, plus strict source checks. Actual explicit save passed: only CH_Tall_Ranger.uasset changed, SHA 23C7C3D7AFFC299DD10375AA96DE6388F837D3C247900F006230A2E65A5FAE2D, UE vertex count 4,580 -> 9,910, height 206 cm, 16 bones, 12 ordered materials, all 15 animation packages / 3 skeletons / 48 texture-material packages exact. No animation/rig/material/physics changes. Three actual FHD studio captures passed with identical 9 pose and 18 knee markers. The new head is visibly more anatomical; body and other characters unchanged. Actual static torch-lit test seed314159 control64.68 FPS candidate64.58 FPS, p95 16.323 -> 16.363 ms, p99 16.762 -> 16.801 ms; 0 >33 ms, 0 unlit. Actual route271828 55.34 -> 56.36 FPS, p95 20.050 -> 19.592, p99 23.224 -> 23.265; routes varied 118.46m/5 tiles/2 resets vs106.99m/7 tiles/2 resets, so not an exact route A/B or a universal FPS gain. Final real wet forest smoke exited0; distant NPC visible, no claim of close-up forest comparison. The neutral UE frames and Blender source A/B sheet are included. Hair surface/skin texture and other characters still need additional work.
+
+## Collaboration / reproduction
+
+The editable Blender source and FBX under CandidateV6 are directly usable. Preserve the existing rig, materials and current CN clothing palette. The historical guarded scripts expect this folder copied to `Saved/CR_MakeHumanHead_Audit` in the project (and exact BB source from `Game_Assets/09_Male_Enemies/RoundedSleeves_BB` mirrored into `Saved/BB_MaleVisual_Audit/CandidateV2`). They are deliberately baseline-guarded: do not run the importer over a newer production mesh or use broad reimport. The original exact baseline mesh backup is retained locally. Data-only CC0 base and morphs are included for reproducibility, not MakeHuman program code. All proof images are actual Blender or Unreal captures, with only the Blender source A/B arranged into a comparison sheet. Do not revert CN, CM, BB or other tested content when extending a different character.
