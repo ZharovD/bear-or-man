@@ -8,7 +8,7 @@ public class Bear_or_man : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "ProceduralMeshComponent", "CascadeRuntime" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "ProceduralMeshComponent", "CascadeRuntime", "RenderCore" });
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 

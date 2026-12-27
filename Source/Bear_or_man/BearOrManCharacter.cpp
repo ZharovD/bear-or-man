@@ -100,6 +100,7 @@ namespace
 #if !UE_BUILD_SHIPPING
 void ScheduleRavenGameplaySmoke(ABearOrManCharacter* Player);
 void ScheduleRavenHumanSmoke(ABearOrManCharacter* Player);
+void ScheduleRavenThreadProbe(ABearOrManCharacter* Player);
 #endif
 
 ABearOrManCharacter::ABearOrManCharacter()
@@ -307,6 +308,7 @@ void ABearOrManCharacter::BeginPlay()
 #if !UE_BUILD_SHIPPING
     ScheduleRavenGameplaySmoke(this);
     ScheduleRavenHumanSmoke(this);
+    ScheduleRavenThreadProbe(this);
 #endif
 
 	// Применяем настройки ещё раз на случай, если их поменяли в Blueprint-наследнике
