@@ -1,0 +1,107 @@
+{
+  "314159-WetStream": {
+    "RAVENWOOD_LAYOUT ": 1,
+    "RAVENWOOD_BANK_MATERIAL ": 1,
+    "RAVENWOOD_WET_TERRAIN ": 1,
+    "RAVENWOOD_FOREST_FLOOR ": 1,
+    "RAVENWOOD_SCAN_PROPS ": 1,
+    "RAVENWOOD_MUSHROOM_INITIAL ": 1,
+    "RAVENWOOD_LANDMARK_PLAN ": 2,
+    "RAVENWOOD_TALL_UNDERGROWTH ": 1,
+    "wetQA": 1,
+    "ground_common": {
+      "control": 78,
+      "candidate": 78,
+      "common": 78,
+      "control_only": [],
+      "candidate_only": []
+    },
+    "wet_bank_common": {
+      "control": 6,
+      "candidate": 6,
+      "common": 6,
+      "control_only": [],
+      "candidate_only": []
+    }
+  },
+  "314159-Stream": {
+    "RAVENWOOD_LAYOUT ": 1,
+    "RAVENWOOD_BANK_MATERIAL ": 1,
+    "RAVENWOOD_WET_TERRAIN ": 1,
+    "RAVENWOOD_FOREST_FLOOR ": 1,
+    "RAVENWOOD_SCAN_PROPS ": 1,
+    "RAVENWOOD_MUSHROOM_INITIAL ": 1,
+    "RAVENWOOD_LANDMARK_PLAN ": 2,
+    "RAVENWOOD_TALL_UNDERGROWTH ": 1,
+    "edge": 6,
+    "ground_common": {
+      "control": 90,
+      "candidate": 87,
+      "common": 87,
+      "control_only": [
+        "1,4",
+        "9,-4",
+        "9,4"
+      ],
+      "candidate_only": []
+    },
+    "wet_bank_common": {
+      "control": 1,
+      "candidate": 1,
+      "common": 1,
+      "control_only": [],
+      "candidate_only": []
+    }
+  },
+  "271828-WetStream": {
+    "RAVENWOOD_LAYOUT ": 1,
+    "RAVENWOOD_BANK_MATERIAL ": 1,
+    "RAVENWOOD_WET_TERRAIN ": 1,
+    "RAVENWOOD_FOREST_FLOOR ": 1,
+    "RAVENWOOD_SCAN_PROPS ": 1,
+    "RAVENWOOD_MUSHROOM_INITIAL ": 1,
+    "RAVENWOOD_LANDMARK_PLAN ": 2,
+    "RAVENWOOD_TALL_UNDERGROWTH ": 1,
+    "wetQA": 1,
+    "ground_common": {
+      "control": 77,
+      "candidate": 77,
+      "common": 77,
+      "control_only": [],
+      "candidate_only": []
+    },
+    "wet_bank_common": {
+      "control": 3,
+      "candidate": 3,
+      "common": 3,
+      "control_only": [],
+      "candidate_only": []
+    }
+  },
+  "271828-Stream": {
+    "RAVENWOOD_LAYOUT ": 1,
+    "RAVENWOOD_BANK_MATERIAL ": 1,
+    "RAVENWOOD_WET_TERRAIN ": 1,
+    "RAVENWOOD_FOREST_FLOOR ": 1,
+    "RAVENWOOD_SCAN_PROPS ": 1,
+    "RAVENWOOD_MUSHROOM_INITIAL ": 1,
+    "RAVENWOOD_LANDMARK_PLAN ": 2,
+    "RAVENWOOD_TALL_UNDERGROWTH ": 1,
+    "edge": 6,
+    "ground_common": {
+      "control": 80,
+      "candidate": 80,
+      "common": 80,
+      "control_only": [],
+      "candidate_only": []
+    },
+    "wet_bank_common": {
+      "control": 1,
+      "candidate": 1,
+      "common": 1,
+      "control_only": [],
+      "candidate_only": []
+    }
+  }
+}
+CM_REG_PASS exact fixed markers and common ground/wet bank values, exclusive keys reported
