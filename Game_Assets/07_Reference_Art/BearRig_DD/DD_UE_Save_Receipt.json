@@ -1,0 +1,403 @@
+{
+  "assets": {
+    "/Game/Ravenwood/ReferenceArt/BearRig_DD/M_DD_Claw": "da4c087950339cc6f106097385de45c7973b9d1d08f27a7fd30a006c1814973f",
+    "/Game/Ravenwood/ReferenceArt/BearRig_DD/M_DD_Eye": "f0a78a04b4dccbdfafa5d83336d5c363a5c033fb03b2dd451cd0465e0f5f6605",
+    "/Game/Ravenwood/ReferenceArt/BearRig_DD/M_DD_Fur": "62849059cf9ec3f5020f5102b270a68e9b781819fa2cfd7818b2aac70afb0335",
+    "/Game/Ravenwood/ReferenceArt/BearRig_DD/M_DD_Muzzle": "09c767d1962cd405d0f4e613a9ecc21b53f209bbc63e3716bf9e5d5f524b4375",
+    "/Game/Ravenwood/ReferenceArt/BearRig_DD/M_DD_Nose": "771fff18bb3fa6d75e3e4402bd5b3ca70cad98389ea917bcb89d3471a78a496e",
+    "/Game/Ravenwood/ReferenceArt/BearRig_DD/SK_Bear_DD": "01346569889810cd43dc90a30d169c481882ef334eb142f3f8d6757b7d5044cb",
+    "/Game/Ravenwood/ReferenceArt/BearRig_DD/SK_Bear_DD_Skeleton": "a6aeddf68230fde226ade13036cc97e0662786895d9fdf052cd260e113a286fb",
+    "/Game/Ravenwood/ReferenceArt/BearRig_DD/A_Bear_DD_Walk": "815d816401690a6edcfb07ab0b232811c830e66d0ae605ed13bcf26fe018b1cc",
+    "/Game/Ravenwood/ReferenceArt/BearRig_DD/A_Bear_DD_Idle": "758fac453594d77e35f7b9ec664a53b9b9da409e32715ac48b79a67334f6c422",
+    "/Game/Ravenwood/ReferenceArt/BearRig_DD/BS_Bear_DD_Passive": "f9f21c5ae00b64136f1f2f1a406282202c17aaaf939f6f112c196aac6649f071"
+  },
+  "pins": {
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/T_DB_FurTone": "0a00ee5bd746d47e9218e1b5472b6620508d2856d292fbf4c7f3a0279f5dbebc",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/T_DB_FurNormal_GL": "5735f8f0e519ca97225afe007f4170a1242a4ca37cf70fd13fbf1766b09f908e",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/M_DB_Fur": "15445415a299a02775ea93b900cc9c06f39234742858e68cf55ce9abcaceca81",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/M_DB_Muzzle": "10a018615910afe4417142073ea132ccdeb9005604a3942fbe604026ec15d690",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/M_DB_Eye": "f9188afa96bcc1b925633ab99a88373d4ded12d5d8378814036f994fe310d20a",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/M_DB_Nose": "20a494ade79f78b48429bed4bbdfe1ce16d536127cd5f35ef25fa633d73e34cd",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/M_DB_Claw": "01e27ac7e6997d051f74e063df8769ad1c59bb2f70bc58781c3e60a8a568a95e",
+    "/Game/Ravenwood/ReferenceArt/BearVisual_DB/SM_BrownBear_DB": "e54e5acaa042482b46052a46c51b0fca55dd43ffcde475d206110aff44f4646e",
+    "/Game/Models/Bear/SM_BrownBear": "2b8d9ce1919e389193ea8e5725f35f00cf0ea5a8ab8d191864a210f6da8ed33a"
+  },
+  "bones": [
+    "DD_BearRig",
+    "root",
+    "pelvis",
+    "spine",
+    "neck",
+    "head",
+    "fore_upper_L",
+    "fore_lower_L",
+    "fore_paw_L",
+    "fore_upper_R",
+    "fore_lower_R",
+    "fore_paw_R",
+    "hind_upper_L",
+    "hind_lower_L",
+    "hind_paw_L",
+    "hind_upper_R",
+    "hind_lower_R",
+    "hind_paw_R"
+  ],
+  "lodTriangles": [
+    22470,
+    5616,
+    2808,
+    1403
+  ],
+  "lodScreens": [
+    1.0,
+    0.5,
+    0.25,
+    0.125
+  ],
+  "slots": [
+    "M_Bear_Cinnamon",
+    "M_Bear_Dark_Fur",
+    "M_Bear_Warm_Fur",
+    "M_Bear_Eye",
+    "M_Bear_Iris",
+    "M_Bear_Muzzle",
+    "M_Bear_Nose",
+    "M_Bear_Claw"
+  ],
+  "bounds": [
+    -0.018585205078125,
+    26.359630584716797,
+    63.24801186612899,
+    36.76607131958008,
+    110.44035720825195,
+    63.2480055899257
+  ],
+  "animations": {
+    "A_Bear_DD_Walk": {
+      "length": 0.800000011920929,
+      "sourcePoseSamples": [
+        {
+          "phase": 0.0,
+          "root": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "feet": {
+            "fore_paw_L": [
+              25.999991220454568,
+              27.841257400937774,
+              24.1469369438375
+            ],
+            "fore_paw_R": [
+              -26.000002984230488,
+              40.870960931558535,
+              16.999984769426337
+            ],
+            "hind_paw_L": [
+              24.200008302956945,
+              -26.00001016183494,
+              18.000011230278247
+            ],
+            "hind_paw_R": [
+              -24.199999436809982,
+              -58.25806157266172,
+              17.999998314978292
+            ]
+          }
+        },
+        {
+          "phase": 0.25,
+          "root": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "feet": {
+            "fore_paw_L": [
+              25.999991902670903,
+              56.99998862774409,
+              16.999988194128004
+            ],
+            "fore_paw_R": [
+              -26.000008040037734,
+              24.74192472944274,
+              16.999981673225452
+            ],
+            "hind_paw_L": [
+              24.199994660967015,
+              -42.12906280088019,
+              17.999999944921772
+            ],
+            "hind_paw_R": [
+              -24.20000724922959,
+              -55.15876003320709,
+              25.14691637645796
+            ]
+          }
+        },
+        {
+          "phase": 0.5,
+          "root": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "feet": {
+            "fore_paw_L": [
+              25.99999559331301,
+              40.87096500592688,
+              16.99999381200346
+            ],
+            "fore_paw_R": [
+              -25.999998584842377,
+              27.84125137032849,
+              24.146930001848986
+            ],
+            "hind_paw_L": [
+              24.200001065307944,
+              -58.258064659339134,
+              17.999995067927262
+            ],
+            "hind_paw_R": [
+              -24.200006581478647,
+              -26.000008971098495,
+              18.000015279733645
+            ]
+          }
+        },
+        {
+          "phase": 0.75,
+          "root": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "feet": {
+            "fore_paw_L": [
+              26.000000646047756,
+              24.74193105440208,
+              16.999990418910134
+            ],
+            "fore_paw_R": [
+              -25.999999312401584,
+              56.99998719467716,
+              16.99997809549709
+            ],
+            "hind_paw_L": [
+              24.200008885150716,
+              -55.15876316898948,
+              25.146915194309994
+            ],
+            "hind_paw_R": [
+              -24.19999299041828,
+              -42.12906049798789,
+              18.0000033305589
+            ]
+          }
+        },
+        {
+          "phase": 1.0,
+          "root": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "feet": {
+            "fore_paw_L": [
+              25.999991220454568,
+              27.841257400937774,
+              24.1469369438375
+            ],
+            "fore_paw_R": [
+              -26.000002984230488,
+              40.870960931558535,
+              16.999984769426337
+            ],
+            "hind_paw_L": [
+              24.200008302956945,
+              -26.00001016183494,
+              18.000011230278247
+            ],
+            "hind_paw_R": [
+              -24.199999436809982,
+              -58.25806157266172,
+              17.999998314978292
+            ]
+          }
+        }
+      ]
+    },
+    "A_Bear_DD_Idle": {
+      "length": 2.0,
+      "sourcePoseSamples": [
+        {
+          "phase": 0.0,
+          "root": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "feet": {
+            "fore_paw_L": [
+              26.000002413366538,
+              36.99999337658734,
+              17.000001942244264
+            ],
+            "fore_paw_R": [
+              -26.000002413366538,
+              36.99999337658734,
+              17.000001942244264
+            ],
+            "hind_paw_L": [
+              24.200000823330974,
+              -45.99999198976099,
+              18.000001869732763
+            ],
+            "hind_paw_R": [
+              -24.200000823330974,
+              -45.99999198976099,
+              18.000001869732763
+            ]
+          }
+        },
+        {
+          "phase": 0.25,
+          "root": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "feet": {
+            "fore_paw_L": [
+              25.999998666754415,
+              36.99996067073637,
+              17.000000556108247
+            ],
+            "fore_paw_R": [
+              -25.999998666754415,
+              36.99996067073637,
+              17.000000556108247
+            ],
+            "hind_paw_L": [
+              24.200002705574363,
+              -45.99999104975968,
+              18.000014723074457
+            ],
+            "hind_paw_R": [
+              -24.200002705574363,
+              -45.99999104975968,
+              18.000014723074457
+            ]
+          }
+        },
+        {
+          "phase": 0.5,
+          "root": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "feet": {
+            "fore_paw_L": [
+              26.000002413366538,
+              36.99999337658734,
+              17.000001942244264
+            ],
+            "fore_paw_R": [
+              -26.000002413366538,
+              36.99999337658734,
+              17.000001942244264
+            ],
+            "hind_paw_L": [
+              24.200000823330974,
+              -45.99999198976099,
+              18.000001869732763
+            ],
+            "hind_paw_R": [
+              -24.200000823330974,
+              -45.99999198976099,
+              18.000001869732763
+            ]
+          }
+        },
+        {
+          "phase": 0.75,
+          "root": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "feet": {
+            "fore_paw_L": [
+              25.999997048521397,
+              36.999970746144214,
+              16.999997487230846
+            ],
+            "fore_paw_R": [
+              -25.999997048521397,
+              36.999970746144214,
+              16.999997487230846
+            ],
+            "hind_paw_L": [
+              24.19999605050474,
+              -46.00000779573566,
+              18.00001242042504
+            ],
+            "hind_paw_R": [
+              -24.19999605050474,
+              -46.00000779573566,
+              18.00001242042504
+            ]
+          }
+        },
+        {
+          "phase": 1.0,
+          "root": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "feet": {
+            "fore_paw_L": [
+              26.000002413366538,
+              36.99999337658734,
+              17.000001942244264
+            ],
+            "fore_paw_R": [
+              -26.000002413366538,
+              36.99999337658734,
+              17.000001942244264
+            ],
+            "hind_paw_L": [
+              24.200000823330974,
+              -45.99999198976099,
+              18.000001869732763
+            ],
+            "hind_paw_R": [
+              -24.200000823330974,
+              -45.99999198976099,
+              18.000001869732763
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "blend": {
+    "asset": "/Game/Ravenwood/ReferenceArt/BearRig_DD/BS_Bear_DD_Passive",
+    "axisMin": 0.0,
+    "axisMax": 100.0,
+    "samples": [
+      {
+        "asset": "/Game/Ravenwood/ReferenceArt/BearRig_DD/A_Bear_DD_Idle",
+        "value": 0.0
+      },
+      {
+        "asset": "/Game/Ravenwood/ReferenceArt/BearRig_DD/A_Bear_DD_Walk",
+        "value": 100.0
+      }
+    ]
+  },
+  "physicsAsset": false
+}
