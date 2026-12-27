@@ -1,0 +1,24 @@
+{
+  "version": "DH_BRAMBLE_V1",
+  "size": [
+    512,
+    512
+  ],
+  "originalProcedural": true,
+  "uvConvention": "U across blade, V=1-original longitudinal fraction due exported FBX",
+  "colorRange": [
+    0.2140965912344117,
+    0.4777437805003805
+  ],
+  "colorMeans": [
+    0.35181847438926855,
+    0.3206633108741173,
+    0.32407021851337736
+  ],
+  "normalXYRMS": 0.018501904219222376,
+  "normalXYMax": 0.08674830655550647,
+  "files": {
+    "T_DH_BramblePigment.png": "3c51ad971ddd325eaba8a3f0019e2179e5707ef8e961148d3123bc181346596a",
+    "T_DH_BrambleNormal_GL.png": "3a8598362d499b847183105c5f71da5e7ffb1df8cfd3e3fc4594332005fc8c3b"
+  }
+}
