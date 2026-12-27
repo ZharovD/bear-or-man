@@ -1,0 +1,47 @@
+{
+  "sourceBase": "4f1518bcb5016e028709617a5b1a41edf1eadbc7",
+  "accepted": true,
+  "originalTowerGitBlob": "ffecf0c1ebad69eabb3f2d49810296e1697376bd",
+  "newTowerGitBlob": "4045cd7c8bf459bad19a7e5b8ff0e901dbb08eb9",
+  "oldTowerSHA": "AB0CD1E932CD80E6900029C08220C0F0542A66EA325298B5D7DEFED46C51F922",
+  "newTowerSHA": "BA6795899F841A92032E5FFB91CEA8CE605D4A5DA103DEA3C793C08AD5598BDF",
+  "otherLandmarkFilesIdentical": true,
+  "tests": [
+    {
+      "log": "DF_Control_2047931393.log",
+      "proof": [
+        "[2026.12.27-11.06.54:548][103]LogTemp: Display: RAVENWOOD_LANDMARK_RENDER type=Cabin mesh=1 boxes=1 rayHits=1 reloadStable=1",
+        "[2026.12.27-11.06.57:481][307]LogTemp: Display: RAVENWOOD_LANDMARK_SCREENSHOT_REQUEST Ravenwood_Landmark_Cabin_2047931393_20261227_110617.png",
+        "[2026.12.27-11.07.03:772][580]LogTemp: Display: RAVENWOOD_LANDMARK_RENDER type=Lookout mesh=1 boxes=4 rayHits=4 reloadStable=1",
+        "[2026.12.27-11.07.06:738][791]LogTemp: Display: RAVENWOOD_LANDMARK_SCREENSHOT_REQUEST Ravenwood_Landmark_Lookout_2047931393_20261227_110617.png"
+      ],
+      "sha256": "3D8EF12BA973B7D6CEC9946F6D298A56B68C17EC738F92F49B028000A54CE762",
+      "actualProcessExit": 0
+    },
+    {
+      "log": "DF_Candidate_2047931393.log",
+      "proof": [
+        "[2026.12.27-11.12.49:837][130]LogTemp: Display: RAVENWOOD_LANDMARK_RENDER type=Cabin mesh=1 boxes=1 rayHits=1 reloadStable=1",
+        "[2026.12.27-11.12.52:736][315]LogTemp: Display: RAVENWOOD_LANDMARK_SCREENSHOT_REQUEST Ravenwood_Landmark_Cabin_2047931393_20261227_111244.png",
+        "[2026.12.27-11.12.58:970][590]LogTemp: Display: RAVENWOOD_LANDMARK_RENDER type=Lookout mesh=1 boxes=4 rayHits=4 reloadStable=1",
+        "[2026.12.27-11.13.02:161][728]LogTemp: Display: RAVENWOOD_LANDMARK_SCREENSHOT_REQUEST Ravenwood_Landmark_Lookout_2047931393_20261227_111244.png"
+      ],
+      "sha256": "654D615A9068B8249F363AAE590AAED9018A9F8D8501722351AD275E2F91D9F1",
+      "actualProcessExit": 0
+    },
+    {
+      "log": "DF_Candidate_314159.log",
+      "proof": [
+        "[2026.12.27-11.16.40:888][148]LogTemp: Display: RAVENWOOD_LANDMARK_RENDER type=Cabin mesh=1 boxes=10 rayHits=10 reloadStable=1",
+        "[2026.12.27-11.16.43:693][320]LogTemp: Display: RAVENWOOD_LANDMARK_SCREENSHOT_REQUEST Ravenwood_Landmark_Cabin_314159_20261227_111630.png",
+        "[2026.12.27-11.16.49:926][614]LogTemp: Display: RAVENWOOD_LANDMARK_RENDER type=Lookout mesh=1 boxes=4 rayHits=4 reloadStable=1",
+        "[2026.12.27-11.16.52:897][808]LogTemp: Display: RAVENWOOD_LANDMARK_SCREENSHOT_REQUEST Ravenwood_Landmark_Lookout_314159_20261227_111630.png"
+      ],
+      "sha256": "27FFB987DB7EB7B0D0A9F9F71735470ADB149EAAE24DBB294373A9A271FC6156",
+      "actualProcessExit": 0
+    }
+  ],
+  "blenderProcessExit": 0,
+  "unrealImportProcessExit": 0,
+  "noPerformanceClaim": true
+}

@@ -1,0 +1,33 @@
+{
+  "description": "Actual same-seed and same-camera screenshots; temporal lighting/vegetation may differ. ROI metrics descriptive only, not a performance benchmark.",
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "towerROI": {
+    "controlMean": 44.330508299319746,
+    "candidateMean": 44.985189920634724,
+    "meanAbsLumaChange": 4.153154795918301,
+    "sampleCount": 17640
+  },
+  "distantROI": {
+    "controlMean": 2.4889682947367784,
+    "candidateMean": 2.5686408842105206,
+    "meanAbsLumaChange": 0.15607254736842427,
+    "sampleCount": 9500
+  },
+  "poleControl": {
+    "alongMeanGradient": 8.413127604938287,
+    "acrossMeanGradient": 6.778449777777775,
+    "alongAcrossRatio": 1.2411580642700315,
+    "sampleCount": 2025
+  },
+  "poleCandidate": {
+    "alongMeanGradient": 3.9017990123456796,
+    "acrossMeanGradient": 7.304090074074086,
+    "alongAcrossRatio": 0.5341937151343656,
+    "sampleCount": 2025
+  },
+  "controlSHA256": "72D1E479A62FC4E003D8F799489F07FA032C325A0F4F606C0921725137D48950",
+  "candidateSHA256": "8E84C02BC9C9C5C9472077D34519B8E7E4D64E47E820AEFF0AE5E01F6F85A981"
+}

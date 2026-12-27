@@ -1,0 +1,131 @@
+{
+  "status": "PASS",
+  "saved_live_packages": [
+    "/Game/Ravenwood/ReferenceArt/RareLandmarks/SM_Raven_HunterWatchtower"
+  ],
+  "temporary_source_saved": false,
+  "old": {
+    "keys": [
+      "lm_bark",
+      "lm_weatheredwood",
+      "lm_endgrain",
+      "lm_roof"
+    ],
+    "materials": [
+      "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_LogWood",
+      "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_WeatheredWood",
+      "/Game/Ravenwood/ForestFloor/Materials/M_Floor_SplitWood",
+      "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_Roof"
+    ],
+    "bounds": [
+      0.21973419189453125,
+      67.83612823486328,
+      408.62387734651566,
+      168.89350128173828,
+      231.02922821044922,
+      410.31606405973434
+    ],
+    "lods": 1,
+    "triangles": [
+      1104
+    ],
+    "uv_channels": [
+      1
+    ],
+    "collision": [
+      0,
+      "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+    ],
+    "sections": [
+      [
+        "lm_bark",
+        "lm_weatheredwood",
+        "lm_endgrain",
+        "lm_roof"
+      ]
+    ]
+  },
+  "candidate": {
+    "keys": [
+      "lm_bark",
+      "lm_weatheredwood",
+      "lm_endgrain",
+      "lm_roof"
+    ],
+    "materials": [
+      "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_LogWood",
+      "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_WeatheredWood",
+      "/Game/Ravenwood/ForestFloor/Materials/M_Floor_SplitWood",
+      "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_Roof"
+    ],
+    "bounds": [
+      0.21973419189453125,
+      67.83612823486328,
+      408.62387734651566,
+      168.89350128173828,
+      231.02922821044922,
+      410.31606405973434
+    ],
+    "lods": 1,
+    "triangles": [
+      1104
+    ],
+    "uv_channels": [
+      1
+    ],
+    "collision": [
+      0,
+      "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+    ],
+    "sections": [
+      [
+        "lm_bark",
+        "lm_weatheredwood",
+        "lm_endgrain",
+        "lm_roof"
+      ]
+    ]
+  },
+  "new": {
+    "keys": [
+      "lm_bark",
+      "lm_weatheredwood",
+      "lm_endgrain",
+      "lm_roof"
+    ],
+    "materials": [
+      "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_LogWood",
+      "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_WeatheredWood",
+      "/Game/Ravenwood/ForestFloor/Materials/M_Floor_SplitWood",
+      "/Game/Ravenwood/ReferenceArt/RareLandmarks/Materials/M_Landmark_Roof"
+    ],
+    "bounds": [
+      0.21973419189453125,
+      67.83612823486328,
+      408.62387734651566,
+      168.89350128173828,
+      231.02922821044922,
+      410.31606405973434
+    ],
+    "lods": 1,
+    "triangles": [
+      1104
+    ],
+    "uv_channels": [
+      1
+    ],
+    "collision": [
+      0,
+      "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+    ],
+    "sections": [
+      [
+        "lm_bark",
+        "lm_weatheredwood",
+        "lm_endgrain",
+        "lm_roof"
+      ]
+    ]
+  },
+  "source_manifest": "279baff0ba1351ea1af191500a0c6c554d2a98241e20f752cb3ee2a875939827"
+}
