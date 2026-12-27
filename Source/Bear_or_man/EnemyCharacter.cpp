@@ -24,6 +24,25 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 
+namespace
+{
+	// Локальный реестр врагов: заменяет полный обход мира (TActorIterator) в горячих местах —
+	// HUD каждый кадр, обслуживание спавна, проверка скученности, поиск пассивного медведя.
+	TArray<TWeakObjectPtr<AEnemyCharacter>> GEnemyRegistry;
+}
+
+const TArray<TWeakObjectPtr<AEnemyCharacter>>& AEnemyCharacter::GetAllEnemies()
+{
+	for (int32 Index = GEnemyRegistry.Num() - 1; Index >= 0; --Index)
+	{
+		if (!GEnemyRegistry[Index].IsValid())
+		{
+			GEnemyRegistry.RemoveAtSwap(Index);
+		}
+	}
+	return GEnemyRegistry;
+}
+
 AEnemyCharacter::AEnemyCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -124,6 +143,8 @@ void AEnemyCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
+	GEnemyRegistry.AddUnique(TWeakObjectPtr<AEnemyCharacter>(this));
+
 	Health = MaxHealth;
 	HomeLocation = GetActorLocation();
 
@@ -131,6 +152,53 @@ void AEnemyCharacter::BeginPlay()
     ActivatePassiveVisualDD();
 	PickWanderTarget();
 	WanderPauseRemaining = FMath::FRandRange(0.0f, 2.0f);
+}
+
+void AEnemyCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	for (int32 Index = GEnemyRegistry.Num() - 1; Index >= 0; --Index)
+	{
+		if (GEnemyRegistry[Index].Get() == this)
+		{
+			GEnemyRegistry.RemoveAtSwap(Index);
+		}
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+ABearOrManCharacter* AEnemyCharacter::GetCachedPlayer()
+{
+	if (ABearOrManCharacter* Player = CachedPlayer.Get())
+	{
+		return Player;
+	}
+	const UWorld* World = GetWorld();
+	const double Now = World ? World->GetTimeSeconds() : 0.0;
+	if (Now < NextPlayerLookupTime)
+	{
+		return nullptr;
+	}
+	NextPlayerLookupTime = Now + 0.5;
+	ABearOrManCharacter* Player = Cast<ABearOrManCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	CachedPlayer = Player;
+	return Player;
+}
+
+void AEnemyCharacter::UpdateMoveTickInterval(float DistanceToPlayer)
+{
+	UCharacterMovementComponent* MoveComp = GetCharacterMovement();
+	if (!MoveComp)
+	{
+		return;
+	}
+	// Дальние спокойные NPC (вне радиуса обнаружения и вне кадра) обновляют перемещение 20 Гц;
+	// ближние, а также любые преследователи/атакующие — каждый кадр.
+	const float Desired = DistanceToPlayer > 6000.0f ? 0.05f : 0.0f;
+	if (!FMath::IsNearlyEqual(Desired, AppliedMoveTickInterval))
+	{
+		AppliedMoveTickInterval = Desired;
+		MoveComp->SetComponentTickInterval(Desired);
+	}
 }
 
 void AEnemyCharacter::ApplyEnemyMaterials()
@@ -356,6 +424,10 @@ void AEnemyCharacter::Tick(float DeltaSeconds)
 		UpdateDamageFlash(DeltaSeconds);
 	}
 
+    // Локальный игрок кэшируется (weak ptr), чтобы не искать pawn каждый кадр.
+    ABearOrManCharacter* Player = GetCachedPlayer();
+	const float DistanceToPlayer = Player ? FVector::Dist2D(GetActorLocation(), Player->GetActorLocation()) : UE_BIG_NUMBER;
+
 	if (bPassiveBear)
     {
         UpdatePassiveVisualDD(DeltaSeconds);
@@ -366,29 +438,42 @@ void AEnemyCharacter::Tick(float DeltaSeconds)
             if(PassiveWanderBlockedTime>1.8f){bHasWanderTarget=false;PassiveWanderBlockedTime=0.f;}
         }
         else PassiveWanderBlockedTime=0.f;
+        UpdateMoveTickInterval(DistanceToPlayer);
         UpdateWander(DeltaSeconds);
         return;
     }
-    ABearOrManCharacter* Player = Cast<ABearOrManCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
 	if (!Player)
 	{
+		UpdateMoveTickInterval(UE_BIG_NUMBER);
 		return;
 	}
 
-	const float DistanceToPlayer = FVector::Dist2D(GetActorLocation(), Player->GetActorLocation());
     if (State == EEnemyState::Wander && HoldBeforeChase(Player,DistanceToPlayer,DeltaSeconds)) { return; }
 
 	// Агр с гистерезисом: заметил на AggroRadius, потерял только на DeaggroRadius
 	if ((DistanceToPlayer <= AggroRadius && (State != EEnemyState::Wander || CanDetectPlayer(Player))) || (State != EEnemyState::Wander && DistanceToPlayer <= DeaggroRadius))
 	{
-		bool bReachableAttack = DistanceToPlayer <= AttackRange;
-        if (bReachableAttack)
+		bool bReachableAttack = false;
+        if (DistanceToPlayer <= AttackRange)
         {
-            FCollisionQueryParams Strike(SCENE_QUERY_STAT(BearStrikeObstacle), false, this);
-            Strike.AddIgnoredActor(Player);
-            FHitResult Barrier;
-            bReachableAttack = !GetWorld()->LineTraceSingleByChannel(Barrier, GetActorLocation(),
-                Player->GetActorLocation(), ECC_Pawn, Strike);
+            // Дорогой line trace «нет ли препятствия между нами» — не каждый кадр, а с шагом ~0.12 с.
+            // Ближний бой остаётся отзывчивым: атака/погоня переключаются по свежему кэшу.
+            const double Now = GetWorld()->GetTimeSeconds();
+            if (Now >= NextReachCheckTime)
+            {
+                FCollisionQueryParams Strike(SCENE_QUERY_STAT(BearStrikeObstacle), false, this);
+                Strike.AddIgnoredActor(Player);
+                FHitResult Barrier;
+                bReachableCached = !GetWorld()->LineTraceSingleByChannel(Barrier, GetActorLocation(),
+                    Player->GetActorLocation(), ECC_Pawn, Strike);
+                NextReachCheckTime = Now + 0.12;
+            }
+            bReachableAttack = bReachableCached;
+        }
+        else
+        {
+            bReachableCached = false;
+            NextReachCheckTime = 0.0;
         }
         State = bReachableAttack ? EEnemyState::Attack : EEnemyState::Chase;
 	}
@@ -404,6 +489,7 @@ void AEnemyCharacter::Tick(float DeltaSeconds)
 		ChaseProbeRemaining = ChaseSideHold = ChaseStall = ChaseRecoverRemaining = 0.0f;
 		ChaseHeading = FVector::ZeroVector;
 	}
+	UpdateMoveTickInterval(State == EEnemyState::Wander ? DistanceToPlayer : 0.0f);
 
 switch (State)
 	{
@@ -472,7 +558,7 @@ void AEnemyCharacter::MoveChase(const ABearOrManCharacter* Player, float DeltaSe
 	ChaseSideHold = FMath::Max(0.0f, ChaseSideHold - DeltaSeconds);
 	if (ChaseProbeRemaining <= 0.0f)
 	{
-		const float Interval = 0.18f;
+		const float Interval = FVector::DistSquared2D(Here, Player->GetActorLocation()) > FMath::Square(2800.0f) ? 0.30f : 0.18f;
 		const float Travel = FVector::Dist2D(Here, LastChaseProbe);
 		if (bChaseProbed)
 		{

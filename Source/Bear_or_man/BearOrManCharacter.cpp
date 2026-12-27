@@ -586,6 +586,8 @@ bool ABearOrManCharacter::SpawnHumanEnemy(int32 Variant,float Near,float Far,boo
     FVector ViewOrigin=Origin+FVector(0,0,65);
     if(FirstPersonCamera){Forward=FirstPersonCamera->GetForwardVector().GetSafeNormal2D();ViewOrigin=FirstPersonCamera->GetComponentLocation();}
     if(Forward.IsNearlyZero()) Forward=GetActorForwardVector().GetSafeNormal2D();
+    // Снимок реестра врагов один раз на попытку спавна (вместо обхода всего мира в каждой из 64 попыток).
+    const TArray<TWeakObjectPtr<AEnemyCharacter>> KnownEnemies = AEnemyCharacter::GetAllEnemies();
     for(int32 Attempt=0;Attempt<64;++Attempt)
     {
         const float Dist=FMath::FRandRange(Near,Far);
@@ -604,8 +606,11 @@ bool ABearOrManCharacter::SpawnHumanEnemy(int32 Variant,float Near,float Far,boo
         Location.Z=Floor.ImpactPoint.Z+Half+4.f;
         if(World->OverlapBlockingTestByChannel(Location,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(Radius,Half),Params))continue;
         bool bCrowded=false;
-        for(TActorIterator<AEnemyCharacter> It(World);It;++It)
-            if(IsValid(*It)&&It->GetHealthPercent()>0 && FVector::DistSquared2D(It->GetActorLocation(),Location)<FMath::Square(650.f)){bCrowded=true;break;}
+        for (const TWeakObjectPtr<AEnemyCharacter>& WeakEnemy : KnownEnemies)
+        {
+            AEnemyCharacter* Enemy=WeakEnemy.Get();
+            if(IsValid(Enemy)&&Enemy->GetHealthPercent()>0 && FVector::DistSquared2D(Enemy->GetActorLocation(),Location)<FMath::Square(650.f)){bCrowded=true;break;}
+        }
         if(bCrowded)continue;
         // Don't materialise a new pursuer in the active player's open view.
         FHitResult Sight;
@@ -632,9 +637,11 @@ void ABearOrManCharacter::MaintainHumanEnemies()
     const FVector Here=GetActorLocation();
     int32 Alive=0,NearAlive=0,PerVariant[3]={0,0,0};
     bool bHasPassiveBear=false;
-    for(TActorIterator<AEnemyCharacter> It(GetWorld());It;++It)
+    // Копия реестра: ниже часть NPC может быть уничтожена, а список — пополниться новыми.
+    const TArray<TWeakObjectPtr<AEnemyCharacter>> KnownEnemies = AEnemyCharacter::GetAllEnemies();
+    for (const TWeakObjectPtr<AEnemyCharacter>& WeakEnemy : KnownEnemies)
     {
-        AEnemyCharacter* Enemy=*It;
+        AEnemyCharacter* Enemy=WeakEnemy.Get();
         if(!IsValid(Enemy)||Enemy->GetHealthPercent()<=0.f)continue;
         const double Distance2=FVector::DistSquared2D(Enemy->GetActorLocation(),Here);
         if(Enemy->IsPassiveBear())
@@ -1281,7 +1288,7 @@ void ABearOrManCharacter::UpdateEscapeStateQA()
         if((Visual.CompletedMask&Bit)!=0){return true;}
         if(!S.bJournalOpen){ToggleEscapeJournal();}
         TArray<FString> JournalLines;GetEscapeJournalLines(JournalLines);
-        int32 EnemyCount=0;for(TActorIterator<AEnemyCharacter> It(GetWorld());It;++It){if(IsValid(*It)){++EnemyCount;}}
+        int32 EnemyCount=0;for (const TWeakObjectPtr<AEnemyCharacter>& WeakEnemy : AEnemyCharacter::GetAllEnemies()){if(IsValid(WeakEnemy.Get())){++EnemyCount;}}
         AFlashlight* Light=Inventory?Cast<AFlashlight>(Inventory->GetCurrentItem()):nullptr;
         if(!S.bJournalOpen || JournalLines.Num()<2 || EnemyCount!=0 || !IsValid(Light) || !Light->HasWorkingHeldBeam() ||
             !Forest->IsEscapeTargetCurrent(Q.Target) || !Move->IsMovingOnGround() || !Move->CurrentFloor.IsWalkableFloor() || GetVelocity().Size2D()>25.f ||

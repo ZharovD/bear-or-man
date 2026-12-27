@@ -36,6 +36,11 @@ private:
     bool bWatchingPlayer=false;
     uint32 WatchRejectMask=0; // diagnostic reasons logged once per actor, opt-in only
     double WatchStartsAt=0.0, WatchEndsAt=0.0, NextWatchProbeAt=0.0;
+    // Кэш дорогого sight-trace обнаружения: шаг ~0.1 с, у каждого NPC своя фаза
+    mutable double NextDetectSightAt=0.0;
+    mutable bool bCachedDetectSight=false;
+    float DetectProbePhase=0.0f;
+    float LastPlayRate=-1.0f;
     FVector WatchOrigin=FVector::ZeroVector;
     int32 Variant = 0;
     float SwingHitTime = 0.0f;
