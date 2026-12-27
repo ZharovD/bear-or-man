@@ -1,0 +1,111 @@
+{
+  "314159-Static": {
+    "control": {
+      "n": 2007.0,
+      "fps": 66.9,
+      "p50": 14.922,
+      "p95": 15.973,
+      "p99": 16.43,
+      "over33": 0.0,
+      "over50": 0.0
+    },
+    "candidate": {
+      "n": 1841.0,
+      "fps": 61.35,
+      "p50": 16.309,
+      "p95": 17.301,
+      "p99": 17.91,
+      "over33": 0.0,
+      "over50": 0.0
+    },
+    "comparable": true,
+    "fps_delta_pct": -8.29596412556054,
+    "p95_delta_pct": 8.314029925499256,
+    "p99_delta_pct": 9.007912355447356
+  },
+  "314159-Route": {
+    "control": {
+      "n": 1787.0,
+      "fps": 59.58,
+      "p50": 16.763,
+      "p95": 18.854,
+      "p99": 23.552,
+      "over33": 1.0,
+      "over50": 0.0,
+      "travelM": 145.37,
+      "tiles": 7.0,
+      "resets": 0.0
+    },
+    "candidate": {
+      "n": 1705.0,
+      "fps": 56.86,
+      "p50": 17.496,
+      "p95": 19.592,
+      "p99": 24.256,
+      "over33": 4.0,
+      "over50": 2.0,
+      "travelM": 145.92,
+      "tiles": 6.0,
+      "resets": 1.0
+    },
+    "comparable": true,
+    "fps_delta_pct": -4.565290365894592,
+    "p95_delta_pct": 3.9142887450938746,
+    "p99_delta_pct": 2.9891304347826164
+  },
+  "271828-Static": {
+    "control": {
+      "n": 1743.0,
+      "fps": 58.13,
+      "p50": 17.19,
+      "p95": 18.155,
+      "p99": 19.09,
+      "over33": 0.0,
+      "over50": 0.0
+    },
+    "candidate": {
+      "n": 1793.0,
+      "fps": 59.76,
+      "p50": 16.729,
+      "p95": 17.583,
+      "p99": 18.126,
+      "over33": 0.0,
+      "over50": 0.0
+    },
+    "comparable": true,
+    "fps_delta_pct": 2.804059865817976,
+    "p95_delta_pct": -3.150647204626844,
+    "p99_delta_pct": -5.049764274489254
+  },
+  "271828-Route": {
+    "control": {
+      "n": 1614.0,
+      "fps": 53.81,
+      "p50": 18.555,
+      "p95": 20.44,
+      "p99": 23.678,
+      "over33": 0.0,
+      "over50": 0.0,
+      "travelM": 144.5,
+      "tiles": 7.0,
+      "resets": 1.0
+    },
+    "candidate": {
+      "n": 1627.0,
+      "fps": 54.23,
+      "p50": 18.387,
+      "p95": 20.432,
+      "p99": 23.389,
+      "over33": 0.0,
+      "over50": 0.0,
+      "travelM": 147.83,
+      "tiles": 9.0,
+      "resets": 0.0
+    },
+    "comparable": true,
+    "fps_delta_pct": 0.7805240661586943,
+    "p95_delta_pct": -0.03913894324854006,
+    "p99_delta_pct": -1.2205422755300344
+  }
+}
+CM_PERFORMANCE_REPORT only; inspect comparability and repeat material regressions if >5% worse
