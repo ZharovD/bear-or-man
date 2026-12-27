@@ -1,0 +1,1445 @@
+{
+  "report": {
+    "Idle": [
+      {
+        "phase": 0.0,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 25,
+            "candidateOtherBodyFaces": 25,
+            "wristOverlap": 40,
+            "wristMin": 0.00010396461584605277,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.0001038692716974765,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.08333333333333333,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.00010387644579168409,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010388638474978507,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.16666666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.00010388412192696705,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010395609569968656,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.25,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.00010387021029600874,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010387982183601707,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.3333333333333333,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.00010398122685728595,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010392382682766765,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.4166666666666667,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010388293594587594,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010388228110969067,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.5,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010387652582721785,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010391896648798138,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.5833333333333334,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.0001040031056618318,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010396531433798373,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.6666666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010395034769317135,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010391194518888369,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.75,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 26,
+            "candidateOtherBodyFaces": 26,
+            "wristOverlap": 40,
+            "wristMin": 0.00010393552656751126,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010390828538220376,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.8333333333333334,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010394446144346148,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010396567085990682,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.9166666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010398343147244304,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010390780516900122,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 1.0,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 25,
+            "candidateOtherBodyFaces": 25,
+            "wristOverlap": 40,
+            "wristMin": 0.00010396461584605277,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.0001038692716974765,
+            "distalIntersections": 0
+          }
+        }
+      }
+    ],
+    "Walk": [
+      {
+        "phase": 0.0,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010390221723355353,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010392093827249482,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.08333333333333333,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 26,
+            "candidateOtherBodyFaces": 26,
+            "wristOverlap": 40,
+            "wristMin": 0.00010397194273537025,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010392611147835851,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.16666666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010391337855253369,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 16,
+            "candidateOtherBodyFaces": 16,
+            "wristOverlap": 41,
+            "wristMin": 0.00010391890828032047,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.25,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.0001038778354995884,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010394117271061987,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.3333333333333333,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010394686250947416,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010388936789240688,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.4166666666666667,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010394246783107519,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010389436647528782,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.5,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010392093827249482,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010390576062491164,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.5833333333333334,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010395101708127186,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010390375973656774,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.6666666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010393537377240136,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010392002150183544,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.75,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.00010393766569904983,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010388134251115844,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.8333333333333334,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010394829587312415,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 16,
+            "candidateOtherBodyFaces": 16,
+            "wristOverlap": 41,
+            "wristMin": 0.00010389474482508376,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.9166666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 26,
+            "candidateOtherBodyFaces": 26,
+            "wristOverlap": 40,
+            "wristMin": 0.00010389208910055459,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.0001039647904690355,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 1.0,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010390221723355353,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010392093827249482,
+            "distalIntersections": 0
+          }
+        }
+      }
+    ],
+    "Run": [
+      {
+        "phase": 0.0,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010388478403910995,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010394302080385387,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.08333333333333333,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010388556256657466,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010388669034000486,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.16666666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010392745025455952,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.0001039103590301238,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.25,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010392489639343694,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010397293226560578,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.3333333333333333,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010391704563517123,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.0001039195922203362,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.4166666666666667,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010387164365965873,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010391264368081465,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.5,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010391875548521057,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010395598656032234,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.5833333333333334,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010389108501840383,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010386848589405417,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.6666666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010395161370979622,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010394597484264523,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.75,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010391211981186643,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010389622912043706,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.8333333333333334,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010392634430900216,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010390308307250962,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.9166666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.0001038789632730186,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010391501564299688,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 1.0,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 28,
+            "candidateOtherBodyFaces": 28,
+            "wristOverlap": 40,
+            "wristMin": 0.00010388478403910995,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010394302080385387,
+            "distalIntersections": 0
+          }
+        }
+      }
+    ],
+    "Attack": [
+      {
+        "phase": 0.0,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.08333333333333333,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.0001039218986988999,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.16666666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010386743088020012,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.25,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.0001039648414007388,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010391028627054766,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.3333333333333333,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010395636491011828,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010400655446574092,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.4166666666666667,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010396073048468679,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.0001039635026245378,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.5,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.0001039634516928345,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010394064156571403,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.5833333333333334,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.0001039477574522607,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 18,
+            "candidateOtherBodyFaces": 18,
+            "wristOverlap": 41,
+            "wristMin": 0.00010393997945357114,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.6666666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.75,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.8333333333333334,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.9166666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 1.0,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          }
+        }
+      }
+    ],
+    "Death": [
+      {
+        "phase": 0.0,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.0001039041526382789,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.08333333333333333,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 29,
+            "candidateOtherBodyFaces": 29,
+            "wristOverlap": 40,
+            "wristMin": 0.00010398895392427221,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 19,
+            "candidateOtherBodyFaces": 19,
+            "wristOverlap": 41,
+            "wristMin": 0.00010392074182163924,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.16666666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 20,
+            "candidateOtherBodyFaces": 20,
+            "wristOverlap": 40,
+            "wristMin": 0.00010397513688076288,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 58,
+            "candidateOtherBodyFaces": 58,
+            "wristOverlap": 41,
+            "wristMin": 0.00010392154945293441,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.25,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 20,
+            "candidateOtherBodyFaces": 20,
+            "wristOverlap": 40,
+            "wristMin": 0.00010391366231488064,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 62,
+            "candidateOtherBodyFaces": 62,
+            "wristOverlap": 41,
+            "wristMin": 0.00010390453098807484,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.3333333333333333,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 20,
+            "candidateOtherBodyFaces": 20,
+            "wristOverlap": 40,
+            "wristMin": 0.00010390816896688193,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 62,
+            "candidateOtherBodyFaces": 62,
+            "wristOverlap": 41,
+            "wristMin": 0.00010398981248727068,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.4166666666666667,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010391850810265169,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 37,
+            "candidateOtherBodyFaces": 37,
+            "wristOverlap": 41,
+            "wristMin": 0.00010386516078142449,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.5,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.00010387715883553028,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010394529817858711,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.5833333333333334,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.00010387150541646406,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010391753312433138,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.6666666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 24,
+            "candidateOtherBodyFaces": 24,
+            "wristOverlap": 40,
+            "wristMin": 0.00010396711149951443,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.000103961763670668,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.75,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.0001038575719576329,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 17,
+            "candidateOtherBodyFaces": 17,
+            "wristOverlap": 41,
+            "wristMin": 0.00010389341332484037,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.8333333333333334,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 27,
+            "candidateOtherBodyFaces": 27,
+            "wristOverlap": 40,
+            "wristMin": 0.000103853722976055,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 19,
+            "candidateOtherBodyFaces": 19,
+            "wristOverlap": 41,
+            "wristMin": 0.00010385152563685551,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 0.9166666666666666,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 29,
+            "candidateOtherBodyFaces": 29,
+            "wristOverlap": 40,
+            "wristMin": 0.0001038881455315277,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 39,
+            "candidateOtherBodyFaces": 39,
+            "wristOverlap": 41,
+            "wristMin": 0.00010386452777311206,
+            "distalIntersections": 0
+          }
+        }
+      },
+      {
+        "phase": 1.0,
+        "protectedMax": 0.0,
+        "results": {
+          "L": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 30,
+            "candidateOtherBodyFaces": 30,
+            "wristOverlap": 40,
+            "wristMin": 0.0001038916379911825,
+            "distalIntersections": 0
+          },
+          "R": {
+            "newOtherBodyFaces": 0,
+            "oldOtherBodyFaces": 68,
+            "candidateOtherBodyFaces": 68,
+            "wristOverlap": 41,
+            "wristMin": 0.00010394409036962315,
+            "distalIntersections": 0
+          }
+        }
+      }
+    ]
+  },
+  "fails": []
+}
