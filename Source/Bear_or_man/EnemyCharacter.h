@@ -38,6 +38,9 @@ public:
     void SetPassiveBear(bool bPassive);
     bool IsPassiveBear() const { return bPassiveBear; }
 
+	/** Все зарегистрированные в мире враги (weak-ссылки; невалидные записи чистятся при обращении) */
+	static const TArray<TWeakObjectPtr<AEnemyCharacter>>& GetAllEnemies();
+
 	virtual void Tick(float DeltaSeconds) override;
 
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent,
@@ -55,6 +58,13 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+	/** Локальный игрок из кэша (не ищем pawn каждый Tick) */
+	ABearOrManCharacter* GetCachedPlayer();
+
+	/** Дальние спокойные NPC обновляют перемещение реже (0 — каждый кадр) */
+	void UpdateMoveTickInterval(float DistanceToPlayer);
 
 	/** Блуждание: выбор точки и движение к ней */
 	void UpdateWander(float DeltaSeconds);
@@ -69,6 +79,12 @@ protected:
 	virtual void TryAttack(ABearOrManCharacter* Player);
     virtual void HandleDeath();
     virtual bool CanDetectPlayer(const ABearOrManCharacter* Player) const { return true; }
+    /** Начинать ли погоню из состояния Wander (по умолчанию — по зрению в пределах AggroRadius) */
+    virtual bool ShouldStartChase(ABearOrManCharacter* Player, float Distance) const;
+    /** Продолжать ли погоню, когда игрок дальше DeaggroRadius (по умолчанию — нет) */
+    virtual bool ShouldKeepChase(ABearOrManCharacter* Player, float Distance) const { return false; }
+    /** Погоня/атака закончились, враг вернулся в Wander */
+    virtual void OnChaseEnded() {}
     // Optional human-only anticipation; passive bear returns before this hook.
     virtual bool HoldBeforeChase(ABearOrManCharacter* Player,float Distance,float DeltaSeconds) { return false; }
 
@@ -171,4 +187,11 @@ protected:
 	float DamageFlashRemaining;
     bool bPassiveBear = false;
     float PassiveWanderBlockedTime = 0.f;
+
+	/** Кэш локального игрока и проверки достижимости удара (дорогие проверки не каждый кадр) */
+	TWeakObjectPtr<ABearOrManCharacter> CachedPlayer;
+	double NextPlayerLookupTime = 0.0;
+	bool bReachableCached = false;
+	double NextReachCheckTime = 0.0;
+	float AppliedMoveTickInterval = 0.0f;
 };

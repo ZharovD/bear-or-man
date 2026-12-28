@@ -41,6 +41,8 @@ AHostileMan::AHostileMan()
     GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
     GetMesh()->SetRelativeRotation(FRotator(0,-90,0));
     GetMesh()->bEnableUpdateRateOptimizations = true;
+    // Анимация костей невидимых/закадровых NPC не тикает; смерть возвращает AlwaysTickPoseAndRefreshBones.
+    GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
     GetMesh()->bComponentUseFixedSkelBounds = true;
     GetMesh()->SetBoundsScale(1.45f);
     BearMesh->SetVisibility(false);
@@ -76,6 +78,9 @@ void AHostileMan::ConfigureVariant(int32 InVariant)
 void AHostileMan::BeginPlay()
 {
     Super::BeginPlay();
+    // Разносим фазы кэшированного sight-trace между NPC, чтобы проверки не совпадали в одном кадре.
+    static int32 SightPhaseCounter = 0;
+    DetectProbePhase = static_cast<float>((SightPhaseCounter++) % 6) * 0.015f;
     const FString Name=HumanNames[Variant];
     const FString Folder=TEXT("/Game/Ravenwood/Enemies/")+Name+TEXT("/");
     auto Path=[&](const FString& Asset){return Folder+Asset+TEXT(".")+Asset;};
@@ -126,7 +131,49 @@ bool AHostileMan::CanDetectPlayer(const ABearOrManCharacter* Player) const
     const FVector Delta=Player->GetActorLocation()-GetActorLocation();
     const bool bClose=Delta.SizeSquared2D()<FMath::Square(330.0f);
     if(!bClose&&FVector::DotProduct(GetActorForwardVector(),Delta.GetSafeNormal2D())<-.15f) return false;
-    return HasClearSight(Player);
+    // Дешёвые проверки (дистанция/направление) — каждый кадр; дорогой line-of-sight trace — с шагом ~0.1 с.
+    const UWorld* World=GetWorld();
+    const double Now=World?World->GetTimeSeconds():0.0;
+    if(Now>=NextDetectSightAt)
+    {
+        bCachedDetectSight=HasClearSight(Player);
+        NextDetectSightAt=Now+0.09+DetectProbePhase;
+    }
+    return bCachedDetectSight;
+}
+
+bool AHostileMan::ShouldStartChase(ABearOrManCharacter* Player, float Distance) const
+{
+    if (!IsValid(Player) || Player->GetHealth() <= 0.f) { return false; }
+#if !UE_BUILD_SHIPPING
+    // Старый QA-прогон «взгляд -> погоня» и явный отладочный флаг сохраняют прежнее поведение по зрению.
+    static const bool bLegacySightAggro = FParse::Param(FCommandLine::Get(), TEXT("RavenHumanWatchCheck")) ||
+        FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyEnemySightAggro"));
+    if (bLegacySightAggro) { return Distance <= AggroRadius && CanDetectPlayer(Player); }
+#endif
+    // Нападают только если игрок подошёл вплотную или человек услышал выстрел.
+    // Зрение само по себе (в пределах AggroRadius) поводом для атаки не является — можно лишь наблюдать (HoldBeforeChase).
+    if (Distance <= ProvokeRadius) { return true; }
+    if (bAlertedByNoise && Distance <= GunshotHearRadius) { return true; }
+    return false;
+}
+
+bool AHostileMan::ShouldKeepChase(ABearOrManCharacter* Player, float Distance) const
+{
+    // Услышавший выстрел человек продолжает идти на звук, даже если игрок дальше обычного DeaggroRadius,
+    // но в пределах радиуса слышимости (с небольшим запасом).
+    return IsValid(Player) && bAlertedByNoise && Distance <= GunshotHearRadius + 500.0f;
+}
+
+void AHostileMan::HearGunshot(float Distance)
+{
+    if (bDead || Distance > GunshotHearRadius) { return; }
+    if (GetWorld() && bWatchingPlayer) { EndHumanWatch(GetWorld()->GetTimeSeconds(), TEXT("gunshot")); }
+    bAlertedByNoise = true;
+    bHasWanderTarget = false;
+    State = EEnemyState::Chase;
+    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUMAN_HEAR variant=%d distanceM=%.1f hearRadiusM=%.1f sightM=%.1f alerted=1"),
+        Variant, Distance / 100.f, GunshotHearRadius / 100.f, AggroRadius / 100.f);
 }
 
 bool AHostileMan::HasPlayerViewLine(const ABearOrManCharacter* Player) const
@@ -302,6 +349,7 @@ void AHostileMan::SetClip(UAnimSequence* Animation,bool bLoop)
     const float Phase=bOldGait&&bNewGait&&ActiveAnimation->GetPlayLength()>0.f
         ? FMath::Clamp(GetMesh()->GetPosition()/ActiveAnimation->GetPlayLength(),0.f,1.f) : 0.f;
     ActiveAnimation=Animation;
+    LastPlayRate=-1.0f;
     GetMesh()->PlayAnimation(Animation,bLoop);
     if(bOldGait&&bNewGait) GetMesh()->SetPosition(Phase*Animation->GetPlayLength(),false);
 }
@@ -384,7 +432,11 @@ void AHostileMan::Tick(float DeltaSeconds)
     const float Nominal=bRunning?ChaseSpeed:WanderSpeed;
     const float TargetRate=bMoving?FMath::Clamp(Speed/FMath::Max(Nominal,1.f),.05f,1.75f):1.f;
     const float Rate=bClipChanged?TargetRate:FMath::FInterpTo(GetMesh()->GetPlayRate(),TargetRate,DeltaSeconds,16.f);
-    GetMesh()->SetPlayRate(Rate);
+    if(bClipChanged||!FMath::IsNearlyEqual(Rate,LastPlayRate,0.0005f))
+    {
+        LastPlayRate=Rate;
+        GetMesh()->SetPlayRate(Rate);
+    }
 #if !UE_BUILD_SHIPPING
     static const bool bGaitCheck=FParse::Param(FCommandLine::Get(),TEXT("RavenHumanGaitCheck"));
     if(bGaitCheck&&bMoving&&Now>=NextGaitLogTime)

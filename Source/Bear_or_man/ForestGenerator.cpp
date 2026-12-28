@@ -13,6 +13,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Engine/DirectionalLight.h"
@@ -44,6 +45,11 @@
 #include "GameFramework/HUD.h"
 #include "InventoryComponent.h"
 #include "Flashlight.h"
+#include "Kismet/GameplayStatics.h"
+#include "RavenStages.h"
+#include "RavenLootPickup.h"
+#include "WeaponTypes.h"
+#include "Cigarette.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Crc.h"
 #if !UE_BUILD_SHIPPING
@@ -52,6 +58,8 @@
 #include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "UnrealClient.h"
+#include "HAL/FileManager.h"
+#include "Misc/Paths.h"
 
 namespace
 {
@@ -67,6 +75,14 @@ namespace
     constexpr int32 LandmarkInnerBorder = 2;
     constexpr double LandmarkStartExclusionCm = 16500.0;
     constexpr double LandmarkChance = 0.32;
+
+    // --- Домик охотника (сюжетный домик на 1-м этапе) ---
+    // Стартовое кольцо: недалеко от спауна, но так, чтобы домик нужно было найти.
+    constexpr double HunterCabinInitialRadiusMin = 5600.0;
+    constexpr double HunterCabinInitialRadiusMax = 9800.0;
+    // Если игрок не зашёл в домик за это время — домик передислоцируется ближе к игроку.
+    constexpr float HunterCabinRelocateSeconds = 60.0f;
+    constexpr double HunterCabinMinRadius = 1600.0;
     FIntPoint LandmarkCellForTile(FIntPoint Tile)
     {
         const auto Divide = [](int32 I) { return I / LandmarkCellTiles - (I % LandmarkCellTiles < 0 ? 1 : 0); };
@@ -4098,6 +4114,8 @@ void AForestGenerator::StartForestStreaming()
     StreamParameters.bMaxOncePerFrame = true; // do not catch up several heavy tiles after a long frame
     StreamParameters.FirstDelay = 0.2f;
     GetWorld()->GetTimerManager().SetTimer(StreamTimer, this, &AForestGenerator::UpdateForestStreaming, 0.12f, StreamParameters);
+    // Сюжетный домик охотника (в обычной игре; в QA-режимах -Raven* не включается).
+    StartHunterCabinQuest();
 
 #if !UE_BUILD_SHIPPING
     if (FParse::Param(FCommandLine::Get(), TEXT("RavenWetStreamCheck")) ||
@@ -4710,6 +4728,7 @@ void AForestGenerator::UpdateForestStreaming()
 
 void AForestGenerator::RemoveStreamTile(FIntPoint Key)
 {
+    ClearTileLoot(Key);
     if (FStreamTile* Tile = StreamTiles.Find(Key))
     {
         for (const TWeakObjectPtr<UActorComponent>& Part : Tile->Parts)
@@ -4718,6 +4737,678 @@ void AForestGenerator::RemoveStreamTile(FIntPoint Key)
         }
         StreamTiles.Remove(Key);
     }
+}
+
+void AForestGenerator::ClearTileLoot(FIntPoint Key)
+{
+    if (TArray<TWeakObjectPtr<AActor>>* Loot = TileLoot.Find(Key))
+    {
+        for (const TWeakObjectPtr<AActor>& Weak : *Loot)
+        {
+            if (AActor* Actor = Weak.Get()) { Actor->Destroy(); }
+        }
+        TileLoot.Remove(Key);
+    }
+}
+
+// Лампы открытой избы: фонарь над входом снаружи и висячая лампа под потолком внутри.
+// Только визуал ( BasicShapes + MID ) и тёплый точечный свет без теней; коллизии нет,
+// компоненты прикреплены к модели избы и уничтожаются вместе с тайлом (Tile.Parts).
+void AForestGenerator::AddHunterCabinLamps(UStaticMeshComponent* Model, TArray<TWeakObjectPtr<UActorComponent>>& Parts)
+{
+    if (!Model) { return; }
+    UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+    UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    if (!Cube) { return; }
+    UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+
+    const auto AddPart = [&](const TCHAR* Name, UStaticMesh* Mesh, const FVector& CanonicalPos, const FVector& Scale,
+        const FLinearColor& Color, bool bCastShadow)
+    {
+        if (!Mesh) { return; }
+        UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this, Name);
+        Part->SetupAttachment(Model);
+        Part->SetStaticMesh(Mesh);
+        Part->SetRelativeLocation(RavenCabinToMesh(CanonicalPos));
+        Part->SetRelativeRotation(FRotator::ZeroRotator);
+        Part->SetRelativeScale3D(Scale);
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Part->SetCanEverAffectNavigation(false);
+        Part->SetGenerateOverlapEvents(false);
+        Part->SetCastShadow(bCastShadow);
+        Part->SetMobility(EComponentMobility::Movable);
+        if (BaseMat)
+        {
+            if (UMaterialInstanceDynamic* Mat = UMaterialInstanceDynamic::Create(BaseMat, this))
+            {
+                Mat->SetVectorParameterValue(TEXT("Color"), Color);
+                Part->SetMaterial(0, Mat);
+            }
+        }
+        Part->RegisterComponent();
+        Parts.Add(Part);
+    };
+
+    const auto AddLight = [&](const TCHAR* Name, const FVector& CanonicalPos, float IntensityCd, float RadiusCm, const FLinearColor& Color)
+    {
+        UPointLightComponent* Light = NewObject<UPointLightComponent>(this, Name);
+        Light->SetupAttachment(Model);
+        Light->SetRelativeLocation(RavenCabinToMesh(CanonicalPos));
+        Light->SetMobility(EComponentMobility::Movable);
+        Light->SetIntensityUnits(ELightUnits::Candelas);
+        Light->SetIntensity(IntensityCd);
+        Light->SetAttenuationRadius(RadiusCm);
+        Light->SetLightColor(Color);
+        Light->SetSourceRadius(4.0f);
+        Light->SetCastShadows(false);
+        Light->SetVolumetricScatteringIntensity(0.12f);
+        Light->RegisterComponent();
+        Parts.Add(Light);
+    };
+
+    const FLinearColor WarmWhite(1.0f, 0.72f, 0.40f);
+
+    // --- Фонарь над входом снаружи (дверь в канонической стене Y=-215, X=-75; порог/ступени снаружи) ---
+    // Кронштейн от стены, колпак, тёплая колба.
+    AddPart(TEXT("EntranceLampArm"), Cube, FVector(-75.0f, -238.0f, 286.0f), FVector(0.035f, 0.16f, 0.035f), FLinearColor(0.045f, 0.045f, 0.05f), true);
+    AddPart(TEXT("EntranceLampShade"), Cube, FVector(-75.0f, -252.0f, 278.0f), FVector(0.18f, 0.18f, 0.05f), FLinearColor(0.065f, 0.065f, 0.07f), true);
+    AddPart(TEXT("EntranceLampBulb"), Sphere, FVector(-75.0f, -252.0f, 268.0f), FVector(0.085f, 0.085f, 0.11f), FLinearColor(1.0f, 0.82f, 0.50f), false);
+    AddLight(TEXT("EntranceLampLight"), FVector(-75.0f, -262.0f, 258.0f), 42.0f, 820.0f, WarmWhite);
+
+    // --- Лампа внутри избы (под потолком, ближе к центру; пол на z=45, стены до z=300) ---
+    AddPart(TEXT("InteriorLampCord"), Cube, FVector(0.0f, 10.0f, 276.0f), FVector(0.025f, 0.025f, 0.48f), FLinearColor(0.04f, 0.04f, 0.045f), false);
+    AddPart(TEXT("InteriorLampShade"), Cube, FVector(0.0f, 10.0f, 250.0f), FVector(0.30f, 0.30f, 0.055f), FLinearColor(0.075f, 0.07f, 0.065f), true);
+    AddPart(TEXT("InteriorLampBulb"), Sphere, FVector(0.0f, 10.0f, 240.0f), FVector(0.10f, 0.10f, 0.13f), FLinearColor(1.0f, 0.84f, 0.55f), false);
+    AddLight(TEXT("InteriorLampLight"), FVector(0.0f, 10.0f, 232.0f), 62.0f, 900.0f, WarmWhite);
+}
+
+void AForestGenerator::MarkHunterCabinLootTaken(int32 Slot)
+{
+    if (Slot >= 0 && Slot < UE_ARRAY_COUNT(HunterCabinLootTaken))
+    {
+        HunterCabinLootTaken[Slot] = true;
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN loot_taken slot=%d"), Slot);
+    }
+}
+
+void AForestGenerator::SpawnHunterCabinLoot(FIntPoint Key, const FTransform& Placement)
+{
+    UWorld* World = GetWorld();
+    if (!World) { return; }
+    ClearTileLoot(Key);
+    TArray<TWeakObjectPtr<AActor>>& Loot = TileLoot.FindOrAdd(Key);
+    const float CabinYaw = Placement.Rotator().Yaw;
+    auto Spawn = [&](int32 Slot, const FVector& CanonicalLocal, float YawOffset, TSubclassOf<AInventoryItem> ItemClass, int32 Count, uint8 VisualKind)
+    {
+        if (Slot < 0 || Slot >= UE_ARRAY_COUNT(HunterCabinLootTaken) || HunterCabinLootTaken[Slot]) { return; }
+        // Канонические координаты избы -> локальные координаты модели (Y отражён, см. RavenCabinToMesh).
+        const FVector Local = RavenCabinToMesh(CanonicalLocal);
+        const FVector WorldPos = GetActorLocation() + Placement.TransformPositionNoScale(Local);
+        const FTransform T(FRotator(0.0f, CabinYaw + YawOffset, 0.0f), WorldPos);
+        ARavenLootPickup* Pickup = World->SpawnActorDeferred<ARavenLootPickup>(ARavenLootPickup::StaticClass(), T, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+        if (!Pickup) { return; }
+        Pickup->InitLoot(ItemClass, Count, VisualKind, Slot, this);
+        UGameplayStatics::FinishSpawningActor(Pickup, T);
+        if (IsValid(Pickup)) { Loot.Add(Pickup); }
+    };
+    // Пол в открытой избе — верх коллайдера на локальной высоте 45 см; лавка у дальней стены — 90 см.
+    // Координаты канонические (RavenCabinToMesh отражает Y): лавка = (105..248, 144..188, 90), дверь = (-75, -215).
+    // Слоты: 0 — дробовик ARavenHunterShotgun (6 в магазине + 60 в запасе) на полу,
+    // 1 — пачка из 3 сигарет на лавке, 2 — фонарик стоит на лавке (z=100: хвостовик на лавке z=90).
+    // Всё подбирается на E и исчезает с карты.
+    Spawn(0, FVector(30.0f, -110.0f, 47.0f), 38.0f, ARavenHunterShotgun::StaticClass(), 1, ARavenLootPickup::HunterShotgun);
+    Spawn(1, FVector(176.0f, 166.0f, 91.5f), 12.0f, ACigarette::StaticClass(), 3, ARavenLootPickup::CigarettePack);
+    Spawn(2, FVector(207.0f, 166.0f, 100.0f), 0.0f, AFlashlight::StaticClass(), 1, ARavenLootPickup::Flashlight);
+    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN loot tile=%d,%d shotgun=%d cigarettes=%d flashlight=%d"),
+        Key.X, Key.Y, HunterCabinLootTaken[0] ? 0 : 1, HunterCabinLootTaken[1] ? 0 : 1, HunterCabinLootTaken[2] ? 0 : 1);
+}
+
+#if !UE_BUILD_SHIPPING
+struct FhcPickupFixture
+{
+    bool bRelocate = false;      // true — фикстура переезда (RelocateCheck), false — входа (Check)
+    bool bRelocated = false;
+    int32 StageBefore = 0;
+    float InitialRadius = 0.0f;
+    float CurrentRadius = 0.0f;
+    int32 Step = 0;              // 0 — проверка «только вошли», 1 — прицелиться, 2 — подобрать (E), 3 — итог
+    int32 Retries = 0;
+    int32 Errors = 0;
+    int32 EnteredOnlyOk = 0;
+    int32 Picked = 0;
+    TWeakObjectPtr<ARavenLootPickup> Current;
+    FString CurrentName;
+    FVector CurrentPos = FVector::ZeroVector;
+    FTimerHandle Timer;
+};
+
+namespace
+{
+    void HcFixtureInventoryCounts(const ABearOrManCharacter* Character, int32& OutShotguns, int32& OutReserve, int32& OutFlashlights, int32& OutCigarettes)
+    {
+        OutShotguns = 0; OutReserve = -1; OutFlashlights = 0; OutCigarettes = 0;
+        if (!Character) { return; }
+        if (const UInventoryComponent* Inv = Character->GetInventory())
+        {
+            for (const FInventorySlot& Slot : Inv->GetSlots())
+            {
+                if (!Slot.Item) { continue; }
+                if (Slot.Item->IsA(AShotgun::StaticClass()))
+                {
+                    ++OutShotguns;
+                    if (const AFirearm* Firearm = Cast<AFirearm>(Slot.Item)) { OutReserve = FMath::Max(OutReserve, Firearm->GetReserveAmmo()); }
+                }
+                if (Slot.Item->IsA(AFlashlight::StaticClass())) { ++OutFlashlights; }
+                if (Slot.Item->IsA(ACigarette::StaticClass())) { OutCigarettes += Slot.Count; }
+            }
+        }
+    }
+
+    int32 HcFixtureValidPickups(const TMap<FIntPoint, TArray<TWeakObjectPtr<AActor>>>& LootMap, FIntPoint Key)
+    {
+        int32 Count = 0;
+        if (const TArray<TWeakObjectPtr<AActor>>* Loot = LootMap.Find(Key))
+        {
+            for (const TWeakObjectPtr<AActor>& Weak : *Loot)
+            {
+                if (ARavenLootPickup* Candidate = Cast<ARavenLootPickup>(Weak.Get()))
+                {
+                    if (IsValid(Candidate) && !Candidate->IsActorBeingDestroyed()) { ++Count; }
+                }
+            }
+        }
+        return Count;
+    }
+}
+
+// QA-фикстура (только !Shipping): пошагово проверяет, что после входа вещи НЕ выданы, а лежат в избе,
+// затем подбирает каждую находку настоящим E-подбором (FindHoldableInReach + ToggleGrab как по клавише Interact)
+// и проверяет, что они исчезли с карты и появились в инвентаре.
+void AForestGenerator::RunHunterCabinPickupFixture(TSharedRef<FhcPickupFixture> State)
+{
+    UWorld* World = GetWorld();
+    if (!World) { return; }
+    APlayerController* PC = World->GetFirstPlayerController();
+    ABearOrManCharacter* Character = PC ? Cast<ABearOrManCharacter>(PC->GetPawn()) : nullptr;
+    if (!Character || !NearLandmarks[0].bFound)
+    {
+        UE_LOG(LogTemp, Error, TEXT("RAVEN_HUNTER_CABIN_PICKUP pass=0 reason=no_player_or_site"));
+        PickupFixture.Reset();
+        if (PC) { PC->ConsoleCommand(TEXT("quit")); }
+        return;
+    }
+    const FNearLandmark Site = NearLandmarks[0];
+    const FTransform Frame = Site.Placement;
+    const auto Schedule = [this, State](float Delay)
+    {
+        State->Timer.Invalidate();
+        GetWorld()->GetTimerManager().SetTimer(State->Timer, FTimerDelegate::CreateWeakLambda(this, [this, State]()
+        {
+            RunHunterCabinPickupFixture(State);
+        }), Delay, false);
+    };
+
+    if (State->Step == 0)
+    {
+        // Сразу после входа: этап уже 2-й, но награда НЕ выдана — все три вещи лежат внутри.
+        int32 Shotguns, Reserve, Flashlights, Cigarettes;
+        HcFixtureInventoryCounts(Character, Shotguns, Reserve, Flashlights, Cigarettes);
+        const int32 Pickups = HcFixtureValidPickups(TileLoot, Site.Tile);
+        const int32 Stage = Character->GetStages() ? Character->GetStages()->GetStageIndex() : -1;
+        State->EnteredOnlyOk = (bHunterCabinFound && Stage == 1 && Shotguns == 0 && Flashlights == 0 && Cigarettes == 0 && Pickups == 3) ? 1 : 0;
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_PICKUP entered_only=%d entered=%d stage=%d pickups=%d shotgun=%d flashlight=%d cigarettes=%d"),
+            State->EnteredOnlyOk, bHunterCabinFound ? 1 : 0, Stage, Pickups, Shotguns, Flashlights, Cigarettes);
+        State->Step = 1;
+        Schedule(0.2f);
+        return;
+    }
+
+    if (State->Step == 1)
+    {
+        // Прицелиться в следующую лежащую находку, встав рядом (в пределах GrabRange = 300 см).
+        ARavenLootPickup* Pickup = nullptr;
+        if (TArray<TWeakObjectPtr<AActor>>* Loot = TileLoot.Find(Site.Tile))
+        {
+            for (const TWeakObjectPtr<AActor>& Weak : *Loot)
+            {
+                if (ARavenLootPickup* Candidate = Cast<ARavenLootPickup>(Weak.Get()))
+                {
+                    if (IsValid(Candidate) && !Candidate->IsActorBeingDestroyed()) { Pickup = Candidate; break; }
+                }
+            }
+        }
+        if (!Pickup)
+        {
+            State->Step = 3;
+            Schedule(0.2f);
+            return;
+        }
+        State->Current = Pickup;
+        State->CurrentPos = Pickup->GetActorLocation();
+        State->CurrentName = Pickup->GetClass()->GetName();
+        const uint8 Kind = Pickup->GetVisualKind();
+        // Точки опоры на полу избы (канонические): дробовик лежит у входа, сигареты и фонарик — на лавке.
+        const FVector CanonicalStand = Kind == ARavenLootPickup::HunterShotgun ? FVector(-20.0f, -170.0f, 45.0f) : FVector(150.0f, 108.0f, 45.0f);
+        const FVector Stand = GetActorLocation() + Frame.TransformPositionNoScale(RavenCabinToMesh(CanonicalStand)) + FVector(0.0f, 0.0f, Character->GetSimpleCollisionHalfHeight() + 2.0f);
+        Character->SetActorLocation(Stand, false, nullptr, ETeleportType::TeleportPhysics);
+        if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); Move->SetMovementMode(MOVE_Walking); }
+        const FVector Eye = Stand + FVector(0.0f, 0.0f, 64.0f);
+        PC->SetControlRotation((State->CurrentPos - Eye).Rotation());
+        State->Step = 2;
+        Schedule(0.5f);
+        return;
+    }
+
+    if (State->Step == 2)
+    {
+        ARavenLootPickup* Pickup = State->Current.Get();
+        if (!Pickup || !IsValid(Pickup) || Pickup->IsActorBeingDestroyed())
+        {
+            State->Step = 1;
+            Schedule(0.2f);
+            return;
+        }
+        AHoldableActor* Seen = Character->FindHoldableInReach();
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_PICKUP aim seen=%s expected=%s"), *GetNameSafe(Seen), *State->CurrentName);
+        if (Seen != Pickup)
+        {
+            if (++State->Retries >= 3)
+            {
+                ++State->Errors;
+                UE_LOG(LogTemp, Warning, TEXT("RAVEN_HUNTER_CABIN_PICKUP could_not_see expected=%s"), *State->CurrentName);
+                State->Step = 3;
+                Schedule(0.2f);
+            }
+            else { Schedule(0.25f); }
+            return;
+        }
+        // То же, что нажатие E (BindAction "Interact" -> ToggleGrab).
+        Character->InteractGrab();
+        const bool bGone = !IsValid(Pickup) || Pickup->IsActorBeingDestroyed();
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_PICKUP grab item=%s gone=%d"), *State->CurrentName, bGone ? 1 : 0);
+        if (bGone) { ++State->Picked; }
+        else { ++State->Errors; State->Step = 3; State->Retries = 0; Schedule(0.3f); return; }
+        State->Retries = 0;
+        State->Step = 1;
+        Schedule(0.3f);
+        return;
+    }
+
+    // Step 3: итог.
+    int32 Shotguns, Reserve, Flashlights, Cigarettes;
+    HcFixtureInventoryCounts(Character, Shotguns, Reserve, Flashlights, Cigarettes);
+    const int32 LootLeft = HcFixtureValidPickups(TileLoot, Site.Tile);
+    const int32 StageAfter = Character->GetStages() ? Character->GetStages()->GetStageIndex() : -1;
+    const bool bRewardsOk = Shotguns == 1 && Reserve >= RavenHunterShotgunReserveAmmo && Flashlights == 1 && Cigarettes == 3;
+    if (State->bRelocate)
+    {
+        const bool bPass = State->bRelocated && State->StageBefore == 0 && State->EnteredOnlyOk == 1 && StageAfter == 1 &&
+            bRewardsOk && LootLeft == 0 && State->Errors == 0 && State->Picked == 3;
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_RELOCATE_CHECK pass=%d moved=%d placedM=%.1f newDistM=%.1f stageBefore=%d stageAfter=%d entered=%d enteredOnly=%d shotgun=%d reserve=%d flashlight=%d cigarettes=%d lootLeft=%d picked=%d errors=%d"),
+            bPass ? 1 : 0, State->bRelocated ? 1 : 0, State->InitialRadius / 100.0f, State->CurrentRadius / 100.0f, State->StageBefore, StageAfter,
+            bHunterCabinFound ? 1 : 0, State->EnteredOnlyOk, Shotguns, Reserve, Flashlights, Cigarettes, LootLeft, State->Picked, State->Errors);
+    }
+    else
+    {
+        const bool bPass = State->EnteredOnlyOk == 1 && StageAfter == 1 && bRewardsOk && LootLeft == 0 && State->Errors == 0 && State->Picked == 3;
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_CHECK pass=%d entered=%d stage=%d enteredOnly=%d shotgun=%d reserve=%d flashlight=%d cigarettes=%d lootLeft=%d picked=%d errors=%d"),
+            bPass ? 1 : 0, bHunterCabinFound ? 1 : 0, StageAfter, State->EnteredOnlyOk, Shotguns, Reserve, Flashlights, Cigarettes, LootLeft, State->Picked, State->Errors);
+    }
+    PickupFixture.Reset();
+    if (PC) { PC->ConsoleCommand(TEXT("quit")); }
+}
+#endif
+
+void AForestGenerator::StartHunterCabinQuest()
+{
+    if (RavenStages::HasQACommandLineFlags() || UseReferenceBaseline()) { return; }
+    if (!NearLandmarks[0].bFound)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("RAVEN_HUNTER_CABIN placed=0 reason=no_landmark_slot"));
+        return;
+    }
+    bHunterCabinQuestActive = true;
+    bHunterCabinFound = false;
+    HunterCabinNotFoundTime = 0.0f;
+    HunterCabinRelocateAttempt = 0;
+    HunterCabinRelocateDelay = HunterCabinRelocateSeconds;
+    for (bool& bTaken : HunterCabinLootTaken) { bTaken = false; }
+#if !UE_BUILD_SHIPPING
+    // QA-фикстура переезда: ускоряем только задержку переезда, сам механизм тот же.
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenHunterCabinRelocateCheck"))) { HunterCabinRelocateDelay = 8.0f; }
+#endif
+    HunterCabinRadius = static_cast<float>(NearLandmarks[0].Placement.GetLocation().Size2D());
+    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN placed=1 distanceM=%.1f tile=%d,%d relocateAfter=%.0fs"),
+        HunterCabinRadius / 100.0, NearLandmarks[0].Tile.X, NearLandmarks[0].Tile.Y, HunterCabinRelocateDelay);
+    GetWorld()->GetTimerManager().SetTimer(HunterCabinTimer, this, &AForestGenerator::UpdateHunterCabinQuest, 0.5f, true, 0.5f);
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenHunterCabinCheck")))
+    {
+        // QA-фикстура: входим в домик (без телепорта к луту) и проходим пошаговый сценарий подбора
+        // RunHunterCabinPickupFixture: этап 2 сразу, награда НЕ выдаётся, вещи лежат и подбираются на E.
+        FTimerHandle FixtureSetup;
+        GetWorld()->GetTimerManager().SetTimer(FixtureSetup, FTimerDelegate::CreateWeakLambda(this, [this]()
+        {
+            APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+            ABearOrManCharacter* Character = PC ? Cast<ABearOrManCharacter>(PC->GetPawn()) : nullptr;
+            if (!Character || !NearLandmarks[0].bFound)
+            {
+                UE_LOG(LogTemp, Error, TEXT("RAVEN_HUNTER_CABIN_CHECK pass=0 reason=no_player_or_site"));
+                if (PC) { PC->ConsoleCommand(TEXT("quit")); }
+                return;
+            }
+            const FNearLandmark Site = NearLandmarks[0];
+            if (!StreamTiles.Contains(Site.Tile)) { BuildStreamTile(Site.Tile); }
+            const FVector Inside = GetActorLocation() + Site.Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(0.0f, -80.0f, 110.0f)));
+            Character->SetActorLocation(Inside, false, nullptr, ETeleportType::TeleportPhysics);
+            if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); }
+            UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_CHECK setup tile=%d,%d player=%s"), Site.Tile.X, Site.Tile.Y, *Inside.ToString());
+            PickupFixture = MakeShared<FhcPickupFixture>();
+            PickupFixture->bRelocate = false;
+            FTimerHandle StartTimer;
+            GetWorld()->GetTimerManager().SetTimer(StartTimer, FTimerDelegate::CreateWeakLambda(this, [this]()
+            {
+                if (PickupFixture.IsValid()) { RunHunterCabinPickupFixture(PickupFixture.ToSharedRef()); }
+            }), 0.9f, false);
+        }), 3.0f, false);
+    }
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenHunterCabinRelocateCheck")))
+    {
+        // QA-фикстура передислокации: игрок «зависает» над спауном (чтобы его не убили и он не вошёл в домик),
+        // ждём переезд (ускоренная задержка 8 с), проверяем что домик переехал и этап ещё 1-й, затем входим в новый
+        // домик (без выдачи вещей) и проходим пошаговый подбор RunHunterCabinPickupFixture.
+        struct FRelocateState { float InitialRadius = 0.0f; FIntPoint InitialTile = FIntPoint::ZeroValue; FVector InitialPlacement = FVector::ZeroVector; };
+        TSharedRef<FRelocateState> State = MakeShared<FRelocateState>();
+        FTimerHandle SetupTimer, CheckTimer;
+        GetWorld()->GetTimerManager().SetTimer(SetupTimer, FTimerDelegate::CreateWeakLambda(this, [this, State, CheckTimer]() mutable
+        {
+            APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+            ABearOrManCharacter* Character = PC ? Cast<ABearOrManCharacter>(PC->GetPawn()) : nullptr;
+            if (!Character || !NearLandmarks[0].bFound)
+            {
+                UE_LOG(LogTemp, Error, TEXT("RAVEN_HUNTER_CABIN_RELOCATE_CHECK pass=0 reason=no_player_or_site"));
+                if (PC) { PC->ConsoleCommand(TEXT("quit")); }
+                return;
+            }
+            State->InitialRadius = HunterCabinRadius;
+            State->InitialTile = NearLandmarks[0].Tile;
+            State->InitialPlacement = NearLandmarks[0].Placement.GetLocation();
+            Character->SetActorLocation(Character->GetActorLocation() + FVector(0.0f, 0.0f, 2500.0f), false, nullptr, ETeleportType::TeleportPhysics);
+            if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); Move->SetMovementMode(MOVE_Flying); }
+            UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_RELOCATE setup distanceM=%.1f tile=%d,%d"), State->InitialRadius / 100.0, State->InitialTile.X, State->InitialTile.Y);
+            GetWorld()->GetTimerManager().SetTimer(CheckTimer, FTimerDelegate::CreateWeakLambda(this, [this, State, Character]() mutable
+            {
+                const FNearLandmark Site = NearLandmarks[0];
+                const double MovedCm = FVector::Dist2D(Site.Placement.GetLocation(), State->InitialPlacement);
+                const bool bRelocated = !bHunterCabinFound && MovedCm > 100.0 && HunterCabinRadius >= 1500.0f && HunterCabinRadius <= 11900.0f;
+                const int32 StageBefore = Character->GetStages() ? Character->GetStages()->GetStageIndex() : -1;
+                if (!StreamTiles.Contains(Site.Tile)) { BuildStreamTile(Site.Tile); }
+                const int32 LootAtNewTile = HcFixtureValidPickups(TileLoot, Site.Tile);
+                UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_RELOCATE moved=%d distanceM=%.1f tile=%d,%d stageBefore=%d loot=%d"),
+                    bRelocated ? 1 : 0, HunterCabinRadius / 100.0, Site.Tile.X, Site.Tile.Y, StageBefore, LootAtNewTile);
+                const FVector Inside = GetActorLocation() + Site.Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(0.0f, -80.0f, 110.0f)));
+                Character->SetActorLocation(Inside, false, nullptr, ETeleportType::TeleportPhysics);
+                if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); Move->SetMovementMode(MOVE_Walking); }
+                PickupFixture = MakeShared<FhcPickupFixture>();
+                PickupFixture->bRelocate = true;
+                PickupFixture->bRelocated = bRelocated;
+                PickupFixture->StageBefore = StageBefore;
+                PickupFixture->InitialRadius = State->InitialRadius;
+                PickupFixture->CurrentRadius = HunterCabinRadius;
+                FTimerHandle StartTimer;
+                GetWorld()->GetTimerManager().SetTimer(StartTimer, FTimerDelegate::CreateWeakLambda(this, [this]()
+                {
+                    if (PickupFixture.IsValid()) { RunHunterCabinPickupFixture(PickupFixture.ToSharedRef()); }
+                }), 0.9f, false);
+            }), 23.0f, false);
+        }), 3.0f, false);
+    }
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenHunterCabinViewCheck")))
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenHunterCabinViewCheck")))
+    {
+        // QA-фикстура для скриншотов: вид снаружи на вход с лампой, затем вид внутри избы (лампа под потолком).
+        FTimerHandle ViewSetup, ViewInside, ViewQuit;
+        GetWorld()->GetTimerManager().SetTimer(ViewSetup, FTimerDelegate::CreateWeakLambda(this, [this, ViewInside, ViewQuit]() mutable
+        {
+            APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+            ABearOrManCharacter* Character = PC ? Cast<ABearOrManCharacter>(PC->GetPawn()) : nullptr;
+            if (!Character || !NearLandmarks[0].bFound)
+            {
+                UE_LOG(LogTemp, Error, TEXT("RAVEN_HUNTER_CABIN_VIEW pass=0 reason=no_player_or_site"));
+                if (PC) { PC->ConsoleCommand(TEXT("quit")); }
+                return;
+            }
+            const FNearLandmark Site = NearLandmarks[0];
+            if (!StreamTiles.Contains(Site.Tile)) { BuildStreamTile(Site.Tile); }
+            if (AHUD* HUD = PC->GetHUD()) { HUD->bShowHUD = false; }
+            PC->SetIgnoreMoveInput(true);
+            PC->SetIgnoreLookInput(true);
+            const FString Dir = FPaths::ProjectSavedDir() / TEXT("CabinView");
+            IFileManager::Get().MakeDirectory(*Dir, true);
+
+            // 1) Снаружи перед входом: лампа над дверью.
+            {
+                const FVector Reference = GetActorLocation() + Site.Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(-75.0f, -560.0f, 45.0f)));
+                FCollisionQueryParams Params(SCENE_QUERY_STAT(RavenCabinView), false, Character);
+                FHitResult Ground;
+                FVector Feet = Reference;
+                if (GetWorld()->LineTraceSingleByChannel(Ground, Reference + FVector(0, 0, 200), Reference - FVector(0, 0, 460), ECC_Pawn, Params)) { Feet = Ground.ImpactPoint; }
+                const FVector Stand = Feet + FVector(0, 0, Character->GetSimpleCollisionHalfHeight() + 2);
+                Character->SetActorLocation(Stand, false, nullptr, ETeleportType::TeleportPhysics);
+                if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); Move->SetMovementMode(MOVE_Walking); }
+                const FVector Eye = Stand + FVector(0, 0, 64);
+                const FVector Target = GetActorLocation() + Site.Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(-75.0f, -252.0f, 250.0f)));
+                PC->SetControlRotation((Target - Eye).Rotation());
+                FTimerHandle EntranceShot;
+                GetWorld()->GetTimerManager().SetTimer(EntranceShot, FTimerDelegate::CreateWeakLambda(this, [Dir]()
+                {
+                    const FString Path = Dir / TEXT("CabinView_Entrance.png");
+                    FScreenshotRequest::RequestScreenshot(Path, false, false);
+                    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_VIEW shot=%s"), *Path);
+                }), 1.5f, false);
+            }
+
+            // 2) Внутри избы: висячая лампа, лавка, интерьер.
+            GetWorld()->GetTimerManager().SetTimer(ViewInside, FTimerDelegate::CreateWeakLambda(this, [this, PC, Character, Site, Dir, ViewQuit]() mutable
+            {
+                const FVector Reference = GetActorLocation() + Site.Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(-55.0f, -150.0f, 45.0f)));
+                FCollisionQueryParams Params(SCENE_QUERY_STAT(RavenCabinView), false, Character);
+                FHitResult Ground;
+                FVector Feet = Reference;
+                if (GetWorld()->LineTraceSingleByChannel(Ground, Reference + FVector(0, 0, 120), Reference - FVector(0, 0, 200), ECC_Pawn, Params)) { Feet = Ground.ImpactPoint; }
+                const FVector Stand = Feet + FVector(0, 0, Character->GetSimpleCollisionHalfHeight() + 2);
+                Character->SetActorLocation(Stand, false, nullptr, ETeleportType::TeleportPhysics);
+                if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); Move->SetMovementMode(MOVE_Walking); }
+                // Руки пусты (выбираем пустой слот), чтобы телефон в руке не загораживал лут на лавке.
+                if (UInventoryComponent* Inv = Character->GetInventory())
+                {
+                    const int32 FreeSlot = Inv->FindFreeSlot();
+                    if (FreeSlot != INDEX_NONE) { Inv->SelectSlot(FreeSlot); }
+                }
+                const FVector Eye = Stand + FVector(0, 0, 64);
+                const FVector Target = GetActorLocation() + Site.Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(40.0f, 90.0f, 185.0f)));
+                PC->SetControlRotation((Target - Eye).Rotation());
+                FTimerHandle InsideShot;
+                GetWorld()->GetTimerManager().SetTimer(InsideShot, FTimerDelegate::CreateWeakLambda(this, [Dir]()
+                {
+                    const FString Path = Dir / TEXT("CabinView_Interior.png");
+                    FScreenshotRequest::RequestScreenshot(Path, false, false);
+                    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_VIEW shot=%s"), *Path);
+                }), 1.5f, false);
+                GetWorld()->GetTimerManager().SetTimer(ViewQuit, FTimerDelegate::CreateWeakLambda(this, [this, PC]()
+                {
+                    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_VIEW done=1"));
+                    if (PC) { PC->ConsoleCommand(TEXT("quit")); }
+                }), 3.2f, false);
+            }), 3.2f, false);
+        }), 3.0f, false);
+    }
+#endif
+}
+
+void AForestGenerator::UpdateHunterCabinQuest()
+{
+    if (!bHunterCabinQuestActive || bHunterCabinFound || !NearLandmarks[0].bFound || !GetWorld()) { return; }
+    APlayerController* PC = GetWorld()->GetFirstPlayerController();
+    APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+    if (!Pawn) { return; }
+    const FVector WorldLoc = Pawn->GetActorLocation();
+    const FVector Local = NearLandmarks[0].Placement.InverseTransformPositionNoScale(WorldLoc - GetActorLocation());
+    // Интерьер открытой избы: пол 540x440 см (|X|<270, |Y|<220), стены 215/284 см.
+    // Вход — дверь в локальной стене -Y. Срабатывает, когда игрок реально зашёл внутрь.
+    const bool bInside = FMath::Abs(Local.X) < 245.0 && FMath::Abs(Local.Y) < 200.0 && Local.Z > -70.0 && Local.Z < 240.0;
+    if (bInside)
+    {
+        bHunterCabinFound = true;
+        GetWorld()->GetTimerManager().ClearTimer(HunterCabinTimer);
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN entered=1 tile=%d,%d"), NearLandmarks[0].Tile.X, NearLandmarks[0].Tile.Y);
+        // Вход в домик охотника переводит игру на 2-й этап (враги чаще).
+        // Вещи (дробовик, пачка сигарет, фонарик) при входе НЕ выдаются — они лежат внутри и подбираются на E
+        // (ARavenLootPickup: подобрал → предмет в инвентаре, находка исчезает с карты).
+        if (ABearOrManCharacter* Character = Cast<ABearOrManCharacter>(Pawn))
+        {
+            if (URavenStageComponent* Stages = Character->GetStages())
+            {
+                if (Stages->GetStageIndex() < 1) { Stages->SetStageIndex(1); }
+            }
+        }
+        return;
+    }
+
+    HunterCabinNotFoundTime += 0.5f;
+    if (HunterCabinNotFoundTime < HunterCabinRelocateDelay) { return; }
+
+    // Долго не находим — передислоцируем домик ближе к игроку.
+    const FVector CabinOffset = NearLandmarks[0].Placement.GetLocation() + GetActorLocation() - WorldLoc;
+    const float CurrentDist = static_cast<float>(CabinOffset.Size2D());
+    // Игрок уже рядом с домиком (просто ещё не зашёл) — не трогаем.
+    if (CurrentDist < static_cast<float>(HunterCabinMinRadius) + 800.0f) { return; }
+    const FIntPoint OldTile = NearLandmarks[0].Tile;
+    ++HunterCabinRelocateAttempt;
+    if (RelocateHunterCabinNear(WorldLoc, CurrentDist))
+    {
+        HunterCabinNotFoundTime = 0.0f;
+        HunterCabinRelocateAttempt = 0;
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN relocated=1 distanceM=%.1f tile=%d,%d from=%d,%d"),
+            HunterCabinRadius / 100.0, NearLandmarks[0].Tile.X, NearLandmarks[0].Tile.Y, OldTile.X, OldTile.Y);
+    }
+    else
+    {
+        // Подходящего места не нашли — попробуем ещё раз через половину интервала (другое зерно / следующие тайлы).
+        HunterCabinNotFoundTime = HunterCabinRelocateDelay * 0.5f;
+        UE_LOG(LogTemp, Warning, TEXT("RAVEN_HUNTER_CABIN relocate_failed fromM=%.1f attempt=%d"), CurrentDist / 100.0, HunterCabinRelocateAttempt);
+    }
+}
+
+bool AForestGenerator::RelocateHunterCabinNear(const FVector& WorldAround, float CurrentDistance)
+{
+    if (!NearLandmarks[0].bFound || !GetWorld()) { return false; }
+    const FVector LocalCenter = WorldAround - GetActorLocation();
+    const FVector2D PlayerLocal(LocalCenter.X, LocalCenter.Y);
+    const FIntPoint PlayerTile = ForestTile(PlayerLocal);
+    const FIntPoint OldTile = NearLandmarks[0].Tile;
+    const FIntPoint LookoutTile = NearLandmarks[1].bFound ? NearLandmarks[1].Tile : FIntPoint(MAX_int32, MAX_int32);
+    const FVector2D Footprint(358.0, 304.0);
+    const uint32 Salt = static_cast<uint32>(Rng.GetInitialSeed()) ^
+        static_cast<uint32>(GetTypeHash(FIntPoint(FMath::RoundToInt(WorldAround.X), FMath::RoundToInt(WorldAround.Y)))) ^
+        0x2f6d1a93u ^ (static_cast<uint32>(HunterCabinRelocateAttempt) * 0x9e3779b9u);
+
+    // Тайлы не дальше 4 от игрока (окно стриминга PreloadRadius=4): домик строим/перестраиваем сразу.
+    // Сортируем по удалённости от игрока (сначала ближайшие) — переезд делает домик ближе.
+    TArray<FIntPoint> Tiles;
+    for (int32 Y = -4; Y <= 4; ++Y)
+    {
+        for (int32 X = -4; X <= 4; ++X)
+        {
+            const FIntPoint K = PlayerTile + FIntPoint(X, Y);
+            if (K == OldTile || K == LookoutTile) { continue; }
+            const FVector2D Low(static_cast<double>(K.X) * StreamTileSize, static_cast<double>(K.Y) * StreamTileSize);
+            const FVector2D High = Low + FVector2D(static_cast<double>(StreamTileSize), static_cast<double>(StreamTileSize));
+            // Тайлы, целиком лежащие в legacy-зоне вокруг спауна (Generate), BuildStreamTile пропускает —
+            // домик там не построится.
+            const FVector2D Far(FMath::Max(FMath::Abs(Low.X), FMath::Abs(High.X)), FMath::Max(FMath::Abs(Low.Y), FMath::Abs(High.Y)));
+            if (Far.SizeSquared() < FMath::Square(static_cast<double>(ForestRadius))) { continue; }
+            Tiles.Add(K);
+        }
+    }
+    Tiles.Sort([&](const FIntPoint& A, const FIntPoint& B)
+    {
+        const FVector2D CA((A.X + 0.5) * StreamTileSize, (A.Y + 0.5) * StreamTileSize);
+        const FVector2D CB((B.X + 0.5) * StreamTileSize, (B.Y + 0.5) * StreamTileSize);
+        return FVector2D::DistSquared(CA, PlayerLocal) < FVector2D::DistSquared(CB, PlayerLocal);
+    });
+    if (Tiles.IsEmpty()) { return false; }
+
+    // Каждый срез из 12 ближайших тайлов пробуем дважды (с разным зерном): сначала ищем только строго ближе
+    // текущего домика; если все срезы не дали результата — ищем в любом месте в радиусе стартового кольца.
+    constexpr int32 TilesPerAttempt = 12;
+    const int32 SliceCount = FMath::Max(1, FMath::DivideAndRoundUp(Tiles.Num(), TilesPerAttempt));
+    const int32 TryIndex = FMath::Max(0, HunterCabinRelocateAttempt - 1);
+    const bool bCloserOnly = TryIndex < SliceCount * 2;
+    const int32 SliceIdx = bCloserOnly ? (TryIndex / 2) : ((TryIndex - SliceCount * 2) % SliceCount);
+    const int32 SliceStart = SliceIdx * TilesPerAttempt;
+    const int32 SliceEnd = FMath::Min(SliceStart + TilesPerAttempt, Tiles.Num());
+    // Верхняя граница расстояния от игрока до нового домика.
+    const double MinRad = static_cast<double>(HunterCabinMinRadius);
+    const double MaxRad = bCloserOnly
+        ? FMath::Max(MinRad + 400.0, static_cast<double>(CurrentDistance) - 100.0)
+        : static_cast<double>(HunterCabinInitialRadiusMax);
+
+    // Та же логика, что и в PlanNearLandmarks: 4 прохода по строгости рельефа (34 / 85 / 85 / 250 см),
+    // домик ставим только в проходимом (открытом) варианте. На поздних проходах — посадка на грунт.
+    FIntPoint BestTile = OldTile;
+    FTransform NewPlacement;
+    bool bPlaced = false;
+    for (int32 Pass = 0; Pass < 4 && !bPlaced; ++Pass)
+    {
+        const float Grade = Pass == 0 ? 34.0f : (Pass < 3 ? 85.0f : 250.0f);
+        for (int32 TileIndex = SliceStart; TileIndex < SliceEnd && !bPlaced; ++TileIndex)
+        {
+            const FIntPoint K = Tiles[TileIndex];
+            const FVector2D Mid((K.X + 0.5) * StreamTileSize, (K.Y + 0.5) * StreamTileSize);
+            FRandomStream TileRng(static_cast<int32>(HashCombineFast(Salt, GetTypeHash(K)) ^ (static_cast<uint32>(Pass) * 0x85ebca6bu)));
+            for (int32 Trial = 0; Trial < 28; ++Trial)
+            {
+                const float Yaw = TileRng.FRandRange(-180.0f, 180.0f);
+                const double Radians = FMath::DegreesToRadians(static_cast<double>(Yaw));
+                const double C = FMath::Abs(FMath::Cos(Radians)), S = FMath::Abs(FMath::Sin(Radians));
+                const double EX = Footprint.X + 325.0, EY = Footprint.Y + 325.0;
+                const double XCap = FMath::Max(0.0, 1180.0 - C * EX - S * EY);
+                const double YCap = FMath::Max(0.0, 1180.0 - S * EX - C * EY);
+                const double X = TileRng.FRandRange(-1.0f, 1.0f) * XCap;
+                const double Y = TileRng.FRandRange(-1.0f, 1.0f) * YCap;
+                const FVector2D P = Mid + FVector2D(X, Y);
+                const double DistSq = FVector2D::DistSquared(P, PlayerLocal);
+                if (DistSq < FMath::Square(MinRad) || DistSq > FMath::Square(MaxRad)) { continue; }
+                FTransform Candidate;
+                if (!TryLandmarkGround(P, FRotator(0.0f, Yaw, 0.0f), Footprint, Grade, Candidate)) { continue; }
+                if (Pass != 0) { Candidate.SetLocation(FVector(P.X, P.Y, GroundHeightAt(P) - 2.0f)); }
+                if (!IsOpenCabinMesh(ResolveCabinMesh(Candidate, [this](const FVector2D& XY) { return GroundHeightAt(XY); }))) { continue; }
+                NewPlacement = Candidate;
+                BestTile = K;
+                bPlaced = true;
+                break;
+            }
+        }
+    }
+    if (!bPlaced) { return false; }
+
+    NearLandmarks[0].bFound = true;
+    NearLandmarks[0].bGradeSeat = false;
+    NearLandmarks[0].Tile = BestTile;
+    NearLandmarks[0].Placement = NewPlacement;
+    HunterCabinRadius = static_cast<float>(FVector2D::Distance(FVector2D(NewPlacement.GetLocation().X, NewPlacement.GetLocation().Y), PlayerLocal));
+
+    // Старый тайл перестраиваем без домика, новый — с домиком и лутом (лут спавнится в BuildStreamTile).
+    const bool bHadOld = StreamTiles.Contains(OldTile);
+    const bool bHadNew = StreamTiles.Contains(BestTile);
+    if (bHadOld) { RemoveStreamTile(OldTile); BuildStreamTile(OldTile); }
+    if (bHadNew) { RemoveStreamTile(BestTile); }
+    BuildStreamTile(BestTile);
+    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN relocate_rebuilt newTile=%d,%d hadOld=%d hadNew=%d newInMap=%d loot=%d"),
+        BestTile.X, BestTile.Y, bHadOld ? 1 : 0, bHadNew ? 1 : 0,
+        StreamTiles.Contains(BestTile) ? 1 : 0, TileLoot.Contains(BestTile) ? TileLoot[BestTile].Num() : 0);
+    return true;
 }
 
 bool AForestGenerator::TryLandmarkGround(const FVector2D& P, const FRotator& Rotation, const FVector2D& Footprint, float Grade, FTransform& Placement) const
@@ -4755,9 +5446,12 @@ void AForestGenerator::PlanNearLandmarks()
             continue;
         }
         FNearLandmark& Site = NearLandmarks[Type];
+        // В обычной игре домик охотника — сюжетный: ставим его ближе к спауну (56–98 м, надо найти)
+        // и только в проходимом (открытом) варианте. QA-режимы сохраняют прежний план (91–156 м).
+        const bool bQuestCabin = !bLookout && !RavenStages::HasQACommandLineFlags();
         const FVector2D Footprint = bLookout ? FVector2D(210, 260) : FVector2D(358, 304);
-        const double DesiredRadius = bLookout ? 15100.0 : 12000.0;
-        const double MinRadius = bLookout ? 11200.0 : 9100.0;
+        const double DesiredRadius = bLookout ? 15100.0 : (bQuestCabin ? 7000.0 : 12000.0);
+        const double MinRadius = bLookout ? 11200.0 : (bQuestCabin ? HunterCabinInitialRadiusMin : 9100.0);
         const uint32 Salt = static_cast<uint32>(Rng.GetInitialSeed()) ^ (bLookout ? 0x8bc32717u : 0x7d4feb2du);
         const auto Score = [&](FIntPoint K)
         {
@@ -4778,10 +5472,11 @@ void AForestGenerator::PlanNearLandmarks()
         {
             if (Site.bFound) { break; }
             const FVector2D Mid((Key.X + 0.5) * StreamTileSize, (Key.Y + 0.5) * StreamTileSize);
-            const double MaxRadius = Pass < 2 ? (bLookout ? 18500.0 : 15600.0) : 29800.0;
+            const double MaxRadius = Pass < 2 ? (bLookout ? 18500.0 : (bQuestCabin ? HunterCabinInitialRadiusMax : 15600.0))
+                : (bQuestCabin ? 12500.0 : 29800.0);
             if (Mid.SizeSquared() > FMath::Square(MaxRadius + 600.0)) { continue; }
             FRandomStream Local(static_cast<int32>(HashCombineFast(Salt, GetTypeHash(Key))));
-            for (int32 Trial = 0; Trial < 12; ++Trial)
+            for (int32 Trial = 0; Trial < (bQuestCabin ? 28 : 12); ++Trial)
             {
                 const float Yaw = Local.FRandRange(-180.0f, 180.0f);
                 const double Radians = FMath::DegreesToRadians(static_cast<double>(Yaw));
@@ -4800,6 +5495,8 @@ void AForestGenerator::PlanNearLandmarks()
                 if (!TryLandmarkGround(P, FRotator(0, Yaw, 0), Footprint, Grade, Site.Placement)) { continue; }
                 Site.bGradeSeat = Pass != 0;
                 if (Site.bGradeSeat) { Site.Placement.SetLocation(FVector(P.X, P.Y, GroundHeightAt(P) - 2.0f)); }
+                // Сюжетный домик охотника должен быть проходимым (открытая изба с полом и дверью).
+                if (bQuestCabin && !IsOpenCabinMesh(ResolveCabinMesh(Site.Placement, [this](const FVector2D& XY) { return GroundHeightAt(XY); }))) { continue; }
                 Site.bFound = true;
                 Site.Tile = Key;
                 break;
@@ -5294,6 +5991,13 @@ void AForestGenerator::PrintLandmarkCheck() const
 void AForestGenerator::BuildStreamTile(FIntPoint Key)
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(Ravenwood_BuildStreamTile);
+#if !UE_BUILD_SHIPPING
+    if (NearLandmarks[0].bFound && Key == NearLandmarks[0].Tile && !RavenStages::HasQACommandLineFlags())
+    {
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN build_enter tile=%d,%d already=%d found=%d"),
+            Key.X, Key.Y, StreamTiles.Contains(Key) ? 1 : 0, bHunterCabinFound ? 1 : 0);
+    }
+#endif
     if (StreamTiles.Contains(Key)) { return; }
 #if !UE_BUILD_SHIPPING
     static const bool bStageTiming = FParse::Param(FCommandLine::Get(),TEXT("RavenStreamStageTiming"));
@@ -5766,6 +6470,8 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
                 PlaceOpenCollision(FVector(-76.5,-281,15),FVector(66.5,20,7));
                 PlaceOpenCollision(FVector(-76.5,-243,38),FVector(66.5,20,7));
                 PlaceOpenCollision(FVector(176.5,166,67.5),FVector(71.5,22,22.5));
+                // Лампы: над входом снаружи и под потолком внутри (только визуал + тёплый свет, без коллизии).
+                AddHunterCabinLamps(Model, Tile.Parts);
             }
             else
             {
@@ -5781,6 +6487,13 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
                     Model->IsVisible(), Model->IsRegistered());
             }
 #endif
+            // Домик охотника: внутрь кладём дробовик, пачку сигарет и фонарик (лут переезжает вместе с домиком;
+            // подобранные находки не возрождаются — см. HunterCabinLootTaken).
+            if (!bLookout && IsOpenCabinMesh(Mesh) && NearLandmarks[0].bFound && NearLandmarks[0].Tile == Key &&
+                !RavenStages::HasQACommandLineFlags())
+            {
+                SpawnHunterCabinLoot(Key, Landmark);
+            }
         }
     }
     const auto InLandmarkFootprint = [&](const FVector& Position, const double Padding)

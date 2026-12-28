@@ -17,6 +17,7 @@ class UProceduralMeshComponent;
 class UPrimitiveComponent;
 class UStaticMeshComponent;
 class ABearOrManCharacter;
+struct FhcPickupFixture;
 
 /**
  * Процедурная генерация леса вокруг точки старта игрока.
@@ -52,6 +53,10 @@ public:
     bool GetEscapeTargetForSite(const RavenEscape::FSite& Site,RavenEscape::FTarget& Out) const;
     bool IsEscapeTargetCurrent(const RavenEscape::FTarget& Target) const;
     bool FindEscapeTargetInReach(const ABearOrManCharacter* Player,float Range,RavenEscape::FTarget& Out) const;
+
+    /** Отметить, что находка домика охотника (слот 0 — дробовик, 1 — сигареты, 2 — фонарик) подобрана */
+    void MarkHunterCabinLootTaken(int32 Slot);
+
 #if !UE_BUILD_SHIPPING
     bool PrepareEscapeSiteForQA(const RavenEscape::FSite& Site,RavenEscape::FTarget& Out,bool bReload);
     bool FindEscapeBacksideForQA(const ABearOrManCharacter* Player,const RavenEscape::FTarget& Target,FVector& Out) const;
@@ -127,6 +132,29 @@ protected:
     FNearLandmark NearLandmarks[2];
     bool FindLandmark(FIntPoint Key, FTransform& Placement, FVector2D& Footprint, bool& bLookout) const;
     void PrintLandmarkCheck() const;
+
+    // --- Домик охотника: сюжетный домик рядом со стартом, переезжает ближе, если не найден ---
+    void StartHunterCabinQuest();
+    void UpdateHunterCabinQuest();
+    bool RelocateHunterCabinNear(const FVector& WorldAround, float CurrentDistance);
+    void AddHunterCabinLamps(UStaticMeshComponent* Model, TArray<TWeakObjectPtr<UActorComponent>>& Parts);
+    void SpawnHunterCabinLoot(FIntPoint Key, const FTransform& Placement);
+    void ClearTileLoot(FIntPoint Key);
+#if !UE_BUILD_SHIPPING
+    // QA-фикстура подбора лута в домике (только !Shipping): пошаговый обход находок через реальный E-подбор.
+    void RunHunterCabinPickupFixture(TSharedRef<FhcPickupFixture> State);
+    TSharedPtr<FhcPickupFixture> PickupFixture;
+#endif
+    /** Подобранные находки домика (0 — дробовик, 1 — сигареты, 2 — фонарик): не возрождаются при пересборке тайла */
+    bool HunterCabinLootTaken[3] = { false, false, false };
+    FTimerHandle HunterCabinTimer;
+    bool bHunterCabinQuestActive = false;
+    bool bHunterCabinFound = false;
+    float HunterCabinNotFoundTime = 0.0f;
+    float HunterCabinRadius = 0.0f;
+    int32 HunterCabinRelocateAttempt = 0;
+    float HunterCabinRelocateDelay = 60.0f;
+    TMap<FIntPoint, TArray<TWeakObjectPtr<AActor>>> TileLoot;
     void BuildStreamTile(FIntPoint Key);
     void RemoveStreamTile(FIntPoint Key);
 

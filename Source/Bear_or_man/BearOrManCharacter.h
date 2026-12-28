@@ -13,6 +13,7 @@ class UCameraComponent;
 class UStaticMeshComponent;
 class USceneComponent;
 class UInventoryComponent;
+class URavenStageComponent;
 class AHoldableActor;
 class AForestGenerator;
 
@@ -53,6 +54,10 @@ public:
 
 	/** Инвентарь оружия и предметов */
 	UInventoryComponent* GetInventory() const { return Inventory; }
+
+	/** Этапы игры (текущий этап, параметры спавна врагов, ручное переключение) */
+	UFUNCTION(BlueprintPure, Category = "Stages")
+	URavenStageComponent* GetStages() const { return StageComponent; }
 
 	/** Точка крепления оружия в руках */
 	USceneComponent* GetWeaponPoint() const { return WeaponPoint; }
@@ -103,6 +108,9 @@ public:
 	/** Ищет предмет в пределах GrabRange по направлению взгляда (используется HUD и захватом) */
 	AHoldableActor* FindHoldableInReach() const;
 
+	/** То же, что нажатие E в игре (BindAction "Interact" -> ToggleGrab); используется QA-фикстурами подбора */
+	void InteractGrab();
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -139,6 +147,10 @@ protected:
 	/** Инвентарь на 10 ячеек */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Inventory")
 	UInventoryComponent* Inventory;
+
+	/** Этапы игры: список этапов, текущий этап, авто-переключение по времени */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Stages")
+	URavenStageComponent* StageComponent;
 
 	// --- Настройки движения (можно менять в конструкторе / Blueprint) ---
 
@@ -210,9 +222,29 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Survival|Fear", meta = (ClampMin = "0.0"))
 	float FearPerSecond;
 
-	/** Сколько сигарет дать персонажу на старте */
+	/** Сколько сигарет дать персонажу на старте (если bStartWithCigarettes) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Survival|Fear", meta = (ClampMin = "0"))
 	int32 StartingCigarettes;
+
+	// --- Стартовая выкладка (что лежит в инвентаре на старте) ---
+	// Сейчас в руках только телефон; оружие, сигареты и фонарик остаются в игре
+	// (классы и логика не удалены) и включаются этими флагами.
+
+	/** Выдавать оружие на старте (пистолет, автомат, дробовик, снайперка) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Start")
+	bool bStartWithWeapons;
+
+	/** Выдавать сигареты на старте (в количестве StartingCigarettes) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Start")
+	bool bStartWithCigarettes;
+
+	/** Выдавать фонарик на старте */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Start")
+	bool bStartWithFlashlight;
+
+	/** Выдавать телефон на старте (открывается по ПКМ в руках) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Start")
+	bool bStartWithPhone;
 
 	/** Сколько страха добавляет единица полученного урона */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Survival|Fear", meta = (ClampMin = "0.0"))
@@ -328,6 +360,9 @@ private:
 
 	/** Фонарик в руках: включить/выключить (F или ЛКМ) */
 	void ToggleFlashlight();
+
+	/** Телефон в руках: открыть/закрыть экран (ПКМ) */
+	void TogglePhone();
 
 	/** Прокрутка колеса мыши для смены ячейки */
 	void CycleSlot(float Value);

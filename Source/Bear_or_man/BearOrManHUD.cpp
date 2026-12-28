@@ -7,6 +7,7 @@
 #include "HostileMan.h"
 #include "Cigarette.h"
 #include "Flashlight.h"
+#include "RavenPhone.h"
 #include "InventoryComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -226,19 +227,23 @@ void ABearOrManHUD::DrawHUD()
 	}
 
 	// --- Полоски здоровья врагов (над головой) ---
+	// Только лёгкий реестр врагов вместо TActorIterator по всему миру каждый кадр.
+	// У людей (HostileMan) и пассивного медведя полос HP нет — обычно список пуст.
 	APlayerController* OwningPC = GetOwningPlayerController();
 	if (OwningPC)
 	{
-		for (TActorIterator<AEnemyCharacter> It(GetWorld()); It; ++It)
+		const FVector PlayerLocation = Character->GetActorLocation();
+		const float MaxDistanceSq = FMath::Square(4500.0f);
+		for (const TWeakObjectPtr<AEnemyCharacter>& WeakEnemy : AEnemyCharacter::GetAllEnemies())
 		{
-			AEnemyCharacter* Enemy = *It;
+			AEnemyCharacter* Enemy = WeakEnemy.Get();
 			if (!IsValid(Enemy) || Enemy->IsA<AHostileMan>() || Enemy->IsPassiveBear() || Enemy->GetHealthPercent()<=0.f)
 			{
 				continue;
 			}
 
 			const FVector EnemyLocation = Enemy->GetActorLocation();
-			if (FVector::DistSquared(EnemyLocation, Character->GetActorLocation()) > FMath::Square(4500.0f))
+			if (FVector::DistSquared(EnemyLocation, PlayerLocation) > MaxDistanceSq)
 			{
 				continue;
 			}
@@ -329,6 +334,10 @@ void ABearOrManHUD::DrawHUD()
 				{
 					ItemName += Flashlight->IsOn() ? TEXT("   ВКЛ") : TEXT("   ВЫКЛ");
 				}
+				else if (const ARavenPhone* Phone = Cast<ARavenPhone>(CurrentItem))
+				{
+					ItemName += Phone->IsOpen() ? TEXT("   ЭКРАН ОТКРЫТ") : TEXT("   ЭКРАН ЗАКРЫТ");
+				}
 
 				const int32 ItemCount = Inventory->GetSelectedSlotCount();
 				if (ItemCount > 1)
@@ -352,6 +361,7 @@ void ABearOrManHUD::DrawHUD()
 
 	const AFlashlight* HeldFlashlight = Inventory ? Cast<AFlashlight>(Inventory->GetCurrentItem()) : nullptr;
 	const ACigarette* HeldCigarette = Inventory ? Cast<ACigarette>(Inventory->GetCurrentItem()) : nullptr;
+	const ARavenPhone* HeldPhone = Inventory ? Cast<ARavenPhone>(Inventory->GetCurrentItem()) : nullptr;
 
 	if (Character->IsHoldingObject())
 	{
@@ -366,6 +376,16 @@ void ABearOrManHUD::DrawHUD()
 			Hint = bItemInReach
 				? TEXT("ЛКМ — затянуться    E — подобрать    Q — выбросить")
 				: TEXT("ЛКМ — затянуться    Q — выбросить");
+		}
+		else if (HeldPhone)
+		{
+			Hint = bItemInReach
+				? (HeldPhone->IsOpen()
+					? TEXT("ПКМ — убрать    E — подобрать    Q — выбросить")
+					: TEXT("ПКМ — открыть    E — подобрать    Q — выбросить"))
+				: (HeldPhone->IsOpen()
+					? TEXT("ПКМ — убрать    Q — выбросить")
+					: TEXT("ПКМ — открыть    Q — выбросить"));
 		}
 		else
 		{
