@@ -132,6 +132,7 @@ protected:
     void StartHunterCabinQuest();
     void UpdateHunterCabinQuest();
     bool RelocateHunterCabinNear(const FVector& WorldAround, float CurrentDistance);
+    void AddHunterCabinLamps(UStaticMeshComponent* Model, TArray<TWeakObjectPtr<UActorComponent>>& Parts);
     void SpawnHunterCabinLoot(FIntPoint Key, const FTransform& Placement);
     void ClearTileLoot(FIntPoint Key);
     FTimerHandle HunterCabinTimer;

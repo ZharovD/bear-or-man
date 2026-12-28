@@ -13,6 +13,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Engine/DirectionalLight.h"
@@ -57,6 +58,8 @@
 #include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "UnrealClient.h"
+#include "HAL/FileManager.h"
+#include "Misc/Paths.h"
 
 namespace
 {
@@ -4748,6 +4751,77 @@ void AForestGenerator::ClearTileLoot(FIntPoint Key)
     }
 }
 
+// Лампы открытой избы: фонарь над входом снаружи и висячая лампа под потолком внутри.
+// Только визуал ( BasicShapes + MID ) и тёплый точечный свет без теней; коллизии нет,
+// компоненты прикреплены к модели избы и уничтожаются вместе с тайлом (Tile.Parts).
+void AForestGenerator::AddHunterCabinLamps(UStaticMeshComponent* Model, TArray<TWeakObjectPtr<UActorComponent>>& Parts)
+{
+    if (!Model) { return; }
+    UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+    UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    if (!Cube) { return; }
+    UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+
+    const auto AddPart = [&](const TCHAR* Name, UStaticMesh* Mesh, const FVector& CanonicalPos, const FVector& Scale,
+        const FLinearColor& Color, bool bCastShadow)
+    {
+        if (!Mesh) { return; }
+        UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this, Name);
+        Part->SetupAttachment(Model);
+        Part->SetStaticMesh(Mesh);
+        Part->SetRelativeLocation(RavenCabinToMesh(CanonicalPos));
+        Part->SetRelativeRotation(FRotator::ZeroRotator);
+        Part->SetRelativeScale3D(Scale);
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Part->SetCanEverAffectNavigation(false);
+        Part->SetGenerateOverlapEvents(false);
+        Part->SetCastShadow(bCastShadow);
+        Part->SetMobility(EComponentMobility::Movable);
+        if (BaseMat)
+        {
+            if (UMaterialInstanceDynamic* Mat = UMaterialInstanceDynamic::Create(BaseMat, this))
+            {
+                Mat->SetVectorParameterValue(TEXT("Color"), Color);
+                Part->SetMaterial(0, Mat);
+            }
+        }
+        Part->RegisterComponent();
+        Parts.Add(Part);
+    };
+
+    const auto AddLight = [&](const TCHAR* Name, const FVector& CanonicalPos, float IntensityCd, float RadiusCm, const FLinearColor& Color)
+    {
+        UPointLightComponent* Light = NewObject<UPointLightComponent>(this, Name);
+        Light->SetupAttachment(Model);
+        Light->SetRelativeLocation(RavenCabinToMesh(CanonicalPos));
+        Light->SetMobility(EComponentMobility::Movable);
+        Light->SetIntensityUnits(ELightUnits::Candelas);
+        Light->SetIntensity(IntensityCd);
+        Light->SetAttenuationRadius(RadiusCm);
+        Light->SetLightColor(Color);
+        Light->SetSourceRadius(4.0f);
+        Light->SetCastShadows(false);
+        Light->SetVolumetricScatteringIntensity(0.12f);
+        Light->RegisterComponent();
+        Parts.Add(Light);
+    };
+
+    const FLinearColor WarmWhite(1.0f, 0.72f, 0.40f);
+
+    // --- Фонарь над входом снаружи (дверь в канонической стене Y=-215, X=-75; порог/ступени снаружи) ---
+    // Кронштейн от стены, колпак, тёплая колба.
+    AddPart(TEXT("EntranceLampArm"), Cube, FVector(-75.0f, -238.0f, 286.0f), FVector(0.035f, 0.16f, 0.035f), FLinearColor(0.045f, 0.045f, 0.05f), true);
+    AddPart(TEXT("EntranceLampShade"), Cube, FVector(-75.0f, -252.0f, 278.0f), FVector(0.18f, 0.18f, 0.05f), FLinearColor(0.065f, 0.065f, 0.07f), true);
+    AddPart(TEXT("EntranceLampBulb"), Sphere, FVector(-75.0f, -252.0f, 268.0f), FVector(0.085f, 0.085f, 0.11f), FLinearColor(1.0f, 0.82f, 0.50f), false);
+    AddLight(TEXT("EntranceLampLight"), FVector(-75.0f, -262.0f, 258.0f), 42.0f, 820.0f, WarmWhite);
+
+    // --- Лампа внутри избы (под потолком, ближе к центру; пол на z=45, стены до z=300) ---
+    AddPart(TEXT("InteriorLampCord"), Cube, FVector(0.0f, 10.0f, 276.0f), FVector(0.025f, 0.025f, 0.48f), FLinearColor(0.04f, 0.04f, 0.045f), false);
+    AddPart(TEXT("InteriorLampShade"), Cube, FVector(0.0f, 10.0f, 250.0f), FVector(0.30f, 0.30f, 0.055f), FLinearColor(0.075f, 0.07f, 0.065f), true);
+    AddPart(TEXT("InteriorLampBulb"), Sphere, FVector(0.0f, 10.0f, 240.0f), FVector(0.10f, 0.10f, 0.13f), FLinearColor(1.0f, 0.84f, 0.55f), false);
+    AddLight(TEXT("InteriorLampLight"), FVector(0.0f, 10.0f, 232.0f), 62.0f, 900.0f, WarmWhite);
+}
+
 void AForestGenerator::SpawnHunterCabinLoot(FIntPoint Key, const FTransform& Placement)
 {
     UWorld* World = GetWorld();
@@ -4769,9 +4843,10 @@ void AForestGenerator::SpawnHunterCabinLoot(FIntPoint Key, const FTransform& Pla
     };
     // Пол в открытой избе — верх коллайдера на локальной высоте 45 см; лавка у дальней стены — 90 см.
     // Координаты канонические (RavenCabinToMesh отражает Y): лавка = (176, +166, 90), дверь = (-75, -215).
-    Spawn(FVector(30.0f, -110.0f, 47.0f), 38.0f, AShotgun::StaticClass(), 1, false);
+    // Дробовик из домика — ARavenHunterShotgun (больше патронов в запасе), см. RavenLootPickup.h.
+    Spawn(FVector(30.0f, -110.0f, 47.0f), 38.0f, ARavenHunterShotgun::StaticClass(), 1, false);
     Spawn(FVector(176.0f, 166.0f, 91.5f), 12.0f, ACigarette::StaticClass(), 3, true);
-    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN loot=shotgun,cigarettes tile=%d,%d"), Key.X, Key.Y);
+    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN loot=shotgun(%d+%d),cigarettes tile=%d,%d"), 6, RavenHunterShotgunReserveAmmo, Key.X, Key.Y);
 }
 
 void AForestGenerator::StartHunterCabinQuest()
@@ -4822,20 +4897,28 @@ void AForestGenerator::StartHunterCabinQuest()
                 // Вход уже должен был автоматически выдать награду в инвентарь (лут внутри изымается при входе).
                 const int32 LootLeft = TileLoot.Contains(NearLandmarks[0].Tile) ? TileLoot[NearLandmarks[0].Tile].Num() : 0;
                 bool bShotgun = false;
+                bool bFlashlight = false;
+                int32 ShotgunReserve = -1;
                 int32 Cigarettes = 0;
                 if (UInventoryComponent* Inv = Character->GetInventory())
                 {
                     for (const FInventorySlot& Slot : Inv->GetSlots())
                     {
                         if (!Slot.Item) { continue; }
-                        if (Slot.Item->IsA(AShotgun::StaticClass())) { bShotgun = true; }
+                        if (Slot.Item->IsA(AShotgun::StaticClass()))
+                        {
+                            bShotgun = true;
+                            if (const AFirearm* Firearm = Cast<AFirearm>(Slot.Item)) { ShotgunReserve = FMath::Max(ShotgunReserve, Firearm->GetReserveAmmo()); }
+                        }
+                        if (Slot.Item->IsA(AFlashlight::StaticClass())) { bFlashlight = true; }
                         if (Slot.Item->IsA(ACigarette::StaticClass())) { Cigarettes += Slot.Count; }
                     }
                 }
                 const int32 Stage = Character->GetStages() ? Character->GetStages()->GetStageIndex() : -1;
-                const bool bPass = bHunterCabinFound && Stage == 1 && bShotgun && Cigarettes >= 3;
-                UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_CHECK pass=%d entered=%d stage=%d lootLeft=%d shotgun=%d cigarettes=%d"),
-                    bPass ? 1 : 0, bHunterCabinFound ? 1 : 0, Stage, LootLeft, bShotgun ? 1 : 0, Cigarettes);
+                const bool bAmmoOk = ShotgunReserve >= RavenHunterShotgunReserveAmmo;
+                const bool bPass = bHunterCabinFound && Stage == 1 && bShotgun && bAmmoOk && bFlashlight && Cigarettes >= 3;
+                UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_CHECK pass=%d entered=%d stage=%d lootLeft=%d shotgun=%d reserve=%d flashlight=%d cigarettes=%d"),
+                    bPass ? 1 : 0, bHunterCabinFound ? 1 : 0, Stage, LootLeft, bShotgun ? 1 : 0, ShotgunReserve, bFlashlight ? 1 : 0, Cigarettes);
                 if (APlayerController* PC = Cast<APlayerController>(Character->GetController())) { PC->ConsoleCommand(TEXT("quit")); }
             }), 2.0f, false);
         }), 3.0f, false);
@@ -4881,24 +4964,105 @@ void AForestGenerator::StartHunterCabinQuest()
                 GetWorld()->GetTimerManager().SetTimer(FinalTimer, FTimerDelegate::CreateWeakLambda(this, [this, State, Character, bRelocated, StageBefore]() mutable
                 {
                     bool bShotgun = false;
+                    bool bFlashlight = false;
+                    int32 ShotgunReserve = -1;
                     int32 Cigarettes = 0;
                     if (UInventoryComponent* Inv = Character->GetInventory())
                     {
                         for (const FInventorySlot& Slot : Inv->GetSlots())
                         {
                             if (!Slot.Item) { continue; }
-                            if (Slot.Item->IsA(AShotgun::StaticClass())) { bShotgun = true; }
+                            if (Slot.Item->IsA(AShotgun::StaticClass()))
+                            {
+                                bShotgun = true;
+                                if (const AFirearm* Firearm = Cast<AFirearm>(Slot.Item)) { ShotgunReserve = FMath::Max(ShotgunReserve, Firearm->GetReserveAmmo()); }
+                            }
+                            if (Slot.Item->IsA(AFlashlight::StaticClass())) { bFlashlight = true; }
                             if (Slot.Item->IsA(ACigarette::StaticClass())) { Cigarettes += Slot.Count; }
                         }
                     }
                     const int32 StageAfter = Character->GetStages() ? Character->GetStages()->GetStageIndex() : -1;
-                    const bool bPass = bRelocated && StageBefore == 0 && bHunterCabinFound && StageAfter == 1 && bShotgun && Cigarettes >= 3;
-                    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_RELOCATE_CHECK pass=%d moved=1 placedM=%.1f newDistM=%.1f stageBefore=%d stageAfter=%d entered=%d shotgun=%d cigarettes=%d"),
+                    const bool bAmmoOk = ShotgunReserve >= RavenHunterShotgunReserveAmmo;
+                    const bool bPass = bRelocated && StageBefore == 0 && bHunterCabinFound && StageAfter == 1 && bShotgun && bAmmoOk && bFlashlight && Cigarettes >= 3;
+                    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_RELOCATE_CHECK pass=%d moved=1 placedM=%.1f newDistM=%.1f stageBefore=%d stageAfter=%d entered=%d shotgun=%d reserve=%d flashlight=%d cigarettes=%d"),
                         bPass ? 1 : 0, State->InitialRadius / 100.0, HunterCabinRadius / 100.0, StageBefore, StageAfter,
-                        bHunterCabinFound ? 1 : 0, bShotgun ? 1 : 0, Cigarettes);
+                        bHunterCabinFound ? 1 : 0, bShotgun ? 1 : 0, ShotgunReserve, bFlashlight ? 1 : 0, Cigarettes);
                     if (APlayerController* PC = Cast<APlayerController>(Character->GetController())) { PC->ConsoleCommand(TEXT("quit")); }
                 }), 2.0f, false);
             }), 23.0f, false);
+        }), 3.0f, false);
+    }
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenHunterCabinViewCheck")))
+    {
+        // QA-фикстура для скриншотов: вид снаружи на вход с лампой, затем вид внутри избы (лампа под потолком).
+        FTimerHandle ViewSetup, ViewInside, ViewQuit;
+        GetWorld()->GetTimerManager().SetTimer(ViewSetup, FTimerDelegate::CreateWeakLambda(this, [this, ViewInside, ViewQuit]() mutable
+        {
+            APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+            ABearOrManCharacter* Character = PC ? Cast<ABearOrManCharacter>(PC->GetPawn()) : nullptr;
+            if (!Character || !NearLandmarks[0].bFound)
+            {
+                UE_LOG(LogTemp, Error, TEXT("RAVEN_HUNTER_CABIN_VIEW pass=0 reason=no_player_or_site"));
+                if (PC) { PC->ConsoleCommand(TEXT("quit")); }
+                return;
+            }
+            const FNearLandmark Site = NearLandmarks[0];
+            if (!StreamTiles.Contains(Site.Tile)) { BuildStreamTile(Site.Tile); }
+            if (AHUD* HUD = PC->GetHUD()) { HUD->bShowHUD = false; }
+            PC->SetIgnoreMoveInput(true);
+            PC->SetIgnoreLookInput(true);
+            const FString Dir = FPaths::ProjectSavedDir() / TEXT("CabinView");
+            IFileManager::Get().MakeDirectory(*Dir, true);
+
+            // 1) Снаружи перед входом: лампа над дверью.
+            {
+                const FVector Reference = GetActorLocation() + Site.Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(-75.0f, -560.0f, 45.0f)));
+                FCollisionQueryParams Params(SCENE_QUERY_STAT(RavenCabinView), false, Character);
+                FHitResult Ground;
+                FVector Feet = Reference;
+                if (GetWorld()->LineTraceSingleByChannel(Ground, Reference + FVector(0, 0, 200), Reference - FVector(0, 0, 460), ECC_Pawn, Params)) { Feet = Ground.ImpactPoint; }
+                const FVector Stand = Feet + FVector(0, 0, Character->GetSimpleCollisionHalfHeight() + 2);
+                Character->SetActorLocation(Stand, false, nullptr, ETeleportType::TeleportPhysics);
+                if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); Move->SetMovementMode(MOVE_Walking); }
+                const FVector Eye = Stand + FVector(0, 0, 64);
+                const FVector Target = GetActorLocation() + Site.Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(-75.0f, -252.0f, 250.0f)));
+                PC->SetControlRotation((Target - Eye).Rotation());
+                FTimerHandle EntranceShot;
+                GetWorld()->GetTimerManager().SetTimer(EntranceShot, FTimerDelegate::CreateWeakLambda(this, [Dir]()
+                {
+                    const FString Path = Dir / TEXT("CabinView_Entrance.png");
+                    FScreenshotRequest::RequestScreenshot(Path, false, false);
+                    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_VIEW shot=%s"), *Path);
+                }), 1.5f, false);
+            }
+
+            // 2) Внутри избы: висячая лампа, лавка, интерьер.
+            GetWorld()->GetTimerManager().SetTimer(ViewInside, FTimerDelegate::CreateWeakLambda(this, [this, PC, Character, Site, Dir, ViewQuit]() mutable
+            {
+                const FVector Reference = GetActorLocation() + Site.Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(-55.0f, -150.0f, 45.0f)));
+                FCollisionQueryParams Params(SCENE_QUERY_STAT(RavenCabinView), false, Character);
+                FHitResult Ground;
+                FVector Feet = Reference;
+                if (GetWorld()->LineTraceSingleByChannel(Ground, Reference + FVector(0, 0, 120), Reference - FVector(0, 0, 200), ECC_Pawn, Params)) { Feet = Ground.ImpactPoint; }
+                const FVector Stand = Feet + FVector(0, 0, Character->GetSimpleCollisionHalfHeight() + 2);
+                Character->SetActorLocation(Stand, false, nullptr, ETeleportType::TeleportPhysics);
+                if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); Move->SetMovementMode(MOVE_Walking); }
+                const FVector Eye = Stand + FVector(0, 0, 64);
+                const FVector Target = GetActorLocation() + Site.Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(40.0f, 90.0f, 185.0f)));
+                PC->SetControlRotation((Target - Eye).Rotation());
+                FTimerHandle InsideShot;
+                GetWorld()->GetTimerManager().SetTimer(InsideShot, FTimerDelegate::CreateWeakLambda(this, [Dir]()
+                {
+                    const FString Path = Dir / TEXT("CabinView_Interior.png");
+                    FScreenshotRequest::RequestScreenshot(Path, false, false);
+                    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_VIEW shot=%s"), *Path);
+                }), 1.5f, false);
+                GetWorld()->GetTimerManager().SetTimer(ViewQuit, FTimerDelegate::CreateWeakLambda(this, [this, PC]()
+                {
+                    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_VIEW done=1"));
+                    if (PC) { PC->ConsoleCommand(TEXT("quit")); }
+                }), 3.2f, false);
+            }), 3.2f, false);
         }), 3.0f, false);
     }
 #endif
@@ -4920,10 +5084,12 @@ void AForestGenerator::UpdateHunterCabinQuest()
         bHunterCabinFound = true;
         GetWorld()->GetTimerManager().ClearTimer(HunterCabinTimer);
         UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN entered=1 tile=%d,%d"), NearLandmarks[0].Tile.X, NearLandmarks[0].Tile.Y);
-        // Вход в домик охотника: награда (пачка сигарет + дробовик) и переход на второй этап (враги чаще).
+        // Вход в домик охотника: награда (дробовик с большим запасом патронов, фонарик, пачка сигарет)
+        // и переход на второй этап (враги чаще).
         // Лут лежит внутри; при входе забираем его автоматически. Подобранное раньше на E не дублируется.
         if (ABearOrManCharacter* Character = Cast<ABearOrManCharacter>(Pawn))
         {
+            UInventoryComponent* Inventory = Character->GetInventory();
             int32 Collected = 0;
             if (TArray<TWeakObjectPtr<AActor>>* Loot = TileLoot.Find(NearLandmarks[0].Tile))
             {
@@ -4937,21 +5103,24 @@ void AForestGenerator::UpdateHunterCabinQuest()
                 }
                 Loot->Reset();
             }
-            if (Collected == 0)
+            if (Collected == 0 && Inventory)
             {
                 // Страховка: тайл с домиком ещё не успел создать лут — выдаём недостающее напрямую.
-                if (UInventoryComponent* Inventory = Character->GetInventory())
+                if (!Inventory->HasItemOfClass(AShotgun::StaticClass()) && Inventory->AddItem(ARavenHunterShotgun::StaticClass())) { ++Collected; }
+                if (!Inventory->HasItemOfClass(ACigarette::StaticClass()))
                 {
-                    if (!Inventory->HasItemOfClass(AShotgun::StaticClass()) && Inventory->AddItem(AShotgun::StaticClass())) { ++Collected; }
-                    if (!Inventory->HasItemOfClass(ACigarette::StaticClass()))
+                    for (int32 Index = 0; Index < 3; ++Index)
                     {
-                        for (int32 Index = 0; Index < 3; ++Index)
-                        {
-                            if (Inventory->AddItem(ACigarette::StaticClass())) { ++Collected; }
-                        }
+                        if (Inventory->AddItem(ACigarette::StaticClass())) { ++Collected; }
                     }
-                    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN reward=direct granted=%d"), Collected);
                 }
+                UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN reward=direct granted=%d"), Collected);
+            }
+            // Фонарик в награду за вход (если его ещё нет).
+            if (Inventory && !Inventory->HasItemOfClass(AFlashlight::StaticClass()))
+            {
+                const bool bFlashlightAdded = Inventory->AddItem(AFlashlight::StaticClass());
+                UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN reward=flashlight added=%d"), bFlashlightAdded ? 1 : 0);
             }
             if (URavenStageComponent* Stages = Character->GetStages())
             {
@@ -6156,6 +6325,8 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
                 PlaceOpenCollision(FVector(-76.5,-281,15),FVector(66.5,20,7));
                 PlaceOpenCollision(FVector(-76.5,-243,38),FVector(66.5,20,7));
                 PlaceOpenCollision(FVector(176.5,166,67.5),FVector(71.5,22,22.5));
+                // Лампы: над входом снаружи и под потолком внутри (только визуал + тёплый свет, без коллизии).
+                AddHunterCabinLamps(Model, Tile.Parts);
             }
             else
             {

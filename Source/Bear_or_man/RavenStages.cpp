@@ -17,6 +17,8 @@ namespace RavenStages
 			if (FCString::Strnicmp(At, CabinCheckFlag, FCString::Strlen(CabinCheckFlag)) == 0) continue;
 			static const TCHAR* const CabinRelocateFlag = TEXT("-RavenHunterCabinRelocateCheck");
 			if (FCString::Strnicmp(At, CabinRelocateFlag, FCString::Strlen(CabinRelocateFlag)) == 0) continue;
+			static const TCHAR* const CabinViewFlag = TEXT("-RavenHunterCabinViewCheck");
+			if (FCString::Strnicmp(At, CabinViewFlag, FCString::Strlen(CabinViewFlag)) == 0) continue;
 			return true;
 		}
 		return false;

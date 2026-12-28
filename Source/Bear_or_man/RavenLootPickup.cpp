@@ -154,3 +154,9 @@ void ARavenLootPickup::Collect(ABearOrManCharacter* Character)
 	UE_LOG(LogTemp, Display, TEXT("RAVEN_LOOT collected=%s count=%d added=%d"), *GrantItemClass->GetName(), GrantCount, Added);
 	Destroy();
 }
+
+ARavenHunterShotgun::ARavenHunterShotgun()
+{
+	// Больше патронов, чем у обычного дробовика (24): 60 в запасе + 6 в магазине.
+	StartingReserveAmmo = RavenHunterShotgunReserveAmmo;
+}

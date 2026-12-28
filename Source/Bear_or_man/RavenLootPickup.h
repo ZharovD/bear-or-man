@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "HoldableActor.h"
+#include "WeaponTypes.h"
 #include "RavenLootPickup.generated.h"
 
 /**
@@ -49,3 +50,19 @@ private:
 
 	bool bVisualBuilt = false;
 };
+
+/**
+ * Дробовик из домика охотника: тот же AShotgun, но с большим запасом патронов
+ * (60 в запасе + 6 в магазине вместо 24 + 6 у обычного).
+ */
+UCLASS()
+class BEAR_OR_MAN_API ARavenHunterShotgun : public AShotgun
+{
+	GENERATED_BODY()
+
+public:
+	ARavenHunterShotgun();
+};
+
+/** Запас патронов дробовика из домика (в дополнение к магазину) — для логов и проверок */
+constexpr int32 RavenHunterShotgunReserveAmmo = 60;
