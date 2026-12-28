@@ -2,8 +2,26 @@
 
 #include "RavenStages.h"
 
+#include "Misc/CommandLine.h"
+
 namespace RavenStages
 {
+	bool HasQACommandLineFlags()
+	{
+		const TCHAR* Cmd = FCommandLine::Get();
+		if (!Cmd) return false;
+		for (const TCHAR* At = FCString::Stristr(Cmd, TEXT("-Raven")); At; At = FCString::Stristr(At + 6, TEXT("-Raven")))
+		{
+			if (FCString::Strnicmp(At, TEXT("-RavenStage="), 12) == 0) continue;
+			static const TCHAR* const CabinCheckFlag = TEXT("-RavenHunterCabinCheck");
+			if (FCString::Strnicmp(At, CabinCheckFlag, FCString::Strlen(CabinCheckFlag)) == 0) continue;
+			static const TCHAR* const CabinRelocateFlag = TEXT("-RavenHunterCabinRelocateCheck");
+			if (FCString::Strnicmp(At, CabinRelocateFlag, FCString::Strlen(CabinRelocateFlag)) == 0) continue;
+			return true;
+		}
+		return false;
+	}
+
 	TArray<FRavenStageDef> MakeDefaultStages()
 	{
 		// ============================================================================

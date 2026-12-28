@@ -127,6 +127,21 @@ protected:
     FNearLandmark NearLandmarks[2];
     bool FindLandmark(FIntPoint Key, FTransform& Placement, FVector2D& Footprint, bool& bLookout) const;
     void PrintLandmarkCheck() const;
+
+    // --- Домик охотника: сюжетный домик рядом со стартом, переезжает ближе, если не найден ---
+    void StartHunterCabinQuest();
+    void UpdateHunterCabinQuest();
+    bool RelocateHunterCabinNear(const FVector& WorldAround, float CurrentDistance);
+    void SpawnHunterCabinLoot(FIntPoint Key, const FTransform& Placement);
+    void ClearTileLoot(FIntPoint Key);
+    FTimerHandle HunterCabinTimer;
+    bool bHunterCabinQuestActive = false;
+    bool bHunterCabinFound = false;
+    float HunterCabinNotFoundTime = 0.0f;
+    float HunterCabinRadius = 0.0f;
+    int32 HunterCabinRelocateAttempt = 0;
+    float HunterCabinRelocateDelay = 60.0f;
+    TMap<FIntPoint, TArray<TWeakObjectPtr<AActor>>> TileLoot;
     void BuildStreamTile(FIntPoint Key);
     void RemoveStreamTile(FIntPoint Key);
 

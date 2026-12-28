@@ -60,6 +60,9 @@ namespace RavenStages
 
 	/** Этап-заглушка для QA-режимов: сохраняет прежнее поведение (3 стартовых человека, 7 рядом / 10 всего, попытка раз в 4 с) */
 	FRavenStageDef MakeLegacyQAStage();
+
+	/** true, если в командной строке есть любой QA-флаг -Raven* (кроме служебного -RavenStage=) */
+	bool HasQACommandLineFlags();
 }
 
 /**

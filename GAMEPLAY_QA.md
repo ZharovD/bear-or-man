@@ -94,3 +94,54 @@ UnrealEditor.exe "<path>\Bear_or_man.uproject" /Game/Ravenwood/Maps/DeepForest -
 2. Оставлены как основа для дальнейшей оптимизации и как QA-инструмент (`-RavenThreadStats`) для будущих замеров CPU. Реальный запас производительности на FHD — в рендере (свет/тени/материалы/Lumen), это зона `feature/forest` и требует согласования.
 3. Не проверено: RTX 4060, 1280×720, packaged build, длительные сессии, сцены с большим числом одновременно преследующих NPC (в замере участвовало до 10 человек + пассивный медведь).
 4. Значения `RAVENWOOD_ROUTE_CAPTURE: resets` — смерти/возрождения игрока во время маршрута (паника/атаки NPC), а не сбои кода.
+
+---
+
+# B-07 / B-08 / B-09 — телефон, этапы, стартовый набор, домик охотника (28–29.12.2026, DeepSeek)
+
+Ветка `feature/gameplay`. Сборка `Bear_or_manEditor Win64 Development` — `Result: Succeeded`.
+
+## B-07. Телефон и сигарета
+
+- `Source/Bear_or_man/RavenPhone.h/.cpp` (`ARavenPhone : AHoldableActor`, стопка 1) — 3D-модель телефона в руке в закрытом состоянии (`GripRest`) и убранная из кадра в открытом (`GripOpen`), экран со слабым свечением. `RavenPhoneWidget.h/.cpp` (`URavenPhoneWidget`, UMG, дерево строится в `NativeOnInitialized()`, без .uasset): панель 430×820 по центру перед лицом — рамка, экран, `RAVENNET`, часы/дата, заглушка «Приложений пока нет…», подсказка «ПКМ — убрать телефон». ПКМ (`RightMouseButton`) в `SetupPlayerInputComponent` → `TogglePhone`; закрытие при смене слота/броске/смерти.
+- `Cigarette.cpp` — размер сигареты 0.7×0.7×4.5 см (масштаб задаётся явно в `Grip`, т.к. `SetActorRelativeTransform` сбрасывает масштаб корня).
+- Проверено запуском и скриншотами: закрытый телефон виден в руке, ПКМ открывает/закрывает панель (`RAVEN_PHONE open=1/0`).
+- `Bear_or_man.Build.cs` (общая зона): приватные зависимости `UMG`, `Slate`, `SlateCore`.
+
+## B-08. Этапы и стартовый набор
+
+- `Source/Bear_or_man/RavenStages.h/.cpp`: `FRavenStageDef`, `RavenStages::MakeDefaultStages()` — единственное место правки этапов; `MakeLegacyQAStage()`; `URavenStageComponent` (компонент на персонаже): `GetStageIndex/GetStageNumber/GetStageCount/GetStageElapsed`, `SetStageIndex`, `AdvanceStage`, `EnableLegacyQAStage`, `ShouldAttemptSpawn`, `ResetSpawnTimer`; автопереход по `DurationSeconds`; лог `RAVEN_STAGE reason=... index=N/M ...`.
+  - Этап 1 «Начальный этап» (180 с): 1 человек на старте, рядом ≤1, всего ≤2, попытка раз в 30–55 с, шанс 0.6, пассивный медведь.
+  - Этап 2 «Второй этап» (180 с): 2 / 3 / 5, 15–28 с, шанс 0.8.
+  - Этап 3 «Третий этап» (0 с): 3 / 7 / 10, 4–9 с, шанс 1.0.
+- `BearOrManCharacter.h/.cpp` (общая зона): `StageComponent` + `GetStages()`; флаги стартовой выдачи `bStartWithWeapons/Cigarettes/Flashlight/Phone` (по умолчанию только телефон, `bStartWithPhone=true`); лог `STARTER_LOADOUT ... qa=...`; `SpawnTestEnemies`/`MaintainHumanEnemies` берут параметры текущего этапа (таймер проверки 1 с). Оружие/сигареты/фонарь из кода не удалены.
+- QA-режимы: любой флаг `-Raven*`, кроме `-RavenStage=N`, `-RavenHunterCabinCheck`, `-RavenHunterCabinRelocateCheck`, включает прежний набор (оружие+сигареты+фонарик+телефон) и прежний спавн (`RAVEN_STAGE reason=qa_legacy`), чтобы старые фикстуры работали. `-RavenStage=N` (1-based) в обычной игре переключает этап.
+
+## B-09. Домик охотника
+
+- Планирование (`ForestGenerator.cpp`, `PlanNearLandmarks`): в обычной игре (`!HasQACommandLineFlags()`) сюжетный домик ставится в кольце 56–98 м от спауна (желаемый радиус 70 м) и только в проходимом варианте `SM_Raven_AbandonedCabin_Open` (проверка `ResolveCabinMesh`); до 28 проб на тайл и 4 прохода по строгости рельефа 34/85/85/250 см. QA-прогоны сохраняют прежний план (91–156 м).
+- Лут в тайле домика (`AForestGenerator::SpawnHunterCabinLoot`, `RAVEN_HUNTER_CABIN loot=shotgun,cigarettes`): новые акторы `ARavenLootPickup` (`RavenLootPickup.h/.cpp`) — наследник `AHoldableActor` для существующего поиска E/подсказки HUD; при подборе сразу выдают предмет в инвентарь и исчезают (`RAVEN_LOOT collected=...`). Дробовик (`AShotgun`) лежит на полу избы (канонические (30,−110), z=47), пачка из 3 сигарет — на лавке у дальней стены ((176,166), z=91.5); канонические координаты переводятся в меш через `RavenCabinToMesh` (Y отражается).
+- Вход (`AForestGenerator::UpdateHunterCabinQuest`, таймер 0.5 с): игрок внутри интерьера (`|X|<245`, `|Y|<200`, `Z` в пределах избы) → `RAVEN_HUNTER_CABIN entered=1`, весь лут тайла автоматически уходит в инвентарь (если игрок уже подобрал что-то на E — без дублей; страховочная прямая выдача, если тайл ещё без лута), `StageComponent->SetStageIndex(1)` — переход на 2-й этап (только вверх, один раз). Лут после входа больше не спавнится (`!bHunterCabinFound` в условии спавна).
+- Переезд, если не зашли 60 с (`HunterCabinRelocateSeconds`): `RelocateHunterCabinNear` — тайлы в окне стриминга (≤4 тайла от игрока), кроме старого тайла домика, тайла вышки и legacy-тайлов вокруг спауна (тайлы, целиком лежащие в радиусе `ForestRadius=7500`, `BuildStreamTile` пропускает — там домик не строится); сортировка по удалённости от игрока; за заход — срез из 12 ближайших тайлов, 4 прохода по рельефу (34/85/85/250 см), 28 проб, обязательна открытая изба; первые два захода на срез ищут только **строго ближе** текущего домика (и не ближе 16 м), затем повтор с другим зерном и другие срезы; если все срезы не дали результата — запасной режим «в любом месте до 98 м» (см. `HunterCabinRelocateAttempt`). При неудаче повтор через 30 с. Переезд пересобирает старый тайл (без домика) и новый (домик + лут), лог `RAVEN_HUNTER_CABIN relocated=1 distanceM=... tile=... from=...`; при отказе — `relocate_failed fromM=... attempt=...`. Если игрок уже ближе 24 м к домику — не трогаем.
+- QA-фикстуры (только !Shipping, не включают QA-режим):
+  - `-RavenHunterCabinCheck` — ждёт сборки тайла, телепортирует игрока внутрь, проверяет: вход, этап 1→2, дробовик и 3 сигареты в инвентаре → `RAVEN_HUNTER_CABIN_CHECK pass=1 ...`.
+  - `-RavenHunterCabinRelocateCheck` — ускоряет только задержку переезда до 8 с (сам механизм тот же), поднимает игрока над спауном (чтобы не вошёл и не погиб), ждёт переезда, проверяет что домик переехал и этап ещё 1-й, затем входит в новый домик и проверяет награду/этап 2 → `RAVEN_HUNTER_CABIN_RELOCATE_CHECK pass=1 ...`.
+
+### Проверенные прогоны (Development Editor, `-game -windowed -ResX=1280 -ResY=720 -WinX=0 -WinY=0`)
+
+- Обычный запуск без флагов: `RAVEN_STAGE reason=set index=1/3 ... initial=1 targetNear=1 maxAlive=2 spawn=30-55s`, `STARTER_LOADOUT weapons=0 cigarettes=0 phone=1 flashlight=0 qa=0`, `RAVEN_HUNTER_CABIN placed=1 distanceM=96.9 tile=2,3 relocateAfter=60s`, `RAVENWOOD_LANDMARK_INSTALLED type=cabin ... mesh=SM_Raven_AbandonedCabin_Open`, `RAVEN_HUNTER_CABIN loot=shotgun,cigarettes`.
+- `-RavenHunterCabinCheck`: PASS в 3 прогонах (домик 69.8 / 71.3 / 88.8 м → вход → `stage=1` (2-й этап), `shotgun=1 cigarettes=3`, `lootLeft=0`).
+- `-RavenHunterCabinRelocateCheck`: PASS ×4 (разные случайные раскладки; задержка переезда в фикстуре 8 с):
+  - 86.8 м → 57.4 м (тайл 2,-3 → 0,-3), с 1-й попытки, `loot=2`;
+  - 71.0 м → 63.0 м (1,-3 → 0,-3) → (вторая итерация фикстуры) 61.4 м (-3,0), с 1-й попытки;
+  - 83.7 м → 72.6 м (-1,-4 → -3,-2), с 3-й попытки (попытки 1–2 не нашли подходящей площадки в ближних тайлах);
+  - 70.0 м → 63.3 м → 57.8 м → 50.6 м (-3,-2 → 0,-3 → 1,-3 → 2,1), с 1-й попытки.
+  Во всех: домик строго ближе, на новом тайле `loot=shotgun,cigarettes`, вход → `RAVEN_LOOT` (дробовик + 3 сигареты) и `RAVEN_STAGE ... index=2/3`, `stageBefore=0`.
+- `-RavenHumanSmoke` PASS, `-RavenGameplaySmoke` PASS, `-RavenHumanLifecycleSmoke` PASS (QA-режим с прежним набором/спавном).
+
+### Ограничения / заметки
+
+- Домик — часть тайла стриминга: при уходе игрока дальше `RetainRadius` тайл выгружается вместе с домиком и лутом; при возврате тайл пересобирается (домик на том же месте; лут после входа не возрождается).
+- В legacy-зоне вокруг спауна (±48 м) стриминговые тайлы не строятся, поэтому при переезде у спауна домик не может оказаться ближе ~50 м; при игроке дальше от спауна доступны дистанции от 16 м.
+- Переезд не всегда удаётся с первой попытки: подходящая площадка под открытую избу ищется в срезе из 12 ближайших стриминговых тайлов (4 прохода по рельефу, 28 проб). При неудаче — повтор через 30 с (в игре: 60 с → 90 с → 120 с, другие тайлы/зерно; в фикстуре 8 с → 12 с → 16 с), затем запасной режим «в любом месте до 98 м». В 4 финальных прогонах переезд потребовал 1–3 попыток.
+- Переезд пересобирает 2 тайла синхронно (старый + новый, ~10–20 мс на кадр) — один короткий хитч на попытку, пока домик не найден.

@@ -10,6 +10,7 @@
 #include "ForestGenerator.h"
 #include "HoldableActor.h"
 #include "InventoryComponent.h"
+#include "RavenLootPickup.h"
 #include "RavenStages.h"
 #include "TargetDummy.h"
 #include "WeaponTypes.h"
@@ -108,14 +109,8 @@ namespace
     // работают без изменений. Обычная игра запускается без этих флагов.
     bool HasRavenQAFlags()
     {
-        const TCHAR* Cmd = FCommandLine::Get();
-        if (!Cmd) return false;
-        for (const TCHAR* At = FCString::Stristr(Cmd, TEXT("-Raven")); At; At = FCString::Stristr(At + 6, TEXT("-Raven")))
-        {
-            if (FCString::Strnicmp(At, TEXT("-RavenStage="), 12) == 0) continue;
-            return true;
-        }
-        return false;
+        // Единый список QA-флагов — в RavenStages::HasQACommandLineFlags() (там же, где этапы).
+        return RavenStages::HasQACommandLineFlags();
     }
 }
 #endif
@@ -2104,7 +2099,14 @@ void ABearOrManCharacter::ToggleGrab()
 		return;
 	}
 
-	// Подобранный предмет уходит в стопку или в свободную ячейку и берётся в руки
+	// Лут (пачка сигарет, дробовик из домика охотника): сразу в инвентарь, объект исчезает
+	if (ARavenLootPickup* Loot = Cast<ARavenLootPickup>(Holdable))
+	{
+		StopFire();
+		Loot->Collect(this);
+		return;
+	}
+
 	StopFire();
 	Inventory->AddItemInstance(Holdable);
 }
