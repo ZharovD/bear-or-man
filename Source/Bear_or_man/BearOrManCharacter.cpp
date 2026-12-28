@@ -6,9 +6,11 @@
 #include "HostileMan.h"
 #include "Cigarette.h"
 #include "Flashlight.h"
+#include "RavenPhone.h"
 #include "ForestGenerator.h"
 #include "HoldableActor.h"
 #include "InventoryComponent.h"
+#include "RavenStages.h"
 #include "TargetDummy.h"
 #include "WeaponTypes.h"
 
@@ -98,6 +100,27 @@ namespace
 
 
 #if !UE_BUILD_SHIPPING
+namespace
+{
+    // Любой QA-переключатель -Raven* (кроме служебного -RavenStage=N) включает прежний
+    // стартовый набор и прежний режим спавна: так старые проверки (RavenHumanSmoke,
+    // RavenHumanLifecycleSmoke, RavenGameplaySmoke, RavenViewArtCheck, -RavenPerfCapture и др.)
+    // работают без изменений. Обычная игра запускается без этих флагов.
+    bool HasRavenQAFlags()
+    {
+        const TCHAR* Cmd = FCommandLine::Get();
+        if (!Cmd) return false;
+        for (const TCHAR* At = FCString::Stristr(Cmd, TEXT("-Raven")); At; At = FCString::Stristr(At + 6, TEXT("-Raven")))
+        {
+            if (FCString::Strnicmp(At, TEXT("-RavenStage="), 12) == 0) continue;
+            return true;
+        }
+        return false;
+    }
+}
+#endif
+
+#if !UE_BUILD_SHIPPING
 void ScheduleRavenGameplaySmoke(ABearOrManCharacter* Player);
 void ScheduleRavenHumanSmoke(ABearOrManCharacter* Player);
 void ScheduleRavenThreadProbe(ABearOrManCharacter* Player);
@@ -142,6 +165,12 @@ ABearOrManCharacter::ABearOrManCharacter()
 	Fear = 0.0f;
 	FearPerSecond = 0.5f;
 	StartingCigarettes = 3;
+	// Стартовая выкладка: сейчас в руках только телефон. Оружие/сигареты/фонарик остаются в игре,
+	// но на старте не выдаются (включаются флагами bStartWith* ниже; QA-флаги -Raven* дают прежний набор).
+	bStartWithWeapons = false;
+	bStartWithCigarettes = false;
+	bStartWithFlashlight = false;
+	bStartWithPhone = true;
 	FearPerDamage = 1.5f;
 	FearPerShot = 3.0f;
 	PanicFearThreshold = 0.8f;
@@ -228,12 +257,11 @@ ABearOrManCharacter::ABearOrManCharacter()
 	WeaponPoint->SetupAttachment(FirstPersonCamera);
 	WeaponPoint->SetRelativeLocation(FVector(46.0f, 11.0f, -12.0f));
 
-	// --- Инвентарь на 10 ячеек: оружие и фонарик в начале, остальное подбираем ---
+	// --- Инвентарь на 10 ячеек: сейчас на старте только телефон (выдаётся таймером в BeginPlay) ---
 	Inventory = CreateDefaultSubobject<UInventoryComponent>(TEXT("Inventory"));
-	Inventory->StartingItems.Add(APistol::StaticClass());
-	Inventory->StartingItems.Add(ARifle::StaticClass());
-	Inventory->StartingItems.Add(AShotgun::StaticClass());
-	Inventory->StartingItems.Add(ASniperRifle::StaticClass());
+
+	// --- Этапы игры (список этапов, авто-переключение, параметры спавна врагов) ---
+	StageComponent = CreateDefaultSubobject<URavenStageComponent>(TEXT("StageComponent"));
 
 	ApplyMovementSettings();
 }
@@ -311,6 +339,32 @@ void ABearOrManCharacter::BeginPlay()
     ScheduleRavenThreadProbe(this);
 #endif
 
+	// Этапы игры: по умолчанию старт с первого этапа. Для QA-прогонов (-Raven*) сохраняется
+	// прежний режим спавна, для ручной проверки этапов есть -RavenStage=N (1-based).
+	if (StageComponent)
+	{
+		bool bQAStage = false;
+#if !UE_BUILD_SHIPPING
+		bQAStage = HasRavenQAFlags();
+#endif
+		if (bQAStage)
+		{
+			StageComponent->EnableLegacyQAStage();
+		}
+		else
+		{
+			int32 StartStageIndex = 0;
+#if !UE_BUILD_SHIPPING
+			int32 RequestedStage = 0;
+			if (FParse::Value(FCommandLine::Get(), TEXT("RavenStage="), RequestedStage) && RequestedStage > 0)
+			{
+				StartStageIndex = RequestedStage - 1;
+			}
+#endif
+			StageComponent->SetStageIndex(StartStageIndex);
+		}
+	}
+
 	// Применяем настройки ещё раз на случай, если их поменяли в Blueprint-наследнике
 	ApplyMovementSettings();
 	ApplyArmsMaterials();
@@ -334,8 +388,10 @@ void ABearOrManCharacter::BeginPlay()
 		SpawnTestEnemies();
 	}
 
-	// Сигареты и фонарик выдаём чуть позже старта мира: иначе их BeginPlay
+	// Стартовые предметы выдаём чуть позже старта мира: иначе их BeginPlay
 	// пересекается с BeginPlay мира и срабатывает ensure движка.
+	// Набор зависит от флагов bStartWith* (сейчас — только телефон), а в QA-режимах
+	// с любым флагом -Raven* (кроме -RavenStage) сохраняется прежний полный набор.
 	{
 		FTimerHandle FlashlightGiveTimer;
 		GetWorldTimerManager().SetTimer(FlashlightGiveTimer, FTimerDelegate::CreateLambda([this]()
@@ -345,25 +401,59 @@ void ABearOrManCharacter::BeginPlay()
 				return;
 			}
 
-			for (int32 Index = 0; Index < StartingCigarettes; ++Index)
+			bool bQAStarterGear = false;
+#if !UE_BUILD_SHIPPING
+			bQAStarterGear = HasRavenQAFlags();
+#endif
+			const bool bGiveWeapons = bStartWithWeapons || bQAStarterGear;
+			const bool bGiveCigarettes = bStartWithCigarettes || bQAStarterGear;
+			const bool bGiveFlashlight = bStartWithFlashlight || bQAStarterGear;
+			const bool bGivePhone = bStartWithPhone || bQAStarterGear;
+
+			// Порядок как раньше: оружие (слоты 1–4), сигареты (5), телефон (6), фонарик (7).
+			if (bGiveWeapons)
 			{
-				Inventory->AddItem(ACigarette::StaticClass());
-			}
-			if (StartingCigarettes > 0)
-			{
-				UE_LOG(LogTemp, Display, TEXT("CIGARETTE_GIVE count=%d"), StartingCigarettes);
+				Inventory->AddItem(APistol::StaticClass());
+				Inventory->AddItem(ARifle::StaticClass());
+				Inventory->AddItem(AShotgun::StaticClass());
+				Inventory->AddItem(ASniperRifle::StaticClass());
 			}
 
-			if (!Inventory->HasItemOfClass(AFlashlight::StaticClass()))
+			if (bGiveCigarettes)
 			{
-				const bool bAdded = Inventory->AddItem(AFlashlight::StaticClass());
-				UE_LOG(LogTemp, Warning, TEXT("FLASHLIGHT_GIVE added=%d current=%s"),
-					bAdded ? 1 : 0, *GetNameSafe(Inventory->GetCurrentItem()));
+				for (int32 Index = 0; Index < StartingCigarettes; ++Index)
+				{
+					Inventory->AddItem(ACigarette::StaticClass());
+				}
+				if (StartingCigarettes > 0)
+				{
+					UE_LOG(LogTemp, Display, TEXT("CIGARETTE_GIVE count=%d"), StartingCigarettes);
+				}
 			}
-			else
+
+			// Телефон — отдельный не стакаемый слот (ПКМ в руках открывает экран)
+			if (bGivePhone && !Inventory->HasItemOfClass(ARavenPhone::StaticClass()))
 			{
-				UE_LOG(LogTemp, Warning, TEXT("FLASHLIGHT_GIVE skipped: already has flashlight"));
+				const bool bPhoneAdded = Inventory->AddItem(ARavenPhone::StaticClass());
+				UE_LOG(LogTemp, Display, TEXT("RAVEN_PHONE_GIVE added=%d"), bPhoneAdded ? 1 : 0);
 			}
+
+			if (bGiveFlashlight)
+			{
+				if (!Inventory->HasItemOfClass(AFlashlight::StaticClass()))
+				{
+					const bool bAdded = Inventory->AddItem(AFlashlight::StaticClass());
+					UE_LOG(LogTemp, Warning, TEXT("FLASHLIGHT_GIVE added=%d current=%s"),
+						bAdded ? 1 : 0, *GetNameSafe(Inventory->GetCurrentItem()));
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("FLASHLIGHT_GIVE skipped: already has flashlight"));
+				}
+			}
+
+			UE_LOG(LogTemp, Display, TEXT("STARTER_LOADOUT weapons=%d cigarettes=%d phone=%d flashlight=%d qa=%d"),
+				bGiveWeapons ? 1 : 0, bGiveCigarettes ? 1 : 0, bGivePhone ? 1 : 0, bGiveFlashlight ? 1 : 0, bQAStarterGear ? 1 : 0);
 		}), 0.25f, false);
 	}
 
@@ -538,18 +628,28 @@ void ABearOrManCharacter::SpawnTestEnemies()
         return;
     }
 #endif
-    SpawnPassiveBear(2000.f,3400.f);
-    // Initial scenes have not been presented yet: allow a reachable encounter
-    // in front and place the other two types to opposite sides of the player.
-    for(int32 Variant=0;Variant<3;++Variant)
+    // Количество стартовых врагов и наличие медведя задаются текущим этапом игры (RavenStages.cpp):
+    // на первом этапе враги появляются редко (1 человек), в QA-режимах — прежние 3.
+    const FRavenStageDef* Stage = StageComponent ? StageComponent->GetStage() : nullptr;
+    const int32 InitialHumans = Stage ? FMath::Max(0, Stage->InitialHumans) : 3;
+    const bool bWantPassiveBear = Stage ? Stage->bPassiveBear : true;
+    if (bWantPassiveBear)
     {
+        SpawnPassiveBear(2000.f,3400.f);
+    }
+    // Initial scenes have not been presented yet: allow a reachable encounter
+    // in front and place the other types to opposite sides of the player.
+    for(int32 Index=0;Index<InitialHumans;++Index)
+    {
+        const int32 Variant=Index%3;
         if(!SpawnHumanEnemy(Variant,1250.f,2200.f,true))
             SpawnHumanEnemy(Variant,2200.f,3400.f,true);
     }
     const bool bSmoke=FParse::Param(FCommandLine::Get(),TEXT("RavenHumanSmoke")) ||
         FParse::Param(FCommandLine::Get(),TEXT("RavenGameplaySmoke"));
     if(!bSmoke)
-        GetWorldTimerManager().SetTimer(HumanSpawnTimer,this,&ABearOrManCharacter::MaintainHumanEnemies,4.f,true,4.f);
+        // Проверка подспавна раз в секунду; реальная частота попыток — из параметров этапа.
+        GetWorldTimerManager().SetTimer(HumanSpawnTimer,this,&ABearOrManCharacter::MaintainHumanEnemies,1.f,true,1.f);
 }
 
 bool ABearOrManCharacter::SpawnPassiveBear(float Near,float Far)
@@ -634,6 +734,8 @@ bool ABearOrManCharacter::SpawnHumanEnemy(int32 Variant,float Near,float Far,boo
 void ABearOrManCharacter::MaintainHumanEnemies()
 {
     if(!HasAuthority()||!GetWorld()||GetHealth()<=0)return;
+    const FRavenStageDef* Stage = StageComponent ? StageComponent->GetStage() : nullptr;
+    if(!Stage) return;
     const FVector Here=GetActorLocation();
     int32 Alive=0,NearAlive=0,PerVariant[3]={0,0,0};
     bool bHasPassiveBear=false;
@@ -659,8 +761,15 @@ void ABearOrManCharacter::MaintainHumanEnemies()
         if(Distance2<FMath::Square(4800.f)){++NearAlive;++PerVariant[FMath::Clamp(Human->GetVariant(),0,2)];}
     }
     const bool bLifecycleSmoke=FParse::Param(FCommandLine::Get(),TEXT("RavenHumanLifecycleSmoke"));
-    if(!bHasPassiveBear&&!bLifecycleSmoke)SpawnPassiveBear(2300.f,3900.f);
-    constexpr int32 TargetNear=7,MaxAlive=10;
+    if(Stage->bPassiveBear&&!bHasPassiveBear&&!bLifecycleSmoke)SpawnPassiveBear(2300.f,3900.f);
+
+    // Подспавн людей — по параметрам текущего этапа (интервал + шанс): на ранних этапах враги редки.
+    if(!StageComponent || !StageComponent->ShouldAttemptSpawn(GetWorld()->GetTimeSeconds()))
+    {
+        return;
+    }
+    const int32 TargetNear=FMath::Max(0,Stage->TargetNearHumans);
+    const int32 MaxAlive=FMath::Max(0,Stage->MaxAliveHumans);
     for(int32 Refill=0;Refill<2&&Alive<MaxAlive&&NearAlive<TargetNear;++Refill)
     {
         int32 Variant=FMath::RandRange(0,2);
@@ -1541,8 +1650,11 @@ void ABearOrManCharacter::UpdateArms(float DeltaSeconds)
 		return;
 	}
 
-    // The test primitives are not a hand rig. Keep them out of the R18's view.
-    const bool bShowPlaceholderArms = !IsValid(Cast<AFlashlight>(Inventory ? Inventory->GetCurrentItem() : nullptr)) && !IsValid(Cast<AFirearm>(Inventory ? Inventory->GetCurrentItem() : nullptr));
+    // The test primitives are not a hand rig. Keep them out of the R18's view,
+    // а также когда в руках компактные предметы (сигарета/телефон): без белых шаров-заглушек.
+    const AInventoryItem* CurrentItem = Inventory ? Inventory->GetCurrentItem() : nullptr;
+    const bool bShowPlaceholderArms = !IsValid(Cast<AFlashlight>(CurrentItem)) && !IsValid(Cast<AFirearm>(CurrentItem))
+        && !IsValid(Cast<ACigarette>(CurrentItem)) && !IsValid(Cast<ARavenPhone>(CurrentItem));
     if (ArmsRoot->IsVisible() != bShowPlaceholderArms)
     {
         ArmsRoot->SetVisibility(bShowPlaceholderArms, true);
@@ -1879,6 +1991,8 @@ void ABearOrManCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	PlayerInputComponent->BindAction(TEXT("Fire"), IE_Released, this, &ABearOrManCharacter::StopFire);
 	PlayerInputComponent->BindAction(TEXT("Reload"), IE_Pressed, this, &ABearOrManCharacter::ReloadWeapon);
 	PlayerInputComponent->BindAction(TEXT("Flashlight"), IE_Pressed, this, &ABearOrManCharacter::ToggleFlashlight);
+	// ПКМ — открыть/закрыть телефон, когда он выбран в руке
+	PlayerInputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed, this, &ABearOrManCharacter::TogglePhone);
 	PlayerInputComponent->BindAxis(TEXT("CycleSlot"), this, &ABearOrManCharacter::CycleSlot);
 
 	// Ячейки инвентаря: 1-9 и 0
@@ -2076,6 +2190,23 @@ void ABearOrManCharacter::ToggleFlashlight()
 	{
 		Flashlight->Toggle();
 	}
+}
+
+void ABearOrManCharacter::TogglePhone()
+{
+	if (!Inventory)
+	{
+		return;
+	}
+
+	if (ARavenPhone* Phone = Cast<ARavenPhone>(Inventory->GetCurrentItem()))
+	{
+		Phone->Toggle();
+		return;
+	}
+
+	UE_LOG(LogTemp, Verbose, TEXT("RAVEN_PHONE ignored: phone not in hands, current=%s"),
+		*GetNameSafe(Inventory->GetCurrentItem()));
 }
 
 void ABearOrManCharacter::StopFire()

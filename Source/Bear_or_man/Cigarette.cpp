@@ -16,8 +16,8 @@ namespace
 {
 	// Цилиндр движка — 100 см в высоту и в диаметре.
 	// Сигарета: ~8.5 см длиной, 1.4 см в диаметре.
-	constexpr float BodyScaleXY = 0.014f;
-	constexpr float BodyScaleZ = 0.085f;
+	constexpr float BodyScaleXY = 0.007f;
+	constexpr float BodyScaleZ = 0.045f;
 }
 
 ACigarette::ACigarette()
@@ -49,7 +49,7 @@ ACigarette::ACigarette()
     }
     // Смещение и размер задаём в системе координат корпуса (он масштабирован)
     FilterMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -35.0f));      // -3 см
-    FilterMesh->SetRelativeScale3D(FVector(1.0f, 1.0f, 2.5f / 8.5f));   // 2.5 см в длину
+    FilterMesh->SetRelativeScale3D(FVector(1.0f, 1.0f, 0.29f));         // ~1.3 см в длину
     FilterMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     FilterMesh->SetGenerateOverlapEvents(false);
     FilterMesh->SetCastShadow(false);
@@ -93,8 +93,10 @@ void ACigarette::OnEquipped(ABearOrManCharacter* NewCharacter)
 
     LastUseTime = -1000.0f;
 
-    // В руках: чуть справа-снизу от центра кадра, наклонена к лицу
-    SetActorRelativeTransform(FTransform(FRotator(-32.0f, 14.0f, 28.0f), FVector(12.0f, 10.0f, -8.0f)));
+    // В руках: компактная сигарета в правом нижнем углу кадра (относительно HoldPoint).
+    // Масштаб корня задаём явно: SetActorRelativeTransform перезаписывает и масштаб.
+    SetActorRelativeTransform(FTransform(FRotator(-24.0f, 16.0f, 30.0f), FVector(-4.0f, 13.0f, -4.0f),
+        FVector(BodyScaleXY, BodyScaleXY, BodyScaleZ)));
 }
 
 void ACigarette::Use()
