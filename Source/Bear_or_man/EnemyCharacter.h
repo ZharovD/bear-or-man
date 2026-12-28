@@ -79,6 +79,12 @@ protected:
 	virtual void TryAttack(ABearOrManCharacter* Player);
     virtual void HandleDeath();
     virtual bool CanDetectPlayer(const ABearOrManCharacter* Player) const { return true; }
+    /** Начинать ли погоню из состояния Wander (по умолчанию — по зрению в пределах AggroRadius) */
+    virtual bool ShouldStartChase(ABearOrManCharacter* Player, float Distance) const;
+    /** Продолжать ли погоню, когда игрок дальше DeaggroRadius (по умолчанию — нет) */
+    virtual bool ShouldKeepChase(ABearOrManCharacter* Player, float Distance) const { return false; }
+    /** Погоня/атака закончились, враг вернулся в Wander */
+    virtual void OnChaseEnded() {}
     // Optional human-only anticipation; passive bear returns before this hook.
     virtual bool HoldBeforeChase(ABearOrManCharacter* Player,float Distance,float DeltaSeconds) { return false; }
 

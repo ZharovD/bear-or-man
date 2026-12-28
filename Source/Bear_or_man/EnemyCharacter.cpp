@@ -413,6 +413,12 @@ void AEnemyCharacter::UpdateDamageFlash(float DeltaSeconds)
 	}
 }
 
+bool AEnemyCharacter::ShouldStartChase(ABearOrManCharacter* Player, float Distance) const
+{
+	// Базовое поведение (зверь/старый враг): замечает игрока по зрению в пределах AggroRadius.
+	return Distance <= AggroRadius && CanDetectPlayer(Player);
+}
+
 void AEnemyCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -450,8 +456,12 @@ void AEnemyCharacter::Tick(float DeltaSeconds)
 
     if (State == EEnemyState::Wander && HoldBeforeChase(Player,DistanceToPlayer,DeltaSeconds)) { return; }
 
-	// Агр с гистерезисом: заметил на AggroRadius, потерял только на DeaggroRadius
-	if ((DistanceToPlayer <= AggroRadius && (State != EEnemyState::Wander || CanDetectPlayer(Player))) || (State != EEnemyState::Wander && DistanceToPlayer <= DeaggroRadius))
+	// Агр: по умолчанию враг замечает игрока по зрению в пределах AggroRadius и теряет на DeaggroRadius.
+	// Люди (AHostileMan) переопределяют условия: нападают только если игрок подошёл вплотную или они услышали выстрел.
+	const bool bEngaged = State == EEnemyState::Wander
+		? ShouldStartChase(Player, DistanceToPlayer)
+		: (DistanceToPlayer <= DeaggroRadius || ShouldKeepChase(Player, DistanceToPlayer));
+	if (bEngaged)
 	{
 		bool bReachableAttack = false;
         if (DistanceToPlayer <= AttackRange)
@@ -477,10 +487,11 @@ void AEnemyCharacter::Tick(float DeltaSeconds)
         }
         State = bReachableAttack ? EEnemyState::Attack : EEnemyState::Chase;
 	}
-	else if (State != EEnemyState::Wander && DistanceToPlayer > DeaggroRadius)
+	else if (State != EEnemyState::Wander)
 	{
 		State = EEnemyState::Wander;
 		bHasWanderTarget = false;
+		OnChaseEnded();
 	}
 
 	if (State != EEnemyState::Chase)

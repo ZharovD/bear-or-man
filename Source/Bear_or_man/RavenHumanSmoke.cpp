@@ -447,9 +447,140 @@ struct FHumanSmoke
         return true;
     }
 };
+// Dev-only check of the new human senses: no aggro by sight alone, attack when approached,
+// gunshot heard in a radius bigger than sight (near one reacts, far one doesn't).
+struct FEnemySensesCheck
+{
+    TWeakObjectPtr<ABearOrManCharacter> Player;
+    TWeakObjectPtr<AHostileMan> HumanA, HumanB, HumanC;
+    FTimerHandle Timer;
+    FVector Origin = FVector::ZeroVector;
+    FVector BStart = FVector::ZeroVector;
+    float HP0 = 0.0f, PhaseAt = 0.0f;
+    int32 Phase = 0;
+    bool bEverAggroA = false;
+    bool bRadiiOk = false;
+    bool bSightNoAggro = false;
+    bool bProvoke = false;
+    bool bHearNear = false;
+    bool bHearFar = false;
+    bool bHearChase = false;
+
+    static AHostileMan* SpawnHuman(UWorld* W, const FVector& FloorPos, int32 Variant)
+    {
+        const FVector At = FloorPos + FVector(0, 0, AHostileMan::VariantHalfHeight(Variant) + 3.f);
+        AHostileMan* H = W->SpawnActor<AHostileMan>(AHostileMan::StaticClass(), At, FRotator(0, 180, 0));
+        if (H) { H->ConfigureVariant(Variant); }
+        return H;
+    }
+
+    bool Begin(ABearOrManCharacter* P)
+    {
+        UWorld* W = P->GetWorld(); Player = P;
+        Origin = FVector(P->GetActorLocation().X, P->GetActorLocation().Y, 22000);
+        AActor* Floor = W->SpawnActor<AActor>(); if (!Floor) return false;
+        UBoxComponent* Box = NewObject<UBoxComponent>(Floor); Floor->SetRootComponent(Box); Floor->AddInstanceComponent(Box);
+        Box->SetMobility(EComponentMobility::Movable); Box->InitBoxExtent(FVector(6000, 2000, 45)); Box->SetCollisionProfileName(TEXT("BlockAll"));
+        Box->SetWorldLocation(Origin - FVector(0, 0, 45)); Box->RegisterComponent();
+        if (APlayerController* PC = Cast<APlayerController>(P->GetController())) { PC->SetIgnoreMoveInput(true); PC->SetIgnoreLookInput(true); }
+        // Игрок слева на площадке; A — в 12 м (видит игрока, но не нападает), B — в 30 м (дальше зрения, но в радиусе слуха),
+        // C — в 57 м (дальше радиуса слышимости выстрела).
+        Place(P, Origin + FVector(-3000, 0, 0));
+        HumanA = SpawnHuman(W, Origin + FVector(-1800, 0, 0), 0);
+        HumanB = SpawnHuman(W, Origin + FVector(0, 0, 0), 2);
+        HumanC = SpawnHuman(W, Origin + FVector(2700, 0, 0), 2);
+        if (!HumanA.IsValid() || !HumanB.IsValid() || !HumanC.IsValid()) return false;
+        bRadiiOk = HumanA->GetGunshotHearRadius() > HumanA->GetSightRadius();
+        HP0 = P->GetHealth();
+        Phase = 0; PhaseAt = W->GetTimeSeconds(); bEverAggroA = false;
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_ENEMY_SENSES_SETUP hearRadiusM=%.1f sightM=%.1f provokeM=%.1f distA=%.1f distB=%.1f distC=%.1f"),
+            HumanA->GetGunshotHearRadius() / 100.f, HumanA->GetSightRadius() / 100.f, HumanA->GetProvokeRadius() / 100.f,
+            FVector::Dist2D(P->GetActorLocation(), HumanA->GetActorLocation()) / 100.f,
+            FVector::Dist2D(P->GetActorLocation(), HumanB->GetActorLocation()) / 100.f,
+            FVector::Dist2D(P->GetActorLocation(), HumanC->GetActorLocation()) / 100.f);
+        return true;
+    }
+
+    bool Poll()
+    {
+        ABearOrManCharacter* P = Player.Get(); AHostileMan* A = HumanA.Get(); AHostileMan* B = HumanB.Get(); AHostileMan* C = HumanC.Get();
+        if (!P || !A || !B || !C) { Done(false); return false; }
+        const float Now = P->GetWorld()->GetTimeSeconds();
+        const float InPhase = Now - PhaseAt;
+        if (Phase == 0)
+        {
+            // 3.5 с: A видит игрока в 12 м (может наблюдать), но не должен бросаться в погоню/атаку; B и C спокойны.
+            bEverAggroA |= A->GetState() == EEnemyState::Chase || A->GetState() == EEnemyState::Attack;
+            if (InPhase >= 3.5f)
+            {
+                bSightNoAggro = !bEverAggroA && B->GetState() == EEnemyState::Wander && C->GetState() == EEnemyState::Wander;
+                UE_LOG(LogTemp, Display, TEXT("RAVEN_ENEMY_SENSES sight_only stateA=%d alertedA=%d stateB=%d stateC=%d noAggro=%d"),
+                    static_cast<int32>(A->GetState()), A->IsAlertedByNoise() ? 1 : 0, static_cast<int32>(B->GetState()), static_cast<int32>(C->GetState()), bSightNoAggro ? 1 : 0);
+                // Подходим к A вплотную (6 м — внутри ProvokeRadius 8.5 м).
+                Place(P, Origin + FVector(-1200, 0, 0));
+                HP0 = P->GetHealth();
+                Phase = 1; PhaseAt = Now;
+            }
+            return true;
+        }
+        if (Phase == 1)
+        {
+            // Ждём, пока A перейдёт в погоню и ударит подошедшего игрока (или таймаут 7 с).
+            if ((A->GetState() == EEnemyState::Chase || A->GetState() == EEnemyState::Attack) && P->GetHealth() < HP0) { bProvoke = true; }
+            if (bProvoke || InPhase >= 7.0f)
+            {
+                UE_LOG(LogTemp, Display, TEXT("RAVEN_ENEMY_SENSES approach stateA=%d hpBefore=%.0f hpNow=%.0f attack=%d"),
+                    static_cast<int32>(A->GetState()), HP0, P->GetHealth(), bProvoke ? 1 : 0);
+                // Отходим от A и «стреляем» (тот же вызов, что делает Firearm::FireShot): B в 30 м, C в 57 м.
+                Place(P, Origin + FVector(-3000, 0, 0));
+                HP0 = P->GetHealth();
+                BStart = B->GetActorLocation();
+                P->NotifyWeaponFired();
+                Phase = 2; PhaseAt = Now;
+            }
+            return true;
+        }
+        if (Phase == 2)
+        {
+            if (InPhase >= 0.4f && !bHearNear)
+            {
+                bHearNear = B->IsAlertedByNoise() && (B->GetState() == EEnemyState::Chase || B->GetState() == EEnemyState::Attack);
+                bHearFar = C->IsAlertedByNoise() || C->GetState() != EEnemyState::Wander;
+                UE_LOG(LogTemp, Display, TEXT("RAVEN_ENEMY_SENSES gunshot hearNear=%d farAlerted=%d stateB=%d stateC=%d"),
+                    bHearNear ? 1 : 0, bHearFar ? 1 : 0, static_cast<int32>(B->GetState()), static_cast<int32>(C->GetState()));
+            }
+            if (InPhase >= 1.8f)
+            {
+                const float Moved = FVector::Dist2D(BStart, B->GetActorLocation());
+                bHearChase = bHearNear && Moved > 100.f;
+                const bool bPass = bRadiiOk && bSightNoAggro && bProvoke && bHearNear && !bHearFar && bHearChase;
+                UE_LOG(LogTemp, Display, TEXT("RAVEN_ENEMY_SENSES_CHECK pass=%d radiiOk=%d sightNoAggro=%d provoke=%d hearNear=%d hearFar=%d hearChase=%d movedCm=%.0f hearRadiusM=%.1f sightM=%.1f provokeM=%.1f"),
+                    bPass ? 1 : 0, bRadiiOk ? 1 : 0, bSightNoAggro ? 1 : 0, bProvoke ? 1 : 0, bHearNear ? 1 : 0, bHearFar ? 1 : 0, bHearChase ? 1 : 0,
+                    Moved, B->GetGunshotHearRadius() / 100.f, B->GetSightRadius() / 100.f, B->GetProvokeRadius() / 100.f);
+                Done(bPass);
+                return false;
+            }
+            return true;
+        }
+        return true;
+    }
+};
 }
 void ScheduleRavenHumanSmoke(ABearOrManCharacter* Player)
 {
+    if(FParse::Param(FCommandLine::Get(),TEXT("RavenEnemySensesCheck")))
+    {
+        FTimerHandle Startup;
+        Player->GetWorldTimerManager().SetTimer(Startup,FTimerDelegate::CreateWeakLambda(Player,[Player]()
+        {
+            const TSharedRef<FEnemySensesCheck> State=MakeShared<FEnemySensesCheck>();
+            if(!State->Begin(Player)){Done(false);return;}
+            Player->GetWorldTimerManager().SetTimer(State->Timer,FTimerDelegate::CreateWeakLambda(Player,[State](){
+                if(!State->Poll())if(auto* P=State->Player.Get())P->GetWorldTimerManager().ClearTimer(State->Timer);
+            }),.10f,true);
+        }),2.f,false);
+        return;
+    }
 
 
     if(FParse::Param(FCommandLine::Get(),TEXT("RavenMaleShowcase")))

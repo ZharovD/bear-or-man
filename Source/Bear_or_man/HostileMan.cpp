@@ -142,6 +142,40 @@ bool AHostileMan::CanDetectPlayer(const ABearOrManCharacter* Player) const
     return bCachedDetectSight;
 }
 
+bool AHostileMan::ShouldStartChase(ABearOrManCharacter* Player, float Distance) const
+{
+    if (!IsValid(Player) || Player->GetHealth() <= 0.f) { return false; }
+#if !UE_BUILD_SHIPPING
+    // Старый QA-прогон «взгляд -> погоня» и явный отладочный флаг сохраняют прежнее поведение по зрению.
+    static const bool bLegacySightAggro = FParse::Param(FCommandLine::Get(), TEXT("RavenHumanWatchCheck")) ||
+        FParse::Param(FCommandLine::Get(), TEXT("RavenLegacyEnemySightAggro"));
+    if (bLegacySightAggro) { return Distance <= AggroRadius && CanDetectPlayer(Player); }
+#endif
+    // Нападают только если игрок подошёл вплотную или человек услышал выстрел.
+    // Зрение само по себе (в пределах AggroRadius) поводом для атаки не является — можно лишь наблюдать (HoldBeforeChase).
+    if (Distance <= ProvokeRadius) { return true; }
+    if (bAlertedByNoise && Distance <= GunshotHearRadius) { return true; }
+    return false;
+}
+
+bool AHostileMan::ShouldKeepChase(ABearOrManCharacter* Player, float Distance) const
+{
+    // Услышавший выстрел человек продолжает идти на звук, даже если игрок дальше обычного DeaggroRadius,
+    // но в пределах радиуса слышимости (с небольшим запасом).
+    return IsValid(Player) && bAlertedByNoise && Distance <= GunshotHearRadius + 500.0f;
+}
+
+void AHostileMan::HearGunshot(float Distance)
+{
+    if (bDead || Distance > GunshotHearRadius) { return; }
+    if (GetWorld() && bWatchingPlayer) { EndHumanWatch(GetWorld()->GetTimeSeconds(), TEXT("gunshot")); }
+    bAlertedByNoise = true;
+    bHasWanderTarget = false;
+    State = EEnemyState::Chase;
+    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUMAN_HEAR variant=%d distanceM=%.1f hearRadiusM=%.1f sightM=%.1f alerted=1"),
+        Variant, Distance / 100.f, GunshotHearRadius / 100.f, AggroRadius / 100.f);
+}
+
 bool AHostileMan::HasPlayerViewLine(const ABearOrManCharacter* Player) const
 {
     const UCameraComponent* Camera=IsValid(Player)?Player->GetFirstPersonCamera():nullptr;

@@ -158,7 +158,8 @@ ABearOrManCharacter::ABearOrManCharacter()
 	Health = MaxHealth;
 	MaxFear = 100.0f;
 	Fear = 0.0f;
-	FearPerSecond = 0.5f;
+	// Пассивный рост страха сильно замедлен (было 0.5/с): 0.10/с, с фонарём ~0.09/с, без ~0.11/с.
+	FearPerSecond = 0.10f;
 	StartingCigarettes = 3;
 	// Стартовая выкладка: сейчас в руках только телефон. Оружие/сигареты/фонарик остаются в игре,
 	// но на старте не выдаются (включаются флагами bStartWith* ниже; QA-флаги -Raven* дают прежний набор).
@@ -608,6 +609,11 @@ void ABearOrManCharacter::SpawnTestEnemies()
         UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_FEAR_LIGHT_QA npcSuppressed=1 fixtureOnly=1"));
         return;
     }
+    if (FParse::Param(FCommandLine::Get(),TEXT("RavenEnemySensesCheck")))
+    {
+        UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_ENEMY_SENSES_QA npcSuppressed=1 fixtureOnly=1"));
+        return;
+    }
     if (RavenEscape::IsEnabled() && (FParse::Param(FCommandLine::Get(),TEXT("RavenEscapeRouteCheck")) ||
         FParse::Param(FCommandLine::Get(),TEXT("RavenEscapeStateCheck"))))
     {
@@ -687,10 +693,17 @@ bool ABearOrManCharacter::SpawnHumanEnemy(int32 Variant,float Near,float Far,boo
     {
         const float Dist=FMath::FRandRange(Near,Far);
         float Angle=FMath::FRandRange(-180.f,180.f);
+        bool bFrontSector=false;
         if(bInitial&&Attempt<32)
         {
             const float Center=Variant==0?0.f:(Variant==1?115.f:-115.f);
             Angle=Center+FMath::FRandRange(-36.f,36.f);
+        }
+        else if(Attempt<44)
+        {
+            // Подспавн — в секторе перед игроком (радиус Near..Far), чтобы он успел заметить фигуру.
+            Angle=FMath::FRandRange(-60.f,60.f);
+            bFrontSector=true;
         }
         const FVector Direction=Forward.RotateAngleAxis(Angle,FVector::UpVector).GetSafeNormal2D();
         FVector Location=Origin+Direction*Dist;
@@ -707,11 +720,12 @@ bool ABearOrManCharacter::SpawnHumanEnemy(int32 Variant,float Near,float Far,boo
             if(IsValid(Enemy)&&Enemy->GetHealthPercent()>0 && FVector::DistSquared2D(Enemy->GetActorLocation(),Location)<FMath::Square(650.f)){bCrowded=true;break;}
         }
         if(bCrowded)continue;
-        // Don't materialise a new pursuer in the active player's open view.
+        // Подспавн — на открытом месте в поле зрения игрока (чтобы он успел заметить фигуру в радиусе появления),
+        // а не за спиной/за деревьями; после 44 попыток допускается любое место.
         FHitResult Sight;
         const bool bBlocked=World->LineTraceSingleByChannel(Sight,ViewOrigin,Location+FVector(0,0,Half*.5f),ECC_Visibility,Params);
         const float Facing=FVector::DotProduct(Forward,Direction);
-        if(!bInitial&&Facing>.30f&&!bBlocked)continue;
+        if(bFrontSector&&(bBlocked||Facing<0.30f))continue;
         if(bInitial&&Variant==0&&Attempt<32&&bBlocked)continue;
         // At start, face roughly toward player so the first encounter reads as
         // a person in the forest rather than a silent NPC behind a trunk.
@@ -769,7 +783,7 @@ void ABearOrManCharacter::MaintainHumanEnemies()
     {
         int32 Variant=FMath::RandRange(0,2);
         for(int32 I=0;I<3;++I)if(PerVariant[I]<PerVariant[Variant])Variant=I;
-        if(!SpawnHumanEnemy(Variant,1450.f,3100.f)) break;
+        if(!SpawnHumanEnemy(Variant,1800.f,3200.f)) break;
         ++Alive;++NearAlive;++PerVariant[Variant];
         UE_LOG(LogTemp,Display,TEXT("RAVEN_HUMAN_POP refill alive=%d near=%d target=%d"),Alive,NearAlive,TargetNear);
     }
@@ -1746,6 +1760,22 @@ void ABearOrManCharacter::AddHealth(float Amount)
 void ABearOrManCharacter::NotifyWeaponFired()
 {
 	AddFear(FearPerShot);
+
+	// Выстрел слышат люди в радиусе слышимости (он заметно больше радиуса зрения): идут на звук и атакуют.
+	int32 Heard = 0;
+	const TArray<TWeakObjectPtr<AEnemyCharacter>> Enemies = AEnemyCharacter::GetAllEnemies();
+	for (const TWeakObjectPtr<AEnemyCharacter>& Weak : Enemies)
+	{
+		AHostileMan* Human = Cast<AHostileMan>(Weak.Get());
+		if (!IsValid(Human) || Human->IsDead()) { continue; }
+		const float Distance = FVector::Dist2D(Human->GetActorLocation(), GetActorLocation());
+		if (Distance <= Human->GetGunshotHearRadius())
+		{
+			Human->HearGunshot(Distance);
+			++Heard;
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("RAVEN_GUNSHOT heard=%d"), Heard);
 }
 
 float ABearOrManCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent,
