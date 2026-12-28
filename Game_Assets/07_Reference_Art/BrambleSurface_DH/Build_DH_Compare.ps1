@@ -1,0 +1,10 @@
+param([Parameter(Mandatory=$true)][string]$Control,[Parameter(Mandatory=$true)][string]$Candidate,[Parameter(Mandatory=$true)][string]$Output,[ValidateSet(314159,271828)][int]$Seed=314159)
+$ErrorActionPreference='Stop';Add-Type -AssemblyName System.Drawing
+if(Test-Path -LiteralPath $Output){throw 'No overwrite'}
+$a=[Drawing.Bitmap]::new($Control);$b=[Drawing.Bitmap]::new($Candidate);$out=[Drawing.Bitmap]::new(1920,970);$g=[Drawing.Graphics]::FromImage($out);$font=[Drawing.Font]::new('Arial',27,[Drawing.FontStyle]::Bold);$small=[Drawing.Font]::new('Arial',14);$brush=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(225,229,227));$dim=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(164,173,170))
+try{
+ if($a.Width -ne 1920 -or $a.Height -ne 1080 -or $b.Width -ne 1920 -or $b.Height -ne 1080){throw 'Unexpected dimensions'}
+ $g.Clear([Drawing.Color]::FromArgb(13,16,16));$g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic;$g.DrawString('BEFORE',[Drawing.Font]$font,$brush,22,10);$g.DrawString('AFTER',[Drawing.Font]$font,$brush,982,10);$g.DrawImage($a,[Drawing.Rectangle]::new(0,51,954,537));$g.DrawImage($b,[Drawing.Rectangle]::new(966,51,954,537));
+ $r=if($Seed -eq 314159){[Drawing.Rectangle]::new(650,430,670,375)}else{[Drawing.Rectangle]::new(720,520,600,465)}
+ $cw=[Math]::Min(954,[int][Math]::Round(337.0*$r.Width/$r.Height));$cx=[int][Math]::Round((954-$cw)/2.0);$g.DrawImage($a,[Drawing.Rectangle]::new($cx,603,$cw,337),$r,[Drawing.GraphicsUnit]::Pixel);$g.DrawImage($b,[Drawing.Rectangle]::new(966+$cx,603,$cw,337),$r,[Drawing.GraphicsUnit]::Pixel);$g.DrawString("Actual Unreal Engine frames / same seed $Seed and camera / no color grading",$small,$dim,20,944);$out.Save($Output,[Drawing.Imaging.ImageFormat]::Jpeg)
+}finally{$g.Dispose();$a.Dispose();$b.Dispose();$out.Dispose();$font.Dispose();$small.Dispose();$brush.Dispose();$dim.Dispose()}

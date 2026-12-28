@@ -1,0 +1,1153 @@
+{
+  "mesh": "/Game/Ravenwood/ForestFloor/Meshes/SM_Understory_Bramble",
+  "meshSHA256": "820275015b5eb6ee14c56416841ed28d9358814aaaf4dc9cbea7100f5e809ad9",
+  "lods": [
+    52157,
+    27122,
+    10953,
+    3912
+  ],
+  "screens": [
+    1.0,
+    0.27000001072883606,
+    0.1080000028014183,
+    0.041999999433755875
+  ],
+  "bounds": [
+    [
+      0.3995628356933594,
+      -12.748939514160156,
+      58.244139701128006
+    ],
+    [
+      79.83695602416992,
+      71.7935791015625,
+      58.03527161478996
+    ]
+  ],
+  "simpleCollision": 0,
+  "slots": [
+    {
+      "index": 0,
+      "name": "M_Bark_Pine",
+      "path": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_ShrubTwigs"
+    },
+    {
+      "index": 1,
+      "name": "M_Leaf | Shade green",
+      "path": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_shade"
+    },
+    {
+      "index": 2,
+      "name": "M_Leaf | Soft veins",
+      "path": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_veins"
+    },
+    {
+      "index": 3,
+      "name": "M_Leaf | Forest green",
+      "path": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_forest"
+    },
+    {
+      "index": 4,
+      "name": "M_Leaf | Lime tips",
+      "path": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_lime"
+    },
+    {
+      "index": 5,
+      "name": "M_Leaf | Autumn bronze",
+      "path": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_autumn"
+    },
+    {
+      "index": 6,
+      "name": "M_Leaf___Shade_green",
+      "path": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_shade"
+    },
+    {
+      "index": 7,
+      "name": "M_Leaf___Soft_veins",
+      "path": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_veins"
+    },
+    {
+      "index": 8,
+      "name": "M_Leaf___Forest_green",
+      "path": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_forest"
+    },
+    {
+      "index": 9,
+      "name": "M_Leaf___Lime_tips",
+      "path": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_lime"
+    },
+    {
+      "index": 10,
+      "name": "M_Leaf___Autumn_bronze",
+      "path": "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_autumn"
+    }
+  ],
+  "sections": [
+    {
+      "section": 0,
+      "slot": 0,
+      "triangles": 4268,
+      "vertices": 3520,
+      "uv0bounds": [
+        [
+          0.0,
+          -0.446533203125
+        ],
+        [
+          1.0,
+          0.9755859375
+        ]
+      ],
+      "collision": true
+    },
+    {
+      "section": 1,
+      "slot": 6,
+      "triangles": 11988,
+      "vertices": 9657,
+      "uv0bounds": [
+        [
+          0.0,
+          -11.984375
+        ],
+        [
+          1.0,
+          0.98779296875
+        ]
+      ],
+      "collision": true
+    },
+    {
+      "section": 2,
+      "slot": 7,
+      "triangles": 369,
+      "vertices": 1107,
+      "uv0bounds": [
+        [
+          -0.192138671875,
+          0.309814453125
+        ],
+        [
+          0.52978515625,
+          1.0419921875
+        ]
+      ],
+      "collision": true
+    },
+    {
+      "section": 3,
+      "slot": 8,
+      "triangles": 21384,
+      "vertices": 17226,
+      "uv0bounds": [
+        [
+          0.0,
+          -11.984375
+        ],
+        [
+          1.0,
+          0.98779296875
+        ]
+      ],
+      "collision": true
+    },
+    {
+      "section": 4,
+      "slot": 9,
+      "triangles": 11880,
+      "vertices": 9570,
+      "uv0bounds": [
+        [
+          0.0,
+          -11.984375
+        ],
+        [
+          1.0,
+          0.98779296875
+        ]
+      ],
+      "collision": true
+    },
+    {
+      "section": 5,
+      "slot": 10,
+      "triangles": 2268,
+      "vertices": 1827,
+      "uv0bounds": [
+        [
+          0.0,
+          -11.984375
+        ],
+        [
+          1.0,
+          0.98779296875
+        ]
+      ],
+      "collision": true
+    }
+  ],
+  "materials": {
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_ShrubTwigs": {
+      "sha256": "afae26c6ad77402c55978ebcb5a09d4673d625bb18ad61f2b560fe70994d580c",
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "shading": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+      "twoSided": false,
+      "textures": [],
+      "roots": {
+        "<MaterialProperty.MP_BASE_COLOR: 5>": {
+          "name": "MaterialExpressionMultiply_0",
+          "class": "MaterialExpressionMultiply",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionTextureSample_0",
+              "class": "MaterialExpressionTextureSample",
+              "texture": "/Game/Ravenwood/PhotoscanTextures/T_Scan_tree_bark_03_diffuse",
+              "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+              "desc": "",
+              "inputs": [
+                {
+                  "name": "MaterialExpressionTextureCoordinate_0",
+                  "class": "MaterialExpressionTextureCoordinate",
+                  "u_tiling": "2.0",
+                  "v_tiling": "4.0",
+                  "coordinate_index": "0",
+                  "desc": "",
+                  "inputs": []
+                },
+                null,
+                null
+              ]
+            },
+            {
+              "name": "MaterialExpressionConstant3Vector_0",
+              "class": "MaterialExpressionConstant3Vector",
+              "constant": "<Struct 'LinearColor' (0x000001F1BDE647C8) {r: 0.120000, g: 0.100000, b: 0.080000, a: 1.000000}>",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_NORMAL: 10>": {
+          "name": "MaterialExpressionLinearInterpolate_0",
+          "class": "MaterialExpressionLinearInterpolate",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionConstant3Vector_1",
+              "class": "MaterialExpressionConstant3Vector",
+              "constant": "<Struct 'LinearColor' (0x000001F1AC6F84E8) {r: 0.000000, g: 0.000000, b: 1.000000, a: 1.000000}>",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionTextureSample_1",
+              "class": "MaterialExpressionTextureSample",
+              "texture": "/Game/Ravenwood/PhotoscanTextures/T_Scan_tree_bark_03_nor_dx",
+              "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+              "desc": "",
+              "inputs": [
+                {
+                  "name": "MaterialExpressionTextureCoordinate_0",
+                  "class": "MaterialExpressionTextureCoordinate",
+                  "u_tiling": "2.0",
+                  "v_tiling": "4.0",
+                  "coordinate_index": "0",
+                  "desc": "",
+                  "inputs": []
+                },
+                null,
+                null
+              ]
+            },
+            {
+              "name": "MaterialExpressionConstant_0",
+              "class": "MaterialExpressionConstant",
+              "r": "0.2800000011920929",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_ROUGHNESS: 8>": {
+          "name": "MaterialExpressionConstant_1",
+          "class": "MaterialExpressionConstant",
+          "r": "0.8899999856948853",
+          "desc": "",
+          "inputs": []
+        },
+        "<MaterialProperty.MP_SPECULAR: 7>": {
+          "name": "MaterialExpressionConstant_2",
+          "class": "MaterialExpressionConstant",
+          "r": "0.18000000715255737",
+          "desc": "",
+          "inputs": []
+        },
+        "<MaterialProperty.MP_METALLIC: 6>": null,
+        "<MaterialProperty.MP_WORLD_POSITION_OFFSET: 12>": {
+          "name": "MaterialExpressionCustom_0",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionWorldPosition_0",
+              "class": "MaterialExpressionWorldPosition",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionLocalPosition_0",
+              "class": "MaterialExpressionLocalPosition",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionTime_0",
+              "class": "MaterialExpressionTime",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionCollectionParameter_0",
+              "class": "MaterialExpressionCollectionParameter",
+              "parameter_name": "RavenWind",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_SUBSURFACE_COLOR: 15>": null,
+        "<MaterialProperty.MP_OPACITY: 1>": null,
+        "<MaterialProperty.MP_OPACITY_MASK: 2>": null,
+        "<MaterialProperty.MP_EMISSIVE_COLOR: 0>": null,
+        "<MaterialProperty.MP_PIXEL_DEPTH_OFFSET: 28>": null
+      }
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_shade": {
+      "sha256": "39be70ddbbf66840bcc381bbd9c3d88a450edc3afccccdf9afca30fec01d1e6d",
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "shading": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+      "twoSided": true,
+      "textures": [],
+      "roots": {
+        "<MaterialProperty.MP_BASE_COLOR: 5>": {
+          "name": "MaterialExpressionCustom_1",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionMultiply_0",
+              "class": "MaterialExpressionMultiply",
+              "desc": "RW_SurfaceResponse_01",
+              "inputs": [
+                {
+                  "name": "MaterialExpressionConstant3Vector_0",
+                  "class": "MaterialExpressionConstant3Vector",
+                  "constant": "<Struct 'LinearColor' (0x000001F1AC6F8088) {r: 0.025000, g: 0.060000, b: 0.015000, a: 1.000000}>",
+                  "desc": "",
+                  "inputs": []
+                },
+                {
+                  "name": "MaterialExpressionLinearInterpolate_0",
+                  "class": "MaterialExpressionLinearInterpolate",
+                  "desc": "",
+                  "inputs": [
+                    {
+                      "name": "MaterialExpressionConstant3Vector_1",
+                      "class": "MaterialExpressionConstant3Vector",
+                      "constant": "<Struct 'LinearColor' (0x000001F1AC6F8248) {r: 0.670000, g: 0.770000, b: 0.660000, a: 1.000000}>",
+                      "desc": "",
+                      "inputs": []
+                    },
+                    {
+                      "name": "MaterialExpressionConstant3Vector_2",
+                      "class": "MaterialExpressionConstant3Vector",
+                      "constant": "<Struct 'LinearColor' (0x000001F1AC6F8408) {r: 1.020000, g: 1.020000, b: 0.890000, a: 1.000000}>",
+                      "desc": "",
+                      "inputs": []
+                    },
+                    {
+                      "name": "MaterialExpressionCustom_0",
+                      "class": "MaterialExpressionCustom",
+                      "desc": "",
+                      "inputs": [
+                        {
+                          "name": "MaterialExpressionWorldPosition_0",
+                          "class": "MaterialExpressionWorldPosition",
+                          "desc": "",
+                          "inputs": []
+                        },
+                        {
+                          "name": "MaterialExpressionConstant_1",
+                          "class": "MaterialExpressionConstant",
+                          "r": "150.0",
+                          "desc": "",
+                          "inputs": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "MaterialExpressionTextureCoordinate_0",
+              "class": "MaterialExpressionTextureCoordinate",
+              "u_tiling": "1.0",
+              "v_tiling": "1.0",
+              "coordinate_index": "0",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionPixelDepth_0",
+              "class": "MaterialExpressionPixelDepth",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_NORMAL: 10>": {
+          "name": "MaterialExpressionCustom_2",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionTextureCoordinate_1",
+              "class": "MaterialExpressionTextureCoordinate",
+              "u_tiling": "1.0",
+              "v_tiling": "1.0",
+              "coordinate_index": "0",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionPixelDepth_1",
+              "class": "MaterialExpressionPixelDepth",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_ROUGHNESS: 8>": {
+          "name": "MaterialExpressionClamp_0",
+          "class": "MaterialExpressionClamp",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionConstant_0",
+              "class": "MaterialExpressionConstant",
+              "r": "0.6700000166893005",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionConstant_2",
+              "class": "MaterialExpressionConstant",
+              "r": "0.8100000023841858",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionConstant_3",
+              "class": "MaterialExpressionConstant",
+              "r": "0.9599999785423279",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_SPECULAR: 7>": {
+          "name": "MaterialExpressionConstant_4",
+          "class": "MaterialExpressionConstant",
+          "r": "0.20000000298023224",
+          "desc": "",
+          "inputs": []
+        },
+        "<MaterialProperty.MP_METALLIC: 6>": null,
+        "<MaterialProperty.MP_WORLD_POSITION_OFFSET: 12>": {
+          "name": "MaterialExpressionCustom_3",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionWorldPosition_1",
+              "class": "MaterialExpressionWorldPosition",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionLocalPosition_0",
+              "class": "MaterialExpressionLocalPosition",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionTime_0",
+              "class": "MaterialExpressionTime",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionCollectionParameter_0",
+              "class": "MaterialExpressionCollectionParameter",
+              "parameter_name": "RavenWind",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_SUBSURFACE_COLOR: 15>": null,
+        "<MaterialProperty.MP_OPACITY: 1>": null,
+        "<MaterialProperty.MP_OPACITY_MASK: 2>": null,
+        "<MaterialProperty.MP_EMISSIVE_COLOR: 0>": null,
+        "<MaterialProperty.MP_PIXEL_DEPTH_OFFSET: 28>": null
+      }
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_veins": {
+      "sha256": "bfd0e68620c2734323b0da5ea99bce5d56ab57de20b5b09f3c8e913d6584ebe6",
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "shading": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+      "twoSided": true,
+      "textures": [],
+      "roots": {
+        "<MaterialProperty.MP_BASE_COLOR: 5>": {
+          "name": "MaterialExpressionMultiply_0",
+          "class": "MaterialExpressionMultiply",
+          "desc": "RW_SurfaceResponse_01",
+          "inputs": [
+            {
+              "name": "MaterialExpressionConstant3Vector_0",
+              "class": "MaterialExpressionConstant3Vector",
+              "constant": "<Struct 'LinearColor' (0x000001F1BDE6C1C8) {r: 0.081000, g: 0.103000, b: 0.025000, a: 1.000000}>",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionLinearInterpolate_0",
+              "class": "MaterialExpressionLinearInterpolate",
+              "desc": "",
+              "inputs": [
+                {
+                  "name": "MaterialExpressionConstant3Vector_1",
+                  "class": "MaterialExpressionConstant3Vector",
+                  "constant": "<Struct 'LinearColor' (0x000001F1AC6F5768) {r: 0.670000, g: 0.770000, b: 0.660000, a: 1.000000}>",
+                  "desc": "",
+                  "inputs": []
+                },
+                {
+                  "name": "MaterialExpressionConstant3Vector_2",
+                  "class": "MaterialExpressionConstant3Vector",
+                  "constant": "<Struct 'LinearColor' (0x000001F1AC6F40A8) {r: 1.020000, g: 1.020000, b: 0.890000, a: 1.000000}>",
+                  "desc": "",
+                  "inputs": []
+                },
+                {
+                  "name": "MaterialExpressionCustom_0",
+                  "class": "MaterialExpressionCustom",
+                  "desc": "",
+                  "inputs": [
+                    {
+                      "name": "MaterialExpressionWorldPosition_0",
+                      "class": "MaterialExpressionWorldPosition",
+                      "desc": "",
+                      "inputs": []
+                    },
+                    {
+                      "name": "MaterialExpressionConstant_1",
+                      "class": "MaterialExpressionConstant",
+                      "r": "150.0",
+                      "desc": "",
+                      "inputs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "<MaterialProperty.MP_NORMAL: 10>": null,
+        "<MaterialProperty.MP_ROUGHNESS: 8>": {
+          "name": "MaterialExpressionClamp_0",
+          "class": "MaterialExpressionClamp",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionConstant_0",
+              "class": "MaterialExpressionConstant",
+              "r": "0.6700000166893005",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionConstant_2",
+              "class": "MaterialExpressionConstant",
+              "r": "0.7200000286102295",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionConstant_3",
+              "class": "MaterialExpressionConstant",
+              "r": "0.9599999785423279",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_SPECULAR: 7>": null,
+        "<MaterialProperty.MP_METALLIC: 6>": null,
+        "<MaterialProperty.MP_WORLD_POSITION_OFFSET: 12>": null,
+        "<MaterialProperty.MP_SUBSURFACE_COLOR: 15>": null,
+        "<MaterialProperty.MP_OPACITY: 1>": null,
+        "<MaterialProperty.MP_OPACITY_MASK: 2>": null,
+        "<MaterialProperty.MP_EMISSIVE_COLOR: 0>": null,
+        "<MaterialProperty.MP_PIXEL_DEPTH_OFFSET: 28>": null
+      }
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_forest": {
+      "sha256": "f27a60154b8656d96de2086c2a38fdd53bcb34a8b7c9d352e762f2af8e5c1465",
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "shading": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+      "twoSided": true,
+      "textures": [],
+      "roots": {
+        "<MaterialProperty.MP_BASE_COLOR: 5>": {
+          "name": "MaterialExpressionCustom_1",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionMultiply_0",
+              "class": "MaterialExpressionMultiply",
+              "desc": "RW_SurfaceResponse_01",
+              "inputs": [
+                {
+                  "name": "MaterialExpressionConstant3Vector_0",
+                  "class": "MaterialExpressionConstant3Vector",
+                  "constant": "<Struct 'LinearColor' (0x000001F1AC6F3EE8) {r: 0.048000, g: 0.101000, b: 0.023000, a: 1.000000}>",
+                  "desc": "",
+                  "inputs": []
+                },
+                {
+                  "name": "MaterialExpressionLinearInterpolate_0",
+                  "class": "MaterialExpressionLinearInterpolate",
+                  "desc": "",
+                  "inputs": [
+                    {
+                      "name": "MaterialExpressionConstant3Vector_1",
+                      "class": "MaterialExpressionConstant3Vector",
+                      "constant": "<Struct 'LinearColor' (0x000001F1AC6F46C8) {r: 0.670000, g: 0.770000, b: 0.660000, a: 1.000000}>",
+                      "desc": "",
+                      "inputs": []
+                    },
+                    {
+                      "name": "MaterialExpressionConstant3Vector_2",
+                      "class": "MaterialExpressionConstant3Vector",
+                      "constant": "<Struct 'LinearColor' (0x000001F1AC6F5A08) {r: 1.020000, g: 1.020000, b: 0.890000, a: 1.000000}>",
+                      "desc": "",
+                      "inputs": []
+                    },
+                    {
+                      "name": "MaterialExpressionCustom_0",
+                      "class": "MaterialExpressionCustom",
+                      "desc": "",
+                      "inputs": [
+                        {
+                          "name": "MaterialExpressionWorldPosition_0",
+                          "class": "MaterialExpressionWorldPosition",
+                          "desc": "",
+                          "inputs": []
+                        },
+                        {
+                          "name": "MaterialExpressionConstant_1",
+                          "class": "MaterialExpressionConstant",
+                          "r": "150.0",
+                          "desc": "",
+                          "inputs": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "MaterialExpressionTextureCoordinate_0",
+              "class": "MaterialExpressionTextureCoordinate",
+              "u_tiling": "1.0",
+              "v_tiling": "1.0",
+              "coordinate_index": "0",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionPixelDepth_0",
+              "class": "MaterialExpressionPixelDepth",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_NORMAL: 10>": {
+          "name": "MaterialExpressionCustom_2",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionTextureCoordinate_1",
+              "class": "MaterialExpressionTextureCoordinate",
+              "u_tiling": "1.0",
+              "v_tiling": "1.0",
+              "coordinate_index": "0",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionPixelDepth_1",
+              "class": "MaterialExpressionPixelDepth",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_ROUGHNESS: 8>": {
+          "name": "MaterialExpressionClamp_0",
+          "class": "MaterialExpressionClamp",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionConstant_0",
+              "class": "MaterialExpressionConstant",
+              "r": "0.6700000166893005",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionConstant_2",
+              "class": "MaterialExpressionConstant",
+              "r": "0.8100000023841858",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionConstant_3",
+              "class": "MaterialExpressionConstant",
+              "r": "0.9599999785423279",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_SPECULAR: 7>": {
+          "name": "MaterialExpressionConstant_4",
+          "class": "MaterialExpressionConstant",
+          "r": "0.20000000298023224",
+          "desc": "",
+          "inputs": []
+        },
+        "<MaterialProperty.MP_METALLIC: 6>": null,
+        "<MaterialProperty.MP_WORLD_POSITION_OFFSET: 12>": {
+          "name": "MaterialExpressionCustom_3",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionWorldPosition_1",
+              "class": "MaterialExpressionWorldPosition",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionLocalPosition_0",
+              "class": "MaterialExpressionLocalPosition",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionTime_0",
+              "class": "MaterialExpressionTime",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionCollectionParameter_0",
+              "class": "MaterialExpressionCollectionParameter",
+              "parameter_name": "RavenWind",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_SUBSURFACE_COLOR: 15>": null,
+        "<MaterialProperty.MP_OPACITY: 1>": null,
+        "<MaterialProperty.MP_OPACITY_MASK: 2>": null,
+        "<MaterialProperty.MP_EMISSIVE_COLOR: 0>": null,
+        "<MaterialProperty.MP_PIXEL_DEPTH_OFFSET: 28>": null
+      }
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_lime": {
+      "sha256": "2919416d33159b844761a5cfa2c68b967ca663d32f484d01b1790268e569c4a5",
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "shading": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+      "twoSided": true,
+      "textures": [],
+      "roots": {
+        "<MaterialProperty.MP_BASE_COLOR: 5>": {
+          "name": "MaterialExpressionCustom_1",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionMultiply_0",
+              "class": "MaterialExpressionMultiply",
+              "desc": "RW_SurfaceResponse_01",
+              "inputs": [
+                {
+                  "name": "MaterialExpressionConstant3Vector_0",
+                  "class": "MaterialExpressionConstant3Vector",
+                  "constant": "<Struct 'LinearColor' (0x000001F1AC6F76E8) {r: 0.074000, g: 0.146000, b: 0.027000, a: 1.000000}>",
+                  "desc": "",
+                  "inputs": []
+                },
+                {
+                  "name": "MaterialExpressionLinearInterpolate_0",
+                  "class": "MaterialExpressionLinearInterpolate",
+                  "desc": "",
+                  "inputs": [
+                    {
+                      "name": "MaterialExpressionConstant3Vector_1",
+                      "class": "MaterialExpressionConstant3Vector",
+                      "constant": "<Struct 'LinearColor' (0x000001F1AC6F78A8) {r: 0.670000, g: 0.770000, b: 0.660000, a: 1.000000}>",
+                      "desc": "",
+                      "inputs": []
+                    },
+                    {
+                      "name": "MaterialExpressionConstant3Vector_2",
+                      "class": "MaterialExpressionConstant3Vector",
+                      "constant": "<Struct 'LinearColor' (0x000001F1AC6F7A68) {r: 1.020000, g: 1.020000, b: 0.890000, a: 1.000000}>",
+                      "desc": "",
+                      "inputs": []
+                    },
+                    {
+                      "name": "MaterialExpressionCustom_0",
+                      "class": "MaterialExpressionCustom",
+                      "desc": "",
+                      "inputs": [
+                        {
+                          "name": "MaterialExpressionWorldPosition_0",
+                          "class": "MaterialExpressionWorldPosition",
+                          "desc": "",
+                          "inputs": []
+                        },
+                        {
+                          "name": "MaterialExpressionConstant_1",
+                          "class": "MaterialExpressionConstant",
+                          "r": "150.0",
+                          "desc": "",
+                          "inputs": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "MaterialExpressionTextureCoordinate_0",
+              "class": "MaterialExpressionTextureCoordinate",
+              "u_tiling": "1.0",
+              "v_tiling": "1.0",
+              "coordinate_index": "0",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionPixelDepth_0",
+              "class": "MaterialExpressionPixelDepth",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_NORMAL: 10>": {
+          "name": "MaterialExpressionCustom_2",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionTextureCoordinate_1",
+              "class": "MaterialExpressionTextureCoordinate",
+              "u_tiling": "1.0",
+              "v_tiling": "1.0",
+              "coordinate_index": "0",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionPixelDepth_1",
+              "class": "MaterialExpressionPixelDepth",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_ROUGHNESS: 8>": {
+          "name": "MaterialExpressionClamp_0",
+          "class": "MaterialExpressionClamp",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionConstant_0",
+              "class": "MaterialExpressionConstant",
+              "r": "0.6700000166893005",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionConstant_2",
+              "class": "MaterialExpressionConstant",
+              "r": "0.8100000023841858",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionConstant_3",
+              "class": "MaterialExpressionConstant",
+              "r": "0.9599999785423279",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_SPECULAR: 7>": {
+          "name": "MaterialExpressionConstant_4",
+          "class": "MaterialExpressionConstant",
+          "r": "0.20000000298023224",
+          "desc": "",
+          "inputs": []
+        },
+        "<MaterialProperty.MP_METALLIC: 6>": null,
+        "<MaterialProperty.MP_WORLD_POSITION_OFFSET: 12>": {
+          "name": "MaterialExpressionCustom_3",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionWorldPosition_1",
+              "class": "MaterialExpressionWorldPosition",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionLocalPosition_0",
+              "class": "MaterialExpressionLocalPosition",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionTime_0",
+              "class": "MaterialExpressionTime",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionCollectionParameter_0",
+              "class": "MaterialExpressionCollectionParameter",
+              "parameter_name": "RavenWind",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_SUBSURFACE_COLOR: 15>": null,
+        "<MaterialProperty.MP_OPACITY: 1>": null,
+        "<MaterialProperty.MP_OPACITY_MASK: 2>": null,
+        "<MaterialProperty.MP_EMISSIVE_COLOR: 0>": null,
+        "<MaterialProperty.MP_PIXEL_DEPTH_OFFSET: 28>": null
+      }
+    },
+    "/Game/Ravenwood/ForestFloor/Materials/M_Floor_Leaf_autumn": {
+      "sha256": "4807e711ba28a82c050404b33dd32eeb7ea6615acaf9119d097b3c63a655583c",
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "shading": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+      "twoSided": true,
+      "textures": [],
+      "roots": {
+        "<MaterialProperty.MP_BASE_COLOR: 5>": {
+          "name": "MaterialExpressionCustom_1",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionMultiply_0",
+              "class": "MaterialExpressionMultiply",
+              "desc": "RW_SurfaceResponse_01",
+              "inputs": [
+                {
+                  "name": "MaterialExpressionConstant3Vector_0",
+                  "class": "MaterialExpressionConstant3Vector",
+                  "constant": "<Struct 'LinearColor' (0x000001F1AC6F1328) {r: 0.122000, g: 0.067000, b: 0.017000, a: 1.000000}>",
+                  "desc": "",
+                  "inputs": []
+                },
+                {
+                  "name": "MaterialExpressionLinearInterpolate_0",
+                  "class": "MaterialExpressionLinearInterpolate",
+                  "desc": "",
+                  "inputs": [
+                    {
+                      "name": "MaterialExpressionConstant3Vector_1",
+                      "class": "MaterialExpressionConstant3Vector",
+                      "constant": "<Struct 'LinearColor' (0x000001F1AC6F69C8) {r: 0.670000, g: 0.770000, b: 0.660000, a: 1.000000}>",
+                      "desc": "",
+                      "inputs": []
+                    },
+                    {
+                      "name": "MaterialExpressionConstant3Vector_2",
+                      "class": "MaterialExpressionConstant3Vector",
+                      "constant": "<Struct 'LinearColor' (0x000001F1AC6F6D48) {r: 1.020000, g: 1.020000, b: 0.890000, a: 1.000000}>",
+                      "desc": "",
+                      "inputs": []
+                    },
+                    {
+                      "name": "MaterialExpressionCustom_0",
+                      "class": "MaterialExpressionCustom",
+                      "desc": "",
+                      "inputs": [
+                        {
+                          "name": "MaterialExpressionWorldPosition_0",
+                          "class": "MaterialExpressionWorldPosition",
+                          "desc": "",
+                          "inputs": []
+                        },
+                        {
+                          "name": "MaterialExpressionConstant_1",
+                          "class": "MaterialExpressionConstant",
+                          "r": "150.0",
+                          "desc": "",
+                          "inputs": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "MaterialExpressionTextureCoordinate_0",
+              "class": "MaterialExpressionTextureCoordinate",
+              "u_tiling": "1.0",
+              "v_tiling": "1.0",
+              "coordinate_index": "0",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionPixelDepth_0",
+              "class": "MaterialExpressionPixelDepth",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_NORMAL: 10>": {
+          "name": "MaterialExpressionCustom_2",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionTextureCoordinate_1",
+              "class": "MaterialExpressionTextureCoordinate",
+              "u_tiling": "1.0",
+              "v_tiling": "1.0",
+              "coordinate_index": "0",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionPixelDepth_1",
+              "class": "MaterialExpressionPixelDepth",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_ROUGHNESS: 8>": {
+          "name": "MaterialExpressionClamp_0",
+          "class": "MaterialExpressionClamp",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionConstant_0",
+              "class": "MaterialExpressionConstant",
+              "r": "0.6700000166893005",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionConstant_2",
+              "class": "MaterialExpressionConstant",
+              "r": "0.8100000023841858",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionConstant_3",
+              "class": "MaterialExpressionConstant",
+              "r": "0.9599999785423279",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_SPECULAR: 7>": {
+          "name": "MaterialExpressionConstant_4",
+          "class": "MaterialExpressionConstant",
+          "r": "0.20000000298023224",
+          "desc": "",
+          "inputs": []
+        },
+        "<MaterialProperty.MP_METALLIC: 6>": null,
+        "<MaterialProperty.MP_WORLD_POSITION_OFFSET: 12>": {
+          "name": "MaterialExpressionCustom_3",
+          "class": "MaterialExpressionCustom",
+          "desc": "",
+          "inputs": [
+            {
+              "name": "MaterialExpressionWorldPosition_1",
+              "class": "MaterialExpressionWorldPosition",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionLocalPosition_0",
+              "class": "MaterialExpressionLocalPosition",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionTime_0",
+              "class": "MaterialExpressionTime",
+              "desc": "",
+              "inputs": []
+            },
+            {
+              "name": "MaterialExpressionCollectionParameter_0",
+              "class": "MaterialExpressionCollectionParameter",
+              "parameter_name": "RavenWind",
+              "desc": "",
+              "inputs": []
+            }
+          ]
+        },
+        "<MaterialProperty.MP_SUBSURFACE_COLOR: 15>": null,
+        "<MaterialProperty.MP_OPACITY: 1>": null,
+        "<MaterialProperty.MP_OPACITY_MASK: 2>": null,
+        "<MaterialProperty.MP_EMISSIVE_COLOR: 0>": null,
+        "<MaterialProperty.MP_PIXEL_DEPTH_OFFSET: 28>": null
+      }
+    }
+  }
+}

@@ -1829,6 +1829,9 @@ void AForestGenerator::Generate(const FVector& InCenter)
                 // Choose a clear, repeatable close view based only on instance transforms,
                 // terrain and tree positions (independent of the shrub mesh geometry).
                 TInlineComponentArray<UInstancedStaticMeshComponent*> Batches(this);
+                // DH: opt-in camera target only; ordinary Hazel and world generation stay unchanged.
+                const bool bBrambleCapture = FParse::Param(FCommandLine::Get(), TEXT("RavenBrambleCapture"));
+                const TCHAR* ShrubTargetName = bBrambleCapture ? TEXT("SM_Understory_Bramble") : TEXT("SM_Understory_Hazel");
                 TArray<FTransform> Hazels;
                 TArray<FVector2D> OtherShrubs;
                 for (UInstancedStaticMeshComponent* Batch : Batches)
@@ -1841,7 +1844,7 @@ void AForestGenerator::Generate(const FVector& InCenter)
                         FTransform T;
                         if (!Batch->GetInstanceTransform(I,T,false)) { continue; }
                         const FVector P = T.GetLocation();
-                        if (Name == TEXT("SM_Understory_Hazel")) { Hazels.Add(T); }
+                        if (Name == ShrubTargetName) { Hazels.Add(T); }
                         OtherShrubs.Add(FVector2D(P.X,P.Y));
                     }
                 }
@@ -1890,7 +1893,8 @@ void AForestGenerator::Generate(const FVector& InCenter)
                     UE_LOG(LogTemp,Warning,TEXT("RAVENWOOD_HAZEL_CAPTURE no suitable instance candidates=%d"),Hazels.Num());
                     PC->ConsoleCommand(TEXT("quit")); return;
                 }
-                UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HAZEL_CAPTURE candidates=%d target=%s eye=%s score=%.2f"),Hazels.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest);
+                if (bBrambleCapture) { UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_DH_BRAMBLE_CAPTURE candidates=%d target=%s eye=%s score=%.2f asset=%s"),Hazels.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest,ShrubTargetName); }
+                else { UE_LOG(LogTemp,Display,TEXT("RAVENWOOD_HAZEL_CAPTURE candidates=%d target=%s eye=%s score=%.2f"),Hazels.Num(),*Goal.ToString(),*Best.ToString(),ScoreBest); }
             }
             else if (CaptureKind == 7)
             {
