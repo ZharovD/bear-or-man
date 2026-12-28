@@ -4822,6 +4822,15 @@ void AForestGenerator::AddHunterCabinLamps(UStaticMeshComponent* Model, TArray<T
     AddLight(TEXT("InteriorLampLight"), FVector(0.0f, 10.0f, 232.0f), 62.0f, 900.0f, WarmWhite);
 }
 
+void AForestGenerator::MarkHunterCabinLootTaken(int32 Slot)
+{
+    if (Slot >= 0 && Slot < UE_ARRAY_COUNT(HunterCabinLootTaken))
+    {
+        HunterCabinLootTaken[Slot] = true;
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN loot_taken slot=%d"), Slot);
+    }
+}
+
 void AForestGenerator::SpawnHunterCabinLoot(FIntPoint Key, const FTransform& Placement)
 {
     UWorld* World = GetWorld();
@@ -4829,25 +4838,226 @@ void AForestGenerator::SpawnHunterCabinLoot(FIntPoint Key, const FTransform& Pla
     ClearTileLoot(Key);
     TArray<TWeakObjectPtr<AActor>>& Loot = TileLoot.FindOrAdd(Key);
     const float CabinYaw = Placement.Rotator().Yaw;
-    auto Spawn = [&](const FVector& CanonicalLocal, float YawOffset, TSubclassOf<AInventoryItem> ItemClass, int32 Count, bool bCigarettePack)
+    auto Spawn = [&](int32 Slot, const FVector& CanonicalLocal, float YawOffset, TSubclassOf<AInventoryItem> ItemClass, int32 Count, uint8 VisualKind)
     {
+        if (Slot < 0 || Slot >= UE_ARRAY_COUNT(HunterCabinLootTaken) || HunterCabinLootTaken[Slot]) { return; }
         // Канонические координаты избы -> локальные координаты модели (Y отражён, см. RavenCabinToMesh).
         const FVector Local = RavenCabinToMesh(CanonicalLocal);
         const FVector WorldPos = GetActorLocation() + Placement.TransformPositionNoScale(Local);
         const FTransform T(FRotator(0.0f, CabinYaw + YawOffset, 0.0f), WorldPos);
         ARavenLootPickup* Pickup = World->SpawnActorDeferred<ARavenLootPickup>(ARavenLootPickup::StaticClass(), T, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
         if (!Pickup) { return; }
-        Pickup->InitLoot(ItemClass, Count, bCigarettePack);
+        Pickup->InitLoot(ItemClass, Count, VisualKind, Slot, this);
         UGameplayStatics::FinishSpawningActor(Pickup, T);
         if (IsValid(Pickup)) { Loot.Add(Pickup); }
     };
     // Пол в открытой избе — верх коллайдера на локальной высоте 45 см; лавка у дальней стены — 90 см.
-    // Координаты канонические (RavenCabinToMesh отражает Y): лавка = (176, +166, 90), дверь = (-75, -215).
-    // Дробовик из домика — ARavenHunterShotgun (больше патронов в запасе), см. RavenLootPickup.h.
-    Spawn(FVector(30.0f, -110.0f, 47.0f), 38.0f, ARavenHunterShotgun::StaticClass(), 1, false);
-    Spawn(FVector(176.0f, 166.0f, 91.5f), 12.0f, ACigarette::StaticClass(), 3, true);
-    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN loot=shotgun(%d+%d),cigarettes tile=%d,%d"), 6, RavenHunterShotgunReserveAmmo, Key.X, Key.Y);
+    // Координаты канонические (RavenCabinToMesh отражает Y): лавка = (105..248, 144..188, 90), дверь = (-75, -215).
+    // Слоты: 0 — дробовик ARavenHunterShotgun (6 в магазине + 60 в запасе) на полу,
+    // 1 — пачка из 3 сигарет на лавке, 2 — фонарик стоит на лавке (z=100: хвостовик на лавке z=90).
+    // Всё подбирается на E и исчезает с карты.
+    Spawn(0, FVector(30.0f, -110.0f, 47.0f), 38.0f, ARavenHunterShotgun::StaticClass(), 1, ARavenLootPickup::HunterShotgun);
+    Spawn(1, FVector(176.0f, 166.0f, 91.5f), 12.0f, ACigarette::StaticClass(), 3, ARavenLootPickup::CigarettePack);
+    Spawn(2, FVector(207.0f, 166.0f, 100.0f), 0.0f, AFlashlight::StaticClass(), 1, ARavenLootPickup::Flashlight);
+    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN loot tile=%d,%d shotgun=%d cigarettes=%d flashlight=%d"),
+        Key.X, Key.Y, HunterCabinLootTaken[0] ? 0 : 1, HunterCabinLootTaken[1] ? 0 : 1, HunterCabinLootTaken[2] ? 0 : 1);
 }
+
+#if !UE_BUILD_SHIPPING
+struct FhcPickupFixture
+{
+    bool bRelocate = false;      // true — фикстура переезда (RelocateCheck), false — входа (Check)
+    bool bRelocated = false;
+    int32 StageBefore = 0;
+    float InitialRadius = 0.0f;
+    float CurrentRadius = 0.0f;
+    int32 Step = 0;              // 0 — проверка «только вошли», 1 — прицелиться, 2 — подобрать (E), 3 — итог
+    int32 Retries = 0;
+    int32 Errors = 0;
+    int32 EnteredOnlyOk = 0;
+    int32 Picked = 0;
+    TWeakObjectPtr<ARavenLootPickup> Current;
+    FString CurrentName;
+    FVector CurrentPos = FVector::ZeroVector;
+    FTimerHandle Timer;
+};
+
+namespace
+{
+    void HcFixtureInventoryCounts(const ABearOrManCharacter* Character, int32& OutShotguns, int32& OutReserve, int32& OutFlashlights, int32& OutCigarettes)
+    {
+        OutShotguns = 0; OutReserve = -1; OutFlashlights = 0; OutCigarettes = 0;
+        if (!Character) { return; }
+        if (const UInventoryComponent* Inv = Character->GetInventory())
+        {
+            for (const FInventorySlot& Slot : Inv->GetSlots())
+            {
+                if (!Slot.Item) { continue; }
+                if (Slot.Item->IsA(AShotgun::StaticClass()))
+                {
+                    ++OutShotguns;
+                    if (const AFirearm* Firearm = Cast<AFirearm>(Slot.Item)) { OutReserve = FMath::Max(OutReserve, Firearm->GetReserveAmmo()); }
+                }
+                if (Slot.Item->IsA(AFlashlight::StaticClass())) { ++OutFlashlights; }
+                if (Slot.Item->IsA(ACigarette::StaticClass())) { OutCigarettes += Slot.Count; }
+            }
+        }
+    }
+
+    int32 HcFixtureValidPickups(const TMap<FIntPoint, TArray<TWeakObjectPtr<AActor>>>& LootMap, FIntPoint Key)
+    {
+        int32 Count = 0;
+        if (const TArray<TWeakObjectPtr<AActor>>* Loot = LootMap.Find(Key))
+        {
+            for (const TWeakObjectPtr<AActor>& Weak : *Loot)
+            {
+                if (ARavenLootPickup* Candidate = Cast<ARavenLootPickup>(Weak.Get()))
+                {
+                    if (IsValid(Candidate) && !Candidate->IsActorBeingDestroyed()) { ++Count; }
+                }
+            }
+        }
+        return Count;
+    }
+}
+
+// QA-фикстура (только !Shipping): пошагово проверяет, что после входа вещи НЕ выданы, а лежат в избе,
+// затем подбирает каждую находку настоящим E-подбором (FindHoldableInReach + ToggleGrab как по клавише Interact)
+// и проверяет, что они исчезли с карты и появились в инвентаре.
+void AForestGenerator::RunHunterCabinPickupFixture(TSharedRef<FhcPickupFixture> State)
+{
+    UWorld* World = GetWorld();
+    if (!World) { return; }
+    APlayerController* PC = World->GetFirstPlayerController();
+    ABearOrManCharacter* Character = PC ? Cast<ABearOrManCharacter>(PC->GetPawn()) : nullptr;
+    if (!Character || !NearLandmarks[0].bFound)
+    {
+        UE_LOG(LogTemp, Error, TEXT("RAVEN_HUNTER_CABIN_PICKUP pass=0 reason=no_player_or_site"));
+        PickupFixture.Reset();
+        if (PC) { PC->ConsoleCommand(TEXT("quit")); }
+        return;
+    }
+    const FNearLandmark Site = NearLandmarks[0];
+    const FTransform Frame = Site.Placement;
+    const auto Schedule = [this, State](float Delay)
+    {
+        State->Timer.Invalidate();
+        GetWorld()->GetTimerManager().SetTimer(State->Timer, FTimerDelegate::CreateWeakLambda(this, [this, State]()
+        {
+            RunHunterCabinPickupFixture(State);
+        }), Delay, false);
+    };
+
+    if (State->Step == 0)
+    {
+        // Сразу после входа: этап уже 2-й, но награда НЕ выдана — все три вещи лежат внутри.
+        int32 Shotguns, Reserve, Flashlights, Cigarettes;
+        HcFixtureInventoryCounts(Character, Shotguns, Reserve, Flashlights, Cigarettes);
+        const int32 Pickups = HcFixtureValidPickups(TileLoot, Site.Tile);
+        const int32 Stage = Character->GetStages() ? Character->GetStages()->GetStageIndex() : -1;
+        State->EnteredOnlyOk = (bHunterCabinFound && Stage == 1 && Shotguns == 0 && Flashlights == 0 && Cigarettes == 0 && Pickups == 3) ? 1 : 0;
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_PICKUP entered_only=%d entered=%d stage=%d pickups=%d shotgun=%d flashlight=%d cigarettes=%d"),
+            State->EnteredOnlyOk, bHunterCabinFound ? 1 : 0, Stage, Pickups, Shotguns, Flashlights, Cigarettes);
+        State->Step = 1;
+        Schedule(0.2f);
+        return;
+    }
+
+    if (State->Step == 1)
+    {
+        // Прицелиться в следующую лежащую находку, встав рядом (в пределах GrabRange = 300 см).
+        ARavenLootPickup* Pickup = nullptr;
+        if (TArray<TWeakObjectPtr<AActor>>* Loot = TileLoot.Find(Site.Tile))
+        {
+            for (const TWeakObjectPtr<AActor>& Weak : *Loot)
+            {
+                if (ARavenLootPickup* Candidate = Cast<ARavenLootPickup>(Weak.Get()))
+                {
+                    if (IsValid(Candidate) && !Candidate->IsActorBeingDestroyed()) { Pickup = Candidate; break; }
+                }
+            }
+        }
+        if (!Pickup)
+        {
+            State->Step = 3;
+            Schedule(0.2f);
+            return;
+        }
+        State->Current = Pickup;
+        State->CurrentPos = Pickup->GetActorLocation();
+        State->CurrentName = Pickup->GetClass()->GetName();
+        const uint8 Kind = Pickup->GetVisualKind();
+        // Точки опоры на полу избы (канонические): дробовик лежит у входа, сигареты и фонарик — на лавке.
+        const FVector CanonicalStand = Kind == ARavenLootPickup::HunterShotgun ? FVector(-20.0f, -170.0f, 45.0f) : FVector(150.0f, 108.0f, 45.0f);
+        const FVector Stand = GetActorLocation() + Frame.TransformPositionNoScale(RavenCabinToMesh(CanonicalStand)) + FVector(0.0f, 0.0f, Character->GetSimpleCollisionHalfHeight() + 2.0f);
+        Character->SetActorLocation(Stand, false, nullptr, ETeleportType::TeleportPhysics);
+        if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); Move->SetMovementMode(MOVE_Walking); }
+        const FVector Eye = Stand + FVector(0.0f, 0.0f, 64.0f);
+        PC->SetControlRotation((State->CurrentPos - Eye).Rotation());
+        State->Step = 2;
+        Schedule(0.5f);
+        return;
+    }
+
+    if (State->Step == 2)
+    {
+        ARavenLootPickup* Pickup = State->Current.Get();
+        if (!Pickup || !IsValid(Pickup) || Pickup->IsActorBeingDestroyed())
+        {
+            State->Step = 1;
+            Schedule(0.2f);
+            return;
+        }
+        AHoldableActor* Seen = Character->FindHoldableInReach();
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_PICKUP aim seen=%s expected=%s"), *GetNameSafe(Seen), *State->CurrentName);
+        if (Seen != Pickup)
+        {
+            if (++State->Retries >= 3)
+            {
+                ++State->Errors;
+                UE_LOG(LogTemp, Warning, TEXT("RAVEN_HUNTER_CABIN_PICKUP could_not_see expected=%s"), *State->CurrentName);
+                State->Step = 3;
+                Schedule(0.2f);
+            }
+            else { Schedule(0.25f); }
+            return;
+        }
+        // То же, что нажатие E (BindAction "Interact" -> ToggleGrab).
+        Character->InteractGrab();
+        const bool bGone = !IsValid(Pickup) || Pickup->IsActorBeingDestroyed();
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_PICKUP grab item=%s gone=%d"), *State->CurrentName, bGone ? 1 : 0);
+        if (bGone) { ++State->Picked; }
+        else { ++State->Errors; State->Step = 3; State->Retries = 0; Schedule(0.3f); return; }
+        State->Retries = 0;
+        State->Step = 1;
+        Schedule(0.3f);
+        return;
+    }
+
+    // Step 3: итог.
+    int32 Shotguns, Reserve, Flashlights, Cigarettes;
+    HcFixtureInventoryCounts(Character, Shotguns, Reserve, Flashlights, Cigarettes);
+    const int32 LootLeft = HcFixtureValidPickups(TileLoot, Site.Tile);
+    const int32 StageAfter = Character->GetStages() ? Character->GetStages()->GetStageIndex() : -1;
+    const bool bRewardsOk = Shotguns == 1 && Reserve >= RavenHunterShotgunReserveAmmo && Flashlights == 1 && Cigarettes == 3;
+    if (State->bRelocate)
+    {
+        const bool bPass = State->bRelocated && State->StageBefore == 0 && State->EnteredOnlyOk == 1 && StageAfter == 1 &&
+            bRewardsOk && LootLeft == 0 && State->Errors == 0 && State->Picked == 3;
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_RELOCATE_CHECK pass=%d moved=%d placedM=%.1f newDistM=%.1f stageBefore=%d stageAfter=%d entered=%d enteredOnly=%d shotgun=%d reserve=%d flashlight=%d cigarettes=%d lootLeft=%d picked=%d errors=%d"),
+            bPass ? 1 : 0, State->bRelocated ? 1 : 0, State->InitialRadius / 100.0f, State->CurrentRadius / 100.0f, State->StageBefore, StageAfter,
+            bHunterCabinFound ? 1 : 0, State->EnteredOnlyOk, Shotguns, Reserve, Flashlights, Cigarettes, LootLeft, State->Picked, State->Errors);
+    }
+    else
+    {
+        const bool bPass = State->EnteredOnlyOk == 1 && StageAfter == 1 && bRewardsOk && LootLeft == 0 && State->Errors == 0 && State->Picked == 3;
+        UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_CHECK pass=%d entered=%d stage=%d enteredOnly=%d shotgun=%d reserve=%d flashlight=%d cigarettes=%d lootLeft=%d picked=%d errors=%d"),
+            bPass ? 1 : 0, bHunterCabinFound ? 1 : 0, StageAfter, State->EnteredOnlyOk, Shotguns, Reserve, Flashlights, Cigarettes, LootLeft, State->Picked, State->Errors);
+    }
+    PickupFixture.Reset();
+    if (PC) { PC->ConsoleCommand(TEXT("quit")); }
+}
+#endif
 
 void AForestGenerator::StartHunterCabinQuest()
 {
@@ -4862,6 +5072,7 @@ void AForestGenerator::StartHunterCabinQuest()
     HunterCabinNotFoundTime = 0.0f;
     HunterCabinRelocateAttempt = 0;
     HunterCabinRelocateDelay = HunterCabinRelocateSeconds;
+    for (bool& bTaken : HunterCabinLootTaken) { bTaken = false; }
 #if !UE_BUILD_SHIPPING
     // QA-фикстура переезда: ускоряем только задержку переезда, сам механизм тот же.
     if (FParse::Param(FCommandLine::Get(), TEXT("RavenHunterCabinRelocateCheck"))) { HunterCabinRelocateDelay = 8.0f; }
@@ -4873,10 +5084,10 @@ void AForestGenerator::StartHunterCabinQuest()
 #if !UE_BUILD_SHIPPING
     if (FParse::Param(FCommandLine::Get(), TEXT("RavenHunterCabinCheck")))
     {
-        // QA-фикстура: дожидаемся тайла домика, телепортируем игрока внутрь (только для этого теста),
-        // проверяем вход -> 2-й этап, наличие лута и выдачу дробовика/сигарет в инвентарь.
-        FTimerHandle FixtureSetup, FixtureCheck;
-        GetWorld()->GetTimerManager().SetTimer(FixtureSetup, FTimerDelegate::CreateWeakLambda(this, [this, FixtureCheck]() mutable
+        // QA-фикстура: входим в домик (без телепорта к луту) и проходим пошаговый сценарий подбора
+        // RunHunterCabinPickupFixture: этап 2 сразу, награда НЕ выдаётся, вещи лежат и подбираются на E.
+        FTimerHandle FixtureSetup;
+        GetWorld()->GetTimerManager().SetTimer(FixtureSetup, FTimerDelegate::CreateWeakLambda(this, [this]()
         {
             APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
             ABearOrManCharacter* Character = PC ? Cast<ABearOrManCharacter>(PC->GetPawn()) : nullptr;
@@ -4892,46 +5103,24 @@ void AForestGenerator::StartHunterCabinQuest()
             Character->SetActorLocation(Inside, false, nullptr, ETeleportType::TeleportPhysics);
             if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); }
             UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_CHECK setup tile=%d,%d player=%s"), Site.Tile.X, Site.Tile.Y, *Inside.ToString());
-            GetWorld()->GetTimerManager().SetTimer(FixtureCheck, FTimerDelegate::CreateWeakLambda(this, [this, Character]()
+            PickupFixture = MakeShared<FhcPickupFixture>();
+            PickupFixture->bRelocate = false;
+            FTimerHandle StartTimer;
+            GetWorld()->GetTimerManager().SetTimer(StartTimer, FTimerDelegate::CreateWeakLambda(this, [this]()
             {
-                // Вход уже должен был автоматически выдать награду в инвентарь (лут внутри изымается при входе).
-                const int32 LootLeft = TileLoot.Contains(NearLandmarks[0].Tile) ? TileLoot[NearLandmarks[0].Tile].Num() : 0;
-                bool bShotgun = false;
-                bool bFlashlight = false;
-                int32 ShotgunReserve = -1;
-                int32 Cigarettes = 0;
-                if (UInventoryComponent* Inv = Character->GetInventory())
-                {
-                    for (const FInventorySlot& Slot : Inv->GetSlots())
-                    {
-                        if (!Slot.Item) { continue; }
-                        if (Slot.Item->IsA(AShotgun::StaticClass()))
-                        {
-                            bShotgun = true;
-                            if (const AFirearm* Firearm = Cast<AFirearm>(Slot.Item)) { ShotgunReserve = FMath::Max(ShotgunReserve, Firearm->GetReserveAmmo()); }
-                        }
-                        if (Slot.Item->IsA(AFlashlight::StaticClass())) { bFlashlight = true; }
-                        if (Slot.Item->IsA(ACigarette::StaticClass())) { Cigarettes += Slot.Count; }
-                    }
-                }
-                const int32 Stage = Character->GetStages() ? Character->GetStages()->GetStageIndex() : -1;
-                const bool bAmmoOk = ShotgunReserve >= RavenHunterShotgunReserveAmmo;
-                const bool bPass = bHunterCabinFound && Stage == 1 && bShotgun && bAmmoOk && bFlashlight && Cigarettes >= 3;
-                UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_CHECK pass=%d entered=%d stage=%d lootLeft=%d shotgun=%d reserve=%d flashlight=%d cigarettes=%d"),
-                    bPass ? 1 : 0, bHunterCabinFound ? 1 : 0, Stage, LootLeft, bShotgun ? 1 : 0, ShotgunReserve, bFlashlight ? 1 : 0, Cigarettes);
-                if (APlayerController* PC = Cast<APlayerController>(Character->GetController())) { PC->ConsoleCommand(TEXT("quit")); }
-            }), 2.0f, false);
+                if (PickupFixture.IsValid()) { RunHunterCabinPickupFixture(PickupFixture.ToSharedRef()); }
+            }), 0.9f, false);
         }), 3.0f, false);
     }
     if (FParse::Param(FCommandLine::Get(), TEXT("RavenHunterCabinRelocateCheck")))
     {
         // QA-фикстура передислокации: игрок «зависает» над спауном (чтобы его не убили и он не вошёл в домик),
-        // ждём таймер переезда (60 с), проверяем что домик переехал ближе и этап ещё 1-й, затем входим в новый
-        // домик и проверяем награду/переход на 2-й этап.
+        // ждём переезд (ускоренная задержка 8 с), проверяем что домик переехал и этап ещё 1-й, затем входим в новый
+        // домик (без выдачи вещей) и проходим пошаговый подбор RunHunterCabinPickupFixture.
         struct FRelocateState { float InitialRadius = 0.0f; FIntPoint InitialTile = FIntPoint::ZeroValue; FVector InitialPlacement = FVector::ZeroVector; };
         TSharedRef<FRelocateState> State = MakeShared<FRelocateState>();
-        FTimerHandle SetupTimer, CheckTimer, FinalTimer;
-        GetWorld()->GetTimerManager().SetTimer(SetupTimer, FTimerDelegate::CreateWeakLambda(this, [this, State, CheckTimer, FinalTimer]() mutable
+        FTimerHandle SetupTimer, CheckTimer;
+        GetWorld()->GetTimerManager().SetTimer(SetupTimer, FTimerDelegate::CreateWeakLambda(this, [this, State, CheckTimer]() mutable
         {
             APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
             ABearOrManCharacter* Character = PC ? Cast<ABearOrManCharacter>(PC->GetPawn()) : nullptr;
@@ -4947,51 +5136,34 @@ void AForestGenerator::StartHunterCabinQuest()
             Character->SetActorLocation(Character->GetActorLocation() + FVector(0.0f, 0.0f, 2500.0f), false, nullptr, ETeleportType::TeleportPhysics);
             if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); Move->SetMovementMode(MOVE_Flying); }
             UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_RELOCATE setup distanceM=%.1f tile=%d,%d"), State->InitialRadius / 100.0, State->InitialTile.X, State->InitialTile.Y);
-            // Через 66 с после установки (таймер переезда 60 с + запас) проверяем результат.
-            GetWorld()->GetTimerManager().SetTimer(CheckTimer, FTimerDelegate::CreateWeakLambda(this, [this, State, Character, FinalTimer]() mutable
+            GetWorld()->GetTimerManager().SetTimer(CheckTimer, FTimerDelegate::CreateWeakLambda(this, [this, State, Character]() mutable
             {
                 const FNearLandmark Site = NearLandmarks[0];
                 const double MovedCm = FVector::Dist2D(Site.Placement.GetLocation(), State->InitialPlacement);
                 const bool bRelocated = !bHunterCabinFound && MovedCm > 100.0 && HunterCabinRadius >= 1500.0f && HunterCabinRadius <= 11900.0f;
                 const int32 StageBefore = Character->GetStages() ? Character->GetStages()->GetStageIndex() : -1;
                 if (!StreamTiles.Contains(Site.Tile)) { BuildStreamTile(Site.Tile); }
-                const int32 LootAtNewTile = TileLoot.Contains(Site.Tile) ? TileLoot[Site.Tile].Num() : 0;
+                const int32 LootAtNewTile = HcFixtureValidPickups(TileLoot, Site.Tile);
                 UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_RELOCATE moved=%d distanceM=%.1f tile=%d,%d stageBefore=%d loot=%d"),
                     bRelocated ? 1 : 0, HunterCabinRadius / 100.0, Site.Tile.X, Site.Tile.Y, StageBefore, LootAtNewTile);
                 const FVector Inside = GetActorLocation() + Site.Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(0.0f, -80.0f, 110.0f)));
                 Character->SetActorLocation(Inside, false, nullptr, ETeleportType::TeleportPhysics);
                 if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); Move->SetMovementMode(MOVE_Walking); }
-                GetWorld()->GetTimerManager().SetTimer(FinalTimer, FTimerDelegate::CreateWeakLambda(this, [this, State, Character, bRelocated, StageBefore]() mutable
+                PickupFixture = MakeShared<FhcPickupFixture>();
+                PickupFixture->bRelocate = true;
+                PickupFixture->bRelocated = bRelocated;
+                PickupFixture->StageBefore = StageBefore;
+                PickupFixture->InitialRadius = State->InitialRadius;
+                PickupFixture->CurrentRadius = HunterCabinRadius;
+                FTimerHandle StartTimer;
+                GetWorld()->GetTimerManager().SetTimer(StartTimer, FTimerDelegate::CreateWeakLambda(this, [this]()
                 {
-                    bool bShotgun = false;
-                    bool bFlashlight = false;
-                    int32 ShotgunReserve = -1;
-                    int32 Cigarettes = 0;
-                    if (UInventoryComponent* Inv = Character->GetInventory())
-                    {
-                        for (const FInventorySlot& Slot : Inv->GetSlots())
-                        {
-                            if (!Slot.Item) { continue; }
-                            if (Slot.Item->IsA(AShotgun::StaticClass()))
-                            {
-                                bShotgun = true;
-                                if (const AFirearm* Firearm = Cast<AFirearm>(Slot.Item)) { ShotgunReserve = FMath::Max(ShotgunReserve, Firearm->GetReserveAmmo()); }
-                            }
-                            if (Slot.Item->IsA(AFlashlight::StaticClass())) { bFlashlight = true; }
-                            if (Slot.Item->IsA(ACigarette::StaticClass())) { Cigarettes += Slot.Count; }
-                        }
-                    }
-                    const int32 StageAfter = Character->GetStages() ? Character->GetStages()->GetStageIndex() : -1;
-                    const bool bAmmoOk = ShotgunReserve >= RavenHunterShotgunReserveAmmo;
-                    const bool bPass = bRelocated && StageBefore == 0 && bHunterCabinFound && StageAfter == 1 && bShotgun && bAmmoOk && bFlashlight && Cigarettes >= 3;
-                    UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN_RELOCATE_CHECK pass=%d moved=1 placedM=%.1f newDistM=%.1f stageBefore=%d stageAfter=%d entered=%d shotgun=%d reserve=%d flashlight=%d cigarettes=%d"),
-                        bPass ? 1 : 0, State->InitialRadius / 100.0, HunterCabinRadius / 100.0, StageBefore, StageAfter,
-                        bHunterCabinFound ? 1 : 0, bShotgun ? 1 : 0, ShotgunReserve, bFlashlight ? 1 : 0, Cigarettes);
-                    if (APlayerController* PC = Cast<APlayerController>(Character->GetController())) { PC->ConsoleCommand(TEXT("quit")); }
-                }), 2.0f, false);
+                    if (PickupFixture.IsValid()) { RunHunterCabinPickupFixture(PickupFixture.ToSharedRef()); }
+                }), 0.9f, false);
             }), 23.0f, false);
         }), 3.0f, false);
     }
+    if (FParse::Param(FCommandLine::Get(), TEXT("RavenHunterCabinViewCheck")))
     if (FParse::Param(FCommandLine::Get(), TEXT("RavenHunterCabinViewCheck")))
     {
         // QA-фикстура для скриншотов: вид снаружи на вход с лампой, затем вид внутри избы (лампа под потолком).
@@ -5047,6 +5219,12 @@ void AForestGenerator::StartHunterCabinQuest()
                 const FVector Stand = Feet + FVector(0, 0, Character->GetSimpleCollisionHalfHeight() + 2);
                 Character->SetActorLocation(Stand, false, nullptr, ETeleportType::TeleportPhysics);
                 if (UCharacterMovementComponent* Move = Character->GetCharacterMovement()) { Move->StopMovementImmediately(); Move->SetMovementMode(MOVE_Walking); }
+                // Руки пусты (выбираем пустой слот), чтобы телефон в руке не загораживал лут на лавке.
+                if (UInventoryComponent* Inv = Character->GetInventory())
+                {
+                    const int32 FreeSlot = Inv->FindFreeSlot();
+                    if (FreeSlot != INDEX_NONE) { Inv->SelectSlot(FreeSlot); }
+                }
                 const FVector Eye = Stand + FVector(0, 0, 64);
                 const FVector Target = GetActorLocation() + Site.Placement.TransformPositionNoScale(RavenCabinToMesh(FVector(40.0f, 90.0f, 185.0f)));
                 PC->SetControlRotation((Target - Eye).Rotation());
@@ -5084,44 +5262,11 @@ void AForestGenerator::UpdateHunterCabinQuest()
         bHunterCabinFound = true;
         GetWorld()->GetTimerManager().ClearTimer(HunterCabinTimer);
         UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN entered=1 tile=%d,%d"), NearLandmarks[0].Tile.X, NearLandmarks[0].Tile.Y);
-        // Вход в домик охотника: награда (дробовик с большим запасом патронов, фонарик, пачка сигарет)
-        // и переход на второй этап (враги чаще).
-        // Лут лежит внутри; при входе забираем его автоматически. Подобранное раньше на E не дублируется.
+        // Вход в домик охотника переводит игру на 2-й этап (враги чаще).
+        // Вещи (дробовик, пачка сигарет, фонарик) при входе НЕ выдаются — они лежат внутри и подбираются на E
+        // (ARavenLootPickup: подобрал → предмет в инвентаре, находка исчезает с карты).
         if (ABearOrManCharacter* Character = Cast<ABearOrManCharacter>(Pawn))
         {
-            UInventoryComponent* Inventory = Character->GetInventory();
-            int32 Collected = 0;
-            if (TArray<TWeakObjectPtr<AActor>>* Loot = TileLoot.Find(NearLandmarks[0].Tile))
-            {
-                for (const TWeakObjectPtr<AActor>& Weak : *Loot)
-                {
-                    if (ARavenLootPickup* Pickup = Cast<ARavenLootPickup>(Weak.Get()))
-                    {
-                        Pickup->Collect(Character);
-                        ++Collected;
-                    }
-                }
-                Loot->Reset();
-            }
-            if (Collected == 0 && Inventory)
-            {
-                // Страховка: тайл с домиком ещё не успел создать лут — выдаём недостающее напрямую.
-                if (!Inventory->HasItemOfClass(AShotgun::StaticClass()) && Inventory->AddItem(ARavenHunterShotgun::StaticClass())) { ++Collected; }
-                if (!Inventory->HasItemOfClass(ACigarette::StaticClass()))
-                {
-                    for (int32 Index = 0; Index < 3; ++Index)
-                    {
-                        if (Inventory->AddItem(ACigarette::StaticClass())) { ++Collected; }
-                    }
-                }
-                UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN reward=direct granted=%d"), Collected);
-            }
-            // Фонарик в награду за вход (если его ещё нет).
-            if (Inventory && !Inventory->HasItemOfClass(AFlashlight::StaticClass()))
-            {
-                const bool bFlashlightAdded = Inventory->AddItem(AFlashlight::StaticClass());
-                UE_LOG(LogTemp, Display, TEXT("RAVEN_HUNTER_CABIN reward=flashlight added=%d"), bFlashlightAdded ? 1 : 0);
-            }
             if (URavenStageComponent* Stages = Character->GetStages())
             {
                 if (Stages->GetStageIndex() < 1) { Stages->SetStageIndex(1); }
@@ -6342,9 +6487,10 @@ void AForestGenerator::BuildStreamTile(FIntPoint Key)
                     Model->IsVisible(), Model->IsRegistered());
             }
 #endif
-            // Домик охотника: внутрь кладём пачку сигарет и дробовик (лут переезжает вместе с домиком).
+            // Домик охотника: внутрь кладём дробовик, пачку сигарет и фонарик (лут переезжает вместе с домиком;
+            // подобранные находки не возрождаются — см. HunterCabinLootTaken).
             if (!bLookout && IsOpenCabinMesh(Mesh) && NearLandmarks[0].bFound && NearLandmarks[0].Tile == Key &&
-                !bHunterCabinFound && !RavenStages::HasQACommandLineFlags())
+                !RavenStages::HasQACommandLineFlags())
             {
                 SpawnHunterCabinLoot(Key, Landmark);
             }

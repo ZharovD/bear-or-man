@@ -108,6 +108,9 @@ public:
 	/** Ищет предмет в пределах GrabRange по направлению взгляда (используется HUD и захватом) */
 	AHoldableActor* FindHoldableInReach() const;
 
+	/** То же, что нажатие E в игре (BindAction "Interact" -> ToggleGrab); используется QA-фикстурами подбора */
+	void InteractGrab();
+
 protected:
 	virtual void BeginPlay() override;
 

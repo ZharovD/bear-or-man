@@ -2085,6 +2085,11 @@ AHoldableActor* ABearOrManCharacter::GetHeldHoldable() const
 	return Cast<AHoldableActor>(Inventory->GetCurrentItem());
 }
 
+void ABearOrManCharacter::InteractGrab()
+{
+	ToggleGrab();
+}
+
 void ABearOrManCharacter::ToggleGrab()
 {
 	if (!Inventory)

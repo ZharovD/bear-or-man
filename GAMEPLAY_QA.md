@@ -147,6 +147,17 @@ UnrealEditor.exe "<path>\Bear_or_man.uproject" /Game/Ravenwood/Maps/DeepForest -
 - Награда за вход: `ARavenHunterShotgun` (6 в магазине + 60 в запасе, было 24 в запасе), фонарик, 3 сигареты.
 - Прогоны после дополнения: `-RavenHunterCabinCheck` PASS (`loot=shotgun(6+60),cigarettes`, `collected=RavenHunterShotgun`, `reward=flashlight added=1`, `pass=1 ... reserve=60 flashlight=1 cigarettes=3`); `-RavenHunterCabinRelocateCheck` PASS (70.9→66.3→63.5→62.1 м, `reserve=60 flashlight=1`); `-RavenHumanSmoke` PASS; `-RavenGameplaySmoke` PASS; `-RavenHunterCabinViewCheck` — 2 скриншота.
 
+### Дополнение 2 (вещи лежат внутри и подбираются на E, 29.12.2026)
+
+- **При входе в домик вещи НЕ выдаются**: вход только переключает этап 1→2 (`RAVEN_HUNTER_CABIN entered=1`). Внутри лежат три находки `ARavenLootPickup`: дробовик `ARavenHunterShotgun` (6+60 патронов) на полу у входа, пачка из 3 сигарет на лавке и фонарик (стоит вертикально на лавке; визуал — корпус, головка, линза, ободок, хвостовик).
+- **Подбор — существующим E** (`Interact` → `ToggleGrab` → `FindHoldableInReach` → `ARavenLootPickup::Collect`): предмет уходит в инвентарь (`RAVEN_LOOT collected=... slot=N`), находка удаляется из мира (`gone=1`). Если инвентарь полон — находка остаётся лежать (`RAVEN_LOOT not_collected reason=inventory_full`).
+- Подобранное запоминается в `HunterCabinLootTaken[3]` (`RAVEN_HUNTER_CABIN loot_taken slot=N`): при пересборке тайла (уход дальше 5 тайлов и возврат) неподобранные вещи появляются снова, подобранные — нет.
+- **Баг-фикс**: `ARavenLootPickup::BeginPlay()` теперь вызывает `Super::BeginPlay()` — без этого `ActorHasBegunPlay` навсегда оставался `BeginningPlay`, и `AActor::Destroy()` откладывался (находка не исчезала с карты). `BuildVisual()` вызывается после `Super` и перекрашивает материал корня.
+- **Фонарик поставлен вертикально** (Pitch 90°, канонические (207,166), центр z=100 на лавке): лежащий плашмя тонкий предмет (3 см) не ловится сферическим свипом подбора (радиус 16 см) — сфера касается лавки раньше; вертикальный ловится уверенно.
+- QA-фикстуры обновлены: `-RavenHunterCabinCheck` / `-RavenHunterCabinRelocateCheck` после входа проверяют, что награда НЕ выдана (`entered_only=1 ... shotgun=0 flashlight=0 cigarettes=0 pickups=3`), затем пошагово (`RunHunterCabinPickupFixture`) подходят к каждой находке, наводятся и подбирают её через `FindHoldableInReach` + `InteractGrab()` (тот же `ToggleGrab`, что по E), проверяя `gone=1`; итог `picked=3 errors=0 lootLeft=0 shotgun=1 reserve=60 flashlight=1 cigarettes=3`.
+- В `BearOrManCharacter.h/.cpp` добавлен публичный `InteractGrab()` (вызывает приватный `ToggleGrab()`) — только для QA-фикстур подбора; игровой ввод не менялся. В `-RavenHunterCabinViewCheck` руки на скриншоте интерьера опускаются выбором пустого слота, чтобы телефон не загораживал лут.
+- Прогоны: `-RavenHunterCabinCheck` PASS (`pass=1 ... enteredOnly=1 ... picked=3 errors=0`); `-RavenHunterCabinRelocateCheck` PASS (84.8→71.2→67.5 м, `enteredOnly=1`, `picked=3`, `reserve=60 flashlight=1 cigarettes=3 lootLeft=0 errors=0`); `-RavenHumanSmoke` PASS; `-RavenGameplaySmoke` PASS; `-RavenHunterCabinViewCheck` — скриншоты (в интерьере видны лампа, пачка на лавке, фонарик).
+
 ### Ограничения / заметки
 
 - Домик — часть тайла стриминга: при уходе игрока дальше `RetainRadius` тайл выгружается вместе с домиком и лутом; при возврате тайл пересобирается (домик на том же месте; лут после входа не возрождается).

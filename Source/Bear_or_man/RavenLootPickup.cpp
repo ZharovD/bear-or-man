@@ -3,6 +3,7 @@
 #include "RavenLootPickup.h"
 
 #include "BearOrManCharacter.h"
+#include "ForestGenerator.h"
 #include "InventoryComponent.h"
 
 #include "Components/StaticMeshComponent.h"
@@ -32,11 +33,13 @@ ARavenLootPickup::ARavenLootPickup()
 	Mesh->SetRelativeRotation(FRotator::ZeroRotator);
 }
 
-void ARavenLootPickup::InitLoot(TSubclassOf<AInventoryItem> InItemClass, int32 InCount, bool bInCigarettePackVisual)
+void ARavenLootPickup::InitLoot(TSubclassOf<AInventoryItem> InItemClass, int32 InCount, uint8 InVisualKind, int32 InLootSlot, AForestGenerator* InQuestOwner)
 {
 	GrantItemClass = InItemClass;
 	GrantCount = FMath::Max(1, InCount);
-	bCigarettePackVisual = bInCigarettePackVisual;
+	VisualKind = InVisualKind;
+	LootSlot = InLootSlot;
+	QuestOwner = InQuestOwner;
 	// Визуал строится в BeginPlay; если объект уже в мире — перестроим сейчас.
 	if (bVisualBuilt || HasActorBegunPlay())
 	{
@@ -46,17 +49,21 @@ void ARavenLootPickup::InitLoot(TSubclassOf<AInventoryItem> InItemClass, int32 I
 
 void ARavenLootPickup::BeginPlay()
 {
+	// Важно: Super::BeginPlay() переводит актора в HasBegunPlay (без этого Destroy() откладывается
+	// и находка не исчезает с карты) и красит корень в случайный цвет — BuildVisual() ниже
+	// перекрашивает материалы под нужный визуал.
+	Super::BeginPlay();
 	BuildVisual();
 }
 
-UStaticMeshComponent* ARavenLootPickup::AddPart(const TCHAR* Name, UStaticMesh* CubeMesh, const FVector& Offset,
+UStaticMeshComponent* ARavenLootPickup::AddPart(const TCHAR* Name, UStaticMesh* PartMesh, const FVector& Offset,
 	const FRotator& Rotation, const FVector& Scale, const FLinearColor& Color)
 {
 	UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this, Name);
 	Part->SetupAttachment(Mesh);
-	if (CubeMesh)
+	if (PartMesh)
 	{
-		Part->SetStaticMesh(CubeMesh);
+		Part->SetStaticMesh(PartMesh);
 	}
 	Part->SetMobility(EComponentMobility::Movable);
 	Part->SetRelativeLocation(Offset);
@@ -102,18 +109,7 @@ void ARavenLootPickup::BuildVisual()
 		}
 	};
 
-	if (bCigarettePackVisual)
-	{
-		// Пачка сигарет: 9 x 6 x 2 см, светлая с красной полосой
-		DisplayName = TEXT("Пачка сигарет");
-		ShortName = TEXT("СИГ");
-		Mesh->SetRelativeScale3D(FVector(0.09f, 0.06f, 0.022f));
-		Paint(Mesh, FLinearColor(0.86f, 0.84f, 0.78f));
-		// Полоса на пачке (дочерний куб в системе координат корня; по высоте — на всю пачку)
-		AddPart(TEXT("PackBand"), CubeMesh, FVector(0.0f, 0.0f, 0.0f), FRotator::ZeroRotator,
-			FVector(1.03f, 1.03f, 1.02f), FLinearColor(0.55f, 0.08f, 0.06f));
-	}
-	else
+	if (VisualKind == HunterShotgun)
 	{
 		// Дробовик: длинный ствол, приклад и цевьё (лежит горизонтально, вдоль локальной X)
 		DisplayName = TEXT("Дробовик");
@@ -129,6 +125,39 @@ void ARavenLootPickup::BuildVisual()
 		// Затвор/коробка — сверху у приклада (+45 * 0.030 = +1.35 см)
 		AddPart(TEXT("Receiver"), CubeMesh, FVector(-26.0f, 0.0f, 45.0f), FRotator::ZeroRotator,
 			FVector(0.18f, 1.25f, 1.35f), FLinearColor(0.075f, 0.08f, 0.09f));
+	}
+	else if (VisualKind == Flashlight)
+	{
+		// Фонарик стоит вертикально на лавке: корпус 19 см вверх (Pitch 90°), головка, линза, ободок и хвостовик.
+		// Вертикально — чтобы его было легко поймать лучом/подбором E (лежащий плашмя упирается в лавку).
+		DisplayName = TEXT("Фонарик");
+		ShortName = TEXT("ФНР");
+		Mesh->SetRelativeScale3D(FVector(0.19f, 0.036f, 0.036f));
+		Mesh->SetRelativeRotation(FRotator(90.0f, 0.0f, 0.0f));
+		Paint(Mesh, FLinearColor(0.10f, 0.11f, 0.12f));
+		// Головка (шире корпуса) — сверху: X=0.47 * 0.19 = 8.9 см, 5.7 x 6.1 x 6.1 см
+		AddPart(TEXT("Head"), CubeMesh, FVector(0.47f, 0.0f, 0.0f), FRotator::ZeroRotator,
+			FVector(0.30f, 1.70f, 1.70f), FLinearColor(0.15f, 0.15f, 0.16f));
+		// Светящаяся линза на торце головки
+		AddPart(TEXT("Lens"), CubeMesh, FVector(0.635f, 0.0f, 0.0f), FRotator::ZeroRotator,
+			FVector(0.04f, 1.38f, 1.38f), FLinearColor(1.0f, 0.92f, 0.62f));
+		// Резиновый ободок/выключатель на корпусе
+		AddPart(TEXT("Band"), CubeMesh, FVector(-0.15f, 0.0f, 0.0f), FRotator::ZeroRotator,
+			FVector(0.30f, 1.14f, 1.14f), FLinearColor(0.055f, 0.06f, 0.065f));
+		// Хвостовик
+		AddPart(TEXT("Tail"), CubeMesh, FVector(-0.49f, 0.0f, 0.0f), FRotator::ZeroRotator,
+			FVector(0.06f, 1.06f, 1.06f), FLinearColor(0.05f, 0.05f, 0.055f));
+	}
+	else
+	{
+		// Пачка сигарет: 9 x 6 x 2.2 см, светлая с красной полосой
+		DisplayName = TEXT("Пачка сигарет");
+		ShortName = TEXT("СИГ");
+		Mesh->SetRelativeScale3D(FVector(0.09f, 0.06f, 0.022f));
+		Paint(Mesh, FLinearColor(0.86f, 0.84f, 0.78f));
+		// Полоса на пачке (дочерний куб в системе координат корня; по высоте — на всю пачку)
+		AddPart(TEXT("PackBand"), CubeMesh, FVector(0.0f, 0.0f, 0.0f), FRotator::ZeroRotator,
+			FVector(1.03f, 1.03f, 1.02f), FLinearColor(0.55f, 0.08f, 0.06f));
 	}
 }
 
@@ -151,7 +180,17 @@ void ARavenLootPickup::Collect(ABearOrManCharacter* Character)
 			++Added;
 		}
 	}
-	UE_LOG(LogTemp, Display, TEXT("RAVEN_LOOT collected=%s count=%d added=%d"), *GrantItemClass->GetName(), GrantCount, Added);
+	UE_LOG(LogTemp, Display, TEXT("RAVEN_LOOT collected=%s count=%d added=%d slot=%d"), *GrantItemClass->GetName(), GrantCount, Added, LootSlot);
+	if (Added <= 0)
+	{
+		// Инвентарь не принял предмет — находка остаётся лежать на месте.
+		UE_LOG(LogTemp, Warning, TEXT("RAVEN_LOOT not_collected reason=inventory_full slot=%d"), LootSlot);
+		return;
+	}
+	if (AForestGenerator* Generator = QuestOwner.Get())
+	{
+		Generator->MarkHunterCabinLootTaken(LootSlot);
+	}
 	Destroy();
 }
 
